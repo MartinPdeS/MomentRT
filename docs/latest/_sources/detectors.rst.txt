@@ -179,10 +179,13 @@ across meshes.
 The outgoing field uses the same three-point boundary quadrature and
 incoming-source normalization as the FEM loading. This also keeps the
 incident correction consistent when a detector overlaps a source footprint.
-Negative escaping irradiance caused by a deficient P1 solution or unresolved
-configuration is not clipped: the result reports
-``minimum_escaping_irradiance`` and preserves the resulting signed power.
-Such a value requires investigation before physical interpretation.
+A negative integrated reading raises ``MomentRT.NegativeDetectorPowerError``
+before conversion to photocurrent. The exception records the signed ``power``
+and ``sampled_area``. A negative residual within eight times double-precision
+machine epsilon times the sum of absolute accepted contributions gives zero.
+A positive reading may still contain negative local samples, reported in
+``minimum_escaping_irradiance``. To inspect the signed field after rejection,
+solve without attached detectors and inspect ``result.boundary_fields[face]``.
 
 Scope of the measurement
 -------------------------

@@ -104,15 +104,15 @@ still showing how the six-field P3 system begins to cost more than P1/SP3.
 
  .. code-block:: none
 
-     P1 |    166 tetrahedra | solve 0.0119 s | peak process RSS 215.1 MiB
-     P1 |    812 tetrahedra | solve 0.0161 s | peak process RSS 216.5 MiB
-     P1 |   1767 tetrahedra | solve 0.0158 s | peak process RSS 218.2 MiB
-    SP3 |    166 tetrahedra | solve 0.0139 s | peak process RSS 215.7 MiB
-    SP3 |    812 tetrahedra | solve 0.0199 s | peak process RSS 217.9 MiB
-    SP3 |   1767 tetrahedra | solve 0.0224 s | peak process RSS 219.8 MiB
-     P3 |    166 tetrahedra | solve 0.0553 s | peak process RSS 217.5 MiB
-     P3 |    812 tetrahedra | solve 0.1082 s | peak process RSS 226.0 MiB
-     P3 |   1767 tetrahedra | solve 0.2577 s | peak process RSS 243.9 MiB
+     P1 |    166 tetrahedra | solve 0.0121 s | peak process RSS 214.7 MiB
+     P1 |    812 tetrahedra | solve 0.0163 s | peak process RSS 216.1 MiB
+     P1 |   1767 tetrahedra | solve 0.0159 s | peak process RSS 218.0 MiB
+    SP3 |    166 tetrahedra | solve 0.0134 s | peak process RSS 215.2 MiB
+    SP3 |    812 tetrahedra | solve 0.0200 s | peak process RSS 217.6 MiB
+    SP3 |   1767 tetrahedra | solve 0.0227 s | peak process RSS 219.9 MiB
+     P3 |    166 tetrahedra | solve 0.0557 s | peak process RSS 217.0 MiB
+     P3 |    812 tetrahedra | solve 0.1078 s | peak process RSS 225.3 MiB
+     P3 |   1767 tetrahedra | solve 0.2611 s | peak process RSS 243.4 MiB
 
 
 
@@ -218,7 +218,7 @@ and total memory; a lower memory estimate alone is not enough.
 
  .. code-block:: none
 
-    At 1,767 tetrahedra, P3 took 16.3× the P1 solve time in this run.
+    At 1,767 tetrahedra, P3 took 16.4× the P1 solve time in this run.
 
 
 
@@ -226,7 +226,7 @@ and total memory; a lower memory estimate alone is not enough.
 
 .. rst-class:: sphx-glr-timing
 
-   **Total running time of the script:** (0 minutes 12.302 seconds)
+   **Total running time of the script:** (0 minutes 12.385 seconds)
 
 
 .. _sphx_glr_download_gallery_parameter_studies_solver_scaling.py:

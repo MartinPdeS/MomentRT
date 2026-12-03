@@ -36,6 +36,23 @@ Assess mesh refinement and compare moment-model calculations against independent
 
 .. raw:: html
 
+    <div class="sphx-glr-thumbcontainer" tooltip="Run four MomentRT simulations and compare them with archived outputs from the CPU FEM solver in NIRFASTerFF 1.3.0 (Cao et al., 2025). The package includes the original tetrahedra, optical properties, source parameters, nodal fluence and 14 signed annular powers per case. This example can run offline with MomentRT and its plotting dependencies.">
+
+.. only:: html
+
+  .. image:: /gallery/validation/images/thumb/sphx_glr_nirfasterff_comparison_thumb.png
+    :alt:
+
+  :doc:`/gallery/validation/nirfasterff_comparison`
+
+.. raw:: html
+
+      <div class="sphx-glr-thumbnail-title">Compare steady P1 with published NIRFASTerFF reference solutions</div>
+    </div>
+
+
+.. raw:: html
+
     <div class="sphx-glr-thumbcontainer" tooltip="Compare finite-element centerline fluence against two independent 1D solutions: a closed-form P1 diffusion slab and a matrix-exponential SP3 slab. These references check implementation and spatial discretization for this planar setup; they do not establish accuracy against radiative transfer or validate either model for a sensor geometry.">
 
 .. only:: html
@@ -79,6 +96,7 @@ Assess mesh refinement and compare moment-model calculations against independent
    :hidden:
 
    /gallery/validation/mesh_refinement
+   /gallery/validation/nirfasterff_comparison
    /gallery/validation/planar_slab_references
    /gallery/validation/sensor_validation_cases
 

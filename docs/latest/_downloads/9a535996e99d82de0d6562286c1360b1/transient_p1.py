@@ -92,7 +92,6 @@ simulation = MomentRT.simulation.Simulation(
     source=source,
     mesh=mesh,
     solver=solver,
-    detectors={"contact": detector},
 )
 result = simulation.run()
 
@@ -100,8 +99,19 @@ result = simulation.run()
 # Inspect the detector trace and conservation
 # -------------------------------------------
 # The detector integrates boundary irradiance using a Lambertian angular model;
-# it does not resolve external optics. Negative values are preserved. Interval
-# energy residuals use the midpoint rule and are only a conservation diagnostic.
+# early frames can have a negative signed aperture integral. Measure each frame
+# individually and leave a gap wherever the physical detector rejects a reading.
+# The signed boundary field remains available on every frame. Interval energy
+# residuals use the midpoint rule.
+
+collected_mw = np.full(len(result.frames), np.nan)
+for frame_index, frame in enumerate(result.frames):
+    try:
+        reading = detector.measure(result=frame)
+    except MomentRT.NegativeDetectorPowerError:
+        continue
+    collected_mw[frame_index] = reading.collected_power.to("mW").magnitude
+print(f"Frames with rejected detector power: {np.isnan(collected_mw).sum()}")
 
 figure, axes = plt.subplots(1, 2, figsize=(10, 4), constrained_layout=True)
 axes[0].plot(
@@ -111,7 +121,7 @@ axes[0].plot(
 )
 axes[0].plot(
     result.times.to("ps").magnitude,
-    result.detector_power["contact"].to("mW").magnitude,
+    collected_mw,
     label="Collected",
 )
 axes[0].set_xlabel("Time (ps)")

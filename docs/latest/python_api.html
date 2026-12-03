@@ -7,7 +7,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
-    <title>Python class reference &#8212; MomentRT 0.12.2 documentation</title>
+    <title>Python class reference &#8212; MomentRT 0.13.0 documentation</title>
   
   
   
@@ -45,7 +45,7 @@
   <link rel="preload" as="script" href="_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="_static/documentation_options.js?v=3e3a806a"></script>
+    <script src="_static/documentation_options.js?v=d304bea3"></script>
     <script src="_static/doctools.js?v=fd6eb6e6"></script>
     <script src="_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="_static/sg-tags.js?v=d80f6fa4"></script>
@@ -54,7 +54,7 @@
     <script>
         DOCUMENTATION_OPTIONS.theme_version = '0.24.0';
         DOCUMENTATION_OPTIONS.theme_switcher_json_url = 'https://raw.githubusercontent.com/MartinPdeS/MomentRT/documentation_page/version_switcher.json';
-        DOCUMENTATION_OPTIONS.theme_switcher_version_match = '0.12.2';
+        DOCUMENTATION_OPTIONS.theme_switcher_version_match = '0.13.0';
         DOCUMENTATION_OPTIONS.show_version_warning_banner =
             true;
         </script>
@@ -67,7 +67,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.12.2" />
+  <meta name="docsearch:version" content="0.13.0" />
   
     
     <script src="_static/searchtools.js"></script>
@@ -1855,6 +1855,7 @@ minimum sampled irradiance. Quadrature area is not renormalized.</p>
 <dd class="field-even"><ul class="simple">
 <li><p><strong>ValueError</strong> – If boundary data are missing or the aperture does not fit on its face.</p></li>
 <li><p><strong>DetectorResolutionError</strong> – If no quadrature point samples the aperture; refine the mesh.</p></li>
+<li><p><strong>NegativeDetectorPowerError</strong> – If the integrated accepted power is negative beyond cancellation roundoff.</p></li>
 </ul>
 </dd>
 </dl>
@@ -3343,7 +3344,7 @@ assessment. Unresolved levels and negative outputs are retained.</p>
 
 <dl class="py class">
 <dt class="sig sig-object py" id="MomentRT.results.DetectorConvergenceResult">
-<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">DetectorConvergenceResult</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">meshes</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">results</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">detectors</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">source_geometric_area</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">wavelength</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">level_errors</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">power_rtol</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">area_rtol</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">power_atol</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">required_consecutive</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="_modules/MomentRT/results/convergence.html#DetectorConvergenceResult"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#MomentRT.results.DetectorConvergenceResult" title="Link to this definition">#</a></dt>
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">DetectorConvergenceResult</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">meshes</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">results</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">detectors</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">source_geometric_area</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">wavelength</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">level_errors</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">rejected_areas</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">power_rtol</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">area_rtol</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">power_atol</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">required_consecutive</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="_modules/MomentRT/results/convergence.html#DetectorConvergenceResult"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#MomentRT.results.DetectorConvergenceResult" title="Link to this definition">#</a></dt>
 <dd><p>Bases: <code class="xref py py-class docutils literal notranslate"><span class="pre">object</span></code></p>
 <p>Detector signals and footprint sampling on successively refined meshes.</p>
 <dl class="field-list simple">
@@ -3355,6 +3356,7 @@ assessment. Unresolved levels and negative outputs are retained.</p>
 <li><p><strong>source_geometric_area</strong> (<em>pint.Quantity</em>) – Exact source footprint area, with area units.</p></li>
 <li><p><strong>wavelength</strong> (<em>pint.Quantity</em>) – Positive scalar vacuum wavelength, with length units.</p></li>
 <li><p><strong>level_errors</strong> (<em>sequence</em><em> of </em><em>mapping</em><em> of </em><em>str to str</em>) – Per-level resolution failures and negative-field diagnostics.</p></li>
+<li><p><strong>rejected_areas</strong> (<em>mapping</em><em>, </em><em>optional</em>) – Sampled areas keyed by mesh index and detector name for rejected powers.</p></li>
 <li><p><strong>power_rtol</strong> (<em>float</em>) – Nonnegative relative power tolerance against adjacent and finest meshes.</p></li>
 <li><p><strong>area_rtol</strong> (<em>float</em>) – Nonnegative relative tolerance of sampled source and detector areas
 against their geometric areas.</p></li>
@@ -3790,30 +3792,6 @@ These criteria concern wavelength integration, not spatial or model accuracy.</p
               
               
               
-                <footer class="prev-next-footer d-print-none">
-                  
-<div class="prev-next-area">
-    <a class="left-prev"
-       href="api_reference.html"
-       title="previous page">
-      <i class="fa-solid fa-angle-left"></i>
-      <div class="prev-next-info">
-        <p class="prev-next-subtitle">previous</p>
-        <p class="prev-next-title">Public API reference</p>
-      </div>
-    </a>
-    <a class="right-next"
-       href="phase_functions.html"
-       title="next page">
-      <div class="prev-next-info">
-        <p class="prev-next-subtitle">next</p>
-        <p class="prev-next-title">Scattering phase functions</p>
-      </div>
-      <i class="fa-solid fa-angle-right"></i>
-    </a>
-</div>
-                </footer>
-              
             </div>
             
             
@@ -4097,7 +4075,7 @@ These criteria concern wavelength integration, not spatial or model accuracy.</p
 
   
   <div class="tocsection editthispage">
-    <a href="https://github.com/MartinPdeS/MomentRT/edit/v0.12.2/docs/source/python_api.rst">
+    <a href="https://github.com/MartinPdeS/MomentRT/edit/v0.13.0/docs/source/python_api.rst">
       <i class="fa-solid fa-pencil"></i>
       
       

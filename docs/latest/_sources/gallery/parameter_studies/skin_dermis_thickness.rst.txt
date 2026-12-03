@@ -422,7 +422,7 @@ the interpolated field; sampled layer surfaces are construction overlays.
 
 .. rst-class:: sphx-glr-timing
 
-   **Total running time of the script:** (1 minutes 50.038 seconds)
+   **Total running time of the script:** (1 minutes 55.953 seconds)
 
 
 .. _sphx_glr_download_gallery_parameter_studies_skin_dermis_thickness.py:

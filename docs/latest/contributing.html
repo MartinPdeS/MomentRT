@@ -7,7 +7,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
-    <title>Contributing to MomentRT &#8212; MomentRT 0.12.2 documentation</title>
+    <title>Contributing to MomentRT &#8212; MomentRT 0.13.0 documentation</title>
   
   
   
@@ -45,7 +45,7 @@
   <link rel="preload" as="script" href="_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="_static/documentation_options.js?v=3e3a806a"></script>
+    <script src="_static/documentation_options.js?v=d304bea3"></script>
     <script src="_static/doctools.js?v=fd6eb6e6"></script>
     <script src="_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="_static/sg-tags.js?v=d80f6fa4"></script>
@@ -54,7 +54,7 @@
     <script>
         DOCUMENTATION_OPTIONS.theme_version = '0.24.0';
         DOCUMENTATION_OPTIONS.theme_switcher_json_url = 'https://raw.githubusercontent.com/MartinPdeS/MomentRT/documentation_page/version_switcher.json';
-        DOCUMENTATION_OPTIONS.theme_switcher_version_match = '0.12.2';
+        DOCUMENTATION_OPTIONS.theme_switcher_version_match = '0.13.0';
         DOCUMENTATION_OPTIONS.show_version_warning_banner =
             true;
         </script>
@@ -66,7 +66,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.12.2" />
+  <meta name="docsearch:version" content="0.13.0" />
   
     
     <script src="_static/searchtools.js"></script>
@@ -566,8 +566,8 @@ annotation/docstring validation. Their direct equivalents are:</p>
 <span class="go">.venv/bin/python tools/check_docstrings.py</span>
 </pre></div>
 </div>
-<p>Tests under <code class="docutils literal notranslate"><span class="pre">tests/analytical</span></code> compare against mathematical or independent
-references. <code class="docutils literal notranslate"><span class="pre">tests/numerical</span></code> covers discretization, geometry, and workflow
+<p>Tests under <code class="docutils literal notranslate"><span class="pre">tests/physics</span></code> and <code class="docutils literal notranslate"><span class="pre">tests/reference</span></code> compare against mathematical or independent
+references. <code class="docutils literal notranslate"><span class="pre">tests/numerics</span></code> covers discretization, geometry, and workflow
 behavior; <code class="docutils literal notranslate"><span class="pre">tests/packaging</span></code> checks metadata. Select focused checks during
 development, then run the appropriate broader checks before submitting.</p>
 <p>Numerical changes need independent evidence for the affected observable.
@@ -662,6 +662,15 @@ also push the commit and tag and trigger publication. Run those publishing
 commands only when a release is explicitly intended, then check the publishing
 workflow and package artifacts.</p>
 </section>
+<section id="updating-the-readme">
+<h2>Updating the README<a class="headerlink" href="#updating-the-readme" title="Link to this heading">#</a></h2>
+<p>Edit <code class="docutils literal notranslate"><span class="pre">readme.yml</span></code> and run the following commands from the repository root. Commit the generated README with its inputs.</p>
+<div class="highlight-sh notranslate"><div class="highlight"><pre><span></span>python<span class="w"> </span>-m<span class="w"> </span>pip<span class="w"> </span>install<span class="w"> </span>--group<span class="w"> </span>readme
+make<span class="w"> </span>readme<span class="w"> </span><span class="nv">PYTHON</span><span class="o">=</span>python
+mps-maintenance<span class="w"> </span>readme<span class="w"> </span>--check
+</pre></div>
+</div>
+</section>
 </section>
 
 
@@ -670,21 +679,6 @@ workflow and package artifacts.</p>
               
               
               
-              
-                <footer class="prev-next-footer d-print-none">
-                  
-<div class="prev-next-area">
-    <a class="left-prev"
-       href="roadmap.html"
-       title="previous page">
-      <i class="fa-solid fa-angle-left"></i>
-      <div class="prev-next-info">
-        <p class="prev-next-subtitle">previous</p>
-        <p class="prev-next-title">Development roadmap</p>
-      </div>
-    </a>
-</div>
-                </footer>
               
             </div>
             
@@ -707,6 +701,7 @@ workflow and package artifacts.</p>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#documentation-and-reference-data">Documentation and reference data</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#api-and-compatibility-policy">API and compatibility policy</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#packaging-and-releases">Packaging and releases</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#updating-the-readme">Updating the README</a></li>
 </ul>
   </nav></div>
 
@@ -714,7 +709,7 @@ workflow and package artifacts.</p>
 
   
   <div class="tocsection editthispage">
-    <a href="https://github.com/MartinPdeS/MomentRT/edit/v0.12.2/docs/source/contributing.rst">
+    <a href="https://github.com/MartinPdeS/MomentRT/edit/v0.13.0/docs/source/contributing.rst">
       <i class="fa-solid fa-pencil"></i>
       
       

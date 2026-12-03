@@ -37,6 +37,8 @@ test:
   source_files:
     - tests
     - docs/examples
+    - docs/source/gallery_config.py
+    - tools
     - pyproject.toml
     - CITATION.cff
     - .zenodo.json

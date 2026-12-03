@@ -55,10 +55,10 @@ keywords = [
 ]
 
 [project.optional-dependencies]
-release = ["martinpdes-maintenance==0.2.3"]
-testing = ["martinpdes-maintenance[testing]==0.2.3"]
+release = ["martinpdes-maintenance==0.2.4"]
+testing = ["martinpdes-maintenance[testing]==0.2.4"]
 documentation = ["MartinPdeS-docs>=0.5,<0.6"]
-dev = ["martinpdes-maintenance[quality]==0.2.3"]
+dev = ["martinpdes-maintenance[quality]==0.2.4"]
 
 [project.urls]
 Homepage = "https://github.com/MartinPdeS/MomentRT"

@@ -33,7 +33,7 @@ test:
     - MomentRT
   requires:
     - python {{ PY_VER }}.*
-    - pytest >=8
+    - martinpdes::martinpdes-maintenance-testing 0.2.4
   source_files:
     - tests
     - docs/examples

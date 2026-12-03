@@ -6,6 +6,8 @@ The compatibility and deprecation policy is in [CONTRIBUTING.rst](CONTRIBUTING.r
 
 ## [Unreleased]
 
+## [0.13.0] - 2026-12-03
+
 ### Added
 
 - Four offline NIRFASTerFF steady-state P1 reference cases, with regression
@@ -136,7 +138,8 @@ The compatibility and deprecation policy is in [CONTRIBUTING.rst](CONTRIBUTING.r
 - An initial layered-sensor Monte Carlo comparison and published reference
   report. Its reference data are superseded by the correction under Unreleased.
 
-[Unreleased]: https://github.com/MartinPdeS/MomentRT/compare/v0.12.2...HEAD
+[Unreleased]: https://github.com/MartinPdeS/MomentRT/compare/v0.13.0...HEAD
+[0.13.0]: https://github.com/MartinPdeS/MomentRT/releases/tag/v0.13.0
 [0.12.2]: https://github.com/MartinPdeS/MomentRT/releases/tag/v0.12.2
 [0.12.1]: https://github.com/MartinPdeS/MomentRT/releases/tag/v0.12.1
 [0.12.0]: https://github.com/MartinPdeS/MomentRT/releases/tag/v0.12.0

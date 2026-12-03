@@ -107,8 +107,8 @@ def test_periodic_slab_against_independent_complex_p1_solution():
 def test_layered_pulse_preserves_energy_units_and_detector_outputs(reflectance):
     """Layered time steps satisfy midpoint conservation and retain signed signals."""
     simulation = configuration(
-        step_ps=2,
-        duration_ps=80,
+        step_ps=8,
+        duration_ps=320,
         layered=True,
         detector=True,
         reflectance=reflectance,
@@ -135,6 +135,20 @@ def test_layered_pulse_preserves_energy_units_and_detector_outputs(reflectance):
     assert result.frames[-1].fluence.metadata["time"] == result.times[-1]
     with pytest.raises(ValueError, match="does not support wavelength sweeps"):
         simulation.sweep(wavelengths=np.array([800, 850]) * MomentRT.ureg.nm)
+
+
+def test_transient_detector_rejects_negative_startup_power():
+    """A signed startup transient remains accessible through the boundary fields."""
+    simulation = configuration(step_ps=2, duration_ps=80, layered=True, detector=True)
+    with pytest.raises(MomentRT.NegativeDetectorPowerError) as rejected:
+        simulation.run()
+    assert rejected.value.power.to("W").magnitude < 0
+    simulation.detectors.clear()
+    result = simulation.run()
+    assert any(
+        frame.boundary_fields["z_max"].escaping_irradiance.min().magnitude < 0
+        for frame in result.frames
+    )
 
 
 def test_time_refinement_reduces_layered_solution_error():

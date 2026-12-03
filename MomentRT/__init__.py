@@ -35,6 +35,7 @@ ReflectingBoundary = MomentRT.boundary.ReflectingBoundary
 RobinBoundary = MomentRT.boundary.RobinBoundary
 Boundaries = MomentRT.boundary.Boundaries
 DetectorResolutionError = MomentRT.detector.DetectorResolutionError
+NegativeDetectorPowerError = MomentRT.detector.NegativeDetectorPowerError
 SurfaceDetector = MomentRT.detector.SurfaceDetector
 DetectorResponsivity = MomentRT.detector.DetectorResponsivity
 SourceSpectrum = MomentRT.source.SourceSpectrum
@@ -109,6 +110,7 @@ __all__ = [
     "MeshConvergence",
     "DetectorConvergenceResult",
     "DetectorResolutionError",
+    "NegativeDetectorPowerError",
     "SourceResolutionError",
     "BoundaryField",
     "DetectorResult",

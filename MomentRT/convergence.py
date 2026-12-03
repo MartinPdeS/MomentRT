@@ -553,6 +553,7 @@ class _DetectorConvergenceStudy:
 
         results: list[MomentRT.results.SimulationResult | None] = []
 
+        rejected_areas: dict[tuple[int, str], Quantity] = {}
         level_errors = []
 
         if progress:
@@ -657,6 +658,10 @@ class _DetectorConvergenceStudy:
             for name, detector in detectors.items():
                 try:
                     measurement = detector.measure(result=result)
+                except MomentRT.detector.NegativeDetectorPowerError as error:
+                    errors[f"detector:{name}"] = str(error)
+                    rejected_areas[index, name] = error.sampled_area
+                    continue
                 except MomentRT.detector.DetectorResolutionError as error:
                     errors[f"detector:{name}"] = str(error)
 
@@ -763,6 +768,7 @@ class _DetectorConvergenceStudy:
             source_geometric_area=source_geometric_area,
             wavelength=source.wavelength,
             level_errors=level_errors,
+            rejected_areas=rejected_areas,
             power_rtol=power_rtol,
             area_rtol=area_rtol,
             power_atol=power_atol,

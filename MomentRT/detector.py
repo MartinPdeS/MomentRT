@@ -16,6 +16,21 @@ class DetectorResolutionError(ValueError):
     """No boundary quadrature point samples the detector aperture."""
 
 
+class NegativeDetectorPowerError(ValueError):
+    """The integrated aperture power is negative beyond floating-point roundoff."""
+
+    def __init__(
+        self, *, detector: SurfaceDetector, power: Quantity, sampled_area: Quantity
+    ) -> None:
+        """Record the signed accepted power and resolved quadrature area."""
+        self.power = power
+        self.sampled_area = sampled_area
+        super().__init__(
+            f"Detector {detector.name!r} on {detector.face} has negative collected power "
+            f"({power.to('W'):~P}). Inspect the signed boundary field for this aperture."
+        )
+
+
 class DetectorResponsivity:
     """Tabulated detector responsivity with linear interpolation and no extrapolation.
 
@@ -629,6 +644,8 @@ class SurfaceDetector:
             If boundary data are missing or the aperture does not fit on its face.
         DetectorResolutionError
             If no quadrature point samples the aperture; refine the mesh.
+        NegativeDetectorPowerError
+            If the integrated accepted power is negative beyond cancellation roundoff.
         """
 
         if self.face not in result.boundary_fields:
@@ -666,9 +683,18 @@ class SurfaceDetector:
 
         fraction = self.angular_fraction
 
-        power = (
+        contributions = (
             field.escaping_irradiance[selected] * field.area_weights[selected]
-        ).sum() * fraction
+        )
+        power = contributions.sum() * fraction
+        if power.magnitude < 0:
+            # Bound cancellation at the scale of this aperture, in its own units.
+            tolerance = 8 * np.finfo(float).eps * abs(contributions).sum() * fraction
+            if -power > tolerance:
+                raise NegativeDetectorPowerError(
+                    detector=self, power=power, sampled_area=sampled_area
+                )
+            power = 0 * power.units
 
         photocurrent = (
             None

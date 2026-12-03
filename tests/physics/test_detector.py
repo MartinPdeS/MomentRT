@@ -287,3 +287,101 @@ def test_full_hemisphere_detector_on_each_face(face):
     assert aperture.angular_fraction == pytest.approx(1)
 
     assert aperture.acceptance_angle.to("degree").magnitude == 90
+
+
+@pytest.mark.parametrize("solver_class", [MomentRT.P1, MomentRT.SP3, MomentRT.P3])
+def test_illuminated_disk_rejects_negative_collected_power(solver_class):
+    """The narrow HG source has negative predicted outward power in its own disk."""
+    sample = MomentRT.StructuredMedium(
+        origin=(-0.4, -0.4, 0) * ureg.mm,
+        size=(0.8, 0.8, 0.8) * ureg.mm,
+    )
+    sample.add_background(
+        material=MomentRT.Material(
+            absorption=0.05 / ureg.mm,
+            reduced_scattering=2 / ureg.mm,
+            refractive_index=1.337,
+            anisotropy=0.9,
+            phase_function=MomentRT.HenyeyGreenstein(),
+        )
+    )
+    mesh = MomentRT.CartesianMesh.from_sample(sample=sample, shape=(9, 9, 9))
+    source = MomentRT.SurfaceSource.on_face(
+        sample=sample,
+        face="z_min",
+        coordinates=(0, 0) * ureg.mm,
+        radius=0.1 * ureg.mm,
+        wavelength=800 * ureg.nm,
+        optical_power=1 * ureg.mW,
+    )
+    aperture = MomentRT.SurfaceDetector.full_hemisphere_on_face(
+        sample=sample,
+        face="z_min",
+        coordinates=(0, 0) * ureg.mm,
+        radius=0.1 * ureg.mm,
+        name="illuminated disk",
+    )
+    simulation = MomentRT.Simulation(
+        medium=sample,
+        source=source,
+        mesh=mesh,
+        solver=solver_class(
+            boundaries=MomentRT.Boundaries.uniform(
+                condition=MomentRT.RobinBoundary(effective_reflectance=0)
+            )
+        ),
+    )
+    field = simulation.run().boundary_fields["z_min"]
+    radius = np.linalg.norm(field.positions.to("mm").magnitude[..., :2], axis=-1)
+    assert (field.escaping_irradiance * field.area_weights)[radius <= 0.1].sum().to(
+        "mW"
+    ).magnitude < -0.01
+    simulation.detectors = {"disk": aperture}
+    with pytest.raises(
+        MomentRT.NegativeDetectorPowerError, match="negative collected power"
+    ):
+        simulation.run()
+
+
+@pytest.mark.parametrize(
+    "values,expected",
+    [
+        ((2.0, -1.0), 1.0),
+        ((1.0, -1.0), 0.0),
+        ((1.0, -np.nextafter(1.0, 2.0)), 0.0),
+        ((0.0, 0.0), 0.0),
+        ((0.0, -1e-18), None),
+    ],
+)
+def test_signed_aperture_cancellation(values, expected):
+    """Only roundoff-sized cancellation may become zero regardless of signal scale."""
+    irradiance = np.array(values) * ureg.uW / ureg.mm**2
+    field = MomentRT.BoundaryField(
+        face="z_min",
+        positions=np.array([[0, 0, 0], [0.2, 0, 0]]) * ureg.mm,
+        area_weights=np.ones(2) * ureg.mm**2,
+        escaping_irradiance=irradiance,
+        sample_origin=(-1, -1, 0) * ureg.mm,
+        sample_size=(2, 2, 2) * ureg.mm,
+        wavelength=800 * ureg.nm,
+    )
+    aperture = MomentRT.SurfaceDetector(
+        face="z_min",
+        position=(0, 0, 0) * ureg.mm,
+        radius=0.5 * ureg.mm,
+        collection_axis=(0, 0, -1),
+        acceptance_angle=90 * ureg.degree,
+    )
+    result = MomentRT.SimulationResult(fluence=None, boundary_fields={"z_min": field})
+    if expected is None:
+        with pytest.raises(
+            MomentRT.NegativeDetectorPowerError, match="negative collected power"
+        ):
+            aperture.measure(result=result)
+    else:
+        measurement = aperture.measure(result=result)
+        assert measurement.collected_power.to("uW").magnitude == expected
+        assert measurement.minimum_escaping_irradiance == irradiance.min()
+    np.testing.assert_array_equal(
+        field.escaping_irradiance.magnitude, irradiance.magnitude
+    )

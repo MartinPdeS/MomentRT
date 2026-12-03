@@ -6,6 +6,18 @@ The compatibility and deprecation policy is in [CONTRIBUTING.rst](CONTRIBUTING.r
 
 ## [Unreleased]
 
+### Added
+
+- Four offline NIRFASTerFF steady-state P1 reference cases, with regression
+  tests for nodal fluence and signed annular power and an executable gallery
+  comparison. Development scripts reproduce the FEM and MCDataset benchmarks.
+
+### Changed
+
+- Surface detectors raise `NegativeDetectorPowerError` when integrated power
+  is negative beyond roundoff. Signed boundary fields remain available for
+  diagnosis, and mesh-convergence reports retain the rejected aperture area.
+
 ## [0.12.2] - 2026-11-17
 
 ### Added

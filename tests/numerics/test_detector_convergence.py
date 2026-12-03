@@ -494,3 +494,32 @@ def test_convergence_assessment_describes_successful_recommendation():
     assert "Converged: True" in assessment
     assert "2 of 2 required" in assessment
     assert "Recommended mesh: Cartesian shape" in assessment
+
+
+def test_rejected_disk_retains_sampled_area_and_other_detector_power():
+    """A rejected power invalidates the level while preserving its other readings."""
+    simulation = configuration()
+    coordinates = (1, 1) * ureg.mm
+    simulation.source = SurfaceSource.on_face(
+        sample=simulation.medium,
+        face="z_min",
+        coordinates=coordinates,
+        radius=0.2 * ureg.mm,
+        wavelength=800 * ureg.nm,
+        optical_power=1 * ureg.mW,
+    )
+    simulation.detectors["disk"] = SurfaceDetector.full_hemisphere_on_face(
+        sample=simulation.medium,
+        face="z_min",
+        coordinates=coordinates,
+        radius=0.2 * ureg.mm,
+    )
+    report = simulation.convergence_study(mesh_shapes=[(9, 9, 9), (11, 11, 11)])
+    assert not report.converged
+    assert all(
+        "negative collected power" in errors["detector:disk"]
+        for errors in report.level_errors
+    )
+    assert np.isnan(report.detector_power["disk"].magnitude).all()
+    assert (report.detector_sampled_area["disk"].magnitude > 0).all()
+    assert (report.detector_power["transmission"].magnitude > 0).all()

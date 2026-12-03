@@ -26,6 +26,8 @@ class DetectorConvergenceResult:
         Positive scalar vacuum wavelength, with length units.
     level_errors : sequence of mapping of str to str
         Per-level resolution failures and negative-field diagnostics.
+    rejected_areas : mapping, optional
+        Sampled areas keyed by mesh index and detector name for rejected powers.
     power_rtol : float
         Nonnegative relative power tolerance against adjacent and finest meshes.
     area_rtol : float
@@ -87,6 +89,7 @@ class DetectorConvergenceResult:
         source_geometric_area: Quantity,
         wavelength: Quantity,
         level_errors: Sequence[Mapping[str, str]],
+        rejected_areas: Mapping[tuple[int, str], Quantity] | None = None,
         power_rtol: float,
         area_rtol: float,
         power_atol: Quantity,
@@ -108,6 +111,8 @@ class DetectorConvergenceResult:
             Positive scalar vacuum wavelength, with length units.
         level_errors : sequence of mapping of str to str
             Per-level resolution failures and negative-field diagnostics.
+        rejected_areas : mapping, optional
+            Sampled areas keyed by mesh index and detector name for rejected powers.
         power_rtol : float
             Nonnegative relative power tolerance against adjacent and finest meshes.
         area_rtol : float
@@ -120,6 +125,7 @@ class DetectorConvergenceResult:
             fine end of the mesh sequence.
         """
 
+        rejected_areas = {} if rejected_areas is None else rejected_areas
         self.meshes = tuple(meshes)
 
         self.mesh_shapes = tuple(mesh.shape for mesh in meshes)
@@ -212,11 +218,17 @@ class DetectorConvergenceResult:
                         np.nan
                         if result is None
                         else (
-                            0
+                            rejected_areas.get(
+                                (index, name), 0 * MomentRT.units.ureg.meter**2
+                            )
+                            .to("m^2")
+                            .magnitude
                             if value is None
                             else value.sampled_area.to("m^2").magnitude
                         )
-                        for result, value in zip(results, measurements)
+                        for index, (result, value) in enumerate(
+                            zip(results, measurements)
+                        )
                     ]
                 )
                 * MomentRT.units.ureg.meter**2

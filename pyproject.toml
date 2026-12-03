@@ -67,7 +67,7 @@ Issues = "https://github.com/MartinPdeS/MomentRT/issues"
 Documentation = "https://martinpdes.github.io/MomentRT/docs/latest/"
 
 [tool.setuptools.package-data]
-MomentRT = ["py.typed", "materials/*.csv"]
+MomentRT = ["py.typed", "materials/*.csv", "references/*.npz"]
 
 [tool.setuptools.packages.find]
 include = ["MomentRT*"]

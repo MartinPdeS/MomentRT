@@ -94,9 +94,7 @@ class MeshConvergence:
         """
         self.simulation = simulation
         self.mesh_shapes = None if mesh_shapes is None else tuple(mesh_shapes)
-        self.mesh_resolutions = (
-            None if mesh_resolutions is None else tuple(mesh_resolutions)
-        )
+        self.mesh_resolutions = None if mesh_resolutions is None else tuple(mesh_resolutions)
         self.contact_resolution = contact_resolution
         self.contact_distance = contact_distance
         self.power_rtol = power_rtol
@@ -152,34 +150,19 @@ class _SpectralConvergenceStudy:
         if self.simulation.source.spectrum is None:
             raise ValueError("Spectral convergence requires a source spectrum.")
         if not self.simulation.detectors:
-            raise ValueError(
-                "Configure at least one detector for spectral convergence."
-            )
+            raise ValueError("Configure at least one detector for spectral convergence.")
         for name, value in (
             ("power_rtol", power_rtol),
             ("photocurrent_rtol", photocurrent_rtol),
         ):
-            if (
-                isinstance(value, (bool, np.bool_))
-                or not isinstance(value, (int, float, np.integer, np.floating))
-                or not np.isfinite(value)
-                or value < 0
-            ):
+            if isinstance(value, (bool, np.bool_)) or not isinstance(value, (int, float, np.integer, np.floating)) or not np.isfinite(value) or value < 0:
                 raise ValueError(f"{name} must be a finite nonnegative plain number.")
-        if (
-            isinstance(required_consecutive, (bool, np.bool_))
-            or not isinstance(required_consecutive, (int, np.integer))
-            or required_consecutive < 1
-        ):
+        if isinstance(required_consecutive, (bool, np.bool_)) or not isinstance(required_consecutive, (int, np.integer)) or required_consecutive < 1:
             raise ValueError("required_consecutive must be a positive integer.")
         if not isinstance(include_table_knots, bool):
             raise TypeError("include_table_knots must be a bool.")
         power_atol = 0 * MomentRT.units.ureg.watt if power_atol is None else power_atol
-        photocurrent_atol = (
-            0 * MomentRT.units.ureg.ampere
-            if photocurrent_atol is None
-            else photocurrent_atol
-        )
+        photocurrent_atol = 0 * MomentRT.units.ureg.ampere if photocurrent_atol is None else photocurrent_atol
         for name, absolute_tolerance, unit in (
             ("power_atol", power_atol, "W"),
             ("photocurrent_atol", photocurrent_atol, "A"),
@@ -212,16 +195,8 @@ class _SpectralConvergenceStudy:
                     *(shape.material for shape in medium.structures),
                 ]
             )
-            knots.extend(
-                material.wavelengths
-                for material in materials
-                if isinstance(material, MomentRT.material.SpectralMaterial)
-            )
-            knots.extend(
-                detector.responsivity.wavelengths
-                for detector in configuration.detectors.values()
-                if detector.responsivity is not None
-            )
+            knots.extend(material.wavelengths for material in materials if isinstance(material, MomentRT.material.SpectralMaterial))
+            knots.extend(detector.responsivity.wavelengths for detector in configuration.detectors.values() if detector.responsivity is not None)
         grid_unit = spectrum.wavelengths.units
         lower, upper = spectrum.wavelengths.magnitude[[0, -1]]
         tolerance = 8 * np.finfo(float).eps * max(abs(lower), abs(upper))
@@ -237,30 +212,19 @@ class _SpectralConvergenceStudy:
                 positive=True,
             )
             if requested.ndim != 1 or len(requested) < 2:
-                raise ValueError(
-                    "Each wavelength grid must contain at least two samples."
-                )
+                raise ValueError("Each wavelength grid must contain at least two samples.")
             values = requested.to(grid_unit).magnitude
             if np.any(np.diff(values) <= 0):
                 raise ValueError("Each wavelength grid must be strictly increasing.")
-            if (
-                abs(values[0] - lower) > tolerance
-                or abs(values[-1] - upper) > tolerance
-            ):
+            if abs(values[0] - lower) > tolerance or abs(values[-1] - upper) > tolerance:
                 raise ValueError("Every grid must span the original source interval.")
             values = np.sort(np.concatenate((values, fixed_knots)))
             values = values[np.concatenate(([True], np.diff(values) > tolerance))]
             values[[0, -1]] = [lower, upper]
             if grids:
                 previous = grids[-1].magnitude
-                if len(values) <= len(previous) or not np.all(
-                    np.any(
-                        np.abs(previous[:, None] - values[None, :]) <= tolerance, axis=1
-                    )
-                ):
-                    raise ValueError(
-                        "Grids must be nested and add wavelengths after table knots are included."
-                    )
+                if len(values) <= len(previous) or not np.all(np.any(np.abs(previous[:, None] - values[None, :]) <= tolerance, axis=1)):
+                    raise ValueError("Grids must be nested and add wavelengths after table knots are included.")
             grids.append(values * grid_unit)
         if len(grids) < 2:
             raise ValueError("Supply at least two coarse-to-fine wavelength grids.")
@@ -276,27 +240,15 @@ class _SpectralConvergenceStudy:
                 result = candidate.run()
                 assert isinstance(result, MomentRT.results.BroadbandSimulationResult)
                 for name, measurement in result.detectors.items():
-                    if measurement.collected_power.magnitude < 0 or (
-                        measurement.photocurrent is not None
-                        and measurement.photocurrent.magnitude < 0
-                    ):
-                        errors[f"detector:{name}"] = (
-                            "Negative integrated detector output."
-                        )
+                    if measurement.collected_power.magnitude < 0 or (measurement.photocurrent is not None and measurement.photocurrent.magnitude < 0):
+                        errors[f"detector:{name}"] = "Negative integrated detector output."
                 for reference in result.reference_results.results:
                     minimum = reference.minimum_fluence
                     if minimum is not None and minimum.magnitude < 0:
-                        errors["fluence"] = (
-                            "Negative nodal fluence in a reference solve."
-                        )
+                        errors["fluence"] = "Negative nodal fluence in a reference solve."
                     for name, reference_measurement in reference.detectors.items():
-                        if (
-                            reference_measurement.minimum_escaping_irradiance.magnitude
-                            < 0
-                        ):
-                            errors[f"detector:{name}"] = (
-                                "Negative escaping irradiance in the aperture."
-                            )
+                        if reference_measurement.minimum_escaping_irradiance.magnitude < 0:
+                            errors[f"detector:{name}"] = "Negative escaping irradiance in the aperture."
                 results.append(result)
             except (ValueError, TypeError, RuntimeError) as error:
                 results.append(None)
@@ -379,9 +331,7 @@ class _DetectorConvergenceStudy:
 
         study_started = time.perf_counter()
 
-        if not isinstance(
-            self.simulation.medium, MomentRT.medium.StructuredMedium
-        ) or not isinstance(
+        if not isinstance(self.simulation.medium, MomentRT.medium.StructuredMedium) or not isinstance(
             self.simulation.solver,
             (
                 MomentRT.transport.diffusion.Diffusion,
@@ -389,9 +339,7 @@ class _DetectorConvergenceStudy:
                 MomentRT.transport.p3.P3,
             ),
         ):
-            raise TypeError(
-                "Detector convergence requires a finite Diffusion, SP3, or P3 simulation."
-            )
+            raise TypeError("Detector convergence requires a finite Diffusion, SP3, or P3 simulation.")
 
         if not self.simulation.detectors:
             raise ValueError("Configure at least one detector for a convergence study.")
@@ -409,27 +357,16 @@ class _DetectorConvergenceStudy:
             raise ValueError("Supply exactly one of mesh_shapes or mesh_resolutions.")
 
         if (contact_resolution is None) != (contact_distance is None):
-            raise ValueError(
-                "contact_resolution and contact_distance must be supplied together."
-            )
+            raise ValueError("contact_resolution and contact_distance must be supplied together.")
 
         if mesh_shapes is not None and contact_resolution is not None:
             raise ValueError("Contact refinement applies only to tetrahedral meshes.")
 
         for name, value in (("power_rtol", power_rtol), ("area_rtol", area_rtol)):
-            if (
-                isinstance(value, (bool, np.bool_))
-                or not isinstance(value, (int, float, np.integer, np.floating))
-                or not np.isfinite(value)
-                or value < 0
-            ):
+            if isinstance(value, (bool, np.bool_)) or not isinstance(value, (int, float, np.integer, np.floating)) or not np.isfinite(value) or value < 0:
                 raise ValueError(f"{name} must be a finite nonnegative plain number.")
 
-        if (
-            isinstance(required_consecutive, (bool, np.bool_))
-            or not isinstance(required_consecutive, (int, np.integer))
-            or required_consecutive < 1
-        ):
+        if isinstance(required_consecutive, (bool, np.bool_)) or not isinstance(required_consecutive, (int, np.integer)) or required_consecutive < 1:
             raise ValueError("required_consecutive must be a positive integer.")
 
         if power_atol is None:
@@ -445,10 +382,7 @@ class _DetectorConvergenceStudy:
         )
 
         if self.simulation.source.spectrum is not None:
-            raise ValueError(
-                "Detector convergence studies require a monochromatic source; "
-                "check representative wavelengths before broadband integration."
-            )
+            raise ValueError("Detector convergence studies require a monochromatic source; check representative wavelengths before broadband integration.")
 
         medium = copy.deepcopy(self.simulation.medium)
 
@@ -458,21 +392,16 @@ class _DetectorConvergenceStudy:
 
         detectors = copy.deepcopy(self.simulation.detectors)
 
-        MomentRT.transport.diffusion._finite_materials_at(
-            medium=medium, wavelength=source.wavelength
-        )
+        MomentRT.transport.diffusion._finite_materials_at(medium=medium, wavelength=source.wavelength)
 
         for detector in detectors.values():
-            detector._validate_sample(
-                sample_origin=medium.origin, sample_size=medium.size
-            )
+            detector._validate_sample(sample_origin=medium.origin, sample_size=medium.size)
 
         meshes: list[MomentRT.mesh.CartesianMesh | MomentRT.mesh.TetrahedralMesh] = []
         contacts: list[object] = []
 
         _LOGGER.info(
-            "Starting detector mesh convergence at %s: power rtol %.2g, "
-            "power atol %s, area rtol %.2g, required consecutive refinements %d",
+            "Starting detector mesh convergence at %s: power rtol %.2g, power atol %s, area rtol %.2g, required consecutive refinements %d",
             f"{source.wavelength:~P}",
             power_rtol,
             f"{power_atol:~P}",
@@ -488,34 +417,24 @@ class _DetectorConvergenceStudy:
 
             for previous, current in zip(shapes[:-1], shapes[1:]):
                 if np.any(np.asarray(current) < previous) or current == previous:
-                    raise ValueError(
-                        "Each mesh must refine at least one axis and coarsen none."
-                    )
+                    raise ValueError("Each mesh must refine at least one axis and coarsen none.")
 
             requests: tuple[tuple[int, int, int] | Quantity, ...] = shapes
         else:
             resolutions = tuple(mesh_resolutions or ())
 
             if len(resolutions) < 2:
-                raise ValueError(
-                    "Supply at least two mesh_resolutions from coarse to fine."
-                )
+                raise ValueError("Supply at least two mesh_resolutions from coarse to fine.")
 
             for index, resolution in enumerate(resolutions):
-                MomentRT.mesh.TetrahedralMesh._validate_resolution(
-                    resolution=resolution
-                )
+                MomentRT.mesh.TetrahedralMesh._validate_resolution(resolution=resolution)
 
                 if index and not resolutions[index - 1] > resolution:
-                    raise ValueError(
-                        "mesh_resolutions must decrease strictly from coarse to fine."
-                    )
+                    raise ValueError("mesh_resolutions must decrease strictly from coarse to fine.")
 
             if contact_resolution is not None:
                 assert contact_distance is not None
-                MomentRT.mesh.TetrahedralMesh._validate_resolution(
-                    resolution=contact_resolution
-                )
+                MomentRT.mesh.TetrahedralMesh._validate_resolution(resolution=contact_resolution)
 
                 TypedUnit.validate_quantity(
                     registry=MomentRT.units.ureg,
@@ -527,9 +446,7 @@ class _DetectorConvergenceStudy:
                 )
 
                 if any(contact_resolution > resolution for resolution in resolutions):
-                    raise ValueError(
-                        "contact_resolution must not exceed any global mesh resolution."
-                    )
+                    raise ValueError("contact_resolution must not exceed any global mesh resolution.")
 
             if isinstance(self.simulation.source, MomentRT.source.SurfaceSource):
                 contacts.append(source)
@@ -539,17 +456,13 @@ class _DetectorConvergenceStudy:
             requests = resolutions
 
         if isinstance(source, MomentRT.source.SurfaceSourceGroup):
-            source_geometric_area = sum(
-                np.pi * member.radius**2 for member in source.sources
-            )
+            source_geometric_area = sum(np.pi * member.radius**2 for member in source.sources)
         elif isinstance(source, MomentRT.source.SurfaceSource):
             source_geometric_area = np.pi * source.radius**2
         else:
             axis = "xyz".index(source.face[0])
 
-            source_geometric_area = np.prod(
-                medium.size[[index for index in range(3) if index != axis]]
-            )
+            source_geometric_area = np.prod(medium.size[[index for index in range(3) if index != axis]])
 
         results: list[MomentRT.results.SimulationResult | None] = []
 
@@ -564,9 +477,7 @@ class _DetectorConvergenceStudy:
                 f"{'Source err':>10}",
             ]
             for name in detectors:
-                columns.extend(
-                    [f"{name + ' µW':>13}", f"{'Δ power':>9}", f"{'Area err':>9}"]
-                )
+                columns.extend([f"{name + ' µW':>13}", f"{'Δ power':>9}", f"{'Area err':>9}"])
             header = "  ".join(columns)
             print(f"Detector mesh convergence at {source.wavelength:~P}", flush=True)
             print(header, flush=True)
@@ -576,14 +487,8 @@ class _DetectorConvergenceStudy:
             level_started = time.perf_counter()
             started = level_started
             if isinstance(request, tuple):
-                _LOGGER.info(
-                    "Preparing mesh %d/%d: shape %s", index + 1, len(requests), request
-                )
-                mesh: MomentRT.mesh.CartesianMesh | MomentRT.mesh.TetrahedralMesh = (
-                    MomentRT.mesh.CartesianMesh.from_sample(
-                        sample=medium, shape=request
-                    )
-                )
+                _LOGGER.info("Preparing mesh %d/%d: shape %s", index + 1, len(requests), request)
+                mesh: MomentRT.mesh.CartesianMesh | MomentRT.mesh.TetrahedralMesh = MomentRT.mesh.CartesianMesh.from_sample(sample=medium, shape=request)
             else:
                 _LOGGER.info(
                     "Preparing mesh %d/%d: target resolution %s",
@@ -591,9 +496,7 @@ class _DetectorConvergenceStudy:
                     len(requests),
                     f"{request:~P}",
                 )
-                mesh = MomentRT.mesh.TetrahedralMesh.from_sample(
-                    sample=medium, resolution=request
-                )
+                mesh = MomentRT.mesh.TetrahedralMesh.from_sample(sample=medium, resolution=request)
                 if contact_resolution is not None:
                     assert contact_distance is not None
                     mesh.refine_near(
@@ -612,14 +515,8 @@ class _DetectorConvergenceStudy:
 
             meshes.append(mesh)
             started = time.perf_counter()
-            node_count = (
-                int(np.prod(mesh.shape))
-                if isinstance(mesh, MomentRT.mesh.CartesianMesh)
-                else len(mesh.points)
-            )
-            _LOGGER.info(
-                "Solving mesh %d/%d: %d nodes", index + 1, len(requests), node_count
-            )
+            node_count = int(np.prod(mesh.shape)) if isinstance(mesh, MomentRT.mesh.CartesianMesh) else len(mesh.points)
+            _LOGGER.info("Solving mesh %d/%d: %d nodes", index + 1, len(requests), node_count)
             candidate = copy.copy(self.simulation)
 
             candidate.medium = medium
@@ -641,17 +538,12 @@ class _DetectorConvergenceStudy:
 
                 level_errors.append({"source": str(error)})
                 if progress:
-                    label = (
-                        str(request) if isinstance(request, tuple) else f"{request:~P}"
-                    )
+                    label = str(request) if isinstance(request, tuple) else f"{request:~P}"
                     print(
-                        f"{label:>13}  {node_count:>9,}  {time.perf_counter() - level_started:>9.2f}  "
-                        f"{'—':>10}  unresolved source: {error}",
+                        f"{label:>13}  {node_count:>9,}  {time.perf_counter() - level_started:>9.2f}  {'—':>10}  unresolved source: {error}",
                         flush=True,
                     )
-                _LOGGER.info(
-                    "Mesh %d/%d unresolved source: %s", index + 1, len(requests), error
-                )
+                _LOGGER.info("Mesh %d/%d unresolved source: %s", index + 1, len(requests), error)
 
                 continue
 
@@ -670,9 +562,7 @@ class _DetectorConvergenceStudy:
                 result.detectors[name] = measurement
 
                 if measurement.minimum_escaping_irradiance.magnitude < 0:
-                    errors[f"detector:{name}"] = (
-                        "Negative escaping irradiance in the aperture."
-                    )
+                    errors[f"detector:{name}"] = "Negative escaping irradiance in the aperture."
 
             if cast(Quantity, result.diagnostics["minimum_fluence"]).magnitude < 0:
                 errors["fluence"] = "Negative nodal fluence."
@@ -702,18 +592,11 @@ class _DetectorConvergenceStudy:
                 )
 
             if errors:
-                _LOGGER.info(
-                    "Mesh %d/%d diagnostics: %s", index + 1, len(requests), errors
-                )
+                _LOGGER.info("Mesh %d/%d diagnostics: %s", index + 1, len(requests), errors)
 
             if progress:
                 label = str(request) if isinstance(request, tuple) else f"{request:~P}"
-                source_error = abs(
-                    (cast(Quantity, result.source_sampled_area) / source_geometric_area)
-                    .to("")
-                    .magnitude
-                    - 1
-                )
+                source_error = abs((cast(Quantity, result.source_sampled_area) / source_geometric_area).to("").magnitude - 1)
                 cells = [
                     f"{label:>13}",
                     f"{node_count:>9,}",
@@ -727,36 +610,14 @@ class _DetectorConvergenceStudy:
                         cells.extend([f"{'—':>13}", f"{'—':>9}", f"{'—':>9}"])
                         continue
                     power = current_measurement.collected_power.to("uW").magnitude
-                    area_error = abs(
-                        (
-                            current_measurement.sampled_area
-                            / current_measurement.geometric_area
-                        )
-                        .to("")
-                        .magnitude
-                        - 1
-                    )
-                    previous_measurement = (
-                        None
-                        if previous_result is None
-                        else previous_result.detectors.get(name)
-                    )
+                    area_error = abs((current_measurement.sampled_area / current_measurement.geometric_area).to("").magnitude - 1)
+                    previous_measurement = None if previous_result is None else previous_result.detectors.get(name)
                     if previous_measurement is None:
                         change = "—"
                     else:
-                        previous_power = previous_measurement.collected_power.to(
-                            "uW"
-                        ).magnitude
-                        change = (
-                            f"{abs(power - previous_power) / abs(power):.2%}"
-                            if power != 0
-                            else "0.00%"
-                            if previous_power == 0
-                            else "∞"
-                        )
-                    cells.extend(
-                        [f"{power:>13.4g}", f"{change:>9}", f"{area_error:>8.2%}"]
-                    )
+                        previous_power = previous_measurement.collected_power.to("uW").magnitude
+                        change = f"{abs(power - previous_power) / abs(power):.2%}" if power != 0 else "0.00%" if previous_power == 0 else "∞"
+                    cells.extend([f"{power:>13.4g}", f"{change:>9}", f"{area_error:>8.2%}"])
                 print("  ".join(cells), flush=True)
                 for label, message in errors.items():
                     print(f"  {label}: {message}", flush=True)
@@ -779,8 +640,6 @@ class _DetectorConvergenceStudy:
 
         if progress:
             print(report.assessment(), flush=True)
-            print(
-                f"Total time: {time.perf_counter() - study_started:.2f} s", flush=True
-            )
+            print(f"Total time: {time.perf_counter() - study_started:.2f} s", flush=True)
 
         return report

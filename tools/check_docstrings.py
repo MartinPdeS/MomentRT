@@ -38,10 +38,7 @@ def main() -> None:
             else:
                 function = member
 
-            if (
-                not inspect.isfunction(function)
-                or function.__module__ != cls.__module__
-            ):
+            if not inspect.isfunction(function) or function.__module__ != cls.__module__:
                 continue
 
             path = f"{cls.__module__}.{cls.__name__}.{member_name}"
@@ -51,10 +48,7 @@ def main() -> None:
             signature = inspect.signature(function)
 
             for parameter in signature.parameters.values():
-                if (
-                    parameter.name not in {"self", "cls"}
-                    and parameter.annotation is inspect.Parameter.empty
-                ):
+                if parameter.name not in {"self", "cls"} and parameter.annotation is inspect.Parameter.empty:
                     errors.append(f"{path}: missing annotation for {parameter.name}")
 
             if signature.return_annotation is inspect.Signature.empty:
@@ -75,9 +69,7 @@ def main() -> None:
     if errors:
         raise SystemExit("\n".join(errors))
 
-    print(
-        f"Validated {checked} public class and member docstrings and their type hints."
-    )
+    print(f"Validated {checked} public class and member docstrings and their type hints.")
 
 
 if __name__ == "__main__":

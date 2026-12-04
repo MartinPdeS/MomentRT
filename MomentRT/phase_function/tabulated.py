@@ -46,24 +46,11 @@ class Tabulated(PhaseFunction):
 
         density = np.asarray(values)
 
-        if (
-            grid.ndim != 1
-            or len(grid) < 2
-            or grid[0] != -1
-            or grid[-1] != 1
-            or np.any(np.diff(grid) <= 0)
-        ):
+        if grid.ndim != 1 or len(grid) < 2 or grid[0] != -1 or grid[-1] != 1 or np.any(np.diff(grid) <= 0):
             raise ValueError("cosine must strictly increase from -1 to 1.")
 
-        if (
-            density.dtype.kind not in "iuf"
-            or density.shape != grid.shape
-            or not np.all(np.isfinite(density))
-            or np.any(density < 0)
-        ):
-            raise ValueError(
-                "values must be finite nonnegative numbers matching cosine."
-            )
+        if density.dtype.kind not in "iuf" or density.shape != grid.shape or not np.all(np.isfinite(density)) or np.any(density < 0):
+            raise ValueError("values must be finite nonnegative numbers matching cosine.")
 
         integral = float(np.sum(np.diff(grid) * (density[:-1] + density[1:]) / 2))
 
@@ -78,9 +65,7 @@ class Tabulated(PhaseFunction):
 
         self.values.flags.writeable = False
 
-    def evaluate(
-        self, *, cosine: ArrayLike, anisotropy: float | None = None
-    ) -> NDArray[np.float64]:
+    def evaluate(self, *, cosine: ArrayLike, anisotropy: float | None = None) -> NDArray[np.float64]:
         """Interpolate the normalized phase density in cosine.
 
         Parameters
@@ -117,17 +102,13 @@ class Tabulated(PhaseFunction):
 
         lower, upper = self.cosine[:-1], self.cosine[1:]
 
-        mu = (lower[:, None] + upper[:, None]) / 2 + (upper - lower)[
-            :, None
-        ] * nodes / 2
+        mu = (lower[:, None] + upper[:, None]) / 2 + (upper - lower)[:, None] * nodes / 2
 
         density = np.interp(mu, self.cosine, self.values)
 
         weighted = 2 * np.pi * density * (upper - lower)[:, None] * weights / 2
 
-        basis = np.stack(
-            (np.ones_like(mu), mu, (3 * mu**2 - 1) / 2, (5 * mu**3 - 3 * mu) / 2)
-        )
+        basis = np.stack((np.ones_like(mu), mu, (3 * mu**2 - 1) / 2, (5 * mu**3 - 3 * mu) / 2))
 
         moments = np.einsum("lij,ij->l", basis, weighted)
 
@@ -140,8 +121,6 @@ class Tabulated(PhaseFunction):
             )
 
             if not np.isclose(supplied, moments[1], atol=1e-10, rtol=1e-10):
-                raise ValueError(
-                    "anisotropy must match the tabulated phase function's first moment."
-                )
+                raise ValueError("anisotropy must match the tabulated phase function's first moment.")
 
         return moments

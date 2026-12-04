@@ -60,11 +60,7 @@ def _scatter_directions(
     first_axis = np.cross(directions, reference)
     first_axis /= np.linalg.norm(first_axis, axis=1)[:, None]
     second_axis = np.cross(directions, first_axis)
-    scattered = (
-        cosine[:, None] * directions
-        + sine[:, None] * np.cos(azimuth)[:, None] * first_axis
-        + sine[:, None] * np.sin(azimuth)[:, None] * second_axis
-    )
+    scattered = cosine[:, None] * directions + sine[:, None] * np.cos(azimuth)[:, None] * first_axis + sine[:, None] * np.sin(azimuth)[:, None] * second_axis
     return scattered / np.linalg.norm(scattered, axis=1)[:, None]
 
 
@@ -147,14 +143,8 @@ def simulate_layered_slab_reference(
         or not 0 <= layer.anisotropy < 1
         for layer in layers
     ):
-        raise ValueError(
-            "Layer thicknesses must be positive; coefficients finite and nonnegative; anisotropy in [0, 1)."
-        )
-    if (
-        not np.all(np.isfinite([sample_height_mm, sample_width_mm]))
-        or sample_height_mm <= 0
-        or sample_width_mm <= 0
-    ):
+        raise ValueError("Layer thicknesses must be positive; coefficients finite and nonnegative; anisotropy in [0, 1).")
+    if not np.all(np.isfinite([sample_height_mm, sample_width_mm])) or sample_height_mm <= 0 or sample_width_mm <= 0:
         raise ValueError("Sample dimensions must be positive.")
     if not np.isclose(
         sum(layer.thickness_mm for layer in layers),
@@ -163,30 +153,16 @@ def simulate_layered_slab_reference(
         atol=0,
     ):
         raise ValueError("Layer thicknesses must sum to sample_height_mm.")
-    if (
-        any(
-            isinstance(value, (bool, np.bool_))
-            or not isinstance(value, (int, np.integer))
-            for value in (photon_count, batch_size)
-        )
-        or photon_count < 2
-        or batch_size < 1
-    ):
+    if any(isinstance(value, (bool, np.bool_)) or not isinstance(value, (int, np.integer)) for value in (photon_count, batch_size)) or photon_count < 2 or batch_size < 1:
         raise ValueError("photon_count must be at least two and batch_size positive.")
-    if (
-        not np.all(np.isfinite([source_radius_mm, detector_radius_mm]))
-        or source_radius_mm <= 0
-        or detector_radius_mm <= 0
-    ):
+    if not np.all(np.isfinite([source_radius_mm, detector_radius_mm])) or source_radius_mm <= 0 or detector_radius_mm <= 0:
         raise ValueError("Source and detector radii must be positive.")
     if not np.isfinite(optical_power_w) or optical_power_w <= 0:
         raise ValueError("optical_power_w must be finite and positive.")
     detector_offsets = np.asarray(detector_offsets_mm, dtype=float)
     if detector_offsets.ndim != 1 or not np.all(np.isfinite(detector_offsets)):
         raise ValueError("Detector offsets must be a finite vector.")
-    if source_radius_mm > sample_width_mm / 2 or np.any(
-        np.abs(detector_offsets) + detector_radius_mm > sample_width_mm / 2
-    ):
+    if source_radius_mm > sample_width_mm / 2 or np.any(np.abs(detector_offsets) + detector_radius_mm > sample_width_mm / 2):
         raise ValueError("Source and detector disks must fit on the sample face.")
 
     rng = np.random.default_rng(seed)
@@ -273,9 +249,7 @@ def simulate_layered_slab_reference(
             )
             boundary_distance = np.maximum(boundary_distance, 0)
             nearest_axis = np.argmin(boundary_distance, axis=1)
-            distance_to_boundary = boundary_distance[
-                np.arange(len(indices)), nearest_axis
-            ]
+            distance_to_boundary = boundary_distance[np.arange(len(indices)), nearest_axis]
             scatters = free_path < distance_to_boundary
             travel = np.where(scatters, free_path, distance_to_boundary)
             position += direction * travel[:, None]
@@ -295,10 +269,7 @@ def simulate_layered_slab_reference(
                 roulette = weights[scatter_indices] < 1e-3
                 if np.any(roulette):
                     roulette_indices = scatter_indices[roulette]
-                    survive = (
-                        rng.random(len(roulette_indices))
-                        < weights[roulette_indices] / 1e-3
-                    )
+                    survive = rng.random(len(roulette_indices)) < weights[roulette_indices] / 1e-3
                     weights[roulette_indices[survive]] = 1e-3
                     active[roulette_indices[~survive]] = False
 
@@ -306,40 +277,24 @@ def simulate_layered_slab_reference(
             if len(boundary_indices):
                 axes = nearest_axis[~scatters]
                 z_axis = axes == 2
-                outward = (
-                    z_axis & ~positive_z[~scatters] & (layer_index[~scatters] == 0)
-                )
-                inward = (
-                    z_axis
-                    & positive_z[~scatters]
-                    & (layer_index[~scatters] == len(layers) - 1)
-                )
+                outward = z_axis & ~positive_z[~scatters] & (layer_index[~scatters] == 0)
+                inward = z_axis & positive_z[~scatters] & (layer_index[~scatters] == len(layers) - 1)
                 escaped = outward | inward | (axes != 2)
 
                 escaped_indices = boundary_indices[escaped]
                 escaped_axes = axes[escaped]
-                escaped_faces = 2 * escaped_axes + (
-                    directions[escaped_indices, escaped_axes] > 0
-                ).astype(np.intp)
+                escaped_faces = 2 * escaped_axes + (directions[escaped_indices, escaped_axes] > 0).astype(np.intp)
                 face_scores[escaped_faces, escaped_indices] = weights[escaped_indices]
                 unscattered = scattering_counts[escaped_indices] == 0
-                unscattered_scores[
-                    escaped_faces[unscattered], escaped_indices[unscattered]
-                ] = weights[escaped_indices[unscattered]]
+                unscattered_scores[escaped_faces[unscattered], escaped_indices[unscattered]] = weights[escaped_indices[unscattered]]
 
                 top_escape_local = np.flatnonzero(outward)
                 if len(top_escape_local):
                     escaped_positions = position[~scatters][top_escape_local]
-                    dx = (
-                        escaped_positions[:, 0, None]
-                        - sample_width_mm / 2
-                        - detector_offsets
-                    )
+                    dx = escaped_positions[:, 0, None] - sample_width_mm / 2 - detector_offsets
                     dy = escaped_positions[:, 1, None] - sample_width_mm / 2
                     hit = dx**2 + dy**2 <= detector_radius_mm**2
-                    packet_scores = (
-                        weights[boundary_indices[top_escape_local], None] * hit
-                    )
+                    packet_scores = weights[boundary_indices[top_escape_local], None] * hit
                     scores[:, boundary_indices[top_escape_local]] = packet_scores.T
 
                 active[boundary_indices[escaped]] = False
@@ -349,14 +304,10 @@ def simulate_layered_slab_reference(
                     # Track the side of an exact interface explicitly, avoiding
                     # geometric nudges that omit absorption or skip thin layers.
                     positions[crossed, 2] = next_interface[~scatters][internal]
-                    layer_indices[crossed] += np.where(
-                        directions[crossed, 2] > 0, 1, -1
-                    )
+                    layer_indices[crossed] += np.where(directions[crossed, 2] > 0, 1, -1)
 
         residual_scores = 1 - absorbed_scores - face_scores.sum(axis=0)
-        all_scores = np.vstack(
-            (scores, face_scores, unscattered_scores, absorbed_scores, residual_scores)
-        )
+        all_scores = np.vstack((scores, face_scores, unscattered_scores, absorbed_scores, residual_scores))
         tallied_sum += all_scores.sum(axis=1)
         tallied_square_sum += np.square(all_scores).sum(axis=1)
         processed += count
@@ -387,17 +338,9 @@ def simulate_layered_slab_reference(
             out=np.full_like(detector_power, np.inf),
             where=detector_power > 0,
         ).tolist(),
-        "escaping_power_by_face_w": dict(
-            zip(face_names, power[detector_count : detector_count + 6].tolist())
-        ),
-        "escaping_standard_error_by_face_w": dict(
-            zip(
-                face_names, standard_error[detector_count : detector_count + 6].tolist()
-            )
-        ),
-        "unscattered_power_by_face_w": dict(
-            zip(face_names, power[detector_count + 6 : detector_count + 12].tolist())
-        ),
+        "escaping_power_by_face_w": dict(zip(face_names, power[detector_count : detector_count + 6].tolist())),
+        "escaping_standard_error_by_face_w": dict(zip(face_names, standard_error[detector_count : detector_count + 6].tolist())),
+        "unscattered_power_by_face_w": dict(zip(face_names, power[detector_count + 6 : detector_count + 12].tolist())),
         "unscattered_standard_error_by_face_w": dict(
             zip(
                 face_names,

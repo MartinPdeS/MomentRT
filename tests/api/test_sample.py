@@ -67,9 +67,7 @@ def test_material_precedence_and_background_replacement():
 
     assert sample.background is replacement
 
-    np.testing.assert_array_equal(
-        sample.material_labels(points=points.to("m")), [2, 1, 0, 1]
-    )
+    np.testing.assert_array_equal(sample.material_labels(points=points.to("m")), [2, 1, 0, 1])
 
 
 def test_optical_fields_are_independent_snapshots():
@@ -83,19 +81,13 @@ def test_optical_fields_are_independent_snapshots():
 
     fields = sample.optical_fields(mesh=mesh)
 
-    assert fields["absorption"].values.to("1/mm").magnitude[1, 1, 1] == pytest.approx(
-        0.1
-    )
+    assert fields["absorption"].values.to("1/mm").magnitude[1, 1, 1] == pytest.approx(0.1)
 
-    assert fields["absorption"].values.to("1/mm").magnitude[3, 3, 3] == pytest.approx(
-        0.01
-    )
+    assert fields["absorption"].values.to("1/mm").magnitude[3, 3, 3] == pytest.approx(0.01)
 
     sample.add_background(material=material(absorption=0.9))
 
-    assert fields["absorption"].values.to("1/mm").magnitude[3, 3, 3] == pytest.approx(
-        0.01
-    )
+    assert fields["absorption"].values.to("1/mm").magnitude[3, 3, 3] == pytest.approx(0.01)
 
 
 def test_geometry_validation_and_atomic_addition():
@@ -122,9 +114,7 @@ def test_geometry_validation_and_atomic_addition():
 
     sample.add_structures(box)
 
-    np.testing.assert_array_equal(
-        sample.material_labels(points=np.array([[1.5, 1.5, 1.5]]) * ureg.mm), [3]
-    )
+    np.testing.assert_array_equal(sample.material_labels(points=np.array([[1.5, 1.5, 1.5]]) * ureg.mm), [3])
 
     with pytest.raises(ValueError, match="Duplicate"):
         sample.add_structures(box)
@@ -197,10 +187,7 @@ def test_layer_stacking_mixed_units_and_atomic_failure():
 
     sample.add_background(material=background)
 
-    assert (
-        sample.add_layer(name="first", thickness=500 * ureg.um, material=background)
-        is None
-    )
+    assert sample.add_layer(name="first", thickness=500 * ureg.um, material=background) is None
 
     sample.add_layer(name="second", thickness=1.5 * ureg.mm, material=background)
 
@@ -208,9 +195,7 @@ def test_layer_stacking_mixed_units_and_atomic_failure():
 
     assert sample.structures[1].depth.to("mm").magnitude == pytest.approx(-1.5)
 
-    explicit = Layer(
-        name="explicit", depth=0 * ureg.mm, thickness=1 * ureg.mm, material=background
-    )
+    explicit = Layer(name="explicit", depth=0 * ureg.mm, thickness=1 * ureg.mm, material=background)
 
     sample.add_structures(explicit)
 
@@ -260,9 +245,7 @@ def test_add_layer_can_clip_to_remaining_sample_depth():
     assert len(sample.structures) == 1
 
 
-@pytest.mark.parametrize(
-    "normal, axes", [("x", ("y", "z")), ("y", ("x", "z")), ("z", ("x", "y"))]
-)
+@pytest.mark.parametrize("normal, axes", [("x", ("y", "z")), ("y", ("x", "z")), ("z", ("x", "y"))])
 def test_sections_resolve_material_precedence(normal, axes):
     sample = sample_configuration()
 
@@ -272,9 +255,7 @@ def test_sections_resolve_material_precedence(normal, axes):
 
     assert section.labels.shape == (7, 9)
 
-    horizontal, vertical = np.meshgrid(
-        section.horizontal.to("mm").magnitude, section.vertical.to("mm").magnitude
-    )
+    horizontal, vertical = np.meshgrid(section.horizontal.to("mm").magnitude, section.vertical.to("mm").magnitude)
 
     points = np.ones((7, 9, 3))
 
@@ -313,9 +294,7 @@ def test_section_plots_and_validation():
 
     assert figure.layout.yaxis.range == (4, 0)
 
-    property_figure = section.plot(
-        quantity="absorption", value_unit="1/mm", scale="log", show=False
-    )
+    property_figure = section.plot(quantity="absorption", value_unit="1/mm", scale="log", show=False)
 
     np.testing.assert_allclose(
         property_figure.data[0].z,

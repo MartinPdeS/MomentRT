@@ -69,24 +69,17 @@ def check_archive(*, wheel):
         if missing:
             raise ValueError(f"Missing package modules: {sorted(missing)}")
 
-        metadata_files = [
-            name for name in names if name.endswith(".dist-info/METADATA")
-        ]
+        metadata_files = [name for name in names if name.endswith(".dist-info/METADATA")]
 
         if len(metadata_files) != 1:
             raise ValueError("Expected exactly one wheel metadata file.")
 
         metadata = message_from_bytes(archive.read(metadata_files[0]))
 
-        if (
-            metadata["Name"].lower() != project["name"].lower()
-            or metadata["Version"] != project["version"]
-        ):
+        if metadata["Name"].lower() != project["name"].lower() or metadata["Version"] != project["version"]:
             raise ValueError("Wheel name or version disagrees with pyproject.toml.")
 
-        if metadata["License-Expression"] != "MIT" or not any(
-            name.endswith(".dist-info/licenses/LICENSE") for name in names
-        ):
+        if metadata["License-Expression"] != "MIT" or not any(name.endswith(".dist-info/licenses/LICENSE") for name in names):
             raise ValueError("Wheel must include MIT license metadata and text.")
 
 
@@ -98,9 +91,7 @@ def check_install(*, wheel):
 
         venv.EnvBuilder(with_pip=True).create(environment)
 
-        python = environment / (
-            "Scripts/python.exe" if sys.platform == "win32" else "bin/python"
-        )
+        python = environment / ("Scripts/python.exe" if sys.platform == "win32" else "bin/python")
 
         subprocess.run(
             [str(python), "-m", "pip", "install", str(wheel)],

@@ -65,9 +65,7 @@ class Water(MomentRT.material.Material):
             water_data = np.loadtxt(data_file, delimiter=",", skiprows=1)
 
         if not (water_data[0, 0] <= wavelength_nm_value <= water_data[-1, 0]):
-            raise ValueError(
-                "Water absorption data support wavelengths from 400 to 1700 nm."
-            )
+            raise ValueError("Water absorption data support wavelengths from 400 to 1700 nm.")
 
         absorption_per_cm = np.interp(
             wavelength_nm_value,
@@ -114,9 +112,7 @@ class Water(MomentRT.material.Material):
 
         super().__init__(
             absorption=self.absorption_at(wavelength=wavelength),
-            reduced_scattering=reduced_scattering_per_meter
-            / 1000
-            / MomentRT.ureg.millimeter,
+            reduced_scattering=reduced_scattering_per_meter / 1000 / MomentRT.ureg.millimeter,
             refractive_index=float(refractive_index),
             phase_function=MomentRT.phase_function.Rayleigh(),
         )
@@ -125,11 +121,7 @@ class Water(MomentRT.material.Material):
 
     def __repr__(self) -> str:
         """Return the configured wavelength and optical model provenance."""
-        return (
-            f"Water(wavelength={self.wavelength!r}, "
-            f"refractive_index={self.refractive_index!r}, "
-            "model='Hale–Querry 1973 absorption; Buiteveld et al. 1994 scattering')"
-        )
+        return f"Water(wavelength={self.wavelength!r}, refractive_index={self.refractive_index!r}, model='Hale–Querry 1973 absorption; Buiteveld et al. 1994 scattering')"
 
 
 class Intralipid(MomentRT.material.Material):
@@ -213,24 +205,13 @@ class Intralipid(MomentRT.material.Material):
         particle_volume_fraction = concentration / 100
         minimum_wavelength_nm = 560 + 2200 * particle_volume_fraction
 
-        if not (
-            minimum_wavelength_nm * MomentRT.ureg.nm
-            <= wavelength_nm
-            <= 1700 * MomentRT.ureg.nm
-        ):
-            raise ValueError(
-                "Intralipid empirical model supports wavelengths from "
-                f"{minimum_wavelength_nm:.1f} to 1700 nm at this concentration."
-            )
+        if not (minimum_wavelength_nm * MomentRT.ureg.nm <= wavelength_nm <= 1700 * MomentRT.ureg.nm):
+            raise ValueError(f"Intralipid empirical model supports wavelengths from {minimum_wavelength_nm:.1f} to 1700 nm at this concentration.")
 
         packaging = 1.31 + 5.481e-4 * wavelength_nm_value
         independent_scattering = 1.868e9 * wavelength_nm_value ** (-2.59)
-        dependent_factor = (1 - particle_volume_fraction) ** (packaging + 1) / (
-            1 + particle_volume_fraction * (packaging - 1)
-        ) ** (packaging - 1)
-        scattering = (
-            independent_scattering * particle_volume_fraction / 0.227 * dependent_factor
-        )
+        dependent_factor = (1 - particle_volume_fraction) ** (packaging + 1) / (1 + particle_volume_fraction * (packaging - 1)) ** (packaging - 1)
+        scattering = independent_scattering * particle_volume_fraction / 0.227 * dependent_factor
 
         a = 1.094
         b = -5.653e-4
@@ -239,33 +220,18 @@ class Intralipid(MomentRT.material.Material):
         h = 0.1933
         d = a * (f - 1) / (b * (h - 1))
         logistic = 1 + np.exp(c * (wavelength_nm_value + d))
-        independent_anisotropy = (
-            a * ((1 - f) / logistic + f)
-            + b * ((1 - h) / logistic + h) * wavelength_nm_value
-        )
-        concentration_slope = (
-            -10
-            + 0.05047 * wavelength_nm_value
-            - 9.693e-5 * wavelength_nm_value**2
-            + 8.449e-8 * wavelength_nm_value**3
-            - 3.412e-11 * wavelength_nm_value**4
-            + 5.204e-15 * wavelength_nm_value**5
-        )
-        anisotropy = (
-            independent_anisotropy + concentration_slope * particle_volume_fraction
-        )
+        independent_anisotropy = a * ((1 - f) / logistic + f) + b * ((1 - h) / logistic + h) * wavelength_nm_value
+        concentration_slope = -10 + 0.05047 * wavelength_nm_value - 9.693e-5 * wavelength_nm_value**2 + 8.449e-8 * wavelength_nm_value**3 - 3.412e-11 * wavelength_nm_value**4 + 5.204e-15 * wavelength_nm_value**5
+        anisotropy = independent_anisotropy + concentration_slope * particle_volume_fraction
 
         if not 0 <= anisotropy < 1:
             raise ValueError("The Intralipid model returned inadmissible anisotropy.")
 
-        absorption: Quantity = (1 - particle_volume_fraction) * (
-            MomentRT.materials.liquids.Water.absorption_at(wavelength=wavelength)
-        )
+        absorption: Quantity = (1 - particle_volume_fraction) * (MomentRT.materials.liquids.Water.absorption_at(wavelength=wavelength))
 
         super().__init__(
             absorption=absorption,
-            reduced_scattering=(scattering * (1 - anisotropy))
-            / MomentRT.ureg.millimeter,
+            reduced_scattering=(scattering * (1 - anisotropy)) / MomentRT.ureg.millimeter,
             refractive_index=float(refractive_index),
             anisotropy=float(anisotropy),
             phase_function=MomentRT.phase_function.HenyeyGreenstein(),
@@ -276,10 +242,4 @@ class Intralipid(MomentRT.material.Material):
 
     def __repr__(self) -> str:
         """Return the configured mixture and scattering model provenance."""
-        return (
-            f"Intralipid(concentration={self.concentration:g}%, "
-            f"wavelength={self.wavelength!r}, "
-            f"refractive_index={self.refractive_index!r}, "
-            "model='Attendu et al. 2026 dependent-scattering equations; "
-            "Henyey–Greenstein phase approximation')"
-        )
+        return f"Intralipid(concentration={self.concentration:g}%, wavelength={self.wavelength!r}, refractive_index={self.refractive_index!r}, model='Attendu et al. 2026 dependent-scattering equations; Henyey–Greenstein phase approximation')"

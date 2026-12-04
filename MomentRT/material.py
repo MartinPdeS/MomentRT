@@ -78,16 +78,8 @@ class Material:
 
         values = np.asarray(value)
 
-        if (
-            values.dtype.kind not in "iuf"
-            or values.shape not in ((), shape)
-            or not np.all(np.isfinite(values))
-            or np.any(values <= -1)
-            or np.any(values >= 1)
-        ):
-            raise ValueError(
-                "anisotropy must be scalar or match the wavelength grid, with values in (-1, 1)."
-            )
+        if values.dtype.kind not in "iuf" or values.shape not in ((), shape) or not np.all(np.isfinite(values)) or np.any(values <= -1) or np.any(values >= 1):
+            raise ValueError("anisotropy must be scalar or match the wavelength grid, with values in (-1, 1).")
 
         return values
 
@@ -137,9 +129,7 @@ class Material:
 
         TypedUnit.validate_annotation(
             refractive_index,
-            annotation=TypedUnit.NoUnit[
-                TypedUnit.Scalar, TypedUnit.Finite, TypedUnit.Positive
-            ],
+            annotation=TypedUnit.NoUnit[TypedUnit.Scalar, TypedUnit.Finite, TypedUnit.Positive],
             name="refractive_index",
         )
 
@@ -154,15 +144,9 @@ class Material:
 
         self.phase_function = phase_function
 
-        self.anisotropy = (
-            None
-            if anisotropy is None
-            else float(self._anisotropy_values(value=anisotropy, shape=()))
-        )
+        self.anisotropy = None if anisotropy is None else float(self._anisotropy_values(value=anisotropy, shape=()))
 
-        if isinstance(
-            phase_function, MomentRT.phase_function.PhaseFunction
-        ) and not isinstance(phase_function, MomentRT.phase_function.HenyeyGreenstein):
+        if isinstance(phase_function, MomentRT.phase_function.PhaseFunction) and not isinstance(phase_function, MomentRT.phase_function.HenyeyGreenstein):
             phase_function.moments(anisotropy=self.anisotropy)
 
     def _phase_moments(self) -> np.ndarray:
@@ -174,16 +158,8 @@ class Material:
 
         values = np.asarray(phase.moments(anisotropy=self.anisotropy), dtype=float)
 
-        if (
-            values.shape != (4,)
-            or not np.all(np.isfinite(values))
-            or not np.isclose(values[0], 1, rtol=1e-10, atol=1e-10)
-            or np.any(np.abs(values[1:]) > 1 + 1e-10)
-            or not -1 < values[1] < 1
-        ):
-            raise ValueError(
-                "phase-function moments must be finite, normalized, and physically admissible with first moment in (-1, 1)."
-            )
+        if values.shape != (4,) or not np.all(np.isfinite(values)) or not np.isclose(values[0], 1, rtol=1e-10, atol=1e-10) or np.any(np.abs(values[1:]) > 1 + 1e-10) or not -1 < values[1] < 1:
+            raise ValueError("phase-function moments must be finite, normalized, and physically admissible with first moment in (-1, 1).")
 
         first = values[1]
 
@@ -200,9 +176,7 @@ class Material:
             )
 
             if np.linalg.eigvalsh(moment_matrix).min() < -1e-10:
-                raise ValueError(
-                    "phase-function moments cannot represent a nonnegative scattering distribution on [-1, 1]."
-                )
+                raise ValueError("phase-function moments cannot represent a nonnegative scattering distribution on [-1, 1].")
 
         return values
 
@@ -350,15 +324,8 @@ class SpectralMaterial:
 
         indices = np.asarray(refractive_index)
 
-        if (
-            indices.dtype.kind not in "iuf"
-            or indices.shape not in ((), wavelengths.shape)
-            or not np.all(np.isfinite(indices))
-            or np.any(indices <= 0)
-        ):
-            raise ValueError(
-                "refractive_index must be positive, scalar or shaped like wavelengths."
-            )
+        if indices.dtype.kind not in "iuf" or indices.shape not in ((), wavelengths.shape) or not np.all(np.isfinite(indices)) or np.any(indices <= 0):
+            raise ValueError("refractive_index must be positive, scalar or shaped like wavelengths.")
 
         self.wavelengths = wavelengths.copy()
 
@@ -382,9 +349,7 @@ class SpectralMaterial:
             ).copy()
         )
 
-        if isinstance(
-            phase_function, MomentRT.phase_function.PhaseFunction
-        ) and not isinstance(phase_function, MomentRT.phase_function.HenyeyGreenstein):
+        if isinstance(phase_function, MomentRT.phase_function.PhaseFunction) and not isinstance(phase_function, MomentRT.phase_function.HenyeyGreenstein):
             if self.anisotropy is None:
                 phase_function.moments()
             else:
@@ -430,29 +395,13 @@ class SpectralMaterial:
         # Endpoint conversion roundoff is allowed; physical extrapolation is not.
         coordinate = min(max(coordinate, grid[0]), grid[-1])
 
-        absorption = (
-            np.interp(coordinate, grid, self.absorption.magnitude)
-            * self.absorption.units
-        )
+        absorption = np.interp(coordinate, grid, self.absorption.magnitude) * self.absorption.units
 
-        reduced_scattering = (
-            np.interp(coordinate, grid, self.reduced_scattering.magnitude)
-            * self.reduced_scattering.units
-        )
+        reduced_scattering = np.interp(coordinate, grid, self.reduced_scattering.magnitude) * self.reduced_scattering.units
 
-        refractive_index = (
-            float(self.refractive_index)
-            if self.refractive_index.ndim == 0
-            else float(np.interp(coordinate, grid, self.refractive_index))
-        )
+        refractive_index = float(self.refractive_index) if self.refractive_index.ndim == 0 else float(np.interp(coordinate, grid, self.refractive_index))
 
-        anisotropy = (
-            None
-            if self.anisotropy is None
-            else float(self.anisotropy)
-            if self.anisotropy.ndim == 0
-            else float(np.interp(coordinate, grid, self.anisotropy))
-        )
+        anisotropy = None if self.anisotropy is None else float(self.anisotropy) if self.anisotropy.ndim == 0 else float(np.interp(coordinate, grid, self.anisotropy))
 
         return Material(
             absorption=absorption,

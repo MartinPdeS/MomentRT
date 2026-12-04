@@ -46,9 +46,7 @@ def face_position(
 
     axis = "xyz".index(face[0])
 
-    position = np.asarray(
-        sample.origin.to(coordinates.units).magnitude, dtype=float
-    ).copy()
+    position = np.asarray(sample.origin.to(coordinates.units).magnitude, dtype=float).copy()
 
     position[[i for i in range(3) if i != axis]] = coordinates.magnitude
 
@@ -102,9 +100,7 @@ def validate_face_disk(
 
     tolerance = 16 * np.finfo(float).eps * np.maximum(np.abs(lower), np.abs(upper))
 
-    if np.any(
-        center[in_plane] - distance < lower[in_plane] - tolerance[in_plane]
-    ) or np.any(center[in_plane] + distance > upper[in_plane] + tolerance[in_plane]):
+    if np.any(center[in_plane] - distance < lower[in_plane] - tolerance[in_plane]) or np.any(center[in_plane] + distance > upper[in_plane] + tolerance[in_plane]):
         raise ValueError(
             disk_bounds_message(
                 face=face,
@@ -150,13 +146,6 @@ def disk_bounds_message(
 
     unit = position.units
 
-    bounds = ", ".join(
-        f"{'xyz'[axis]}=[{lower[axis].to(unit):~P}, {upper[axis].to(unit):~P}]"
-        for axis in axes
-    )
+    bounds = ", ".join(f"{'xyz'[axis]}=[{lower[axis].to(unit):~P}, {upper[axis].to(unit):~P}]" for axis in axes)
 
-    return (
-        f"The entire {label} must fit on its sample face {face}: "
-        f"center={position:~P}, radius={radius.to(unit):~P}; "
-        f"in-plane bounds: {bounds}."
-    )
+    return f"The entire {label} must fit on its sample face {face}: center={position:~P}, radius={radius.to(unit):~P}; in-plane bounds: {bounds}."

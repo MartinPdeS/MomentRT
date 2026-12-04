@@ -86,9 +86,7 @@ mesh = MomentRT.TetrahedralMesh.from_sample(
 # model fraction is not a direct clinical pigmentation measurement.
 
 
-def configure_simulation(
-    *, melanin_fraction: float, trial_mesh: MomentRT.TetrahedralMesh
-) -> MomentRT.Simulation:
+def configure_simulation(*, melanin_fraction: float, trial_mesh: MomentRT.TetrahedralMesh) -> MomentRT.Simulation:
     """Configure a simulation for a dimensionless epidermal melanin fraction.
 
     Parameters
@@ -114,14 +112,8 @@ def configure_simulation(
 
     material = MomentRT.SpectralMaterial(
         wavelengths=wavelengths,
-        absorption=np.array(
-            [item.absorption.to("1/mm").magnitude for item in epidermis]
-        )
-        / ureg.mm,
-        reduced_scattering=np.array(
-            [item.reduced_scattering.to("1/mm").magnitude for item in epidermis]
-        )
-        / ureg.mm,
+        absorption=np.array([item.absorption.to("1/mm").magnitude for item in epidermis]) / ureg.mm,
+        reduced_scattering=np.array([item.reduced_scattering.to("1/mm").magnitude for item in epidermis]) / ureg.mm,
         refractive_index=1.4,
         phase_function=MomentRT.Isotropic(),
     )
@@ -204,9 +196,7 @@ observed_simulation = configure_simulation(
 
 observed = observed_simulation.sweep(wavelengths=wavelengths)
 
-observed_power = np.stack(
-    [observed.detector_power[name].to("W").magnitude for name in detectors]
-)
+observed_power = np.stack([observed.detector_power[name].to("W").magnitude for name in detectors])
 
 
 def objective(*, change: float) -> float:
@@ -229,9 +219,7 @@ def objective(*, change: float) -> float:
 
     predicted = simulation.sweep(wavelengths=wavelengths)
 
-    power = np.stack(
-        [predicted.detector_power[name].to("W").magnitude for name in detectors]
-    )
+    power = np.stack([predicted.detector_power[name].to("W").magnitude for name in detectors])
 
     return float(np.sum(((power - observed_power) / observed_power) ** 2))
 

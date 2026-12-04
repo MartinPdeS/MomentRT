@@ -91,9 +91,7 @@ def test_boundaries_override_is_a_snapshot():
 
     boundaries = MomentRT.Boundaries.uniform(condition=condition)
 
-    overridden = boundaries.with_overrides(
-        conditions={"z_max": MomentRT.ReflectingBoundary()}
-    )
+    overridden = boundaries.with_overrides(conditions={"z_max": MomentRT.ReflectingBoundary()})
 
     condition.effective_reflectance = 0.5
 
@@ -129,15 +127,9 @@ def test_preflight_footprint_areas_match_solution_and_does_not_solve(monkeypatch
 
     result = simulation.run()
 
-    assert report.source_sampled_area.to("m^2").magnitude == pytest.approx(
-        result.source_sampled_area.to("m^2").magnitude
-    )
+    assert report.source_sampled_area.to("m^2").magnitude == pytest.approx(result.source_sampled_area.to("m^2").magnitude)
 
-    assert report.detector_sampled_areas["contact"].to(
-        "m^2"
-    ).magnitude == pytest.approx(
-        result.detectors["contact"].sampled_area.to("m^2").magnitude
-    )
+    assert report.detector_sampled_areas["contact"].to("m^2").magnitude == pytest.approx(result.detectors["contact"].sampled_area.to("m^2").magnitude)
 
     assert "Detector contact" in result.summary()
 
@@ -236,9 +228,7 @@ def test_spectral_detector_measurements_and_result_summary():
 
     measurements = spectrum.detectors["contact"]
 
-    assert [
-        measurement.wavelength.to("nm").magnitude for measurement in measurements
-    ] == [
+    assert [measurement.wavelength.to("nm").magnitude for measurement in measurements] == [
         850,
         800,
     ]
@@ -246,15 +236,11 @@ def test_spectral_detector_measurements_and_result_summary():
     for index, measurement in enumerate(measurements):
         assert measurement is spectrum.results[index].detectors["contact"]
 
-        assert measurement.collected_power.to("W").magnitude == pytest.approx(
-            spectrum.detector_power["contact"][index].to("W").magnitude
-        )
+        assert measurement.collected_power.to("W").magnitude == pytest.approx(spectrum.detector_power["contact"][index].to("W").magnitude)
 
         assert measurement.sampled_area.to("mm^2").magnitude > 0
 
-        assert measurement.geometric_area.to("mm^2").magnitude == pytest.approx(
-            np.pi * 0.7**2
-        )
+        assert measurement.geometric_area.to("mm^2").magnitude == pytest.approx(np.pi * 0.7**2)
 
     summary = spectrum.results[0].summary()
 
@@ -311,9 +297,7 @@ def test_refractive_index_errors_identify_materials():
 
     report = simulation.validate()
 
-    assert any(
-        "background" in error and "upper layer" in error for error in report.errors
-    )
+    assert any("background" in error and "upper layer" in error for error in report.errors)
 
     with pytest.raises(ValueError, match="upper layer"):
         simulation.run()

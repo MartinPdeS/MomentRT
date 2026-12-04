@@ -43,9 +43,7 @@ def configuration(*, count, anisotropy=0.7, layered=False, layer_anisotropy=0.4)
 
     boundaries["z_max"] = MomentRT.RobinBoundary(effective_reflectance=0)
 
-    source = MomentRT.UniformSurfaceSource(
-        face="z_min", wavelength=970 * ureg.nm, optical_power=1 * ureg.mW
-    )
+    source = MomentRT.UniformSurfaceSource(face="z_min", wavelength=970 * ureg.nm, optical_power=1 * ureg.mW)
 
     detector = MomentRT.SurfaceDetector(
         face="z_max",
@@ -55,9 +53,7 @@ def configuration(*, count, anisotropy=0.7, layered=False, layer_anisotropy=0.4)
         acceptance_angle=90 * ureg.degree,
     )
 
-    mesh = MomentRT.CartesianMesh.from_sample(
-        sample=sample, shape=(count, count, 2 * count - 1)
-    )
+    mesh = MomentRT.CartesianMesh.from_sample(sample=sample, shape=(count, count, 2 * count - 1))
 
     solver = MomentRT.SP3(boundaries=boundaries)
 
@@ -91,11 +87,7 @@ def exact_slab(*, depths, anisotropy, layered=False, layer_anisotropy=0.4):
 
     lower = generator(mu_a=20.0, mu_s1=1000.0, anisotropy=anisotropy)
 
-    upper = (
-        generator(mu_a=40.0, mu_s1=2000.0, anisotropy=layer_anisotropy)
-        if layered
-        else lower
-    )
+    upper = generator(mu_a=40.0, mu_s1=2000.0, anisotropy=layer_anisotropy) if layered else lower
 
     def transfer(*, depth):
         if depth <= 0.002:
@@ -112,9 +104,7 @@ def exact_slab(*, depths, anisotropy, layered=False, layer_anisotropy=0.4):
 
     constraints = np.vstack((top, bottom @ transfer(depth=0.004)))
 
-    initial = np.linalg.solve(
-        constraints, np.array([2 * incoming, -incoming / 2, 0, 0])
-    )
+    initial = np.linalg.solve(constraints, np.array([2 * incoming, -incoming / 2, 0, 0]))
 
     states = np.array([transfer(depth=z) @ initial for z in depths])
 
@@ -138,9 +128,7 @@ def test_sp3_slab_converges_to_independent_reference(layered):
 
         errors.append(np.linalg.norm(actual - expected) / np.linalg.norm(expected))
 
-        assert result.outgoing_power_by_face["z_max"].to(
-            "W"
-        ).magnitude == pytest.approx(outgoing * 0.002**2, rel=0.08)
+        assert result.outgoing_power_by_face["z_max"].to("W").magnitude == pytest.approx(outgoing * 0.002**2, rel=0.08)
 
         assert abs(result.energy_balance["residual_power"].to("W").magnitude) < 1e-12
 
@@ -154,9 +142,7 @@ def test_sp3_slab_converges_to_independent_reference(layered):
 def test_sp3_rejects_unavailable_boundary_reflection_model():
     simulation = configuration(count=3)
 
-    simulation.solver.boundaries["z_max"] = MomentRT.RobinBoundary(
-        effective_reflectance=0.2
-    )
+    simulation.solver.boundaries["z_max"] = MomentRT.RobinBoundary(effective_reflectance=0.2)
 
     with pytest.raises(ValueError, match="zero-reflectance"):
         MomentRT.SP3(boundaries=simulation.solver.boundaries)

@@ -35,17 +35,11 @@ class P3:
         "Detector angular acceptance uses a Lambertian approximation; validate the selected model against an independent reference for the intended use.",
     )
 
-    _EVEN = [
-        (degree, order) for degree in (0, 2) for order in range(-degree, degree + 1)
-    ]
-    _ODD = [
-        (degree, order) for degree in (1, 3) for order in range(-degree, degree + 1)
-    ]
+    _EVEN = [(degree, order) for degree in (0, 2) for order in range(-degree, degree + 1)]
+    _ODD = [(degree, order) for degree in (1, 3) for order in range(-degree, degree + 1)]
 
     @staticmethod
-    def _harmonics(
-        *, directions: np.ndarray, modes: list[tuple[int, int]]
-    ) -> np.ndarray:
+    def _harmonics(*, directions: np.ndarray, modes: list[tuple[int, int]]) -> np.ndarray:
         """Evaluate orthonormal real harmonics in the documented ordering."""
         z = np.clip(directions[:, 2], -1, 1)
 
@@ -56,12 +50,7 @@ class P3:
         for degree, order in modes:
             absolute = abs(order)
 
-            scale = np.sqrt(
-                (2 * degree + 1)
-                / (4 * np.pi)
-                * factorial(degree - absolute)
-                / factorial(degree + absolute)
-            )
+            scale = np.sqrt((2 * degree + 1) / (4 * np.pi) * factorial(degree - absolute) / factorial(degree + absolute))
 
             legendre = special.lpmv(absolute, degree, z)
 
@@ -75,9 +64,7 @@ class P3:
         return np.column_stack(values)
 
     @staticmethod
-    def _angular_quadrature(
-        *, normal: np.ndarray | None = None
-    ) -> tuple[np.ndarray, np.ndarray]:
+    def _angular_quadrature(*, normal: np.ndarray | None = None) -> tuple[np.ndarray, np.ndarray]:
         """Integrate the sphere or the outward hemisphere about an axis-aligned normal."""
         nodes, weights = np.polynomial.legendre.leggauss(8)
 
@@ -105,11 +92,7 @@ class P3:
 
             other = np.cross(normal, tangent)
 
-            local = (
-                local[:, 0, None] * tangent
-                + local[:, 1, None] * other
-                + local[:, 2, None] * normal
-            )
+            local = local[:, 0, None] * tangent + local[:, 1, None] * other + local[:, 2, None] * normal
 
         return local, np.repeat(weights, len(azimuth)) * (2 * np.pi / len(azimuth))
 
@@ -148,9 +131,7 @@ class P3:
 
             weighted_mu = face_weights * (outward @ normal)
 
-            boundary[face] = 2 * np.einsum(
-                "q,qa,qb->ab", weighted_mu, face_even, face_even
-            )
+            boundary[face] = 2 * np.einsum("q,qa,qb->ab", weighted_mu, face_even, face_even)
 
             illumination[face] = np.einsum("q,qa->a", weighted_mu, face_even) / np.pi
 
@@ -173,18 +154,10 @@ class P3:
         """
         validated = MomentRT.transport.diffusion.Diffusion(boundaries=boundaries)
 
-        unsupported = [
-            face
-            for face, boundary in validated.boundaries.items()
-            if not isinstance(boundary, MomentRT.boundary.RobinBoundary)
-            or boundary.effective_reflectance != 0
-        ]
+        unsupported = [face for face, boundary in validated.boundaries.items() if not isinstance(boundary, MomentRT.boundary.RobinBoundary) or boundary.effective_reflectance != 0]
 
         if unsupported:
-            raise ValueError(
-                "P3 supports only zero-reflectance Robin boundaries on all faces. "
-                f"Unsupported faces: {', '.join(unsupported)}."
-            )
+            raise ValueError(f"P3 supports only zero-reflectance Robin boundaries on all faces. Unsupported faces: {', '.join(unsupported)}.")
 
         self.boundaries = validated.boundaries
 
@@ -197,9 +170,7 @@ class P3:
     ) -> _PreparedP3:
         validated = P3(boundaries=self.boundaries)
 
-        return _PreparedP3(
-            medium=medium, source=source, mesh=mesh, boundaries=validated.boundaries
-        )
+        return _PreparedP3(medium=medium, source=source, mesh=mesh, boundaries=validated.boundaries)
 
     def solve(
         self,
@@ -240,26 +211,14 @@ class _PreparedP3(_PreparedDiffusion):
         source: MomentRT.source.UniformSurfaceSource,
         mesh: MomentRT.mesh.CartesianMesh | MomentRT.mesh.TetrahedralMesh,
     ) -> MomentRT.results.SimulationResult:
-        materials = MomentRT.transport.diffusion._finite_materials_at(
-            medium=self.medium, wavelength=source.wavelength
-        )
+        materials = MomentRT.transport.diffusion._finite_materials_at(medium=self.medium, wavelength=source.wavelength)
 
         names = ["background", *(shape.name for shape in self.medium.structures)]
 
-        missing = [
-            name
-            for name, material in zip(names, materials)
-            if material.anisotropy is None
-            and isinstance(
-                material.phase_function, MomentRT.phase_function.HenyeyGreenstein
-            )
-        ]
+        missing = [name for name, material in zip(names, materials) if material.anisotropy is None and isinstance(material.phase_function, MomentRT.phase_function.HenyeyGreenstein)]
 
         if missing:
-            raise ValueError(
-                "P3 requires anisotropy on every material using Henyey–Greenstein; missing for: "
-                + ", ".join(missing)
-            )
+            raise ValueError("P3 requires anisotropy on every material using Henyey–Greenstein; missing for: " + ", ".join(missing))
 
         TypedUnit.validate_quantity(
             registry=MomentRT.units.ureg,
@@ -270,19 +229,13 @@ class _PreparedP3(_PreparedDiffusion):
             positive=True,
         )
 
-        absorption = np.array(
-            [material.absorption.to("1/m").magnitude for material in materials]
-        )
+        absorption = np.array([material.absorption.to("1/m").magnitude for material in materials])
 
-        scattering = np.array(
-            [material.reduced_scattering.to("1/m").magnitude for material in materials]
-        )
+        scattering = np.array([material.reduced_scattering.to("1/m").magnitude for material in materials])
 
         factors = np.array([material._transport_factors() for material in materials])
 
-        streaming, current, face_matrices, face_source = (
-            MomentRT.transport.p3.P3._angular_operators()
-        )
+        streaming, current, face_matrices, face_source = MomentRT.transport.p3.P3._angular_operators()
 
         geometry = self.geometry
 
@@ -294,35 +247,18 @@ class _PreparedP3(_PreparedDiffusion):
         columns = np.broadcast_to(elements[:, None, :], local_shape).ravel()
         mass_template = (np.ones((4, 4)) + np.eye(4)) / 20
 
-        blocks = [
-            [sparse.csr_matrix((count, count)) for _ in MomentRT.transport.p3.P3._EVEN]
-            for _ in MomentRT.transport.p3.P3._EVEN
-        ]
+        blocks = [[sparse.csr_matrix((count, count)) for _ in MomentRT.transport.p3.P3._EVEN] for _ in MomentRT.transport.p3.P3._EVEN]
 
         region_operators = {}
 
         for label in self.region_matrices:
             selection = self.labels == label
 
-            odd_sigma = np.array(
-                [
-                    absorption[label] + scattering[label] * factors[label, degree]
-                    for degree, _ in MomentRT.transport.p3.P3._ODD
-                ]
-            )
+            odd_sigma = np.array([absorption[label] + scattering[label] * factors[label, degree] for degree, _ in MomentRT.transport.p3.P3._ODD])
 
-            diffusion = np.einsum(
-                "ioe,o,jof->eijf", streaming, 1 / odd_sigma, streaming
-            )
+            diffusion = np.einsum("ioe,o,jof->eijf", streaming, 1 / odd_sigma, streaming)
 
-            even_sigma = np.array(
-                [
-                    absorption[label]
-                    if degree == 0
-                    else absorption[label] + scattering[label] * factors[label, 2]
-                    for degree, _ in MomentRT.transport.p3.P3._EVEN
-                ]
-            )
+            even_sigma = np.array([absorption[label] if degree == 0 else absorption[label] + scattering[label] * factors[label, 2] for degree, _ in MomentRT.transport.p3.P3._EVEN])
 
             region_operators[label] = (selection, diffusion, even_sigma)
 
@@ -346,13 +282,9 @@ class _PreparedP3(_PreparedDiffusion):
                     )
 
                     if a == b:
-                        local[selection] += (
-                            even_sigma[a] * volumes[:, None, None] * mass_template
-                        )
+                        local[selection] += even_sigma[a] * volumes[:, None, None] * mass_template
 
-                blocks[a][b] = sparse.coo_matrix(
-                    (local.ravel(), (rows, columns)), shape=(count, count)
-                ).tocsr()
+                blocks[a][b] = sparse.coo_matrix((local.ravel(), (rows, columns)), shape=(count, count)).tocsr()
 
         for face, triangles in geometry.faces.items():
             areas = geometry.quadrature[face][2].sum(axis=1)
@@ -363,9 +295,7 @@ class _PreparedP3(_PreparedDiffusion):
 
             columns = np.broadcast_to(triangles[:, None, :], face_mass.shape).ravel()
 
-            matrix = sparse.coo_matrix(
-                (face_mass.ravel(), (rows, columns)), shape=(count, count)
-            ).tocsr()
+            matrix = sparse.coo_matrix((face_mass.ravel(), (rows, columns)), shape=(count, count)).tocsr()
 
             for a in range(len(MomentRT.transport.p3.P3._EVEN)):
                 for b in range(len(MomentRT.transport.p3.P3._EVEN)):
@@ -375,12 +305,7 @@ class _PreparedP3(_PreparedDiffusion):
 
         power = source.optical_power.to("W").magnitude
 
-        load = np.concatenate(
-            [
-                self.unit_load * power * coefficient
-                for coefficient in face_source[self.source.face]
-            ]
-        )
+        load = np.concatenate([self.unit_load * power * coefficient for coefficient in face_source[self.source.face]])
 
         solution = sparse_linalg.spsolve(operator, load)
 
@@ -404,20 +329,13 @@ class _PreparedP3(_PreparedDiffusion):
 
         odd_degrees = [degree for degree, _ in MomentRT.transport.p3.P3._ODD]
 
-        odd_sigma = (
-            absorption[self.labels, None]
-            + scattering[self.labels, None] * factors[self.labels][:, odd_degrees]
-        )
+        odd_sigma = absorption[self.labels, None] + scattering[self.labels, None] * factors[self.labels][:, odd_degrees]
 
         odd = -np.einsum("ioe,tei->to", streaming, gradients) / odd_sigma
 
         flux = np.einsum("io,to->ti", current, odd)
 
-        absorbed = np.sum(
-            absorption[self.labels]
-            * geometry.volumes
-            * scalar[geometry.tetrahedra].mean(axis=1)
-        )
+        absorbed = np.sum(absorption[self.labels] * geometry.volumes * scalar[geometry.tetrahedra].mean(axis=1))
 
         unit = MomentRT.units.ureg.watt / MomentRT.units.ureg.meter**2
 
@@ -432,10 +350,7 @@ class _PreparedP3(_PreparedDiffusion):
 
             incoming = self.unit_irradiance * power if face == self.source.face else 0
 
-            net = np.sqrt(4 * np.pi) * (
-                np.einsum("a,atq->tq", face_matrices[face][0], even_face)
-                - 2 * face_source[face][0] * incoming
-            )
+            net = np.sqrt(4 * np.pi) * (np.einsum("a,atq->tq", face_matrices[face][0], even_face) - 2 * face_source[face][0] * incoming)
 
             outgoing = net + incoming
 
@@ -499,10 +414,8 @@ class _PreparedP3(_PreparedDiffusion):
             outgoing_power_by_face=outgoing_power_by_face,
             diagnostics={
                 "linear_relative_residual": residual,
-                "source_quadrature_area": self.source_sampled_area
-                * MomentRT.units.ureg.meter**2,
-                "source_geometric_area": self.source_geometric_area
-                * MomentRT.units.ureg.meter**2,
+                "source_quadrature_area": self.source_sampled_area * MomentRT.units.ureg.meter**2,
+                "source_geometric_area": self.source_geometric_area * MomentRT.units.ureg.meter**2,
                 "tetrahedron_count": len(geometry.tetrahedra),
                 "minimum_fluence": scalar.min() * unit,
                 "preparation_reused": reused,

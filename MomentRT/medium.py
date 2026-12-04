@@ -133,9 +133,7 @@ class StructuredMedium:
 
         self.size = size.copy()
 
-        self.background: (
-            MomentRT.material.Material | MomentRT.material.SpectralMaterial | None
-        ) = None
+        self.background: MomentRT.material.Material | MomentRT.material.SpectralMaterial | None = None
 
         self._structures: tuple[
             MomentRT.geometry.Box | MomentRT.geometry.Sphere | MomentRT.geometry.Layer,
@@ -145,9 +143,7 @@ class StructuredMedium:
     @property
     def structures(
         self,
-    ) -> tuple[
-        MomentRT.geometry.Box | MomentRT.geometry.Sphere | MomentRT.geometry.Layer, ...
-    ]:
+    ) -> tuple[MomentRT.geometry.Box | MomentRT.geometry.Sphere | MomentRT.geometry.Layer, ...]:
         """Return the immutable ordered collection of material-bearing regions.
 
         Returns
@@ -171,9 +167,7 @@ class StructuredMedium:
             Optical coefficients assigned to this region.
         """
 
-        if not isinstance(
-            material, (MomentRT.material.Material, MomentRT.material.SpectralMaterial)
-        ):
+        if not isinstance(material, (MomentRT.material.Material, MomentRT.material.SpectralMaterial)):
             raise TypeError("material must be a Material or SpectralMaterial.")
 
         self.background = material
@@ -216,9 +210,7 @@ class StructuredMedium:
 
         return sample
 
-    def _at_for_display(
-        self, *, wavelength: Quantity | None
-    ) -> MomentRT.medium.StructuredMedium:
+    def _at_for_display(self, *, wavelength: Quantity | None) -> MomentRT.medium.StructuredMedium:
         """Resolve spectral materials when needed for property sampling or display.
 
         Parameters
@@ -238,19 +230,14 @@ class StructuredMedium:
 
         materials = [self.background, *(shape.material for shape in self.structures)]
 
-        if any(
-            isinstance(material, MomentRT.material.SpectralMaterial)
-            for material in materials
-        ):
+        if any(isinstance(material, MomentRT.material.SpectralMaterial) for material in materials):
             raise ValueError("Supply wavelength when displaying spectral properties.")
 
         return self
 
     def add_structures(
         self,
-        *structures: MomentRT.geometry.Box
-        | MomentRT.geometry.Sphere
-        | MomentRT.geometry.Layer,
+        *structures: MomentRT.geometry.Box | MomentRT.geometry.Sphere | MomentRT.geometry.Layer,
     ) -> None:
         """Append named shapes in argument order; validate the whole batch first.
 
@@ -302,16 +289,10 @@ class StructuredMedium:
                 shape_upper[2] = (shape.depth + shape.thickness).to("m").magnitude
 
             # Small conversion roundoff at exactly shared faces is harmless.
-            tolerance = (
-                np.finfo(float).eps * 16 * np.maximum(np.abs(lower), np.abs(upper))
-            )
+            tolerance = np.finfo(float).eps * 16 * np.maximum(np.abs(lower), np.abs(upper))
 
-            if np.any(shape_lower < lower - tolerance) or np.any(
-                shape_upper > upper + tolerance
-            ):
-                raise ValueError(
-                    f"Structure {shape.name!r} extends outside the sample."
-                )
+            if np.any(shape_lower < lower - tolerance) or np.any(shape_upper > upper + tolerance):
+                raise ValueError(f"Structure {shape.name!r} extends outside the sample.")
 
         self._structures = (*self.structures, *structures)
 
@@ -338,9 +319,7 @@ class StructuredMedium:
             query lies outside the finite sample.
         """
 
-        TypedUnit.validate_quantity(
-            registry=MomentRT.units.ureg, value=points, unit="m", name="points"
-        )
+        TypedUnit.validate_quantity(registry=MomentRT.units.ureg, value=points, unit="m", name="points")
 
         if points.ndim < 1 or points.shape[-1] != 3:
             raise ValueError("points must have a trailing axis of length three.")
@@ -404,14 +383,7 @@ class StructuredMedium:
             ("reduced_scattering", "1/m"),
             ("refractive_index", "dimensionless"),
         ):
-            values = np.array(
-                [
-                    getattr(material, name).to(unit).magnitude
-                    if name != "refractive_index"
-                    else material.refractive_index
-                    for material in materials
-                ]
-            )
+            values = np.array([getattr(material, name).to(unit).magnitude if name != "refractive_index" else material.refractive_index for material in materials])
 
             fields[name] = MomentRT.fields.ScalarField(
                 mesh=mesh,
@@ -530,9 +502,7 @@ class StructuredMedium:
                 depth = max(depth, structure.depth + structure.thickness)
 
         if clip_to_sample:
-            remaining_depth = (self.origin[2] + self.size[2] - depth).to(
-                thickness.units
-            )
+            remaining_depth = (self.origin[2] + self.size[2] - depth).to(thickness.units)
 
             if remaining_depth <= 0 * remaining_depth.units:
                 return
@@ -596,9 +566,7 @@ class StructuredMedium:
         *,
         normal: Literal["x", "y", "z"],
         position: Quantity,
-        quantity: Literal[
-            "material", "absorption", "reduced_scattering", "refractive_index"
-        ] = "material",
+        quantity: Literal["material", "absorption", "reduced_scattering", "refractive_index"] = "material",
         resolution: tuple[int, int] = (200, 200),
         wavelength: Quantity | None = None,
         length_unit: str = "mm",

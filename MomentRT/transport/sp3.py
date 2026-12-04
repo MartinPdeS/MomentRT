@@ -55,18 +55,10 @@ class SP3:
         """
         validated = MomentRT.transport.diffusion.Diffusion(boundaries=boundaries)
 
-        unsupported = [
-            face
-            for face, boundary in validated.boundaries.items()
-            if isinstance(boundary, MomentRT.boundary.RobinBoundary)
-            and boundary.effective_reflectance != 0
-        ]
+        unsupported = [face for face, boundary in validated.boundaries.items() if isinstance(boundary, MomentRT.boundary.RobinBoundary) and boundary.effective_reflectance != 0]
 
         if unsupported:
-            raise ValueError(
-                "SP3 supports only zero-reflectance Robin boundaries. "
-                f"Unsupported faces: {', '.join(unsupported)}."
-            )
+            raise ValueError(f"SP3 supports only zero-reflectance Robin boundaries. Unsupported faces: {', '.join(unsupported)}.")
 
         self.boundaries = validated.boundaries
 
@@ -148,26 +140,14 @@ class _PreparedSP3(_PreparedDiffusion):
             positive=True,
         )
 
-        materials = MomentRT.transport.diffusion._finite_materials_at(
-            medium=self.medium, wavelength=source.wavelength
-        )
+        materials = MomentRT.transport.diffusion._finite_materials_at(medium=self.medium, wavelength=source.wavelength)
 
         names = ["background", *(shape.name for shape in self.medium.structures)]
 
-        missing = [
-            name
-            for name, material in zip(names, materials)
-            if material.anisotropy is None
-            and isinstance(
-                material.phase_function, MomentRT.phase_function.HenyeyGreenstein
-            )
-        ]
+        missing = [name for name, material in zip(names, materials) if material.anisotropy is None and isinstance(material.phase_function, MomentRT.phase_function.HenyeyGreenstein)]
 
         if missing:
-            raise ValueError(
-                "SP3 requires anisotropy on every material using Henyey–Greenstein; missing for: "
-                + ", ".join(missing)
-            )
+            raise ValueError("SP3 requires anisotropy on every material using Henyey–Greenstein; missing for: " + ", ".join(missing))
 
         phase_moments = np.array([material._phase_moments() for material in materials])
 
@@ -175,13 +155,9 @@ class _PreparedSP3(_PreparedDiffusion):
 
         factors = np.array([material._transport_factors() for material in materials])
 
-        mu_a = np.array(
-            [material.absorption.to("1/m").magnitude for material in materials]
-        )
+        mu_a = np.array([material.absorption.to("1/m").magnitude for material in materials])
 
-        mu_s1 = np.array(
-            [material.reduced_scattering.to("1/m").magnitude for material in materials]
-        )
+        mu_s1 = np.array([material.reduced_scattering.to("1/m").magnitude for material in materials])
 
         mu_1 = mu_a + mu_s1
 
@@ -198,10 +174,7 @@ class _PreparedSP3(_PreparedDiffusion):
         for label, (stiffness, mass) in self.region_matrices.items():
             first += stiffness / (3 * mu_1[label]) + mu_a[label] * mass
 
-            second += (
-                stiffness / (7 * mu_3[label])
-                + (4 * mu_a[label] + 5 * mu_2[label]) / 9 * mass
-            )
+            second += stiffness / (7 * mu_3[label]) + (4 * mu_a[label] + 5 * mu_2[label]) / 9 * mass
 
             coupling += (-2 / 3) * mu_a[label] * mass
 
@@ -218,14 +191,10 @@ class _PreparedSP3(_PreparedDiffusion):
         if not np.all(np.isfinite(solution)):
             raise RuntimeError("The SP3 solve returned nonfinite moments.")
 
-        relative_residual = np.linalg.norm(matrix @ solution - load) / np.linalg.norm(
-            load
-        )
+        relative_residual = np.linalg.norm(matrix @ solution - load) / np.linalg.norm(load)
 
         if relative_residual > 1e-8:
-            raise RuntimeError(
-                f"SP3 linear residual is too large: {relative_residual:g}."
-            )
+            raise RuntimeError(f"SP3 linear residual is too large: {relative_residual:g}.")
 
         u, v = np.split(solution, 2)
 
@@ -255,11 +224,7 @@ class _PreparedSP3(_PreparedDiffusion):
                 metadata=metadata,
             )
 
-        absorbed = np.sum(
-            mu_a[self.labels]
-            * geometry.volumes
-            * scalar[geometry.tetrahedra].mean(axis=1)
-        )
+        absorbed = np.sum(mu_a[self.labels] * geometry.volumes * scalar[geometry.tetrahedra].mean(axis=1))
 
         boundary_fields: dict[str, MomentRT.fields.BoundaryField] = {}
 
@@ -275,9 +240,7 @@ class _PreparedSP3(_PreparedDiffusion):
 
                 v_face = np.einsum("qa,ta->tq", barycentric, v[triangles])
 
-                incoming = (
-                    self.unit_irradiance * power if face == self.source.face else 0
-                )
+                incoming = self.unit_irradiance * power if face == self.source.face else 0
 
                 outgoing = u_face / 2 - v_face / 8 - incoming
 
@@ -293,9 +256,7 @@ class _PreparedSP3(_PreparedDiffusion):
                 wavelength=source.wavelength,
             )
 
-        flux_values = -np.einsum(
-            "ti,tij->tj", u[geometry.tetrahedra], geometry.gradients
-        ) / (3 * mu_1[self.labels, None])
+        flux_values = -np.einsum("ti,tij->tj", u[geometry.tetrahedra], geometry.gradients) / (3 * mu_1[self.labels, None])
 
         reused = self.solve_count > 0
 
@@ -322,10 +283,8 @@ class _PreparedSP3(_PreparedDiffusion):
             outgoing_power_by_face=outgoing_power_by_face,
             diagnostics={
                 "linear_relative_residual": relative_residual,
-                "source_quadrature_area": self.source_sampled_area
-                * MomentRT.units.ureg.meter**2,
-                "source_geometric_area": self.source_geometric_area
-                * MomentRT.units.ureg.meter**2,
+                "source_quadrature_area": self.source_sampled_area * MomentRT.units.ureg.meter**2,
+                "source_geometric_area": self.source_geometric_area * MomentRT.units.ureg.meter**2,
                 "tetrahedron_count": len(geometry.tetrahedra),
                 "minimum_fluence": scalar.min() * unit,
                 "preparation_reused": reused,

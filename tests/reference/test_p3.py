@@ -24,9 +24,7 @@ def cube(*, count, source_face="z_min", absorption=1.0, scattering=1e-7):
 
     sample.add_background(material=material)
 
-    mesh = MomentRT.CartesianMesh.from_sample(
-        sample=sample, shape=(count, count, count)
-    )
+    mesh = MomentRT.CartesianMesh.from_sample(sample=sample, shape=(count, count, count))
 
     source = MomentRT.UniformSurfaceSource(
         face=source_face,
@@ -47,9 +45,7 @@ def test_planar_angular_reduction_has_exact_p3_coefficients():
     """Compare all planar diffusion and boundary coefficients with P3 algebra."""
     streaming, _, boundary, source = MomentRT.transport.p3.P3._angular_operators()
 
-    odd_sigma = np.array(
-        [1 if degree == 1 else 2 for degree, _ in MomentRT.transport.p3.P3._ODD]
-    )
+    odd_sigma = np.array([1 if degree == 1 else 2 for degree, _ in MomentRT.transport.p3.P3._ODD])
 
     diffusion = streaming[2].T @ np.diag(1 / odd_sigma) @ streaming[2]
 
@@ -59,25 +55,15 @@ def test_planar_angular_reduction_has_exact_p3_coefficients():
 
     transform = np.array([[1, -2 / 3], [0, np.sqrt(5) / 3]]) / np.sqrt(4 * np.pi)
 
-    planar_diffusion = (
-        4 * np.pi * transform.T @ diffusion[np.ix_(indices, indices)] @ transform
-    )
+    planar_diffusion = 4 * np.pi * transform.T @ diffusion[np.ix_(indices, indices)] @ transform
 
-    planar_boundary = (
-        4
-        * np.pi
-        * transform.T
-        @ boundary["z_min"][np.ix_(indices, indices)]
-        @ transform
-    )
+    planar_boundary = 4 * np.pi * transform.T @ boundary["z_min"][np.ix_(indices, indices)] @ transform
 
     planar_source = 4 * np.pi * transform.T @ source["z_min"][indices]
 
     np.testing.assert_allclose(planar_diffusion, np.diag([1 / 3, 1 / 14]), atol=1e-14)
 
-    np.testing.assert_allclose(
-        planar_boundary, [[1 / 2, -1 / 8], [-1 / 8, 7 / 24]], atol=1e-14
-    )
+    np.testing.assert_allclose(planar_boundary, [[1 / 2, -1 / 8], [-1 / 8, 7 / 24]], atol=1e-14)
 
     np.testing.assert_allclose(planar_source, [1, -1 / 4], atol=1e-14)
 
@@ -94,9 +80,7 @@ def test_planar_p3_fem_against_independent_transfer_solution():
 
     mu_3 = mu_a + mu_s1 * (1 + anisotropy + anisotropy**2)
 
-    odd_sigma = np.array(
-        [mu_1 if degree == 1 else mu_3 for degree, _ in MomentRT.transport.p3.P3._ODD]
-    )
+    odd_sigma = np.array([mu_1 if degree == 1 else mu_3 for degree, _ in MomentRT.transport.p3.P3._ODD])
 
     indices = [0, 3]
 
@@ -104,23 +88,11 @@ def test_planar_p3_fem_against_independent_transfer_solution():
 
     angular_diffusion = streaming[2].T @ np.diag(1 / odd_sigma) @ streaming[2]
 
-    diffusion = (
-        4
-        * np.pi
-        * transform.T
-        @ angular_diffusion[np.ix_(indices, indices)]
-        @ transform
-    )
+    diffusion = 4 * np.pi * transform.T @ angular_diffusion[np.ix_(indices, indices)] @ transform
 
     reaction = 4 * np.pi * transform.T @ np.diag([mu_a, mu_2]) @ transform
 
-    face = (
-        4
-        * np.pi
-        * transform.T
-        @ boundary["z_min"][np.ix_(indices, indices)]
-        @ transform
-    )
+    face = 4 * np.pi * transform.T @ boundary["z_min"][np.ix_(indices, indices)] @ transform
 
     drive = 4 * np.pi * transform.T @ source["z_min"][indices]
 
@@ -156,23 +128,15 @@ def test_planar_p3_fem_against_independent_transfer_solution():
         mass = np.zeros((count, count))
 
         for index in range(count - 1):
-            stiffness[index : index + 2, index : index + 2] += (
-                np.array([[1, -1], [-1, 1]]) / spacing
-            )
+            stiffness[index : index + 2, index : index + 2] += np.array([[1, -1], [-1, 1]]) / spacing
 
-            mass[index : index + 2, index : index + 2] += (
-                spacing * np.array([[2, 1], [1, 2]]) / 6
-            )
+            mass[index : index + 2, index : index + 2] += spacing * np.array([[2, 1], [1, 2]]) / 6
 
         endpoints = np.zeros((count, count))
 
         endpoints[0, 0] = endpoints[-1, -1] = 1
 
-        matrix = (
-            np.kron(diffusion, stiffness)
-            + np.kron(reaction, mass)
-            + np.kron(face, endpoints)
-        )
+        matrix = np.kron(diffusion, stiffness) + np.kron(reaction, mass) + np.kron(face, endpoints)
 
         rhs = np.zeros((2, count))
 
@@ -208,26 +172,18 @@ def test_3d_p3_against_independent_ballistic_ray_integral():
 
     transverse = np.sqrt(1 - mu**2)
 
-    selected = (mu >= np.abs(transverse * np.cos(azimuth))) & (
-        mu >= np.abs(transverse * np.sin(azimuth))
-    )
+    selected = (mu >= np.abs(transverse * np.cos(azimuth))) & (mu >= np.abs(transverse * np.sin(azimuth)))
 
     incoming_irradiance = 0.001 / 0.002**2
 
-    reference = (
-        incoming_irradiance
-        / np.pi
-        * np.sum(weights * (2 * np.pi / 800) * np.exp(-1 / mu) * selected)
-    )
+    reference = incoming_irradiance / np.pi * np.sum(weights * (2 * np.pi / 800) * np.exp(-1 / mu) * selected)
 
     errors = []
 
     for count in (3, 5, 7):
         result = cube(count=count).run()
 
-        center = result.fluence.values.to("W/m^2").magnitude[
-            count // 2, count // 2, count // 2
-        ]
+        center = result.fluence.values.to("W/m^2").magnitude[count // 2, count // 2, count // 2]
 
         errors.append(abs(center - reference) / reference)
 
@@ -264,9 +220,7 @@ def test_p3_rotational_symmetry_and_spectral_reuse():
 
     assert spectrum.results[1].diagnostics["preparation_reused"]
 
-    np.testing.assert_allclose(
-        spectrum.results[0].fluence.values.magnitude, z_result.fluence.values.magnitude
-    )
+    np.testing.assert_allclose(spectrum.results[0].fluence.values.magnitude, z_result.fluence.values.magnitude)
 
 
 def test_p3_rejects_unsupported_boundaries_and_missing_anisotropy():
@@ -313,9 +267,7 @@ def test_p3_detector_integrates_boundary_quadrature():
 
     selected = np.linalg.norm(displacement, axis=-1) <= 0.75
 
-    reference = (
-        field.escaping_irradiance[selected] * field.area_weights[selected]
-    ).sum()
+    reference = (field.escaping_irradiance[selected] * field.area_weights[selected]).sum()
 
     np.testing.assert_allclose(
         result.detector_power["sensor"].to("W").magnitude,
@@ -323,6 +275,4 @@ def test_p3_detector_integrates_boundary_quadrature():
         rtol=1e-13,
     )
 
-    assert result.detectors["sensor"].sampled_area.to("m^2").magnitude == pytest.approx(
-        report.detector_sampled_areas["sensor"].to("m^2").magnitude
-    )
+    assert result.detectors["sensor"].sampled_area.to("m^2").magnitude == pytest.approx(report.detector_sampled_areas["sensor"].to("m^2").magnitude)

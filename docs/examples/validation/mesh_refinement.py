@@ -102,11 +102,7 @@ for shape in mesh_shapes:
 
     centerline = fluence[shape[0] // 2, shape[1] // 2, :]
 
-    depth = (
-        (mesh.origin[2] + np.arange(shape[2]) * mesh.spacing[2])
-        .to("millimeter")
-        .magnitude
-    )
+    depth = (mesh.origin[2] + np.arange(shape[2]) * mesh.spacing[2]).to("millimeter").magnitude
 
     depth_profiles.append(centerline)
 
@@ -148,11 +144,7 @@ for shape, result in zip(mesh_shapes, results):
 
     energy_residual = result.energy_balance["residual_power"].to("watt")
 
-    print(
-        f"Grid {shape}: "
-        f"linear residual = {residual:.3e}, "
-        f"energy residual = {energy_residual:.3e}"
-    )
+    print(f"Grid {shape}: linear residual = {residual:.3e}, energy residual = {energy_residual:.3e}")
 
 # %%
 # Recorded FEM timing benchmark

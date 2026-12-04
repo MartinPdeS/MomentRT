@@ -42,14 +42,7 @@ def simulation(*, solver_type=MomentRT.Diffusion, slab=False, responsivity=True)
         radius=0.7 * unit.mm,
         responsivity=response() if responsivity else None,
     )
-    boundaries = {
-        face: (
-            MomentRT.ReflectingBoundary()
-            if slab and face[0] != "z"
-            else MomentRT.RobinBoundary(effective_reflectance=0)
-        )
-        for face in MomentRT.boundary.FACES
-    }
+    boundaries = {face: (MomentRT.ReflectingBoundary() if slab and face[0] != "z" else MomentRT.RobinBoundary(effective_reflectance=0)) for face in MomentRT.boundary.FACES}
     return MomentRT.Simulation(
         medium=sample,
         source=source,
@@ -80,12 +73,8 @@ def test_broadband_power_and_current_against_exact_slab():
     )
     # Hand-evaluated nonuniform trapezoids, including the zero-density endpoint.
     assert result.source_spectrum.optical_power.to("uW").magnitude == pytest.approx(275)
-    assert measurement.collected_power.to("uW").magnitude == pytest.approx(
-        275 * fraction, rel=1e-10
-    )
-    assert measurement.photocurrent.to("uA").magnitude == pytest.approx(
-        105 * fraction, rel=1e-10
-    )
+    assert measurement.collected_power.to("uW").magnitude == pytest.approx(275 * fraction, rel=1e-10)
+    assert measurement.photocurrent.to("uA").magnitude == pytest.approx(105 * fraction, rel=1e-10)
     assert result.diagnostics["geometry_preparations"] == 1
     assert result.reference_optical_power == 1 * MomentRT.ureg.W
     assert config.source.spectrum is not None
@@ -104,9 +93,7 @@ def test_broadband_matches_fresh_monochromatic_solves(solver_type):
             wavelength=wavelength,
             optical_power=2 * MomentRT.ureg.mW,
         )
-        powers.append(
-            monochromatic.run().detector_power["sensor"].to("W").magnitude / 0.002
-        )
+        powers.append(monochromatic.run().detector_power["sensor"].to("W").magnitude / 0.002)
     np.testing.assert_allclose(
         broadband.detectors["sensor"].spectral_power.to("uW/nm").magnitude,
         np.array(powers) * [0, 2, 1],
@@ -167,15 +154,9 @@ def test_monochromatic_response_and_snapshot_preservation():
     )
     result = config.run()
     measured = result.detectors["sensor"]
-    assert (measured.photocurrent / measured.collected_power).to(
-        "A/W"
-    ).magnitude == pytest.approx(0.3)
-    config.detectors["sensor"].responsivity.responsivity[:] = (
-        0 * MomentRT.ureg.A / MomentRT.ureg.W
-    )
-    assert measured.detector.responsivity.at(
-        wavelength=750 * MomentRT.ureg.nm
-    ).magnitude == pytest.approx(0.3)
+    assert (measured.photocurrent / measured.collected_power).to("A/W").magnitude == pytest.approx(0.3)
+    config.detectors["sensor"].responsivity.responsivity[:] = 0 * MomentRT.ureg.A / MomentRT.ureg.W
+    assert measured.detector.responsivity.at(wavelength=750 * MomentRT.ureg.nm).magnitude == pytest.approx(0.3)
 
 
 def test_broadband_snapshots_and_emission_mutation_guards():
@@ -183,12 +164,8 @@ def test_broadband_snapshots_and_emission_mutation_guards():
     result = config.run()
     stored = result.detectors["sensor"].spectral_power.copy()
     config.source.spectrum.spectral_power[:] *= 2
-    np.testing.assert_array_equal(
-        result.source_spectrum.spectral_power.to("uW/nm").magnitude, [0, 2, 1]
-    )
-    np.testing.assert_array_equal(
-        result.detectors["sensor"].spectral_power.magnitude, stored.magnitude
-    )
+    np.testing.assert_array_equal(result.source_spectrum.spectral_power.to("uW/nm").magnitude, [0, 2, 1])
+    np.testing.assert_array_equal(result.detectors["sensor"].spectral_power.magnitude, stored.magnitude)
     with pytest.raises(ValueError, match="spectrum"):
         config.source.optical_power = 1 * MomentRT.ureg.W
     with pytest.raises(ValueError, match="spectrum"):
@@ -206,9 +183,7 @@ def test_emission_exclusivity_factories_and_invalid_tables():
     unit = MomentRT.ureg
     config = simulation()
     with pytest.raises(ValueError, match="exclusively"):
-        MomentRT.UniformSurfaceSource(
-            face="z_min", spectrum=spectrum(), wavelength=800 * unit.nm
-        )
+        MomentRT.UniformSurfaceSource(face="z_min", spectrum=spectrum(), wavelength=800 * unit.nm)
     with pytest.raises(ValueError, match="strictly increasing"):
         MomentRT.SourceSpectrum(
             wavelengths=np.array([800, 700]) * unit.nm,
@@ -220,9 +195,7 @@ def test_emission_exclusivity_factories_and_invalid_tables():
             spectral_power=np.array([1, -1]) * unit.W / unit.nm,
         )
     with pytest.raises(ValueError, match="explicit quantity"):
-        MomentRT.SourceSpectrum(
-            wavelengths=np.array([700, 800]) * unit.nm, spectral_power=np.ones(2)
-        )
+        MomentRT.SourceSpectrum(wavelengths=np.array([700, 800]) * unit.nm, spectral_power=np.ones(2))
     disk = MomentRT.SurfaceSource.on_face(
         sample=config.medium,
         face="z_min",
@@ -288,14 +261,10 @@ def test_source_resampling_preserves_knots_units_and_power():
     fine = source.resample(
         wavelengths=np.array([0.7, 0.725, 0.75, 0.825, 0.9]) * MomentRT.ureg.um,
     )
-    np.testing.assert_allclose(
-        fine.spectral_power.to("uW/nm").magnitude, [0, 1, 2, 1.5, 1]
-    )
+    np.testing.assert_allclose(fine.spectral_power.to("uW/nm").magnitude, [0, 1, 2, 1.5, 1])
     assert fine.optical_power.to("uW").magnitude == pytest.approx(275)
     fine.spectral_power[1] *= 2
-    np.testing.assert_array_equal(
-        source.spectral_power.to("uW/nm").magnitude, [0, 2, 1]
-    )
+    np.testing.assert_array_equal(source.spectral_power.to("uW/nm").magnitude, [0, 2, 1])
     with pytest.raises(ValueError, match="outside"):
         source.resample(wavelengths=np.array([650, 900]) * MomentRT.ureg.nm)
     source_figure = source.plot(wavelength_unit="um", power_unit="uW/nm", show=False)
@@ -308,9 +277,7 @@ def test_spectral_convergence_against_integrated_slab_response():
     config = simulation(slab=True)
     original = config.source.spectrum.wavelengths.copy()
     study = config.spectral_convergence(
-        wavelength_grids=[
-            np.linspace(700, 900, count) * MomentRT.ureg.nm for count in (5, 9, 17)
-        ],
+        wavelength_grids=[np.linspace(700, 900, count) * MomentRT.ureg.nm for count in (5, 9, 17)],
         power_rtol=1e-10,
         photocurrent_rtol=0.01,
     )
@@ -321,17 +288,11 @@ def test_spectral_convergence_against_integrated_slab_response():
     np.testing.assert_allclose(study.power_relative_change["sensor"][1:], 0, atol=1e-12)
     # Integrate the product of piecewise linear source and response exactly:
     # the two intervals contribute 40/3 and 195/2 microamperes before transport.
-    aperture_fraction = (
-        study.results[-1].detectors["sensor"].sampled_area.to("mm^2").magnitude / 4
-    )
+    aperture_fraction = study.results[-1].detectors["sensor"].sampled_area.to("mm^2").magnitude / 4
     exact_current = (40 / 3 + 195 / 2) * 0.25 * aperture_fraction
-    errors = abs(
-        study.detector_photocurrent["sensor"].to("uA").magnitude - exact_current
-    )
+    errors = abs(study.detector_photocurrent["sensor"].to("uA").magnitude - exact_current)
     np.testing.assert_allclose(errors[:-1] / errors[1:], 4, rtol=1e-8)
-    np.testing.assert_array_equal(
-        config.source.spectrum.wavelengths.magnitude, original.magnitude
-    )
+    np.testing.assert_array_equal(config.source.spectrum.wavelengths.magnitude, original.magnitude)
     assert study.records[-1]["meets_tolerances"]
     assert "Converged: True" in study.summary()
     assert len(study.plot(show=False).data) == 2
@@ -359,21 +320,13 @@ def test_spectral_grids_keep_source_material_and_response_knots():
     for grid, result in zip(study.wavelength_grids, study.results):
         for knot in (710, 730, 750):
             assert np.any(np.isclose(grid.to("nm").magnitude, knot))
-        assert result.source_spectrum.optical_power.to("uW").magnitude == pytest.approx(
-            275
-        )
-    plain = config.spectral_convergence(
-        wavelength_grids=grids, include_table_knots=False
-    )
+        assert result.source_spectrum.optical_power.to("uW").magnitude == pytest.approx(275)
+    plain = config.spectral_convergence(wavelength_grids=grids, include_table_knots=False)
     assert len(plain.wavelength_grids[0]) == 5
     with pytest.raises(ValueError, match="source interval"):
-        config.spectral_convergence(
-            wavelength_grids=[np.array([710, 900]) * unit.nm] * 2
-        )
+        config.spectral_convergence(wavelength_grids=[np.array([710, 900]) * unit.nm] * 2)
     with pytest.raises(ValueError, match="nested"):
-        config.spectral_convergence(
-            wavelength_grids=[np.array([700, 800, 900]) * unit.nm] * 2
-        )
+        config.spectral_convergence(wavelength_grids=[np.array([700, 800, 900]) * unit.nm] * 2)
 
 
 def test_failed_final_spectral_refinement_cannot_recommend(monkeypatch):
@@ -381,18 +334,13 @@ def test_failed_final_spectral_refinement_cannot_recommend(monkeypatch):
     original_run = MomentRT.Simulation.run
 
     def fail_fine(self):
-        if (
-            self.source.spectrum is not None
-            and len(self.source.spectrum.wavelengths) >= 33
-        ):
+        if self.source.spectrum is not None and len(self.source.spectrum.wavelengths) >= 33:
             raise RuntimeError("Injected fine-level failure")
         return original_run(self)
 
     monkeypatch.setattr(MomentRT.Simulation, "run", fail_fine)
     study = config.spectral_convergence(
-        wavelength_grids=[
-            np.linspace(700, 900, count) * MomentRT.ureg.nm for count in (5, 9, 17, 33)
-        ],
+        wavelength_grids=[np.linspace(700, 900, count) * MomentRT.ureg.nm for count in (5, 9, 17, 33)],
         required_consecutive=1,
         photocurrent_rtol=0.1,
     )
@@ -410,18 +358,13 @@ def test_negative_final_integrated_output_is_retained(monkeypatch):
 
     def negative_fine(self):
         result = original_run(self)
-        if (
-            self.source.spectrum is not None
-            and len(self.source.spectrum.wavelengths) >= 17
-        ):
+        if self.source.spectrum is not None and len(self.source.spectrum.wavelengths) >= 17:
             result.detectors["sensor"].collected_power *= -1
         return result
 
     monkeypatch.setattr(MomentRT.Simulation, "run", negative_fine)
     study = config.spectral_convergence(
-        wavelength_grids=[
-            np.linspace(700, 900, count) * MomentRT.ureg.nm for count in (5, 9, 17)
-        ],
+        wavelength_grids=[np.linspace(700, 900, count) * MomentRT.ureg.nm for count in (5, 9, 17)],
         required_consecutive=1,
         photocurrent_rtol=0.1,
     )

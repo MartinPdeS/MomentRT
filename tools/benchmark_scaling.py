@@ -49,9 +49,7 @@ def benchmark_case(*, solver_name: str, resolution_mm: float) -> dict[str, objec
         wavelength=850 * unit.nm,
         optical_power=1 * unit.mW,
     )
-    boundaries = MomentRT.Boundaries.uniform(
-        condition=MomentRT.RobinBoundary(effective_reflectance=0)
-    )
+    boundaries = MomentRT.Boundaries.uniform(condition=MomentRT.RobinBoundary(effective_reflectance=0))
     solver_types: dict[str, Any] = {
         "p1": MomentRT.P1,
         "sp3": MomentRT.SP3,
@@ -98,12 +96,8 @@ def _worker(*, solver: str, resolution_mm: float) -> None:
 def main() -> None:
     """Run isolated solver and tetrahedral target-size combinations."""
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument(
-        "--solvers", nargs="+", choices=("p1", "sp3", "p3"), default=("p1", "sp3", "p3")
-    )
-    parser.add_argument(
-        "--resolutions-mm", nargs="+", type=float, default=(2.0, 1.5, 1.0)
-    )
+    parser.add_argument("--solvers", nargs="+", choices=("p1", "sp3", "p3"), default=("p1", "sp3", "p3"))
+    parser.add_argument("--resolutions-mm", nargs="+", type=float, default=(2.0, 1.5, 1.0))
     parser.add_argument("--worker", action="store_true", help=argparse.SUPPRESS)
     parser.add_argument("--solver", choices=("p1", "sp3", "p3"), help=argparse.SUPPRESS)
     parser.add_argument("--resolution-mm", type=float, help=argparse.SUPPRESS)
@@ -117,12 +111,7 @@ def main() -> None:
 
     if any(not np.isfinite(value) or value <= 0 for value in arguments.resolutions_mm):
         parser.error("Resolutions must be finite positive millimeter values.")
-    if any(
-        previous <= current
-        for previous, current in zip(
-            arguments.resolutions_mm[:-1], arguments.resolutions_mm[1:]
-        )
-    ):
+    if any(previous <= current for previous, current in zip(arguments.resolutions_mm[:-1], arguments.resolutions_mm[1:])):
         parser.error("Resolutions must decrease from coarse to fine.")
 
     cases = []

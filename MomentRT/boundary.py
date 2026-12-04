@@ -90,9 +90,7 @@ class Boundaries(Mapping[Face, RobinBoundary | ReflectingBoundary]):
         Exactly one condition for each of the six Cartesian sample faces.
     """
 
-    def __init__(
-        self, *, conditions: Mapping[Face, RobinBoundary | ReflectingBoundary]
-    ) -> None:
+    def __init__(self, *, conditions: Mapping[Face, RobinBoundary | ReflectingBoundary]) -> None:
         """Validate and snapshot the supplied face conditions.
 
         Parameters
@@ -103,15 +101,10 @@ class Boundaries(Mapping[Face, RobinBoundary | ReflectingBoundary]):
         if set(conditions) != set(FACES):
             raise ValueError(f"Configure exactly these boundary faces: {FACES}.")
 
-        if any(
-            not isinstance(value, (RobinBoundary, ReflectingBoundary))
-            for value in conditions.values()
-        ):
+        if any(not isinstance(value, (RobinBoundary, ReflectingBoundary)) for value in conditions.values()):
             raise TypeError("Each face requires RobinBoundary or ReflectingBoundary.")
 
-        self._conditions = {
-            face: copy.deepcopy(condition) for face, condition in conditions.items()
-        }
+        self._conditions = {face: copy.deepcopy(condition) for face, condition in conditions.items()}
 
     def __getitem__(self, face: Face) -> RobinBoundary | ReflectingBoundary:
         return self._conditions[face]
@@ -138,9 +131,7 @@ class Boundaries(Mapping[Face, RobinBoundary | ReflectingBoundary]):
         """
         return cls(conditions={face: condition for face in FACES})
 
-    def with_overrides(
-        self, *, conditions: Mapping[Face, RobinBoundary | ReflectingBoundary]
-    ) -> Boundaries:
+    def with_overrides(self, *, conditions: Mapping[Face, RobinBoundary | ReflectingBoundary]) -> Boundaries:
         """Return a copy with explicitly selected face conditions replaced.
 
         Parameters

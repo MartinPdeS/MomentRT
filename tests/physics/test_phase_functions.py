@@ -13,24 +13,18 @@ import MomentRT
         (MomentRT.HenyeyGreenstein(), 0.7, [1, 0.7, 0.49, 0.343]),
     ],
 )
-def test_density_and_moments_match_independent_spherical_integration(
-    phase, anisotropy, expected
-):
+def test_density_and_moments_match_independent_spherical_integration(phase, anisotropy, expected):
     mu, weights = np.polynomial.legendre.leggauss(160)
 
     density = phase.evaluate(cosine=mu, anisotropy=anisotropy)
 
-    polynomials = np.array(
-        [np.ones_like(mu), mu, (3 * mu**2 - 1) / 2, (5 * mu**3 - 3 * mu) / 2]
-    )
+    polynomials = np.array([np.ones_like(mu), mu, (3 * mu**2 - 1) / 2, (5 * mu**3 - 3 * mu) / 2])
 
     integrated = 2 * np.pi * np.sum(polynomials * density * weights, axis=1)
 
     np.testing.assert_allclose(integrated, expected, atol=1e-12)
 
-    np.testing.assert_allclose(
-        phase.moments(anisotropy=anisotropy), expected, atol=1e-12
-    )
+    np.testing.assert_allclose(phase.moments(anisotropy=anisotropy), expected, atol=1e-12)
 
 
 def test_tabulated_phase_integrates_piecewise_linear_density():
@@ -40,9 +34,7 @@ def test_tabulated_phase_integrates_piecewise_linear_density():
 
     np.testing.assert_allclose(phase.moments(), [1, 0.2, 0, 0], atol=1e-14)
 
-    np.testing.assert_allclose(
-        phase.evaluate(cosine=[-1, 0, 1]), np.array([0.4, 1, 1.6]) / (4 * np.pi)
-    )
+    np.testing.assert_allclose(phase.evaluate(cosine=[-1, 0, 1]), np.array([0.4, 1, 1.6]) / (4 * np.pi))
 
     with pytest.raises(ValueError, match="first moment"):
         phase.moments(anisotropy=0.5)
@@ -73,17 +65,13 @@ def simulation(*, phase, solver_type, anisotropy=None):
         phase_function=phase,
     )
 
-    sample = MomentRT.StructuredMedium(
-        origin=np.zeros(3) * ureg.mm, size=np.ones(3) * 2 * ureg.mm
-    )
+    sample = MomentRT.StructuredMedium(origin=np.zeros(3) * ureg.mm, size=np.ones(3) * 2 * ureg.mm)
 
     sample.add_background(material=material)
 
     mesh = MomentRT.CartesianMesh.from_sample(sample=sample, shape=(3, 3, 3))
 
-    source = MomentRT.UniformSurfaceSource(
-        face="z_min", wavelength=850 * ureg.nm, optical_power=1 * ureg.mW
-    )
+    source = MomentRT.UniformSurfaceSource(face="z_min", wavelength=850 * ureg.nm, optical_power=1 * ureg.mW)
 
     boundary = MomentRT.RobinBoundary(effective_reflectance=0)
 
@@ -96,9 +84,7 @@ def simulation(*, phase, solver_type, anisotropy=None):
 def test_solver_uses_higher_phase_moments(solver_type):
     isotropic = simulation(phase=MomentRT.Isotropic(), solver_type=solver_type)
 
-    hg_zero = simulation(
-        phase=MomentRT.HenyeyGreenstein(), anisotropy=0, solver_type=solver_type
-    )
+    hg_zero = simulation(phase=MomentRT.HenyeyGreenstein(), anisotropy=0, solver_type=solver_type)
 
     rayleigh = simulation(phase=MomentRT.Rayleigh(), solver_type=solver_type)
 
@@ -132,9 +118,7 @@ def test_tabulated_phase_drives_solvers_without_explicit_anisotropy(solver_type)
 
     tabulated = simulation(phase=phase, solver_type=solver_type)
 
-    hg = simulation(
-        phase=MomentRT.HenyeyGreenstein(), anisotropy=0.2, solver_type=solver_type
-    )
+    hg = simulation(phase=MomentRT.HenyeyGreenstein(), anisotropy=0.2, solver_type=solver_type)
 
     assert tabulated.validate().valid
 
@@ -148,9 +132,7 @@ def test_tabulated_phase_drives_solvers_without_explicit_anisotropy(solver_type)
         rtol=1e-5,
     )
 
-    assert (
-        abs(tabulated_result.energy_balance["residual_power"].to("W").magnitude) < 1e-12
-    )
+    assert abs(tabulated_result.energy_balance["residual_power"].to("W").magnitude) < 1e-12
 
 
 def test_spectral_phase_preserves_consistency():

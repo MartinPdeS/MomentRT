@@ -19,16 +19,11 @@ class DetectorResolutionError(ValueError):
 class NegativeDetectorPowerError(ValueError):
     """The integrated aperture power is negative beyond floating-point roundoff."""
 
-    def __init__(
-        self, *, detector: SurfaceDetector, power: Quantity, sampled_area: Quantity
-    ) -> None:
+    def __init__(self, *, detector: SurfaceDetector, power: Quantity, sampled_area: Quantity) -> None:
         """Record the signed accepted power and resolved quadrature area."""
         self.power = power
         self.sampled_area = sampled_area
-        super().__init__(
-            f"Detector {detector.name!r} on {detector.face} has negative collected power "
-            f"({power.to('W'):~P}). Inspect the signed boundary field for this aperture."
-        )
+        super().__init__(f"Detector {detector.name!r} on {detector.face} has negative collected power ({power.to('W'):~P}). Inspect the signed boundary field for this aperture.")
 
 
 class DetectorResponsivity:
@@ -103,9 +98,7 @@ class DetectorResponsivity:
         requested = wavelength.to("m").magnitude
         grid = self.wavelengths.to("m").magnitude
         tolerance = 8 * np.finfo(float).eps * max(abs(grid[0]), abs(grid[-1]))
-        if np.any(requested < grid[0] - tolerance) or np.any(
-            requested > grid[-1] + tolerance
-        ):
+        if np.any(requested < grid[0] - tolerance) or np.any(requested > grid[-1] + tolerance):
             raise ValueError("Detector responsivity wavelength is outside its table.")
         # Allow endpoint unit-conversion roundoff without physical extrapolation.
         requested = np.clip(requested, grid[0], grid[-1])
@@ -277,11 +270,7 @@ class SurfaceDetector:
 
         direction = np.asarray(collection_axis)
 
-        if (
-            direction.shape != (3,)
-            or direction.dtype.kind not in "iuf"
-            or not np.all(np.isfinite(direction))
-        ):
+        if direction.shape != (3,) or direction.dtype.kind not in "iuf" or not np.all(np.isfinite(direction)):
             raise ValueError("collection_axis must contain three finite plain numbers.")
 
         magnitude = np.linalg.norm(direction)
@@ -304,9 +293,7 @@ class SurfaceDetector:
         if not isinstance(color, str) or not color.strip():
             raise ValueError("color must be a nonempty Plotly color string.")
 
-        if responsivity is not None and not isinstance(
-            responsivity, DetectorResponsivity
-        ):
+        if responsivity is not None and not isinstance(responsivity, DetectorResponsivity):
             raise TypeError("responsivity must be a DetectorResponsivity object.")
 
         self.responsivity = responsivity
@@ -387,9 +374,7 @@ class SurfaceDetector:
         elif acceptance_angle is None:
             raise ValueError("Supply acceptance or acceptance_angle.")
 
-        position = MomentRT._face_geometry.face_position(
-            sample=sample, face=face, coordinates=coordinates
-        )
+        position = MomentRT._face_geometry.face_position(sample=sample, face=face, coordinates=coordinates)
 
         axis = np.zeros(3)
 
@@ -476,9 +461,7 @@ class SurfaceDetector:
 
         axis = "xyz".index(self.face[0])
 
-        cosine_tilt = self.collection_axis[axis] * (
-            -1 if self.face.endswith("min") else 1
-        )
+        cosine_tilt = self.collection_axis[axis] * (-1 if self.face.endswith("min") else 1)
 
         half_angle = float(self.acceptance_angle.to("radian").magnitude)
 
@@ -511,15 +494,11 @@ class SurfaceDetector:
 
         transitions = sorted({value for value in transitions if 0 < value < 1})
 
-        fraction, _ = integrate.quad(
-            integrand, 0, 1, points=transitions, epsabs=1e-10, epsrel=1e-10
-        )
+        fraction, _ = integrate.quad(integrand, 0, 1, points=transitions, epsabs=1e-10, epsrel=1e-10)
 
         return float(fraction)
 
-    def _add_to_figure(
-        self, *, figure: MomentRT.plotting.Figure, context: Mapping[str, Any]
-    ) -> None:
+    def _add_to_figure(self, *, figure: MomentRT.plotting.Figure, context: Mapping[str, Any]) -> None:
         """Append this instrument geometry to an existing figure in place.
 
         Parameters
@@ -536,9 +515,7 @@ class SurfaceDetector:
 
         radius = self.radius.to(context["length_unit"]).magnitude
 
-        ring = MomentRT.plotting._circle_points(
-            position=position, radius=radius, face=self.face
-        )
+        ring = MomentRT.plotting._circle_points(position=position, radius=radius, face=self.face)
 
         name = context["name"]
 
@@ -572,9 +549,7 @@ class SurfaceDetector:
             legendgroup=context.get("legendgroup"),
         )
 
-    def _validate_sample(
-        self, *, sample_origin: Quantity, sample_size: Quantity
-    ) -> None:
+    def _validate_sample(self, *, sample_origin: Quantity, sample_size: Quantity) -> None:
         """Require the detector disk to lie completely on its configured face.
 
         Parameters
@@ -600,17 +575,11 @@ class SurfaceDetector:
         face_coordinate = lower[axis] if self.face.endswith("min") else upper[axis]
 
         if not np.isclose(position[axis], face_coordinate, rtol=1e-12, atol=1e-15):
-            raise ValueError(
-                "Detector position must lie on its configured sample face."
-            )
+            raise ValueError("Detector position must lie on its configured sample face.")
 
         tolerance = 16 * np.finfo(float).eps * np.maximum(np.abs(lower), np.abs(upper))
 
-        if np.any(
-            position[in_plane] - radius < lower[in_plane] - tolerance[in_plane]
-        ) or np.any(
-            position[in_plane] + radius > upper[in_plane] + tolerance[in_plane]
-        ):
+        if np.any(position[in_plane] - radius < lower[in_plane] - tolerance[in_plane]) or np.any(position[in_plane] + radius > upper[in_plane] + tolerance[in_plane]):
             raise ValueError(
                 MomentRT._face_geometry.disk_bounds_message(
                     face=self.face,
@@ -622,9 +591,7 @@ class SurfaceDetector:
                 )
             )
 
-    def measure(
-        self, *, result: MomentRT.results.SimulationResult
-    ) -> MomentRT.results.DetectorResult:
+    def measure(self, *, result: MomentRT.results.SimulationResult) -> MomentRT.results.DetectorResult:
         """Integrate the solved escaping field over the sampled disk aperture.
 
         Parameters
@@ -649,9 +616,7 @@ class SurfaceDetector:
         """
 
         if self.face not in result.boundary_fields:
-            raise ValueError(
-                "SurfaceDetector requires finite-sample boundary fields from Diffusion, SP3, or P3."
-            )
+            raise ValueError("SurfaceDetector requires finite-sample boundary fields from Diffusion, SP3, or P3.")
 
         field = result.boundary_fields[self.face]
 
@@ -668,39 +633,27 @@ class SurfaceDetector:
 
         radius = self.radius.to("m").magnitude
 
-        displacement = (
-            field.positions.to("m").magnitude[..., in_plane] - position[in_plane]
-        )
+        displacement = field.positions.to("m").magnitude[..., in_plane] - position[in_plane]
 
         selected = np.linalg.norm(displacement, axis=-1) <= radius
 
         sampled_area = field.area_weights[selected].sum()
 
         if sampled_area.to("m^2").magnitude == 0:
-            raise DetectorResolutionError(
-                "The mesh does not resolve the detector aperture; refine it."
-            )
+            raise DetectorResolutionError("The mesh does not resolve the detector aperture; refine it.")
 
         fraction = self.angular_fraction
 
-        contributions = (
-            field.escaping_irradiance[selected] * field.area_weights[selected]
-        )
+        contributions = field.escaping_irradiance[selected] * field.area_weights[selected]
         power = contributions.sum() * fraction
         if power.magnitude < 0:
             # Bound cancellation at the scale of this aperture, in its own units.
             tolerance = 8 * np.finfo(float).eps * abs(contributions).sum() * fraction
             if -power > tolerance:
-                raise NegativeDetectorPowerError(
-                    detector=self, power=power, sampled_area=sampled_area
-                )
+                raise NegativeDetectorPowerError(detector=self, power=power, sampled_area=sampled_area)
             power = 0 * power.units
 
-        photocurrent = (
-            None
-            if self.responsivity is None
-            else power * self.responsivity.at(wavelength=field.wavelength)
-        )
+        photocurrent = None if self.responsivity is None else power * self.responsivity.at(wavelength=field.wavelength)
 
         return MomentRT.results.DetectorResult(
             collected_power=power,

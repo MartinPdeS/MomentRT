@@ -51,27 +51,19 @@ def main() -> None:
 
     mesh = MomentRT.CartesianMesh.from_sample(sample=sample, shape=tuple(args.shape))
 
-    source = MomentRT.UniformSurfaceSource(
-        face="z_min", wavelength=800 * unit.nm, optical_power=1 * unit.mW
-    )
+    source = MomentRT.UniformSurfaceSource(face="z_min", wavelength=800 * unit.nm, optical_power=1 * unit.mW)
 
     boundary = MomentRT.RobinBoundary(effective_reflectance=0)
 
     boundaries = {face: boundary for face in MomentRT.boundary.FACES}
 
-    solver = {"p1": MomentRT.P1, "sp3": MomentRT.SP3, "p3": MomentRT.P3}[args.solver](
-        boundaries=boundaries
-    )
+    solver = {"p1": MomentRT.P1, "sp3": MomentRT.SP3, "p3": MomentRT.P3}[args.solver](boundaries=boundaries)
 
-    simulation = MomentRT.Simulation(
-        medium=sample, mesh=mesh, source=source, solver=solver
-    )
+    simulation = MomentRT.Simulation(medium=sample, mesh=mesh, source=source, solver=solver)
 
     tracemalloc.start()
 
-    result = simulation.sweep(
-        wavelengths=np.linspace(700, 900, args.wavelengths) * unit.nm
-    )
+    result = simulation.sweep(wavelengths=np.linspace(700, 900, args.wavelengths) * unit.nm)
 
     _, peak = tracemalloc.get_traced_memory()
 
@@ -93,9 +85,7 @@ def main() -> None:
                 "solver": args.solver,
                 "shape": args.shape,
                 "wavelength_count": args.wavelengths,
-                "preparation_seconds": diagnostics["preparation_time"]
-                .to("s")
-                .magnitude,
+                "preparation_seconds": diagnostics["preparation_time"].to("s").magnitude,
                 "solve_seconds": diagnostics["solve_times"].to("s").magnitude.tolist(),
                 "total_seconds": diagnostics["total_time"].to("s").magnitude,
                 "geometry_preparations": diagnostics["geometry_preparations"],

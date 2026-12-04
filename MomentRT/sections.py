@@ -91,10 +91,7 @@ class SampleSection:
             shape=(),
         )
 
-        if len(resolution) != 2 or any(
-            isinstance(n, bool) or not isinstance(n, (int, np.integer)) or n < 2
-            for n in resolution
-        ):
+        if len(resolution) != 2 or any(isinstance(n, bool) or not isinstance(n, (int, np.integer)) or n < 2 for n in resolution):
             raise ValueError("resolution must contain two integers of at least two.")
 
         normal_axis = "xyz".index(normal)
@@ -107,16 +104,10 @@ class SampleSection:
 
         coordinate = position.to("m").magnitude
 
-        if (
-            coordinate < lower[normal_axis]
-            or coordinate > lower[normal_axis] + size[normal_axis]
-        ):
+        if coordinate < lower[normal_axis] or coordinate > lower[normal_axis] + size[normal_axis]:
             raise ValueError("position must lie inside the sample.")
 
-        coordinates = [
-            lower[axis] + (np.arange(count) + 0.5) * size[axis] / count
-            for axis, count in zip(plane_axes, resolution)
-        ]
+        coordinates = [lower[axis] + (np.arange(count) + 0.5) * size[axis] / count for axis, count in zip(plane_axes, resolution)]
 
         horizontal, vertical = np.meshgrid(*coordinates, indexing="xy")
 
@@ -142,10 +133,7 @@ class SampleSection:
 
         self.vertical = coordinates[1] * MomentRT.units.ureg.meter
 
-        self.extent = (
-            np.array([[lower[axis], lower[axis] + size[axis]] for axis in plane_axes])
-            * MomentRT.units.ureg.meter
-        )
+        self.extent = np.array([[lower[axis], lower[axis] + size[axis]] for axis in plane_axes]) * MomentRT.units.ureg.meter
 
         self.names = ("Background", *(shape.name for shape in sample.structures))
 
@@ -161,23 +149,14 @@ class SampleSection:
             ("reduced_scattering", "1/m"),
             ("refractive_index", "dimensionless"),
         ):
-            values = np.array(
-                [
-                    getattr(material, name).to(unit).magnitude
-                    if name != "refractive_index"
-                    else material.refractive_index
-                    for material in materials
-                ]
-            )
+            values = np.array([getattr(material, name).to(unit).magnitude if name != "refractive_index" else material.refractive_index for material in materials])
 
             self.fields[name] = values[self.labels] * MomentRT.units.ureg(unit)
 
     def plot(
         self,
         *,
-        quantity: Literal[
-            "material", "absorption", "reduced_scattering", "refractive_index"
-        ] = "material",
+        quantity: Literal["material", "absorption", "reduced_scattering", "refractive_index"] = "material",
         length_unit: str = "mm",
         value_unit: str | None = None,
         scale: Literal["linear", "log"] = "linear",

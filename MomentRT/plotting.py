@@ -87,14 +87,7 @@ def plot_medium(
 
     upper = points[-1, -1, -1]
 
-    vertices = np.array(
-        [
-            [x, y, z]
-            for x in (lower[0], upper[0])
-            for y in (lower[1], upper[1])
-            for z in (lower[2], upper[2])
-        ]
-    )
+    vertices = np.array([[x, y, z] for x in (lower[0], upper[0]) for y in (lower[1], upper[1]) for z in (lower[2], upper[2])])
 
     triangles = np.array(
         [
@@ -191,9 +184,7 @@ def _add_overlays(
 
     for item in entries:
         if not callable(getattr(item, "_add_to_figure", None)):
-            raise TypeError(
-                "Each overlay must implement _add_to_figure(figure=..., context=...)."
-            )
+            raise TypeError("Each overlay must implement _add_to_figure(figure=..., context=...).")
 
     group_offset = len(figure.data)
 
@@ -210,16 +201,13 @@ def _add_overlays(
             context={
                 **context,
                 "name": escape(name),
-                "overlay_color": getattr(item, "color", None)
-                or overlay_colors[number % len(overlay_colors)],
+                "overlay_color": getattr(item, "color", None) or overlay_colors[number % len(overlay_colors)],
                 "legendgroup": f"momentrt-overlay-{group_offset}-{number}",
             },
         )
 
 
-def _circle_points(
-    *, position: NDArray[np.float64], radius: float, face: MomentRT.boundary.Face
-) -> NDArray[np.float64]:
+def _circle_points(*, position: NDArray[np.float64], radius: float, face: MomentRT.boundary.Face) -> NDArray[np.float64]:
     """Build a display-coordinate circle in an axis-aligned face plane.
 
     Parameters
@@ -405,29 +393,19 @@ def plot_field(
     if scale not in {"linear", "log"}:
         raise ValueError("scale must be linear or log.")
 
-    if opacity is not None and (
-        not np.isscalar(opacity) or not np.isfinite(opacity) or not 0 <= opacity <= 1
-    ):
+    if opacity is not None and (not np.isscalar(opacity) or not np.isfinite(opacity) or not 0 <= opacity <= 1):
         raise ValueError("opacity must be between zero and one.")
 
-    if isosurface_count is not None and (
-        isinstance(isosurface_count, (bool, np.bool_))
-        or not isinstance(isosurface_count, (int, np.integer))
-        or isosurface_count < 1
-    ):
+    if isosurface_count is not None and (isinstance(isosurface_count, (bool, np.bool_)) or not isinstance(isosurface_count, (int, np.integer)) or isosurface_count < 1):
         raise ValueError("isosurface_count must be a positive integer.")
 
     if view == "slices" and isosurface_count is not None:
-        raise ValueError(
-            "isosurface_count applies only to volume and isosurfaces views."
-        )
+        raise ValueError("isosurface_count applies only to volume and isosurfaces views.")
 
     raw = np.asarray(field.values.magnitude)
 
     if scale == "log" and np.any(raw <= 0):
-        raise ValueError(
-            "Log display requires strictly positive values; no clipping is applied."
-        )
+        raise ValueError("Log display requires strictly positive values; no clipping is applied.")
 
     points = field.mesh.points.to(length_unit).magnitude
 
@@ -441,9 +419,7 @@ def plot_field(
     if minimum == maximum:
         maximum = minimum + max(abs(minimum), 1) * 1e-6
 
-    colorbar: dict[str, Any] = {
-        "title": {"text": f"{field.name} [{field.values.units:~}]"}
-    }
+    colorbar: dict[str, Any] = {"title": {"text": f"{field.name} [{field.values.units:~}]"}}
 
     if scale == "log":
         ticks = np.linspace(minimum, maximum, 5)
@@ -505,11 +481,7 @@ def plot_field(
 
         display_opacity = default_opacity if opacity is None else opacity
 
-        display_surface_count = (
-            (8 if view == "volume" else 6)
-            if isosurface_count is None
-            else isosurface_count
-        )
+        display_surface_count = (8 if view == "volume" else 6) if isosurface_count is None else isosurface_count
 
         figure.add_trace(
             trace(
@@ -566,11 +538,7 @@ def plot_field(
 
             opacity_values.sort()
 
-            active_index = next(
-                index
-                for index, value in enumerate(opacity_values)
-                if np.isclose(value, display_opacity)
-            )
+            active_index = next(index for index, value in enumerate(opacity_values) if np.isclose(value, display_opacity))
 
             figure_sliders.append(
                 {
@@ -588,12 +556,7 @@ def plot_field(
                     "y": 0,
                     "steps": [
                         {
-                            "label": (
-                                f"{value:.2f}"
-                                if np.isclose(value, display_opacity)
-                                or np.isclose(value * 4, round(value * 4))
-                                else ""
-                            ),
+                            "label": (f"{value:.2f}" if np.isclose(value, display_opacity) or np.isclose(value * 4, round(value * 4)) else ""),
                             "method": "restyle",
                             "args": [{"opacity": value}, [0]],
                         }
@@ -666,14 +629,7 @@ def _box_surface(
         Triangulated box construction trace.
     """
 
-    vertices = np.array(
-        [
-            [x, y, z]
-            for x in (origin[0], origin[0] + size[0])
-            for y in (origin[1], origin[1] + size[1])
-            for z in (origin[2], origin[2] + size[2])
-        ]
-    )
+    vertices = np.array([[x, y, z] for x in (origin[0], origin[0] + size[0]) for y in (origin[1], origin[1] + size[1]) for z in (origin[2], origin[2] + size[2])])
 
     triangles = np.array(
         [
@@ -749,29 +705,16 @@ def plot_sample(
     colors = ["#E5AD79", "#CB7582", "#EDCC71", "#65B3AD", "#7C93C3"]
 
     for region_number, region in enumerate((None, *sample.structures)):
-        material = (
-            cast(MomentRT.material.Material, sample.background)
-            if region is None
-            else region.material
-        )
+        material = cast(MomentRT.material.Material, sample.background) if region is None else region.material
 
         name = "Background / sample extent" if region is None else region.name
 
         # User-supplied names are text, not HTML instructions.
-        hover = (
-            f"{escape(name)}<br>Absorption: {material.absorption:~P}"
-            f"<br>Reduced scattering: {material.reduced_scattering:~P}"
-            f"<br>Refractive index: {material.refractive_index:g}"
-            f"<br>Priority: {region_number} (later replaces earlier)<extra></extra>"
-        )
+        hover = f"{escape(name)}<br>Absorption: {material.absorption:~P}<br>Reduced scattering: {material.reduced_scattering:~P}<br>Refractive index: {material.refractive_index:g}<br>Priority: {region_number} (later replaces earlier)<extra></extra>"
 
-        color = (
-            "#A7B5C8" if region is None else colors[(region_number - 1) % len(colors)]
-        )
+        color = "#A7B5C8" if region is None else colors[(region_number - 1) % len(colors)]
 
-        if region is None or isinstance(
-            region, (MomentRT.geometry.Box, MomentRT.geometry.Layer)
-        ):
+        if region is None or isinstance(region, (MomentRT.geometry.Box, MomentRT.geometry.Layer)):
             region_origin = origin.copy()
 
             region_size = size.copy()
@@ -796,9 +739,7 @@ def plot_sample(
                 )
             )
         else:
-            azimuth, polar = np.meshgrid(
-                np.linspace(0, 2 * np.pi, 49), np.linspace(0, np.pi, 25)
-            )
+            azimuth, polar = np.meshgrid(np.linspace(0, 2 * np.pi, 49), np.linspace(0, np.pi, 25))
 
             center = region.center.to(length_unit).magnitude
 
@@ -844,9 +785,7 @@ def plot_sample(
 def plot_section(
     *,
     section: MomentRT.sections.SampleSection,
-    quantity: Literal[
-        "material", "absorption", "reduced_scattering", "refractive_index"
-    ],
+    quantity: Literal["material", "absorption", "reduced_scattering", "refractive_index"],
     length_unit: str,
     value_unit: str | None,
     scale: Literal["linear", "log"],
@@ -876,9 +815,7 @@ def plot_section(
     """
 
     if quantity not in ("material", *section.fields):
-        raise ValueError(
-            "quantity must be material, absorption, reduced_scattering, or refractive_index."
-        )
+        raise ValueError("quantity must be material, absorption, reduced_scattering, or refractive_index.")
 
     if scale not in ("linear", "log"):
         raise ValueError("scale must be linear or log.")
@@ -889,9 +826,7 @@ def plot_section(
 
     if quantity == "material":
         if scale != "linear" or value_unit is not None:
-            raise ValueError(
-                "Material labels require a linear scale and no value_unit."
-            )
+            raise ValueError("Material labels require a linear scale and no value_unit.")
 
         colors = ["#A7B5C8", "#E5AD79", "#CB7582", "#EDCC71", "#65B3AD", "#7C93C3"]
 
@@ -926,9 +861,7 @@ def plot_section(
         raw = physical.magnitude
 
         if scale == "log" and np.any(raw <= 0):
-            raise ValueError(
-                "Log display requires strictly positive values; no clipping is applied."
-            )
+            raise ValueError("Log display requires strictly positive values; no clipping is applied.")
 
         values = np.log10(raw) if scale == "log" else raw
 
@@ -939,9 +872,7 @@ def plot_section(
         if scale == "log":
             ticks = np.linspace(values.min(), values.max(), 5)
 
-            colorbar.update(
-                tickvals=ticks, ticktext=[f"{10**tick:.3g}" for tick in ticks]
-            )
+            colorbar.update(tickvals=ticks, ticktext=[f"{10**tick:.3g}" for tick in ticks])
 
         limits = {}
 

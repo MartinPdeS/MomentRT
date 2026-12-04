@@ -149,12 +149,7 @@ class DetectorConvergenceResult:
         self.node_counts = np.array([np.prod(mesh.shape) for mesh in meshes], dtype=int)
 
         self.tetrahedron_counts = np.array(
-            [
-                len(mesh.tetrahedra)
-                if isinstance(mesh, MomentRT.mesh.TetrahedralMesh)
-                else 6 * np.prod(np.asarray(mesh.shape) - 1)
-                for mesh in meshes
-            ],
+            [len(mesh.tetrahedra) if isinstance(mesh, MomentRT.mesh.TetrahedralMesh) else 6 * np.prod(np.asarray(mesh.shape) - 1) for mesh in meshes],
             dtype=int,
         )
 
@@ -162,23 +157,9 @@ class DetectorConvergenceResult:
 
         self.source_geometric_area = source_geometric_area.copy()
 
-        self.source_sampled_area = (
-            np.array(
-                [
-                    0
-                    if result is None
-                    else cast(Quantity, result.diagnostics["source_quadrature_area"])
-                    .to("m^2")
-                    .magnitude
-                    for result in results
-                ]
-            )
-            * MomentRT.units.ureg.meter**2
-        )
+        self.source_sampled_area = np.array([0 if result is None else cast(Quantity, result.diagnostics["source_quadrature_area"]).to("m^2").magnitude for result in results]) * MomentRT.units.ureg.meter**2
 
-        self.source_area_relative_error = np.abs(
-            (self.source_sampled_area / self.source_geometric_area).to("").magnitude - 1
-        )
+        self.source_area_relative_error = np.abs((self.source_sampled_area / self.source_geometric_area).to("").magnitude - 1)
 
         self.detector_power = {}
 
@@ -197,51 +178,23 @@ class DetectorConvergenceResult:
         within_finest_tolerance = {}
 
         for name, detector in detectors.items():
-            measurements = [
-                None if result is None else result.detectors.get(name)
-                for result in results
-            ]
+            measurements = [None if result is None else result.detectors.get(name) for result in results]
 
             powers = np.array(
-                [
-                    np.nan if value is None else value.collected_power.to("W").magnitude
-                    for value in measurements
-                ],
+                [np.nan if value is None else value.collected_power.to("W").magnitude for value in measurements],
                 dtype=float,
             )
 
             self.detector_power[name] = powers * MomentRT.units.ureg.watt
 
             self.detector_sampled_area[name] = (
-                np.array(
-                    [
-                        np.nan
-                        if result is None
-                        else (
-                            rejected_areas.get(
-                                (index, name), 0 * MomentRT.units.ureg.meter**2
-                            )
-                            .to("m^2")
-                            .magnitude
-                            if value is None
-                            else value.sampled_area.to("m^2").magnitude
-                        )
-                        for index, (result, value) in enumerate(
-                            zip(results, measurements)
-                        )
-                    ]
-                )
+                np.array([np.nan if result is None else (rejected_areas.get((index, name), 0 * MomentRT.units.ureg.meter**2).to("m^2").magnitude if value is None else value.sampled_area.to("m^2").magnitude) for index, (result, value) in enumerate(zip(results, measurements))])
                 * MomentRT.units.ureg.meter**2
             )
 
             self.detector_geometric_area[name] = np.pi * detector.radius**2
 
-            self.detector_area_relative_error[name] = np.abs(
-                (self.detector_sampled_area[name] / self.detector_geometric_area[name])
-                .to("")
-                .magnitude
-                - 1
-            )
+            self.detector_area_relative_error[name] = np.abs((self.detector_sampled_area[name] / self.detector_geometric_area[name]).to("").magnitude - 1)
 
             difference = np.abs(np.diff(powers))
 
@@ -264,9 +217,7 @@ class DetectorConvergenceResult:
 
             limit = self.power_atol.to("W").magnitude + self.power_rtol * denominator
 
-            self.power_within_tolerance[name] = np.concatenate(
-                ([False], finite_pair & (difference <= limit))
-            )
+            self.power_within_tolerance[name] = np.concatenate(([False], finite_pair & (difference <= limit)))
 
             finest_difference = np.abs(powers - powers[-1])
 
@@ -285,27 +236,14 @@ class DetectorConvergenceResult:
 
             self.power_relative_to_finest[name] = finest_relative
 
-            within_finest_tolerance[name] = (
-                np.isfinite(powers)
-                & np.isfinite(reference)
-                & (
-                    finest_difference
-                    <= self.power_atol.to("W").magnitude + self.power_rtol * reference
-                )
-            )
+            within_finest_tolerance[name] = np.isfinite(powers) & np.isfinite(reference) & (finest_difference <= self.power_atol.to("W").magnitude + self.power_rtol * reference)
 
-        acceptable = np.isfinite(self.source_area_relative_error) & (
-            self.source_area_relative_error <= self.area_rtol
-        )
+        acceptable = np.isfinite(self.source_area_relative_error) & (self.source_area_relative_error <= self.area_rtol)
 
         for name in detectors:
             area_error = self.detector_area_relative_error[name]
 
-            acceptable &= (
-                self.power_within_tolerance[name]
-                & np.isfinite(area_error)
-                & (area_error <= self.area_rtol)
-            )
+            acceptable &= self.power_within_tolerance[name] & np.isfinite(area_error) & (area_error <= self.area_rtol)
 
         acceptable &= np.array([not errors for errors in self.level_errors])
 
@@ -357,11 +295,7 @@ class DetectorConvergenceResult:
             Recommended existing mesh, or None when criteria are not met.
         """
 
-        return (
-            None
-            if self.recommended_index is None
-            else self.meshes[self.recommended_index]
-        )
+        return None if self.recommended_index is None else self.meshes[self.recommended_index]
 
     @property
     def recommended_shape(self) -> tuple[int, int, int] | None:
@@ -408,22 +342,14 @@ class DetectorConvergenceResult:
                 "mesh_resolution": self.mesh_resolutions[index],
                 "node_count": int(self.node_counts[index]),
                 "source_sampled_area": self.source_sampled_area[index],
-                "source_area_relative_error": float(
-                    self.source_area_relative_error[index]
-                ),
+                "source_area_relative_error": float(self.source_area_relative_error[index]),
                 "detectors": {
                     name: {
                         "collected_power": self.detector_power[name][index],
                         "sampled_area": self.detector_sampled_area[name][index],
-                        "area_relative_error": float(
-                            self.detector_area_relative_error[name][index]
-                        ),
-                        "power_relative_change": float(
-                            self.power_relative_change[name][index]
-                        ),
-                        "power_relative_to_finest": float(
-                            self.power_relative_to_finest[name][index]
-                        ),
+                        "area_relative_error": float(self.detector_area_relative_error[name][index]),
+                        "power_relative_change": float(self.power_relative_change[name][index]),
+                        "power_relative_to_finest": float(self.power_relative_to_finest[name][index]),
                     }
                     for name in self.detectors
                 },
@@ -446,11 +372,8 @@ class DetectorConvergenceResult:
         final_streak = int(self.stable_refinements[-1])
         lines = [
             f"Converged: {self.converged}",
-            f"Consecutive passing refinements at the fine end: "
-            f"{final_streak} of {self.required_consecutive} required.",
-            f"Tolerances: power {self.power_rtol:.2%} relative + "
-            f"{self.power_atol.to('uW').magnitude:.4g} µW absolute; "
-            f"footprint area {self.area_rtol:.2%} relative.",
+            f"Consecutive passing refinements at the fine end: {final_streak} of {self.required_consecutive} required.",
+            f"Tolerances: power {self.power_rtol:.2%} relative + {self.power_atol.to('uW').magnitude:.4g} µW absolute; footprint area {self.area_rtol:.2%} relative.",
         ]
 
         if self.converged:
@@ -459,9 +382,7 @@ class DetectorConvergenceResult:
             elif self.recommended_shape is not None:
                 recommendation = f"Cartesian shape {self.recommended_shape}"
             else:
-                recommendation = (
-                    f"mesh with {self.node_counts[self.recommended_index]} nodes"
-                )
+                recommendation = f"mesh with {self.node_counts[self.recommended_index]} nodes"
             lines.append(f"Recommended mesh: {recommendation}.")
             return "\n".join(lines)
 
@@ -469,10 +390,7 @@ class DetectorConvergenceResult:
         failed_index = len(self.meshes) - 1 - final_streak
 
         if failed_index <= 0:
-            lines.append(
-                "Not enough successive passing refinements are available; "
-                "add finer mesh levels and repeat the study."
-            )
+            lines.append("Not enough successive passing refinements are available; add finer mesh levels and repeat the study.")
             if failed_index < 0:
                 return "\n".join(lines)
 
@@ -483,44 +401,24 @@ class DetectorConvergenceResult:
         if not np.isfinite(source_error):
             lines.append("  Source footprint area is unavailable.")
         elif source_error > self.area_rtol:
-            lines.append(
-                f"  Source footprint area error {source_error:.2%} exceeds "
-                f"{self.area_rtol:.2%}."
-            )
+            lines.append(f"  Source footprint area error {source_error:.2%} exceeds {self.area_rtol:.2%}.")
 
         for name in self.detectors:
             area_error = self.detector_area_relative_error[name][failed_index]
             if not np.isfinite(area_error):
                 lines.append(f"  Detector {name}: footprint area is unavailable.")
             elif area_error > self.area_rtol:
-                lines.append(
-                    f"  Detector {name}: footprint area error {area_error:.2%} "
-                    f"exceeds {self.area_rtol:.2%}."
-                )
+                lines.append(f"  Detector {name}: footprint area error {area_error:.2%} exceeds {self.area_rtol:.2%}.")
 
             if failed_index > 0 and not self.power_within_tolerance[name][failed_index]:
                 relative = self.power_relative_change[name][failed_index]
                 if np.isnan(relative):
                     lines.append(f"  Detector {name}: power comparison is unavailable.")
                 else:
-                    delta = (
-                        abs(
-                            self.detector_power[name][failed_index]
-                            - self.detector_power[name][failed_index - 1]
-                        )
-                        .to("uW")
-                        .magnitude
-                    )
-                    current = (
-                        abs(self.detector_power[name][failed_index]).to("uW").magnitude
-                    )
-                    limit = (
-                        self.power_atol.to("uW").magnitude + self.power_rtol * current
-                    )
-                    lines.append(
-                        f"  Detector {name}: power changed by {delta:.4g} µW; "
-                        f"allowed change is {limit:.4g} µW."
-                    )
+                    delta = abs(self.detector_power[name][failed_index] - self.detector_power[name][failed_index - 1]).to("uW").magnitude
+                    current = abs(self.detector_power[name][failed_index]).to("uW").magnitude
+                    limit = self.power_atol.to("uW").magnitude + self.power_rtol * current
+                    lines.append(f"  Detector {name}: power changed by {delta:.4g} µW; allowed change is {limit:.4g} µW.")
 
         for label, message in self.level_errors[failed_index].items():
             lines.append(f"  {label}: {message}")
@@ -528,10 +426,7 @@ class DetectorConvergenceResult:
         if final_streak < self.required_consecutive and failed_index > 0:
             lines.append("Refine the mesh further and repeat the study.")
         elif final_streak >= self.required_consecutive:
-            lines.append(
-                "The final passing sequence did not satisfy the comparison "
-                "against the finest mesh. Refine further and repeat the study."
-            )
+            lines.append("The final passing sequence did not satisfy the comparison against the finest mesh. Refine further and repeat the study.")
 
         return "\n".join(lines)
 
@@ -547,31 +442,15 @@ class DetectorConvergenceResult:
         lines = [f"Detector mesh convergence at {self.wavelength:~P}"]
 
         for index, mesh in enumerate(self.meshes):
-            description = (
-                f"shape {mesh.shape}"
-                if isinstance(mesh, MomentRT.mesh.CartesianMesh)
-                else f"target resolution {self.mesh_resolutions[index]:~P}"
-                if self.mesh_resolutions[index] is not None
-                else "imported tetrahedral mesh"
-            )
+            description = f"shape {mesh.shape}" if isinstance(mesh, MomentRT.mesh.CartesianMesh) else f"target resolution {self.mesh_resolutions[index]:~P}" if self.mesh_resolutions[index] is not None else "imported tetrahedral mesh"
 
-            lines.append(
-                f"Level {index}: {description}; {self.node_counts[index]} nodes; "
-                f"source area error {self.source_area_relative_error[index]:.2%}; "
-                f"meets tolerances: {bool(self.meets_tolerances[index])}"
-            )
+            lines.append(f"Level {index}: {description}; {self.node_counts[index]} nodes; source area error {self.source_area_relative_error[index]:.2%}; meets tolerances: {bool(self.meets_tolerances[index])}")
 
             for name, powers in self.detector_power.items():
                 power = powers[index].to("uW").magnitude
                 relative_change = self.power_relative_change[name][index]
-                change_text = (
-                    f"{relative_change:.2%}" if np.isfinite(relative_change) else "—"
-                )
-                lines.append(
-                    f"  {name}: power {power:.4g} µW; "
-                    f"area error {self.detector_area_relative_error[name][index]:.2%}; "
-                    f"relative power change {change_text}"
-                )
+                change_text = f"{relative_change:.2%}" if np.isfinite(relative_change) else "—"
+                lines.append(f"  {name}: power {power:.4g} µW; area error {self.detector_area_relative_error[name][index]:.2%}; relative power change {change_text}")
 
             if self.level_errors[index]:
                 for label, message in self.level_errors[index].items():
@@ -581,9 +460,7 @@ class DetectorConvergenceResult:
 
         return "\n".join(lines)
 
-    def plot(
-        self, *, power_unit: str = "mW", area_unit: str = "mm^2", show: bool = True
-    ) -> MomentRT.plotting.Figure:
+    def plot(self, *, power_unit: str = "mW", area_unit: str = "mm^2", show: bool = True) -> MomentRT.plotting.Figure:
         """Compare powers, aperture areas, and source area against mesh node count.
 
         Shaded bands mark power tolerance around each finest-mesh detector
@@ -623,17 +500,12 @@ class DetectorConvergenceResult:
         )
 
         for number, name in enumerate(self.detectors):
-            color = MomentRT.plotting.qualitative.Plotly[
-                number % len(MomentRT.plotting.qualitative.Plotly)
-            ]
+            color = MomentRT.plotting.qualitative.Plotly[number % len(MomentRT.plotting.qualitative.Plotly)]
 
             finest_power = self.detector_power[name][-1].to(power_unit).magnitude
 
             if np.isfinite(finest_power):
-                power_tolerance = (
-                    self.power_rtol * abs(finest_power)
-                    + self.power_atol.to(power_unit).magnitude
-                )
+                power_tolerance = self.power_rtol * abs(finest_power) + self.power_atol.to(power_unit).magnitude
 
                 figure.add_hrect(
                     y0=finest_power - power_tolerance,
@@ -718,9 +590,7 @@ class DetectorConvergenceResult:
             ),
             (
                 "Source geometric area",
-                np.full(
-                    len(self.meshes), self.source_geometric_area.to(area_unit).magnitude
-                ),
+                np.full(len(self.meshes), self.source_geometric_area.to(area_unit).magnitude),
                 "dash",
             ),
         ):
@@ -764,9 +634,7 @@ class DetectorConvergenceResult:
             tickangle=-35,
         )
 
-        figure.update_yaxes(
-            title_text=f"Power [{power_unit}]; band around finest mesh", row=1, col=1
-        )
+        figure.update_yaxes(title_text=f"Power [{power_unit}]; band around finest mesh", row=1, col=1)
 
         figure.update_yaxes(title_text=f"Area [{area_unit}]", row=1, col=2)
 
@@ -893,14 +761,8 @@ class SpectralConvergenceResult:
         required_consecutive : int
             Consecutive passing refinements required at the fine end.
         """
-        if (
-            len(wavelength_grids) < 2
-            or len(results) != len(wavelength_grids)
-            or len(level_errors) != len(results)
-        ):
-            raise ValueError(
-                "Supply matching grids, results, and errors for at least two levels."
-            )
+        if len(wavelength_grids) < 2 or len(results) != len(wavelength_grids) or len(level_errors) != len(results):
+            raise ValueError("Supply matching grids, results, and errors for at least two levels.")
         self.wavelength_grids = tuple(grid.copy() for grid in wavelength_grids)
         self.sample_counts = np.array([len(grid) for grid in wavelength_grids])
         self.results = tuple(results)
@@ -920,14 +782,7 @@ class SpectralConvergenceResult:
         acceptable = np.array([not errors for errors in self.level_errors])
         finest_checks = []
         for name, detector in self.detectors.items():
-            power = np.array(
-                [
-                    np.nan
-                    if result is None
-                    else result.detectors[name].collected_power.to("W").magnitude
-                    for result in results
-                ]
-            )
+            power = np.array([np.nan if result is None else result.detectors[name].collected_power.to("W").magnitude for result in results])
             self.detector_power[name] = power * MomentRT.units.ureg.watt
             change, finest, adjacent_ok, finest_ok = self._compare(
                 values=power,
@@ -939,16 +794,7 @@ class SpectralConvergenceResult:
             acceptable &= adjacent_ok
             finest_checks.append(finest_ok)
             if detector.responsivity is not None:
-                current = np.array(
-                    [
-                        np.nan
-                        if result is None or result.detectors[name].photocurrent is None
-                        else cast(Quantity, result.detectors[name].photocurrent)
-                        .to("A")
-                        .magnitude
-                        for result in results
-                    ]
-                )
+                current = np.array([np.nan if result is None or result.detectors[name].photocurrent is None else cast(Quantity, result.detectors[name].photocurrent).to("A").magnitude for result in results])
                 self.detector_photocurrent[name] = current * MomentRT.units.ureg.ampere
                 change, finest, adjacent_ok, finest_ok = self._compare(
                     values=current,
@@ -983,16 +829,12 @@ class SpectralConvergenceResult:
         """Compare signed finite outputs against adjacent and finest levels."""
         difference = np.abs(np.diff(values))
         scale = np.maximum(np.abs(values[:-1]), np.abs(values[1:]))
-        relative = np.divide(
-            difference, scale, out=np.zeros_like(difference), where=scale != 0
-        )
+        relative = np.divide(difference, scale, out=np.zeros_like(difference), where=scale != 0)
         valid = np.isfinite(values) & (values >= 0)
         pair_valid = valid[:-1] & valid[1:]
         relative[~pair_valid] = np.nan
         change = np.concatenate(([np.nan], relative))
-        adjacent_ok = np.concatenate(
-            ([False], pair_valid & (difference <= atol + rtol * scale))
-        )
+        adjacent_ok = np.concatenate(([False], pair_valid & (difference <= atol + rtol * scale)))
         finest_difference = np.abs(values - values[-1])
         finest_scale = abs(values[-1])
         finest = np.divide(
@@ -1003,9 +845,7 @@ class SpectralConvergenceResult:
         )
         finest[(finest_scale == 0) & (finest_difference == 0)] = 0
         finest[~valid | ~valid[-1]] = np.nan
-        finest_ok = (
-            valid & valid[-1] & (finest_difference <= atol + rtol * finest_scale)
-        )
+        finest_ok = valid & valid[-1] & (finest_difference <= atol + rtol * finest_scale)
         return change, finest, adjacent_ok, finest_ok
 
     @property
@@ -1028,11 +868,7 @@ class SpectralConvergenceResult:
         pint.Quantity or None
             Increasing vacuum wavelengths, or None after an unresolved sequence.
         """
-        return (
-            None
-            if self.recommended_index is None
-            else self.wavelength_grids[self.recommended_index].copy()
-        )
+        return None if self.recommended_index is None else self.wavelength_grids[self.recommended_index].copy()
 
     @property
     def records(self) -> list[dict[str, object]]:
@@ -1050,25 +886,11 @@ class SpectralConvergenceResult:
                 "detectors": {
                     name: {
                         "collected_power": power[index],
-                        "photocurrent": self.detector_photocurrent[name][index]
-                        if name in self.detector_photocurrent
-                        else None,
-                        "power_relative_change": float(
-                            self.power_relative_change[name][index]
-                        ),
-                        "power_relative_to_finest": float(
-                            self.power_relative_to_finest[name][index]
-                        ),
-                        "photocurrent_relative_change": float(
-                            self.photocurrent_relative_change[name][index]
-                        )
-                        if name in self.detector_photocurrent
-                        else None,
-                        "photocurrent_relative_to_finest": float(
-                            self.photocurrent_relative_to_finest[name][index]
-                        )
-                        if name in self.detector_photocurrent
-                        else None,
+                        "photocurrent": self.detector_photocurrent[name][index] if name in self.detector_photocurrent else None,
+                        "power_relative_change": float(self.power_relative_change[name][index]),
+                        "power_relative_to_finest": float(self.power_relative_to_finest[name][index]),
+                        "photocurrent_relative_change": float(self.photocurrent_relative_change[name][index]) if name in self.detector_photocurrent else None,
+                        "photocurrent_relative_to_finest": float(self.photocurrent_relative_to_finest[name][index]) if name in self.detector_photocurrent else None,
                     }
                     for name, power in self.detector_power.items()
                 },
@@ -1089,23 +911,13 @@ class SpectralConvergenceResult:
         """
         lines = []
         for index, count in enumerate(self.sample_counts):
-            lines.append(
-                f"Level {index}: {count} wavelengths; meets tolerances: {bool(self.meets_tolerances[index])}; errors: {self.level_errors[index]}"
-            )
+            lines.append(f"Level {index}: {count} wavelengths; meets tolerances: {bool(self.meets_tolerances[index])}; errors: {self.level_errors[index]}")
             for name, power in self.detector_power.items():
-                line = (
-                    f"  {name}: collected power {power[index]:~P}; "
-                    f"relative change {self.power_relative_change[name][index]:.3g}"
-                )
+                line = f"  {name}: collected power {power[index]:~P}; relative change {self.power_relative_change[name][index]:.3g}"
                 if name in self.detector_photocurrent:
-                    line += (
-                        f"; photocurrent {self.detector_photocurrent[name][index]:~P}; "
-                        f"relative change {self.photocurrent_relative_change[name][index]:.3g}"
-                    )
+                    line += f"; photocurrent {self.detector_photocurrent[name][index]:~P}; relative change {self.photocurrent_relative_change[name][index]:.3g}"
                 lines.append(line)
-        lines.append(
-            f"Converged: {self.converged}; recommended index: {self.recommended_index}"
-        )
+        lines.append(f"Converged: {self.converged}; recommended index: {self.recommended_index}")
         return "\n".join(lines)
 
     def plot(
@@ -1131,9 +943,7 @@ class SpectralConvergenceResult:
         plotly.graph_objects.Figure
             Composable power and optional photocurrent curves with failed gaps.
         """
-        figure = MomentRT.plotting.make_subplots(
-            rows=1, cols=2 if self.detector_photocurrent else 1
-        )
+        figure = MomentRT.plotting.make_subplots(rows=1, cols=2 if self.detector_photocurrent else 1)
         for name, power in self.detector_power.items():
             figure.add_trace(
                 MomentRT.plotting.go.Scatter(
@@ -1158,9 +968,7 @@ class SpectralConvergenceResult:
                 col=2,
             )
         if self.detector_photocurrent:
-            figure.update_yaxes(
-                title_text=f"Photocurrent ({current_unit})", row=1, col=2
-            )
+            figure.update_yaxes(title_text=f"Photocurrent ({current_unit})", row=1, col=2)
         figure.update_xaxes(title_text="Wavelength samples")
         figure.update_layout(title="Wavelength integration convergence")
         if show:

@@ -10,9 +10,7 @@ from MomentRT.phase_function.base import PhaseFunction, _cosines
 class Rayleigh(PhaseFunction):
     """Unpolarized scalar Rayleigh scattering; polarization is not modeled."""
 
-    def evaluate(
-        self, *, cosine: ArrayLike, anisotropy: float | None = None
-    ) -> NDArray[np.float64]:
+    def evaluate(self, *, cosine: ArrayLike, anisotropy: float | None = None) -> NDArray[np.float64]:
         """Evaluate the unpolarized Rayleigh phase density.
 
         Parameters

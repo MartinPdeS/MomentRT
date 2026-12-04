@@ -25,9 +25,7 @@ def configuration(*, face="z_min"):
         refractive_index=1.4,
     )
 
-    sample = StructuredMedium(
-        origin=np.zeros(3) * ureg.mm, size=np.full(3, 4) * ureg.mm
-    )
+    sample = StructuredMedium(origin=np.zeros(3) * ureg.mm, size=np.full(3, 4) * ureg.mm)
 
     sample.add_background(material=material)
 
@@ -62,17 +60,11 @@ def test_disk_power_on_every_face(face):
 
     assert abs(result.energy_balance["residual_power"].to("W").magnitude) < 1e-13
 
-    assert result.diagnostics["source_quadrature_area"].to(
-        "mm**2"
-    ).magnitude == pytest.approx(np.pi * 0.8**2, rel=0.25)
+    assert result.diagnostics["source_quadrature_area"].to("mm**2").magnitude == pytest.approx(np.pi * 0.8**2, rel=0.25)
 
     assert result.fluence.values.min().magnitude > 0
 
-    assert sum(result.outgoing_power_by_face.values()).to(
-        "W"
-    ).magnitude == pytest.approx(
-        result.energy_balance["escaping_power"].to("W").magnitude
-    )
+    assert sum(result.outgoing_power_by_face.values()).to("W").magnitude == pytest.approx(result.energy_balance["escaping_power"].to("W").magnitude)
 
 
 def test_configuration_validation():
@@ -150,9 +142,7 @@ def test_surface_example_and_flux_figures():
     assert "Illumination spot" in [trace.name for trace in figure.data]
 
     # Use a smaller grid for this integration check; the analytical tests cover convergence.
-    simulation.mesh = CartesianMesh.from_sample(
-        sample=simulation.medium, shape=(9, 9, 9)
-    )
+    simulation.mesh = CartesianMesh.from_sample(sample=simulation.medium, shape=(9, 9, 9))
 
     result = simulation.run()
 
@@ -176,14 +166,8 @@ def test_source_power_scales_fields_and_all_power_outputs():
 
     second = solver.solve(medium=sample, mesh=mesh, source=source)
 
-    np.testing.assert_allclose(
-        second.fluence.values.magnitude, 2 * first.fluence.values.magnitude, rtol=1e-12
-    )
+    np.testing.assert_allclose(second.fluence.values.magnitude, 2 * first.fluence.values.magnitude, rtol=1e-12)
 
-    np.testing.assert_allclose(
-        second.flux.values.magnitude, 2 * first.flux.values.magnitude, atol=1e-10
-    )
+    np.testing.assert_allclose(second.flux.values.magnitude, 2 * first.flux.values.magnitude, atol=1e-10)
 
-    assert second.energy_balance["absorbed_power"].to("W").magnitude == pytest.approx(
-        2 * first.energy_balance["absorbed_power"].to("W").magnitude
-    )
+    assert second.energy_balance["absorbed_power"].to("W").magnitude == pytest.approx(2 * first.energy_balance["absorbed_power"].to("W").magnitude)

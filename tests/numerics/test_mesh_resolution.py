@@ -35,9 +35,7 @@ def sample():
         (10 * MomentRT.ureg.mm, (2, 2, 2)),
     ],
 )
-def test_resolution_fits_sample_with_bounded_spacing(
-    sample, resolution, expected_shape
-):
+def test_resolution_fits_sample_with_bounded_spacing(sample, resolution, expected_shape):
     mesh = MomentRT.CartesianMesh.from_sample(
         sample=sample,
         resolution=resolution,
@@ -133,12 +131,8 @@ def test_mesh_copy_preserves_independent_resolution(sample):
     assert snapshot.resolution[0].to("um").magnitude == pytest.approx(250)
 
 
-@pytest.mark.parametrize(
-    "solver_class", [MomentRT.Diffusion, MomentRT.SP3, MomentRT.P3]
-)
-def test_resolution_mesh_matches_explicit_counts_in_finite_solvers(
-    sample, solver_class
-):
+@pytest.mark.parametrize("solver_class", [MomentRT.Diffusion, MomentRT.SP3, MomentRT.P3])
+def test_resolution_mesh_matches_explicit_counts_in_finite_solvers(sample, solver_class):
     mesh = MomentRT.CartesianMesh.from_sample(
         sample=sample,
         resolution=0.5 * MomentRT.ureg.mm,

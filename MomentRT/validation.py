@@ -92,9 +92,6 @@ class ValidationReport:
         if self.source_sampled_area is not None:
             lines.append(f"Source sampled area: {self.source_sampled_area:~P}")
 
-        lines.extend(
-            f"Detector {name} sampled area: {area:~P}"
-            for name, area in self.detector_sampled_areas.items()
-        )
+        lines.extend(f"Detector {name} sampled area: {area:~P}" for name, area in self.detector_sampled_areas.items())
 
         return "\n".join(lines)

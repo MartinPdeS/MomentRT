@@ -43,10 +43,7 @@ def configuration():
         optical_power=1 * ureg.mW,
     )
 
-    boundaries = {
-        face: ReflectingBoundary()
-        for face in ("x_min", "x_max", "y_min", "y_max", "z_min", "z_max")
-    }
+    boundaries = {face: ReflectingBoundary() for face in ("x_min", "x_max", "y_min", "y_max", "z_min", "z_max")}
 
     boundaries["z_min"] = RobinBoundary(effective_reflectance=0.3)
 
@@ -76,10 +73,7 @@ def synthetic_report(*, powers, area_ratios, power_atol=None):
 
     geometric_area = np.pi * detector.radius**2
 
-    meshes = [
-        CartesianMesh.from_sample(sample=simulation.medium, shape=(count, count, count))
-        for count in [3, 5, 9, 17, 33, 65][: len(powers)]
-    ]
+    meshes = [CartesianMesh.from_sample(sample=simulation.medium, shape=(count, count, count)) for count in [3, 5, 9, 17, 33, 65][: len(powers)]]
 
     results = [
         SimulationResult(
@@ -124,15 +118,11 @@ def test_recommendation_needs_consecutive_power_and_geometric_area_checks():
 
     np.testing.assert_array_equal(report.stable_refinements, [0, 0, 1, 2])
 
-    assert report.power_relative_change["transmission"][2] == pytest.approx(
-        0.000005 / 0.001005
-    )
+    assert report.power_relative_change["transmission"][2] == pytest.approx(0.000005 / 0.001005)
 
     assert np.isnan(report.power_relative_change["transmission"][0])
 
-    assert report.records[-1]["detectors"]["transmission"]["collected_power"].to(
-        "mW"
-    ).magnitude == pytest.approx(1.004)
+    assert report.records[-1]["detectors"]["transmission"]["collected_power"].to("mW").magnitude == pytest.approx(1.004)
 
     unresolved_area = synthetic_report(
         powers=[0.001, 0.001, 0.001],
@@ -327,9 +317,7 @@ def test_invalid_interface_is_not_hidden_by_an_unresolved_source():
         refractive_index=1.5,
     )
 
-    simulation.medium.add_layer(
-        name="unsupported index jump", thickness=1 * ureg.mm, material=other
-    )
+    simulation.medium.add_layer(name="unsupported index jump", thickness=1 * ureg.mm, material=other)
 
     simulation.source = SurfaceSource(
         face="z_min",
@@ -516,10 +504,7 @@ def test_rejected_disk_retains_sampled_area_and_other_detector_power():
     )
     report = simulation.convergence_study(mesh_shapes=[(9, 9, 9), (11, 11, 11)])
     assert not report.converged
-    assert all(
-        "negative collected power" in errors["detector:disk"]
-        for errors in report.level_errors
-    )
+    assert all("negative collected power" in errors["detector:disk"] for errors in report.level_errors)
     assert np.isnan(report.detector_power["disk"].magnitude).all()
     assert (report.detector_sampled_area["disk"].magnitude > 0).all()
     assert (report.detector_power["transmission"].magnitude > 0).all()

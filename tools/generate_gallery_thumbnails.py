@@ -30,11 +30,7 @@ def main() -> None:
 
     arguments = parser.parse_args()
 
-    examples = tuple(
-        example
-        for example in EXAMPLES
-        if arguments.example is None or example.stem == arguments.example
-    )
+    examples = tuple(example for example in EXAMPLES if arguments.example is None or example.stem == arguments.example)
 
     if not examples:
         parser.error(f"No example named {arguments.example!r} was found.")
@@ -62,9 +58,7 @@ def main() -> None:
                 if (output / "gallery_systems" / f"{name}.png").is_file():
                     continue
 
-                raise FileNotFoundError(
-                    f"Missing preview selection for {name}; run make docs first."
-                )
+                raise FileNotFoundError(f"Missing preview selection for {name}; run make docs first.")
 
             selected = manifest.read_text().strip()
 

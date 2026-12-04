@@ -10,9 +10,7 @@ from MomentRT.phase_function.base import PhaseFunction, _cosines
 class Isotropic(PhaseFunction):
     """Equal scalar scattering probability per unit solid angle."""
 
-    def evaluate(
-        self, *, cosine: ArrayLike, anisotropy: float | None = None
-    ) -> NDArray[np.float64]:
+    def evaluate(self, *, cosine: ArrayLike, anisotropy: float | None = None) -> NDArray[np.float64]:
         """Evaluate the isotropic phase density.
 
         Parameters

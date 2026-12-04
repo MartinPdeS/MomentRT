@@ -11,9 +11,7 @@ from scipy.sparse import linalg as sparse_linalg
 import MomentRT
 
 
-def _finite_materials_at(
-    *, medium: MomentRT.medium.StructuredMedium, wavelength: Quantity
-) -> list[MomentRT.material.Material]:
+def _finite_materials_at(*, medium: MomentRT.medium.StructuredMedium, wavelength: Quantity) -> list[MomentRT.material.Material]:
     """Resolve finite material coefficients and the supported interface convention.
 
     Parameters
@@ -37,21 +35,12 @@ def _finite_materials_at(
         *(shape.material.at(wavelength=wavelength) for shape in medium.structures),
     ]
 
-    if any(
-        material.refractive_index != materials[0].refractive_index
-        for material in materials
-    ):
+    if any(material.refractive_index != materials[0].refractive_index for material in materials):
         names = ["background", *(shape.name for shape in medium.structures)]
 
-        indices = ", ".join(
-            f"{name!r}={material.refractive_index:g}"
-            for name, material in zip(names, materials)
-        )
+        indices = ", ".join(f"{name!r}={material.refractive_index:g}" for name, material in zip(names, materials))
 
-        raise ValueError(
-            "Internal refractive-index jumps are not supported by this "
-            f"continuous-fluence FEM solver at {wavelength:~P}: {indices}."
-        )
+        raise ValueError(f"Internal refractive-index jumps are not supported by this continuous-fluence FEM solver at {wavelength:~P}: {indices}.")
 
     return materials
 
@@ -103,9 +92,7 @@ class P1:
         """
 
         if set(boundaries) != set(MomentRT.boundary.FACES):
-            raise ValueError(
-                f"Configure exactly these boundary faces: {MomentRT.boundary.FACES}."
-            )
+            raise ValueError(f"Configure exactly these boundary faces: {MomentRT.boundary.FACES}.")
 
         if any(
             not isinstance(
@@ -255,19 +242,13 @@ class _PreparedDiffusion:
 
         mesh_lower, mesh_upper = self.mesh.bounds.to("m").magnitude
 
-        if not np.allclose(
-            mesh_lower, lower, rtol=1e-12, atol=1e-15
-        ) or not np.allclose(mesh_upper, upper, rtol=1e-12, atol=1e-15):
-            raise ValueError(
-                "The mesh must span exactly the finite sample; use a mesh from_sample()."
-            )
+        if not np.allclose(mesh_lower, lower, rtol=1e-12, atol=1e-15) or not np.allclose(mesh_upper, upper, rtol=1e-12, atol=1e-15):
+            raise ValueError("The mesh must span exactly the finite sample; use a mesh from_sample().")
 
         condition = self.boundaries[self.source.face]
 
         if not isinstance(condition, MomentRT.boundary.RobinBoundary):
-            raise ValueError(
-                f"The illuminated face {self.source.face!r} requires a RobinBoundary."
-            )
+            raise ValueError(f"The illuminated face {self.source.face!r} requires a RobinBoundary.")
 
         axis = "xyz".index(self.source.face[0])
 
@@ -277,13 +258,9 @@ class _PreparedDiffusion:
             for source in self.source.sources:
                 position = source.position.to("m").magnitude
 
-                face_coordinate = (
-                    lower[axis] if source.face.endswith("min") else upper[axis]
-                )
+                face_coordinate = lower[axis] if source.face.endswith("min") else upper[axis]
 
-                if not np.isclose(
-                    position[axis], face_coordinate, rtol=1e-12, atol=1e-15
-                ):
+                if not np.isclose(position[axis], face_coordinate, rtol=1e-12, atol=1e-15):
                     raise ValueError("Source position must lie on its configured face.")
 
                 MomentRT._face_geometry.validate_face_disk(
@@ -293,25 +270,18 @@ class _PreparedDiffusion:
                     radius=source.radius,
                 )
 
-            self.source_geometric_area = sum(
-                np.pi * source.radius.to("m").magnitude ** 2
-                for source in self.source.sources
-            )
+            self.source_geometric_area = sum(np.pi * source.radius.to("m").magnitude ** 2 for source in self.source.sources)
         elif isinstance(self.source, MomentRT.source.SurfaceSource):
             position = self.source.position.to("m").magnitude
 
-            face_coordinate = (
-                lower[axis] if self.source.face.endswith("min") else upper[axis]
-            )
+            face_coordinate = lower[axis] if self.source.face.endswith("min") else upper[axis]
 
             if not np.isclose(position[axis], face_coordinate, rtol=1e-12, atol=1e-15):
                 raise ValueError("Source position must lie on its configured face.")
 
             radius = self.source.radius.to("m").magnitude
 
-            if np.any(position[in_plane] - radius < lower[in_plane]) or np.any(
-                position[in_plane] + radius > upper[in_plane]
-            ):
+            if np.any(position[in_plane] - radius < lower[in_plane]) or np.any(position[in_plane] + radius > upper[in_plane]):
                 raise ValueError(
                     MomentRT._face_geometry.disk_bounds_message(
                         face=self.source.face,
@@ -329,9 +299,7 @@ class _PreparedDiffusion:
 
         self.geometry = MomentRT.fem.FiniteElementGeometry(mesh=self.mesh)
 
-        self.labels = self.medium.material_labels(
-            points=self.geometry.centers * MomentRT.units.ureg.meter
-        )
+        self.labels = self.medium.material_labels(points=self.geometry.centers * MomentRT.units.ureg.meter)
 
         self.region_matrices = self.geometry.region_matrices(labels=self.labels)
 
@@ -352,17 +320,11 @@ class _PreparedDiffusion:
 
             beta = self.boundaries[face].leakage_coefficient
 
-            boundary_mass = (
-                beta * areas[:, None, None] * (np.ones((3, 3)) + np.eye(3)) / 12
-            )
+            boundary_mass = beta * areas[:, None, None] * (np.ones((3, 3)) + np.eye(3)) / 12
 
-            rows.append(
-                np.broadcast_to(triangles[:, :, None], boundary_mass.shape).ravel()
-            )
+            rows.append(np.broadcast_to(triangles[:, :, None], boundary_mass.shape).ravel())
 
-            columns.append(
-                np.broadcast_to(triangles[:, None, :], boundary_mass.shape).ravel()
-            )
+            columns.append(np.broadcast_to(triangles[:, None, :], boundary_mass.shape).ravel())
 
             data.append(boundary_mass.ravel())
 
@@ -431,27 +393,18 @@ class _PreparedDiffusion:
             positive=True,
         )
 
-        materials = _finite_materials_at(
-            medium=self.medium, wavelength=source.wavelength
-        )
+        materials = _finite_materials_at(medium=self.medium, wavelength=source.wavelength)
 
-        absorption_by_region = np.array(
-            [material.absorption.to("1/m").magnitude for material in materials]
-        )
+        absorption_by_region = np.array([material.absorption.to("1/m").magnitude for material in materials])
 
-        scattering_by_region = np.array(
-            [material.reduced_scattering.to("1/m").magnitude for material in materials]
-        )
+        scattering_by_region = np.array([material.reduced_scattering.to("1/m").magnitude for material in materials])
 
         diffusion_by_region = 1 / (3 * (absorption_by_region + scattering_by_region))
 
         matrix = self.boundary_matrix.copy()
 
         for label, (stiffness, mass) in self.region_matrices.items():
-            matrix += (
-                diffusion_by_region[label] * stiffness
-                + absorption_by_region[label] * mass
-            )
+            matrix += diffusion_by_region[label] * stiffness + absorption_by_region[label] * mass
 
         power = source.optical_power.to("W").magnitude
 
@@ -462,14 +415,10 @@ class _PreparedDiffusion:
         if not np.all(np.isfinite(values)):
             raise RuntimeError("The diffusion solve returned nonfinite fluence.")
 
-        relative_residual = np.linalg.norm(matrix @ values - load) / np.linalg.norm(
-            load
-        )
+        relative_residual = np.linalg.norm(matrix @ values - load) / np.linalg.norm(load)
 
         if relative_residual > 1e-8:
-            raise RuntimeError(
-                f"Diffusion linear residual is too large: {relative_residual:g}."
-            )
+            raise RuntimeError(f"Diffusion linear residual is too large: {relative_residual:g}.")
 
         geometry = self.geometry
 
@@ -477,18 +426,11 @@ class _PreparedDiffusion:
 
         coefficient = diffusion_by_region[self.labels]
 
-        absorbed = np.sum(
-            absorption * geometry.volumes * values[geometry.tetrahedra].mean(axis=1)
-        )
+        absorbed = np.sum(absorption * geometry.volumes * values[geometry.tetrahedra].mean(axis=1))
 
-        escaping = {
-            face: float(weights @ values)
-            for face, weights in self.nodal_leakage.items()
-        }
+        escaping = {face: float(weights @ values) for face, weights in self.nodal_leakage.items()}
 
-        escaping[self.source.face] -= (
-            2 * self.boundaries[self.source.face].leakage_coefficient * power
-        )
+        escaping[self.source.face] -= 2 * self.boundaries[self.source.face].leakage_coefficient * power
 
         boundary_fields: dict[str, MomentRT.fields.BoundaryField] = {}
 
@@ -505,24 +447,17 @@ class _PreparedDiffusion:
                 face=face,
                 positions=quadrature * MomentRT.units.ureg.meter,
                 area_weights=weights * MomentRT.units.ureg.meter**2,
-                escaping_irradiance=beta
-                * (face_fluence - 2 * incoming)
-                * MomentRT.units.ureg.watt
-                / MomentRT.units.ureg.meter**2,
+                escaping_irradiance=beta * (face_fluence - 2 * incoming) * MomentRT.units.ureg.watt / MomentRT.units.ureg.meter**2,
                 sample_origin=self.medium.origin,
                 sample_size=self.medium.size,
                 wavelength=source.wavelength,
             )
 
-        flux_values = -coefficient[:, None] * np.einsum(
-            "ti,tij->tj", values[geometry.tetrahedra], geometry.gradients
-        )
+        flux_values = -coefficient[:, None] * np.einsum("ti,tij->tj", values[geometry.tetrahedra], geometry.gradients)
 
         fluence = MomentRT.fields.ScalarField(
             mesh=self.mesh.copy(),
-            values=values.reshape(self.mesh.shape)
-            * MomentRT.units.ureg.watt
-            / MomentRT.units.ureg.meter**2,
+            values=values.reshape(self.mesh.shape) * MomentRT.units.ureg.watt / MomentRT.units.ureg.meter**2,
             name="Fluence rate",
             metadata={
                 "transport": "steady-state tetrahedral P1 FEM diffusion",
@@ -536,9 +471,7 @@ class _PreparedDiffusion:
 
         flux = MomentRT.fields.VectorField(
             positions=geometry.centers * MomentRT.units.ureg.meter,
-            values=flux_values
-            * MomentRT.units.ureg.watt
-            / MomentRT.units.ureg.meter**2,
+            values=flux_values * MomentRT.units.ureg.watt / MomentRT.units.ureg.meter**2,
             name="Diffusive flux",
         )
 
@@ -559,14 +492,10 @@ class _PreparedDiffusion:
             outgoing_power_by_face=outgoing_power_by_face,
             diagnostics={
                 "linear_relative_residual": relative_residual,
-                "source_quadrature_area": self.source_sampled_area
-                * MomentRT.units.ureg.meter**2,
-                "source_geometric_area": self.source_geometric_area
-                * MomentRT.units.ureg.meter**2,
+                "source_quadrature_area": self.source_sampled_area * MomentRT.units.ureg.meter**2,
+                "source_geometric_area": self.source_geometric_area * MomentRT.units.ureg.meter**2,
                 "tetrahedron_count": len(geometry.tetrahedra),
-                "minimum_fluence": values.min()
-                * MomentRT.units.ureg.watt
-                / MomentRT.units.ureg.meter**2,
+                "minimum_fluence": values.min() * MomentRT.units.ureg.watt / MomentRT.units.ureg.meter**2,
                 "preparation_reused": reused,
             },
             boundary_fields=boundary_fields,

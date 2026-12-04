@@ -87,18 +87,9 @@ class Epidermis(MomentRT.material.Material):
 
         melanin_per_cm = 6.6e11 * wavelength_nm_value**-3.33
         baseline_per_cm = 0.244 + 85.3 * np.exp(-(wavelength_nm_value - 164) / 66.2)
-        absorption: Quantity = (
-            (
-                melanin_fraction * melanin_per_cm
-                + (1 - melanin_fraction) * baseline_per_cm
-            )
-            / 10
-            / MomentRT.ureg.millimeter
-        )
+        absorption: Quantity = (melanin_fraction * melanin_per_cm + (1 - melanin_fraction) * baseline_per_cm) / 10 / MomentRT.ureg.millimeter
         wavelength_ratio = wavelength_nm_value / 500
-        reduced_scattering_per_cm = 66.7 * (
-            0.29 * wavelength_ratio**-4 + (1 - 0.29) * wavelength_ratio**-0.689
-        )
+        reduced_scattering_per_cm = 66.7 * (0.29 * wavelength_ratio**-4 + (1 - 0.29) * wavelength_ratio**-0.689)
         reduced_scattering = reduced_scattering_per_cm / 10 / MomentRT.ureg.millimeter
 
         super().__init__(
@@ -114,12 +105,7 @@ class Epidermis(MomentRT.material.Material):
 
     def __repr__(self) -> str:
         """Return model parameters and cited optical-property fits."""
-        return (
-            f"Epidermis(melanin_fraction={self.melanin_fraction:g}, "
-            f"wavelength={self.wavelength!r}, "
-            f"refractive_index={self.refractive_index!r}, "
-            "model='Jolivot et al. 2013 absorption; Jacques 2013 scattering')"
-        )
+        return f"Epidermis(melanin_fraction={self.melanin_fraction:g}, wavelength={self.wavelength!r}, refractive_index={self.refractive_index!r}, model='Jolivot et al. 2013 absorption; Jacques 2013 scattering')"
 
 
 class Dermis(MomentRT.material.Material):
@@ -202,14 +188,10 @@ class Dermis(MomentRT.material.Material):
             wavelength=wavelength,
         )
         baseline_absorption = 0.1 / MomentRT.ureg.millimeter
-        absorption: Quantity = (
-            hydration * water_absorption + (1 - hydration) * baseline_absorption
-        )
+        absorption: Quantity = hydration * water_absorption + (1 - hydration) * baseline_absorption
         wavelength_nm_value = float(wavelength.to("nm").magnitude)
         wavelength_ratio = wavelength_nm_value / 500
-        reduced_scattering_per_cm = 43.6 * (
-            0.41 * wavelength_ratio**-4 + (1 - 0.41) * wavelength_ratio**-0.562
-        )
+        reduced_scattering_per_cm = 43.6 * (0.41 * wavelength_ratio**-4 + (1 - 0.41) * wavelength_ratio**-0.562)
         reduced_scattering = reduced_scattering_per_cm / 10 / MomentRT.ureg.millimeter
 
         super().__init__(
@@ -225,9 +207,4 @@ class Dermis(MomentRT.material.Material):
 
     def __repr__(self) -> str:
         """Return model parameters and cited optical-property fits."""
-        return (
-            f"Dermis(hydration={self.hydration:g}, "
-            f"wavelength={self.wavelength!r}, "
-            f"refractive_index={self.refractive_index!r}, "
-            "model='Hale–Querry 1973 water absorption; Jacques 2013 scattering')"
-        )
+        return f"Dermis(hydration={self.hydration:g}, wavelength={self.wavelength!r}, refractive_index={self.refractive_index!r}, model='Hale–Querry 1973 water absorption; Jacques 2013 scattering')"

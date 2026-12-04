@@ -24,9 +24,7 @@ def tetrahedralize(*, mesh: MomentRT.mesh.CartesianMesh) -> NDArray[np.int64]:
     """
     shape = np.asarray(mesh.shape)
 
-    cells = np.stack(
-        np.meshgrid(*(np.arange(n - 1) for n in shape), indexing="ij"), axis=-1
-    ).reshape(-1, 3)
+    cells = np.stack(np.meshgrid(*(np.arange(n - 1) for n in shape), indexing="ij"), axis=-1).reshape(-1, 3)
 
     tetrahedra = []
 
@@ -45,9 +43,7 @@ def tetrahedralize(*, mesh: MomentRT.mesh.CartesianMesh) -> NDArray[np.int64]:
     return np.concatenate(tetrahedra)
 
 
-def element_geometry(
-    *, points: NDArray[np.float64], tetrahedra: NDArray[np.int64]
-) -> tuple[NDArray[np.float64], NDArray[np.float64]]:
+def element_geometry(*, points: NDArray[np.float64], tetrahedra: NDArray[np.int64]) -> tuple[NDArray[np.float64], NDArray[np.float64]]:
     """Calculate tetrahedral volumes and linear shape-function gradients.
 
     Parameters
@@ -80,9 +76,7 @@ def element_geometry(
     return volumes, gradients
 
 
-def boundary_triangles(
-    *, tetrahedra: NDArray[np.int64], shape: tuple[int, int, int]
-) -> dict[MomentRT.boundary.Face, NDArray[np.int64]]:
+def boundary_triangles(*, tetrahedra: NDArray[np.int64], shape: tuple[int, int, int]) -> dict[MomentRT.boundary.Face, NDArray[np.int64]]:
     """Extract exterior tetrahedron faces and group them by sample boundary.
 
     Parameters
@@ -98,9 +92,7 @@ def boundary_triangles(
         Exterior triangle connectivity, shape (F, 3) per sample face.
     """
 
-    candidates = np.concatenate(
-        [tetrahedra[:, face] for face in ([0, 1, 2], [0, 1, 3], [0, 2, 3], [1, 2, 3])]
-    )
+    candidates = np.concatenate([tetrahedra[:, face] for face in ([0, 1, 2], [0, 1, 3], [0, 2, 3], [1, 2, 3])])
 
     unique, counts = np.unique(np.sort(candidates, axis=1), axis=0, return_counts=True)
 
@@ -111,20 +103,14 @@ def boundary_triangles(
     faces: dict[MomentRT.boundary.Face, NDArray[np.int64]] = {}
 
     for axis, name in enumerate("xyz"):
-        faces[cast(MomentRT.boundary.Face, f"{name}_min")] = triangles[
-            np.all(indices[..., axis] == 0, axis=1)
-        ]
+        faces[cast(MomentRT.boundary.Face, f"{name}_min")] = triangles[np.all(indices[..., axis] == 0, axis=1)]
 
-        faces[cast(MomentRT.boundary.Face, f"{name}_max")] = triangles[
-            np.all(indices[..., axis] == shape[axis] - 1, axis=1)
-        ]
+        faces[cast(MomentRT.boundary.Face, f"{name}_max")] = triangles[np.all(indices[..., axis] == shape[axis] - 1, axis=1)]
 
     return faces
 
 
-def triangle_areas(
-    *, points: NDArray[np.float64], triangles: NDArray[np.int64]
-) -> NDArray[np.float64]:
+def triangle_areas(*, points: NDArray[np.float64], triangles: NDArray[np.int64]) -> NDArray[np.float64]:
     """Calculate boundary triangle areas from SI nodal coordinates.
 
     Parameters
@@ -152,9 +138,7 @@ def triangle_areas(
     )
 
 
-def triangle_quadrature(
-    *, points: NDArray[np.float64], triangles: NDArray[np.int64]
-) -> tuple[NDArray[np.float64], NDArray[np.float64], NDArray[np.float64]]:
+def triangle_quadrature(*, points: NDArray[np.float64], triangles: NDArray[np.int64]) -> tuple[NDArray[np.float64], NDArray[np.float64], NDArray[np.float64]]:
     """Return positions, barycentric basis values, and area weights in SI.
 
     Parameters
@@ -172,9 +156,7 @@ def triangle_quadrature(
         (3, 3), and area weights (F, 3) in square meters. The three-point
         rule integrates quadratic polynomials on each triangle exactly.
     """
-    barycentric = np.array(
-        [[2 / 3, 1 / 6, 1 / 6], [1 / 6, 2 / 3, 1 / 6], [1 / 6, 1 / 6, 2 / 3]]
-    )
+    barycentric = np.array([[2 / 3, 1 / 6, 1 / 6], [1 / 6, 2 / 3, 1 / 6], [1 / 6, 1 / 6, 2 / 3]])
 
     quadrature = np.einsum("qa,tad->tqd", barycentric, points[triangles])
 
@@ -235,20 +217,14 @@ def source_irradiance(
 
         in_plane = [i for i in range(3) if i != axis]
 
-        displacement = (
-            quadrature[..., in_plane] - source.position.to("m").magnitude[in_plane]
-        )
+        displacement = quadrature[..., in_plane] - source.position.to("m").magnitude[in_plane]
 
-        selected = (
-            np.linalg.norm(displacement, axis=-1) <= source.radius.to("m").magnitude
-        )
+        selected = np.linalg.norm(displacement, axis=-1) <= source.radius.to("m").magnitude
 
     sampled_area = np.sum(weights * selected)
 
     if sampled_area == 0:
-        raise MomentRT.source.SourceResolutionError(
-            "The mesh does not resolve the source footprint; refine it."
-        )
+        raise MomentRT.source.SourceResolutionError("The mesh does not resolve the source footprint; refine it.")
 
     irradiance = (source.optical_power.to("W").magnitude / sampled_area) * selected
 
@@ -280,13 +256,9 @@ def source_load(
         Triangle-local nodal loads (F, 3) in watts and sampled source area
         in square meters; the Robin source factor has not yet been applied.
     """
-    quadrature, barycentric, weights = triangle_quadrature(
-        points=points, triangles=triangles
-    )
+    quadrature, barycentric, weights = triangle_quadrature(points=points, triangles=triangles)
 
-    irradiance, sampled_area = source_irradiance(
-        quadrature=quadrature, weights=weights, source=source
-    )
+    irradiance, sampled_area = source_irradiance(quadrature=quadrature, weights=weights, source=source)
 
     local_load = np.einsum("tq,qa->ta", weights * irradiance, barycentric)
 

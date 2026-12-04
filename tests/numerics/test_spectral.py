@@ -90,9 +90,7 @@ def test_sweep_matches_green_functions_and_preserves_configuration():
         origin=np.full(3, 0.5) * ureg.mm,
     )
 
-    simulation = Simulation(
-        medium=medium, source=source, mesh=mesh, solver=InfiniteDiffusion()
-    )
+    simulation = Simulation(medium=medium, source=source, mesh=mesh, solver=InfiniteDiffusion())
 
     wavelengths = np.array([850, 750, 800]) * ureg.nm
 
@@ -103,20 +101,12 @@ def test_sweep_matches_green_functions_and_preserves_configuration():
     radii = np.linalg.norm(mesh.points.to("m").magnitude, axis=-1)
 
     # Explicit values independently interpolated from the supplied table.
-    for result, absorption, scattering, power in zip(
-        spectrum.results, [30, 15, 20], [900, 1100, 1000], [0.001, 0.002, 0.003]
-    ):
+    for result, absorption, scattering, power in zip(spectrum.results, [30, 15, 20], [900, 1100, 1000], [0.001, 0.002, 0.003]):
         diffusion_length = 1 / (3 * (absorption + scattering))
 
-        exact = (
-            power
-            * np.exp(-np.sqrt(absorption / diffusion_length) * radii)
-            / (4 * np.pi * diffusion_length * radii)
-        )
+        exact = power * np.exp(-np.sqrt(absorption / diffusion_length) * radii) / (4 * np.pi * diffusion_length * radii)
 
-        np.testing.assert_allclose(
-            result.fluence.values.to("W/m^2").magnitude, exact, rtol=1e-12
-        )
+        np.testing.assert_allclose(result.fluence.values.to("W/m^2").magnitude, exact, rtol=1e-12)
 
     np.testing.assert_array_equal(spectrum.wavelengths.magnitude, [850, 750, 800])
 
@@ -171,9 +161,7 @@ def test_spectral_sample_snapshots_and_optical_sections():
 
     assert resolved.structures[0].thickness == 2 * ureg.mm
 
-    section = sample.section(
-        normal="z", position=2 * ureg.mm, resolution=(4, 4), wavelength=800 * ureg.nm
-    )
+    section = sample.section(normal="z", position=2 * ureg.mm, resolution=(4, 4), wavelength=800 * ureg.nm)
 
     np.testing.assert_allclose(section.fields["absorption"].to("1/m").magnitude, 20)
 

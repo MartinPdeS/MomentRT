@@ -238,9 +238,7 @@ def test_mesh_overlay_displays_all_edges(field, tetrahedral):
             tetrahedra=geometry.tetrahedra,
         )
         pairs = np.array([[0, 1], [0, 2], [0, 3], [1, 2], [1, 3], [2, 3]])
-        edges = np.unique(
-            np.sort(mesh.tetrahedra[:, pairs].reshape(-1, 2), axis=1), axis=0
-        )
+        edges = np.unique(np.sort(mesh.tetrahedra[:, pairs].reshape(-1, 2), axis=1), axis=0)
         expected = len(edges)
     else:
         expected = 3 * 10 * 11 * 11

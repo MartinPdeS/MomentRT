@@ -130,9 +130,7 @@ axes[0].legend()
 axes[1].plot(result.times.to("ps").magnitude, result.stored_energy.to("pJ").magnitude)
 axes[1].set_xlabel("Time (ps)")
 axes[1].set_ylabel("Stored energy (pJ)")
-print(
-    f"Maximum midpoint energy residual: {np.max(np.abs(result.interval_energy_residual)).to('W'):~P}"
-)
+print(f"Maximum midpoint energy residual: {np.max(np.abs(result.interval_energy_residual)).to('W'):~P}")
 
 # %%
 # View fluence at the pulse peak
@@ -151,6 +149,4 @@ gallery_system_figure = peak.fluence.plot(
     overlays=[source, detector],
     show=False,
 )
-gallery_system_figure.update_layout(
-    title=f"Transient P1 fluence at {times[peak_index]:~P}"
-)
+gallery_system_figure.update_layout(title=f"Transient P1 fluence at {times[peak_index]:~P}")

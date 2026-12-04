@@ -56,14 +56,10 @@ class InfiniteP1:
         """
 
         if not isinstance(medium, MomentRT.medium.HomogeneousMedium):
-            raise TypeError(
-                "InfiniteDiffusion supports only HomogeneousMedium; finite structured samples require a boundary-aware solver."
-            )
+            raise TypeError("InfiniteDiffusion supports only HomogeneousMedium; finite structured samples require a boundary-aware solver.")
 
         if not isinstance(source, MomentRT.source.PointSource):
-            raise TypeError(
-                "InfiniteDiffusion requires an embedded PointSource, not surface illumination."
-            )
+            raise TypeError("InfiniteDiffusion requires an embedded PointSource, not surface illumination.")
 
         if not isinstance(mesh, MomentRT.mesh.CartesianMesh):
             raise TypeError("InfiniteDiffusion requires a Cartesian observation mesh.")
@@ -81,15 +77,9 @@ class InfiniteP1:
         distance = np.linalg.norm(displacement, axis=-1)
 
         if np.any(distance == 0):
-            raise ValueError(
-                "The point source is singular; choose a grid that excludes its position."
-            )
+            raise ValueError("The point source is singular; choose a grid that excludes its position.")
 
-        values = (
-            source.optical_power.to("W").magnitude
-            * np.exp(-np.sqrt(absorption / diffusion_length) * distance)
-            / (4 * np.pi * diffusion_length * distance)
-        )
+        values = source.optical_power.to("W").magnitude * np.exp(-np.sqrt(absorption / diffusion_length) * distance) / (4 * np.pi * diffusion_length * distance)
 
         return MomentRT.fields.ScalarField(
             mesh=mesh,

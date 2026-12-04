@@ -52,18 +52,8 @@ HIGH_ABSORPTION_LAYERS = (
 CASES = {
     "moderate_absorption": SensorCase(BASE_LAYERS),
     "higher_absorption": SensorCase(HIGH_ABSORPTION_LAYERS),
-    "thin_top_layer": SensorCase(
-        tuple(
-            replace(layer, thickness_mm=thickness)
-            for layer, thickness in zip(BASE_LAYERS, (0.10, 0.65, 1.25))
-        )
-    ),
-    "thick_top_layer": SensorCase(
-        tuple(
-            replace(layer, thickness_mm=thickness)
-            for layer, thickness in zip(BASE_LAYERS, (0.45, 0.65, 0.90))
-        )
-    ),
+    "thin_top_layer": SensorCase(tuple(replace(layer, thickness_mm=thickness) for layer, thickness in zip(BASE_LAYERS, (0.10, 0.65, 1.25)))),
+    "thick_top_layer": SensorCase(tuple(replace(layer, thickness_mm=thickness) for layer, thickness in zip(BASE_LAYERS, (0.45, 0.65, 0.90)))),
     "small_source": SensorCase(BASE_LAYERS, source_radius_mm=0.10),
     "large_source": SensorCase(BASE_LAYERS, source_radius_mm=0.35),
     "small_detector": SensorCase(BASE_LAYERS, detector_radius_mm=0.10),
@@ -100,9 +90,7 @@ def build_case(
         * unit.mm,
     )
     sample.add_background(material=materials[-1])
-    for index, (thickness, material) in enumerate(
-        zip(case.layer_thicknesses_mm[:-1], materials[:-1])
-    ):
+    for index, (thickness, material) in enumerate(zip(case.layer_thicknesses_mm[:-1], materials[:-1])):
         sample.add_layer(
             name=f"Layer {index + 1}",
             thickness=thickness * unit.mm,
@@ -130,16 +118,11 @@ def build_case(
     return sample, source, detectors
 
 
-def run_case(
-    *, name: str, case: SensorCase, photon_count: int, seed: int
-) -> dict[str, Any]:
+def run_case(*, name: str, case: SensorCase, photon_count: int, seed: int) -> dict[str, Any]:
     """Run Monte Carlo and P1/SP3/P3 mesh sequences for one sensor case."""
     unit = MomentRT.ureg
     sample_height_mm = sum(case.layer_thicknesses_mm)
-    contact_resolutions_mm = tuple(
-        min(resolution, min(case.source_radius_mm, case.detector_radius_mm))
-        for resolution in (0.2, 0.15, 0.1)
-    )
+    contact_resolutions_mm = tuple(min(resolution, min(case.source_radius_mm, case.detector_radius_mm)) for resolution in (0.2, 0.15, 0.1))
     monte_carlo = simulate_layered_slab_reference(
         layers=case.layers,
         sample_width_mm=SAMPLE_WIDTH_MM,
@@ -152,15 +135,11 @@ def run_case(
         optical_power_w=1e-3,
     )
     sample, source, detectors = build_case(case=case)
-    boundaries = MomentRT.Boundaries.uniform(
-        condition=MomentRT.RobinBoundary(effective_reflectance=0)
-    )
+    boundaries = MomentRT.Boundaries.uniform(condition=MomentRT.RobinBoundary(effective_reflectance=0))
 
     meshes = []
     mesh_generation_seconds = []
-    for resolution_mm, contact_resolution_mm in zip(
-        MESH_RESOLUTIONS_MM, contact_resolutions_mm
-    ):
+    for resolution_mm, contact_resolution_mm in zip(MESH_RESOLUTIONS_MM, contact_resolutions_mm):
         started = time.perf_counter()
         mesh = MomentRT.TetrahedralMesh.from_sample(
             sample=sample,
@@ -182,9 +161,7 @@ def run_case(
     finite_element: dict[str, list[dict[str, Any]]] = {}
     for solver_name, solver_type in solver_types.items():
         levels: list[dict[str, Any]] = []
-        for mesh, mesh_time, target_mm in zip(
-            meshes, mesh_generation_seconds, MESH_RESOLUTIONS_MM
-        ):
+        for mesh, mesh_time, target_mm in zip(meshes, mesh_generation_seconds, MESH_RESOLUTIONS_MM):
             simulation = MomentRT.Simulation(
                 medium=sample,
                 source=source,
@@ -206,31 +183,14 @@ def run_case(
                     "tetrahedra": len(mesh.tetrahedra),
                     "mesh_generation_seconds": mesh_time,
                     "solve_seconds": solve_seconds,
-                    "source_sampled_area_mm2": result.source_sampled_area.to(
-                        "mm^2"
-                    ).magnitude,
-                    "source_geometric_area_mm2": result.source_geometric_area.to(
-                        "mm^2"
-                    ).magnitude,
+                    "source_sampled_area_mm2": result.source_sampled_area.to("mm^2").magnitude,
+                    "source_geometric_area_mm2": result.source_geometric_area.to("mm^2").magnitude,
                     "detectors": {
                         detector_name: {
-                            "power_w": result.detector_power[detector_name]
-                            .to("W")
-                            .magnitude,
-                            "sampled_area_mm2": result.detectors[detector_name]
-                            .sampled_area.to("mm^2")
-                            .magnitude,
-                            "geometric_area_mm2": result.detectors[detector_name]
-                            .geometric_area.to("mm^2")
-                            .magnitude,
-                            "sampled_area_fraction": (
-                                result.detectors[detector_name]
-                                .sampled_area.to("mm^2")
-                                .magnitude
-                                / result.detectors[detector_name]
-                                .geometric_area.to("mm^2")
-                                .magnitude
-                            ),
+                            "power_w": result.detector_power[detector_name].to("W").magnitude,
+                            "sampled_area_mm2": result.detectors[detector_name].sampled_area.to("mm^2").magnitude,
+                            "geometric_area_mm2": result.detectors[detector_name].geometric_area.to("mm^2").magnitude,
+                            "sampled_area_fraction": (result.detectors[detector_name].sampled_area.to("mm^2").magnitude / result.detectors[detector_name].geometric_area.to("mm^2").magnitude),
                         }
                         for detector_name in detectors
                     },
@@ -245,12 +205,8 @@ def run_case(
             for detector_index, detector_name in enumerate(detectors):
                 value = level["detectors"][detector_name]["power_w"]
                 reference = mc_power[detector_index]
-                level["detectors"][detector_name]["relative_error_percent"] = (
-                    100 * (value - reference) / reference if reference else None
-                )
-                level["detectors"][detector_name]["mc_95_percent"] = (
-                    196 * mc_error[detector_index] / reference if reference else None
-                )
+                level["detectors"][detector_name]["relative_error_percent"] = 100 * (value - reference) / reference if reference else None
+                level["detectors"][detector_name]["mc_95_percent"] = 196 * mc_error[detector_index] / reference if reference else None
 
     return {
         "name": name,
@@ -274,16 +230,8 @@ def run_case(
 def plot_results(*, report: dict[str, Any], destination: Path) -> None:
     """Plot detector power errors and Monte Carlo confidence intervals."""
     all_case_reports = report["cases"]
-    base_case_reports = [
-        case
-        for case in all_case_reports
-        if case["name"] in ("moderate_absorption", "higher_absorption")
-    ]
-    case_reports = (
-        base_case_reports
-        if len(all_case_reports) > 2 and len(base_case_reports) == 2
-        else all_case_reports
-    )
+    base_case_reports = [case for case in all_case_reports if case["name"] in ("moderate_absorption", "higher_absorption")]
+    case_reports = base_case_reports if len(all_case_reports) > 2 and len(base_case_reports) == 2 else all_case_reports
     figure, axes = plt.subplots(
         len(case_reports),
         len(DETECTOR_OFFSETS_MM),
@@ -299,12 +247,7 @@ def plot_results(*, report: dict[str, Any], destination: Path) -> None:
             detector_name = f"separation_{offset:g}_mm"
             for solver_name, levels in case["finite_element"].items():
                 x = np.array([level["tetrahedra"] for level in levels])
-                errors = np.array(
-                    [
-                        level["detectors"][detector_name]["relative_error_percent"]
-                        for level in levels
-                    ]
-                )
+                errors = np.array([level["detectors"][detector_name]["relative_error_percent"] for level in levels])
                 axis.plot(
                     x,
                     errors,
@@ -322,9 +265,7 @@ def plot_results(*, report: dict[str, Any], destination: Path) -> None:
             if row == len(case_reports) - 1:
                 axis.set_xlabel("Tetrahedra")
             if column == 0:
-                axis.set_ylabel(
-                    f"{case['name'].replace('_', ' ')}\nDetector power error vs MC (%)"
-                )
+                axis.set_ylabel(f"{case['name'].replace('_', ' ')}\nDetector power error vs MC (%)")
     axes[0, 0].legend()
     figure.suptitle("Layered contact-sensor transport validation")
     figure.tight_layout()
@@ -339,18 +280,7 @@ def plot_case_matrix(*, report: dict[str, Any], destination: Path) -> None:
     solver_names = ("P1", "SP3", "P3")
     detector_names = [f"separation_{offset:g}_mm" for offset in DETECTOR_OFFSETS_MM]
     errors = np.array(
-        [
-            [
-                [
-                    case["finite_element"][solver_name][-1]["detectors"][detector_name][
-                        "relative_error_percent"
-                    ]
-                    for detector_name in detector_names
-                ]
-                for case in case_reports
-            ]
-            for solver_name in solver_names
-        ],
+        [[[case["finite_element"][solver_name][-1]["detectors"][detector_name]["relative_error_percent"] for detector_name in detector_names] for case in case_reports] for solver_name in solver_names],
         dtype=float,
     )
     color_limit = max(100, min(200, np.ceil(np.nanmax(np.abs(errors)) / 25) * 25))

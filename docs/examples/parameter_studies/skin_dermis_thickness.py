@@ -107,21 +107,15 @@ dermis = MomentRT.Material(
 
 dermis_thicknesses = np.array([0.5, 1.5, 2.5]) * ureg.mm
 
-case_names = tuple(
-    f"Dermis {thickness.to('mm').magnitude:g} mm" for thickness in dermis_thicknesses
-)
+case_names = tuple(f"Dermis {thickness.to('mm').magnitude:g} mm" for thickness in dermis_thicknesses)
 
 reference_case = 1
 
-collected_power_uw = np.empty(
-    (len(mesh_resolutions_mm), len(case_names), len(detectors))
-)
+collected_power_uw = np.empty((len(mesh_resolutions_mm), len(case_names), len(detectors)))
 
 area_errors = np.empty((len(mesh_resolutions_mm), len(case_names)))
 
-for level, (bulk_resolution, contact_resolution) in enumerate(
-    zip(mesh_resolutions_mm, contact_resolutions_mm)
-):
+for level, (bulk_resolution, contact_resolution) in enumerate(zip(mesh_resolutions_mm, contact_resolutions_mm)):
     for case, thickness in enumerate(dermis_thicknesses):
         sample = MomentRT.models.phantom.LayeredPhantom(
             origin=baseline_sample.origin,
@@ -164,35 +158,18 @@ for level, (bulk_resolution, contact_resolution) in enumerate(
 
         result = simulation.run()
 
-        collected_power_uw[level, case] = [
-            result.detector_power[name].to("uW").magnitude for name in detectors
-        ]
+        collected_power_uw[level, case] = [result.detector_power[name].to("uW").magnitude for name in detectors]
 
         area_ratios = [
-            (result.source_sampled_area / result.source_geometric_area)
-            .to("")
-            .magnitude,
-            *[
-                (measurement.sampled_area / measurement.geometric_area).to("").magnitude
-                for measurement in result.detectors.values()
-            ],
+            (result.source_sampled_area / result.source_geometric_area).to("").magnitude,
+            *[(measurement.sampled_area / measurement.geometric_area).to("").magnitude for measurement in result.detectors.values()],
         ]
 
         area_errors[level, case] = np.max(np.abs(np.asarray(area_ratios) - 1))
 
-        residual_fraction = (
-            (result.energy_balance["residual_power"] / source.optical_power)
-            .to("")
-            .magnitude
-        )
+        residual_fraction = (result.energy_balance["residual_power"] / source.optical_power).to("").magnitude
 
-        print(
-            f"Mesh {level + 1}, {case_names[case]}: "
-            f"{len(mesh.tetrahedra)} tetrahedra, "
-            f"maximum source/aperture area error = {area_errors[level, case]:.2%}, "
-            f"energy residual / input = {residual_fraction:.2e}, "
-            f"minimum fluence = {result.fluence.values.min().to('W/m^2'):~P}"
-        )
+        print(f"Mesh {level + 1}, {case_names[case]}: {len(mesh.tetrahedra)} tetrahedra, maximum source/aperture area error = {area_errors[level, case]:.2%}, energy residual / input = {residual_fraction:.2e}, minimum fluence = {result.fluence.values.min().to('W/m^2'):~P}")
 
 # %%
 # Report spatial sensitivity without hiding unresolved values
@@ -207,18 +184,12 @@ for level, (bulk_resolution, contact_resolution) in enumerate(
 if not np.all(np.isfinite(collected_power_uw)) or np.any(collected_power_uw <= 0):
     raise ValueError("Unresolved or nonpositive detector powers; refine the study.")
 
-relative_change = (
-    np.abs(collected_power_uw[-1] - collected_power_uw[-2]) / collected_power_uw[-1]
-)
+relative_change = np.abs(collected_power_uw[-1] - collected_power_uw[-2]) / collected_power_uw[-1]
 
 print(f"Maximum collected-power change on refinement: {np.max(relative_change):.2%}")
 
 for case, name in enumerate(case_names):
-    print(
-        f"{name}: finest-mesh power at 0.8 / 4 mm = "
-        f"{collected_power_uw[-1, case, 0]:.4g} / "
-        f"{collected_power_uw[-1, case, -1]:.4g} uW"
-    )
+    print(f"{name}: finest-mesh power at 0.8 / 4 mm = {collected_power_uw[-1, case, 0]:.4g} / {collected_power_uw[-1, case, -1]:.4g} uW")
 
 # %%
 # Compare thickness-dependent collected power
@@ -253,11 +224,7 @@ for case, name in enumerate(case_names):
             color=f"C{case}",
         )
 
-    print(
-        f"{name}: power / 1.5 mm reference at 0.8 / 4 mm = "
-        f"{collected_power_uw[-1, case, 0] / collected_power_uw[-1, reference_case, 0]:.3f} / "
-        f"{collected_power_uw[-1, case, -1] / collected_power_uw[-1, reference_case, -1]:.3f}"
-    )
+    print(f"{name}: power / 1.5 mm reference at 0.8 / 4 mm = {collected_power_uw[-1, case, 0] / collected_power_uw[-1, reference_case, 0]:.3f} / {collected_power_uw[-1, case, -1] / collected_power_uw[-1, reference_case, -1]:.3f}")
 
 axes[0].set_title("Vary dermis thickness at fixed optical coefficients")
 axes[0].set_ylabel("Collected power (µW), 1 mW coupled input")

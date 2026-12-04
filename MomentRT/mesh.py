@@ -39,9 +39,7 @@ class CartesianMesh:
     (11, 11, 11, 3)
     """
 
-    def __init__(
-        self, *, shape: tuple[int, int, int], spacing: Quantity, origin: Quantity
-    ) -> None:
+    def __init__(self, *, shape: tuple[int, int, int], spacing: Quantity, origin: Quantity) -> None:
         """Initialize the CartesianMesh configuration.
 
         Parameters
@@ -54,10 +52,7 @@ class CartesianMesh:
             Lower Cartesian corner, shape (3,), with length units.
         """
 
-        if len(shape) != 3 or any(
-            isinstance(n, bool) or not isinstance(n, (int, np.integer)) or n < 2
-            for n in shape
-        ):
+        if len(shape) != 3 or any(isinstance(n, bool) or not isinstance(n, (int, np.integer)) or n < 2 for n in shape):
             raise ValueError("shape must contain three integers of at least two.")
 
         TypedUnit.validate_quantity(
@@ -160,9 +155,7 @@ class CartesianMesh:
 
         return mesh
 
-    def plot(
-        self, *, length_unit: str = "mm", max_edges: int = 20000, show: bool = True
-    ) -> MomentRT.plotting.Figure:
+    def plot(self, *, length_unit: str = "mm", max_edges: int = 20000, show: bool = True) -> MomentRT.plotting.Figure:
         """Plot the Cartesian grid and its translucent bounding surface.
 
         Parameters
@@ -179,17 +172,10 @@ class CartesianMesh:
         plotly.graph_objects.Figure
             Composable grid plot with physical coordinates and depth direction.
         """
-        if (
-            isinstance(max_edges, bool)
-            or not isinstance(max_edges, (int, np.integer))
-            or max_edges < 1
-        ):
+        if isinstance(max_edges, bool) or not isinstance(max_edges, (int, np.integer)) or max_edges < 1:
             raise ValueError("max_edges must be a positive integer.")
 
-        edge_shapes = [
-            tuple(count - (index == axis) for index, count in enumerate(self.shape))
-            for axis in range(3)
-        ]
+        edge_shapes = [tuple(count - (index == axis) for index, count in enumerate(self.shape)) for axis in range(3)]
         edge_counts = np.asarray([np.prod(shape) for shape in edge_shapes])
         cumulative_counts = np.cumsum(edge_counts)
         total_edges = int(cumulative_counts[-1])
@@ -206,9 +192,7 @@ class CartesianMesh:
                 continue
 
             offset = 0 if axis == 0 else cumulative_counts[axis - 1]
-            starts = np.column_stack(
-                np.unravel_index(selected[mask] - offset, edge_shapes[axis])
-            )
+            starts = np.column_stack(np.unravel_index(selected[mask] - offset, edge_shapes[axis]))
             ends = starts.copy()
             ends[:, axis] += 1
             coordinates[mask, 0] = origin + starts * spacing
@@ -218,14 +202,7 @@ class CartesianMesh:
         lines[:, :2] = coordinates[:, :2]
         line_points = lines.reshape(-1, 3)
         bounds = self.bounds.to(length_unit).magnitude
-        vertices = np.asarray(
-            [
-                [x, y, z]
-                for x in bounds[:, 0]
-                for y in bounds[:, 1]
-                for z in bounds[:, 2]
-            ]
-        )
+        vertices = np.asarray([[x, y, z] for x in bounds[:, 0] for y in bounds[:, 1] for z in bounds[:, 2]])
         triangles = np.asarray(
             [
                 [0, 1, 3],
@@ -293,10 +270,7 @@ class CartesianMesh:
         context : mapping of str to object
             Shared display units, name, color, and legend group.
         """
-        edge_shapes = [
-            tuple(count - (index == axis) for index, count in enumerate(self.shape))
-            for axis in range(3)
-        ]
+        edge_shapes = [tuple(count - (index == axis) for index, count in enumerate(self.shape)) for axis in range(3)]
         edge_counts = np.asarray([np.prod(shape) for shape in edge_shapes])
         cumulative_counts = np.cumsum(edge_counts)
         total_edges = int(cumulative_counts[-1])
@@ -313,9 +287,7 @@ class CartesianMesh:
                 continue
 
             offset = 0 if axis == 0 else cumulative_counts[axis - 1]
-            starts = np.column_stack(
-                np.unravel_index(selected[mask] - offset, edge_shapes[axis])
-            )
+            starts = np.column_stack(np.unravel_index(selected[mask] - offset, edge_shapes[axis]))
             ends = starts.copy()
             ends[:, axis] += 1
             coordinates[mask, 0] = origin + starts * spacing
@@ -348,16 +320,9 @@ class CartesianMesh:
             Cartesian coordinates in meters, shape ``(*shape, 3)``, using ij ordering.
         """
 
-        axes = [
-            self.origin.to("m").magnitude[i]
-            + np.arange(n) * self.spacing.to("m").magnitude[i]
-            for i, n in enumerate(self.shape)
-        ]
+        axes = [self.origin.to("m").magnitude[i] + np.arange(n) * self.spacing.to("m").magnitude[i] for i, n in enumerate(self.shape)]
 
-        return (
-            np.stack(np.meshgrid(*axes, indexing="ij"), axis=-1)
-            * MomentRT.units.ureg.meter
-        )
+        return np.stack(np.meshgrid(*axes, indexing="ij"), axis=-1) * MomentRT.units.ureg.meter
 
     @classmethod
     def from_sample(
@@ -417,9 +382,7 @@ class CartesianMesh:
 
             intervals = np.maximum(1, np.ceil(ratios))
 
-            if np.any(~np.isfinite(intervals)) or np.any(
-                intervals >= np.iinfo(np.intp).max
-            ):
+            if np.any(~np.isfinite(intervals)) or np.any(intervals >= np.iinfo(np.intp).max):
                 raise ValueError("resolution requires too many mesh intervals.")
 
             shape = (
@@ -472,9 +435,7 @@ class TetrahedralMesh:
         tetrahedra : array_like of int
             Valid node indices with shape (T, 4); N >= 4 and T >= 1.
         """
-        TypedUnit.validate_quantity(
-            registry=MomentRT.units.ureg, value=points, unit="m", name="points"
-        )
+        TypedUnit.validate_quantity(registry=MomentRT.units.ureg, value=points, unit="m", name="points")
 
         coordinates = np.asarray(points.to("m").magnitude, dtype=float)
         cells = np.asarray(tetrahedra)
@@ -482,17 +443,8 @@ class TetrahedralMesh:
         if coordinates.ndim != 2 or coordinates.shape[1] != 3 or len(coordinates) < 4:
             raise ValueError("points must have shape (N, 3), with N >= 4.")
 
-        if (
-            cells.ndim != 2
-            or cells.shape[1] != 4
-            or len(cells) == 0
-            or cells.dtype.kind not in "iu"
-            or np.any(cells < 0)
-            or np.any(cells >= len(coordinates))
-        ):
-            raise ValueError(
-                "tetrahedra must have shape (T, 4) with valid integer indices."
-            )
+        if cells.ndim != 2 or cells.shape[1] != 4 or len(cells) == 0 or cells.dtype.kind not in "iu" or np.any(cells < 0) or np.any(cells >= len(coordinates)):
+            raise ValueError("tetrahedra must have shape (T, 4) with valid integer indices.")
 
         if len(np.unique(np.sort(cells, axis=1), axis=0)) != len(cells):
             raise ValueError("Duplicate tetrahedra are not allowed.")
@@ -506,9 +458,7 @@ class TetrahedralMesh:
         scales = np.max(np.linalg.norm(edges, axis=2), axis=1)
 
         if np.any(determinants <= 64 * np.finfo(float).eps * scales**3):
-            raise ValueError(
-                "Tetrahedra must have nonzero, numerically resolved volumes."
-            )
+            raise ValueError("Tetrahedra must have nonzero, numerically resolved volumes.")
 
         self._points = points.copy()
         self._tetrahedra = cells.astype(np.int64, copy=True)
@@ -609,9 +559,7 @@ class TetrahedralMesh:
         pint.Quantity
             Bounds with shape (2, 3) and length units.
         """
-        return cast(
-            Quantity, np.stack([self._points.min(axis=0), self._points.max(axis=0)])
-        )
+        return cast(Quantity, np.stack([self._points.min(axis=0), self._points.max(axis=0)]))
 
     @property
     def resolution(self) -> Quantity | None:
@@ -635,19 +583,12 @@ class TetrahedralMesh:
         """
         return copy.deepcopy(self)
 
-    def _boundary_faces(
-        self, *, coordinates: NDArray[np.float64]
-    ) -> dict[MomentRT.boundary.Face, NDArray[np.int64]]:
+    def _boundary_faces(self, *, coordinates: NDArray[np.float64]) -> dict[MomentRT.boundary.Face, NDArray[np.int64]]:
         """Validate face incidence and label exterior triangles by coordinates."""
         candidates = np.concatenate(
-            [
-                self._tetrahedra[:, face]
-                for face in ([0, 1, 2], [0, 1, 3], [0, 2, 3], [1, 2, 3])
-            ],
+            [self._tetrahedra[:, face] for face in ([0, 1, 2], [0, 1, 3], [0, 2, 3], [1, 2, 3])],
         )
-        unique, counts = np.unique(
-            np.sort(candidates, axis=1), axis=0, return_counts=True
-        )
+        unique, counts = np.unique(np.sort(candidates, axis=1), axis=0, return_counts=True)
 
         if np.any(counts > 2):
             raise ValueError("Nonmanifold tetrahedral faces are not allowed.")
@@ -661,9 +602,7 @@ class TetrahedralMesh:
         for face in MomentRT.boundary.FACES:
             axis = "xyz".index(face[0])
             value = lower[axis] if face.endswith("min") else upper[axis]
-            selected = np.all(
-                np.abs(coordinates[boundary, axis] - value) <= tolerance, axis=1
-            )
+            selected = np.all(np.abs(coordinates[boundary, axis] - value) <= tolerance, axis=1)
             faces[face] = boundary[selected]
             labels += selected
 
@@ -673,31 +612,23 @@ class TetrahedralMesh:
             vertices = coordinates[faces[face]]
             area = (
                 np.linalg.norm(
-                    np.cross(
-                        vertices[:, 1] - vertices[:, 0], vertices[:, 2] - vertices[:, 0]
-                    ),
+                    np.cross(vertices[:, 1] - vertices[:, 0], vertices[:, 2] - vertices[:, 0]),
                     axis=1,
                 ).sum()
                 / 2
             )
-            expected = np.prod(
-                (upper - lower)[[index for index in range(3) if index != axis]]
-            )
+            expected = np.prod((upper - lower)[[index for index in range(3) if index != axis]])
 
             if not np.isclose(area, expected, rtol=1e-8, atol=0):
                 raise ValueError(f"Exterior triangles must cover {face} exactly.")
 
         if np.any(labels != 1):
-            raise ValueError(
-                "Exterior triangles must lie on the rectangular sample faces."
-            )
+            raise ValueError("Exterior triangles must lie on the rectangular sample faces.")
 
         return faces
 
     @classmethod
-    def from_sample(
-        cls, *, sample: MomentRT.medium.StructuredMedium, resolution: Quantity
-    ) -> MomentRT.mesh.TetrahedralMesh:
+    def from_sample(cls, *, sample: MomentRT.medium.StructuredMedium, resolution: Quantity) -> MomentRT.mesh.TetrahedralMesh:
         """Generate a mesh conforming to the sample and all region interfaces.
 
         Box, layer, and sphere surfaces are fragmented together by Gmsh. Final
@@ -719,9 +650,7 @@ class TetrahedralMesh:
 
         mesh = cls.__new__(cls)
         mesh._sample = copy.deepcopy(sample)
-        checked = MomentRT.medium.StructuredMedium(
-            origin=sample.origin, size=sample.size
-        )
+        checked = MomentRT.medium.StructuredMedium(origin=sample.origin, size=sample.size)
         checked.add_structures(*mesh._sample.structures)
         mesh._resolution = resolution.copy()
         mesh._region_refinements = {}
@@ -766,9 +695,7 @@ class TetrahedralMesh:
         candidate._generate()
         self.__dict__.update(candidate.__dict__)
 
-    def refine_near(
-        self, *, objects: Iterable[object], resolution: Quantity, distance: Quantity
-    ) -> None:
+    def refine_near(self, *, objects: Iterable[object], resolution: Quantity, distance: Quantity) -> None:
         """Regenerate with refinement near physical contact footprints.
 
         The fine target applies within distance of each disk, including its
@@ -798,20 +725,14 @@ class TetrahedralMesh:
         contacts = []
 
         for item in objects:
-            members = (
-                item.sources
-                if isinstance(item, MomentRT.source.SurfaceSourceGroup)
-                else (item,)
-            )
+            members = item.sources if isinstance(item, MomentRT.source.SurfaceSourceGroup) else (item,)
 
             for member in members:
                 if not isinstance(
                     member,
                     (MomentRT.source.SurfaceSource, MomentRT.detector.SurfaceDetector),
                 ):
-                    raise TypeError(
-                        "refine_near requires circular surface sources or detectors."
-                    )
+                    raise TypeError("refine_near requires circular surface sources or detectors.")
 
                 MomentRT._face_geometry.validate_face_disk(
                     sample=self._sample,
@@ -820,11 +741,7 @@ class TetrahedralMesh:
                     radius=member.radius,
                 )
                 axis = "xyz".index(member.face[0])
-                bounds = (
-                    self._sample.origin
-                    if member.face.endswith("min")
-                    else self._sample.origin + self._sample.size
-                )
+                bounds = self._sample.origin if member.face.endswith("min") else self._sample.origin + self._sample.size
 
                 if not np.isclose(
                     member.position[axis].to("m").magnitude,
@@ -832,13 +749,9 @@ class TetrahedralMesh:
                     rtol=1e-12,
                     atol=1e-15,
                 ):
-                    raise ValueError(
-                        "Refinement contacts must lie on their configured sample face."
-                    )
+                    raise ValueError("Refinement contacts must lie on their configured sample face.")
 
-                contacts.append(
-                    (copy.deepcopy(member), resolution.copy(), distance.copy())
-                )
+                contacts.append((copy.deepcopy(member), resolution.copy(), distance.copy()))
 
         if not contacts:
             raise ValueError("objects must contain at least one circular contact.")
@@ -856,9 +769,7 @@ class TetrahedralMesh:
             raise ValueError("Refinement requires TetrahedralMesh.from_sample().")
 
         if resolution > self._resolution:
-            raise ValueError(
-                "Refinement resolution must not exceed the global resolution."
-            )
+            raise ValueError("Refinement resolution must not exceed the global resolution.")
 
     def _validate_sample(self, *, sample: MomentRT.medium.StructuredMedium) -> None:
         """Reject stale fitted interfaces after the generation geometry changes."""
@@ -889,9 +800,7 @@ class TetrahedralMesh:
                     matches = False
 
         if not matches:
-            raise ValueError(
-                "Sample geometry changed after mesh generation; regenerate the fitted mesh."
-            )
+            raise ValueError("Sample geometry changed after mesh generation; regenerate the fitted mesh.")
 
     def _generate(self) -> None:
         """Build a private Gmsh model and adopt its validated connectivity."""
@@ -932,14 +841,10 @@ class TetrahedralMesh:
                 for region in self._sample.structures:
                     if isinstance(region, MomentRT.geometry.Sphere):
                         center = (region.center.to("m").magnitude - lower) / scale
-                        tag = gmsh.model.occ.addSphere(
-                            *center, float(region.radius.to("m").magnitude / scale)
-                        )
+                        tag = gmsh.model.occ.addSphere(*center, float(region.radius.to("m").magnitude / scale))
                     else:
                         region_lower, region_size = self._region_bounds(region=region)
-                        tag = gmsh.model.occ.addBox(
-                            *((region_lower - lower) / scale), *(region_size / scale)
-                        )
+                        tag = gmsh.model.occ.addBox(*((region_lower - lower) / scale), *(region_size / scale))
 
                     tools.append((3, tag))
 
@@ -977,18 +882,14 @@ class TetrahedralMesh:
                     if region.name not in self._region_refinements:
                         continue
 
-                    fine = float(
-                        self._region_refinements[region.name].to("m").magnitude / scale
-                    )
+                    fine = float(self._region_refinements[region.name].to("m").magnitude / scale)
 
                     if isinstance(region, MomentRT.geometry.Sphere):
                         field = gmsh.model.mesh.field.add("Ball")
                         center = (region.center.to("m").magnitude - lower) / scale
 
                         for axis, coordinate in zip("XYZ", center):
-                            gmsh.model.mesh.field.setNumber(
-                                field, f"{axis}Center", coordinate
-                            )
+                            gmsh.model.mesh.field.setNumber(field, f"{axis}Center", coordinate)
 
                         gmsh.model.mesh.field.setNumber(
                             field,
@@ -999,13 +900,9 @@ class TetrahedralMesh:
                         field = gmsh.model.mesh.field.add("Box")
                         region_lower, region_size = self._region_bounds(region=region)
 
-                        for axis, start, extent in zip(
-                            "XYZ", (region_lower - lower) / scale, region_size / scale
-                        ):
+                        for axis, start, extent in zip("XYZ", (region_lower - lower) / scale, region_size / scale):
                             gmsh.model.mesh.field.setNumber(field, f"{axis}Min", start)
-                            gmsh.model.mesh.field.setNumber(
-                                field, f"{axis}Max", start + extent
-                            )
+                            gmsh.model.mesh.field.setNumber(field, f"{axis}Max", start + extent)
 
                     gmsh.model.mesh.field.setNumber(field, "VIn", fine)
                     gmsh.model.mesh.field.setNumber(field, "VOut", base)
@@ -1016,11 +913,7 @@ class TetrahedralMesh:
                     center = (contact.position.to("m").magnitude - lower) / scale
                     radius = float(contact.radius.to("m").magnitude / scale)
                     normal = "xyz".index(contact.face[0])
-                    radial = "+".join(
-                        f"({axis}-{center[index]:.17g})^2"
-                        for index, axis in enumerate("xyz")
-                        if index != normal
-                    )
+                    radial = "+".join(f"({axis}-{center[index]:.17g})^2" for index, axis in enumerate("xyz") if index != normal)
                     gap = f"Sqrt(Max(0,Sqrt({radial})-{radius:.17g})^2+({'xyz'[normal]}-{center[normal]:.17g})^2)"
                     fine = float(resolution.to("m").magnitude / scale)
                     band = float(distance.to("m").magnitude / scale)
@@ -1042,22 +935,16 @@ class TetrahedralMesh:
                 _, element_tags = gmsh.model.mesh.getElementsByType(4)
                 used = np.unique(element_tags)
                 order = np.argsort(tags)
-                points = np.asarray(coordinates).reshape(-1, 3)[order][
-                    np.searchsorted(tags[order], used)
-                ]
+                points = np.asarray(coordinates).reshape(-1, 3)[order][np.searchsorted(tags[order], used)]
                 cells = np.searchsorted(used, element_tags).reshape(-1, 4)
                 points = lower + points * scale
 
-                if np.any(points < lower - scale * 1e-10) or np.any(
-                    points > lower + size + scale * 1e-10
-                ):
+                if np.any(points < lower - scale * 1e-10) or np.any(points > lower + size + scale * 1e-10):
                     raise RuntimeError("Gmsh generated nodes outside the sample.")
 
                 # Remove only coordinate roundoff at the exact physical faces.
                 points = np.clip(points, lower, lower + size)
-                validated = type(self)(
-                    points=points * MomentRT.ureg.m, tetrahedra=cells
-                )
+                validated = type(self)(points=points * MomentRT.ureg.m, tetrahedra=cells)
                 self._points = validated._points
                 self._tetrahedra = validated._tetrahedra
                 self._faces = validated._faces
@@ -1075,9 +962,7 @@ class TetrahedralMesh:
                 if owned:
                     gmsh.finalize()
 
-    def _region_bounds(
-        self, *, region: MomentRT.geometry.Box | MomentRT.geometry.Layer
-    ) -> tuple[np.ndarray, np.ndarray]:
+    def _region_bounds(self, *, region: MomentRT.geometry.Box | MomentRT.geometry.Layer) -> tuple[np.ndarray, np.ndarray]:
         """Return SI box bounds for a layer or box in the sample."""
         assert self._sample is not None
 
@@ -1091,9 +976,7 @@ class TetrahedralMesh:
 
         return lower, size
 
-    def plot(
-        self, *, length_unit: str = "mm", max_edges: int = 20000, show: bool = True
-    ) -> MomentRT.plotting.Figure:
+    def plot(self, *, length_unit: str = "mm", max_edges: int = 20000, show: bool = True) -> MomentRT.plotting.Figure:
         """Display tetrahedral edges to inspect local mesh resolution.
 
         Parameters
@@ -1111,20 +994,12 @@ class TetrahedralMesh:
         plotly.graph_objects.Figure
             Composable edge plot with physical coordinates and depth direction.
         """
-        if (
-            isinstance(max_edges, bool)
-            or not isinstance(max_edges, (int, np.integer))
-            or max_edges < 1
-        ):
+        if isinstance(max_edges, bool) or not isinstance(max_edges, (int, np.integer)) or max_edges < 1:
             raise ValueError("max_edges must be a positive integer.")
 
         pairs = np.array([[0, 1], [0, 2], [0, 3], [1, 2], [1, 3], [2, 3]])
-        edges = np.unique(
-            np.sort(self._tetrahedra[:, pairs].reshape(-1, 2), axis=1), axis=0
-        )
-        selection = np.linspace(
-            0, len(edges) - 1, min(max_edges, len(edges)), dtype=int
-        )
+        edges = np.unique(np.sort(self._tetrahedra[:, pairs].reshape(-1, 2), axis=1), axis=0)
+        selection = np.linspace(0, len(edges) - 1, min(max_edges, len(edges)), dtype=int)
         coordinates = self._points.to(length_unit).magnitude
         lines = np.full((len(selection), 3, 3), np.nan)
         lines[:, :2] = coordinates[edges[selection]]
@@ -1182,9 +1057,7 @@ class TetrahedralMesh:
             Shared display units, name, color, and legend group.
         """
         pairs = np.array([[0, 1], [0, 2], [0, 3], [1, 2], [1, 3], [2, 3]])
-        edges = np.unique(
-            np.sort(self._tetrahedra[:, pairs].reshape(-1, 2), axis=1), axis=0
-        )
+        edges = np.unique(np.sort(self._tetrahedra[:, pairs].reshape(-1, 2), axis=1), axis=0)
         coordinates = self._points.to(context["length_unit"]).magnitude
         lines = np.full((len(edges), 3, 3), np.nan)
         lines[:, :2] = coordinates[edges]
@@ -1205,15 +1078,11 @@ class TetrahedralMesh:
 
     def _interpolate(self, *, points: Quantity, values: np.ndarray) -> np.ndarray:
         """Interpolate P1 nodal values using the original tetrahedral connectivity."""
-        TypedUnit.validate_quantity(
-            registry=MomentRT.units.ureg, value=points, unit="m", name="points"
-        )
+        TypedUnit.validate_quantity(registry=MomentRT.units.ureg, value=points, unit="m", name="points")
         queries = np.asarray(points.to("m").magnitude)
 
         if queries.ndim < 1 or queries.shape[-1] != 3:
-            raise ValueError(
-                "points must have a trailing coordinate axis of length three."
-            )
+            raise ValueError("points must have a trailing coordinate axis of length three.")
 
         output = np.full(queries.shape[:-1], np.nan)
         flat = queries.reshape(-1, 3)
@@ -1228,8 +1097,7 @@ class TetrahedralMesh:
         while stack:
             elements, indices = stack.pop()
             selected = np.all(
-                (flat[indices] >= lower[elements].min(axis=0) - tolerance)
-                & (flat[indices] <= upper[elements].max(axis=0) + tolerance),
+                (flat[indices] >= lower[elements].min(axis=0) - tolerance) & (flat[indices] <= upper[elements].max(axis=0) + tolerance),
                 axis=1,
             )
             indices = indices[selected]
@@ -1241,26 +1109,16 @@ class TetrahedralMesh:
                 axis = np.argmax(np.ptp(centers[elements], axis=0))
                 elements = elements[np.argsort(centers[elements, axis])]
                 middle = len(elements) // 2
-                stack.extend(
-                    [(elements[:middle], indices), (elements[middle:], indices)]
-                )
+                stack.extend([(elements[:middle], indices), (elements[middle:], indices)])
                 continue
 
             for element in elements:
                 local = (flat[indices] - vertices[element, 0]) @ inverse[element]
-                inside = np.all(local >= -1e-10, axis=1) & (
-                    local.sum(axis=1) <= 1 + 1e-10
-                )
-                weights = np.column_stack(
-                    [1 - local[inside].sum(axis=1), local[inside]]
-                )
-                output.ravel()[indices[inside]] = (
-                    weights @ values[self._tetrahedra[element]]
-                )
+                inside = np.all(local >= -1e-10, axis=1) & (local.sum(axis=1) <= 1 + 1e-10)
+                weights = np.column_stack([1 - local[inside].sum(axis=1), local[inside]])
+                output.ravel()[indices[inside]] = weights @ values[self._tetrahedra[element]]
 
         if np.any(~np.isfinite(output)):
-            raise ValueError(
-                "Interpolation points must lie inside the tetrahedral mesh."
-            )
+            raise ValueError("Interpolation points must lie inside the tetrahedral mesh.")
 
         return output

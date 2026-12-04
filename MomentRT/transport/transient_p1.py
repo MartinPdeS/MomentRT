@@ -91,16 +91,8 @@ class TransientP1:
             name="power_profile",
         )
         profile = np.asarray(power_profile)
-        if (
-            profile.dtype.kind not in "iuf"
-            or profile.shape != times.shape
-            or not np.all(np.isfinite(profile))
-            or np.any(profile < 0)
-            or profile[0] != 0
-        ):
-            raise ValueError(
-                "power_profile must be finite, nonnegative, match times, and start at zero."
-            )
+        if profile.dtype.kind not in "iuf" or profile.shape != times.shape or not np.all(np.isfinite(profile)) or np.any(profile < 0) or profile[0] != 0:
+            raise ValueError("power_profile must be finite, nonnegative, match times, and start at zero.")
         TypedUnit.validate_quantity(
             value=energy_speed,
             unit="m/s",
@@ -153,15 +145,8 @@ class TransientP1:
             medium=preparation.medium,
             wavelength=source.wavelength,
         )
-        absorption = np.array(
-            [material.absorption.to("1/m").magnitude for material in materials]
-        )
-        transport = np.array(
-            [
-                (material.absorption + material.reduced_scattering).to("1/m").magnitude
-                for material in materials
-            ]
-        )
+        absorption = np.array([material.absorption.to("1/m").magnitude for material in materials])
+        transport = np.array([(material.absorption + material.reduced_scattering).to("1/m").magnitude for material in materials])
         geometry = preparation.geometry
         matrices = preparation.region_matrices
         mass = sum(
@@ -196,9 +181,7 @@ class TransientP1:
                 left = mass / (velocity * step) + operator / 2
                 right = (mass / (velocity * step) - operator / 2) @ values
                 relaxed = current / (1 + coefficient[preparation.labels, None])
-                local = geometry.volumes[:, None] * np.einsum(
-                    "tij,tj->ti", geometry.gradients, relaxed
-                )
+                local = geometry.volumes[:, None] * np.einsum("tij,tj->ti", geometry.gradients, relaxed)
                 np.add.at(right, geometry.tetrahedra.ravel(), local.ravel())
                 right += preparation.unit_load * ((powers[index - 1] + power) / 2)
                 if step not in factors:
@@ -208,24 +191,15 @@ class TransientP1:
                     raise RuntimeError("TransientP1 returned nonfinite fluence.")
                 residual_norm = np.linalg.norm(left @ new_values - right)
                 right_norm = np.linalg.norm(right)
-                relative_residual = (
-                    float(residual_norm / right_norm)
-                    if right_norm
-                    else float(residual_norm)
-                )
+                relative_residual = float(residual_norm / right_norm) if right_norm else float(residual_norm)
                 if relative_residual > 1e-8:
-                    raise RuntimeError(
-                        f"TransientP1 linear residual is too large: {relative_residual:g}."
-                    )
+                    raise RuntimeError(f"TransientP1 linear residual is too large: {relative_residual:g}.")
                 gradient = np.einsum(
                     "ti,tij->tj",
                     (new_values + values)[geometry.tetrahedra],
                     geometry.gradients,
                 )
-                current = (
-                    (1 - coefficient[preparation.labels])
-                    / (1 + coefficient[preparation.labels])
-                )[:, None] * current - diffusion[preparation.labels, None] * gradient
+                current = ((1 - coefficient[preparation.labels]) / (1 + coefficient[preparation.labels]))[:, None] * current - diffusion[preparation.labels, None] * gradient
                 values = new_values
             frame, energy, absorption_power, escaped = self._frame(
                 preparation=preparation,
@@ -310,19 +284,14 @@ class TransientP1:
                 face=face,
                 positions=positions * unit.meter,
                 area_weights=weights * unit.meter**2,
-                escaping_irradiance=beta
-                * (face_fluence - 2 * incoming)
-                * unit.watt
-                / unit.meter**2,
+                escaping_irradiance=beta * (face_fluence - 2 * incoming) * unit.watt / unit.meter**2,
                 sample_origin=preparation.medium.origin,
                 sample_size=preparation.medium.size,
                 wavelength=source.wavelength,
             )
         field = MomentRT.fields.ScalarField(
             mesh=preparation.mesh,
-            values=values.reshape(preparation.mesh.shape).copy()
-            * unit.watt
-            / unit.meter**2,
+            values=values.reshape(preparation.mesh.shape).copy() * unit.watt / unit.meter**2,
             name="Fluence rate",
             metadata={
                 "transport": "time-dependent P1 tetrahedral FEM",
@@ -341,24 +310,17 @@ class TransientP1:
             values=current.copy() * unit.watt / unit.meter**2,
             name="P1 current",
         )
-        escaped = sum(
-            field.escaping_power.to("W").magnitude for field in boundary_fields.values()
-        )
+        escaped = sum(field.escaping_power.to("W").magnitude for field in boundary_fields.values())
         frame = MomentRT.results.SimulationResult(
             fluence=field,
             flux=flux,
             boundary_fields=boundary_fields,
-            outgoing_power_by_face={
-                face: boundary.escaping_power
-                for face, boundary in boundary_fields.items()
-            },
+            outgoing_power_by_face={face: boundary.escaping_power for face, boundary in boundary_fields.items()},
             diagnostics={
                 "time": time * unit.second,
                 "linear_relative_residual": relative_residual,
-                "source_quadrature_area": preparation.source_sampled_area
-                * unit.meter**2,
-                "source_geometric_area": preparation.source_geometric_area
-                * unit.meter**2,
+                "source_quadrature_area": preparation.source_sampled_area * unit.meter**2,
+                "source_geometric_area": preparation.source_geometric_area * unit.meter**2,
                 "minimum_fluence": values.min() * unit.watt / unit.meter**2,
             },
         )

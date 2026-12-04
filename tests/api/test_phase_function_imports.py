@@ -11,21 +11,11 @@ from MomentRT.phase_function.tabulated import Tabulated
 
 def test_phase_function_import_paths_share_classes() -> None:
     """Each direct module and convenience export names the same class."""
-    assert (
-        MomentRT.PhaseFunction is MomentRT.phase_function.PhaseFunction is PhaseFunction
-    )
-    assert (
-        MomentRT.HenyeyGreenstein
-        is MomentRT.phase_function.HenyeyGreenstein
-        is HenyeyGreenstein
-    )
+    assert MomentRT.PhaseFunction is MomentRT.phase_function.PhaseFunction is PhaseFunction
+    assert MomentRT.HenyeyGreenstein is MomentRT.phase_function.HenyeyGreenstein is HenyeyGreenstein
     assert MomentRT.Isotropic is MomentRT.phase_function.Isotropic is Isotropic
     assert MomentRT.Rayleigh is MomentRT.phase_function.Rayleigh is Rayleigh
-    assert (
-        MomentRT.TabulatedPhaseFunction
-        is MomentRT.phase_function.Tabulated
-        is Tabulated
-    )
+    assert MomentRT.TabulatedPhaseFunction is MomentRT.phase_function.Tabulated is Tabulated
 
 
 def test_old_pickle_class_path_still_resolves() -> None:

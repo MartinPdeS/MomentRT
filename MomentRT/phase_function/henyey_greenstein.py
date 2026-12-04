@@ -14,9 +14,7 @@ class HenyeyGreenstein(PhaseFunction):
     for SpectralMaterial. This phase-function object contains no extra value.
     """
 
-    def evaluate(
-        self, *, cosine: ArrayLike, anisotropy: float | None = None
-    ) -> NDArray[np.float64]:
+    def evaluate(self, *, cosine: ArrayLike, anisotropy: float | None = None) -> NDArray[np.float64]:
         """Evaluate the Henyey–Greenstein density.
 
         Parameters
@@ -34,9 +32,7 @@ class HenyeyGreenstein(PhaseFunction):
         if anisotropy is None:
             raise ValueError("HenyeyGreenstein requires material anisotropy.")
 
-        g = float(
-            MomentRT.material.Material._anisotropy_values(value=anisotropy, shape=())
-        )
+        g = float(MomentRT.material.Material._anisotropy_values(value=anisotropy, shape=()))
 
         mu = _cosines(cosine=cosine)
 
@@ -58,8 +54,6 @@ class HenyeyGreenstein(PhaseFunction):
         if anisotropy is None:
             raise ValueError("HenyeyGreenstein requires material anisotropy.")
 
-        g = float(
-            MomentRT.material.Material._anisotropy_values(value=anisotropy, shape=())
-        )
+        g = float(MomentRT.material.Material._anisotropy_values(value=anisotropy, shape=()))
 
         return np.array([1, g, g**2, g**3])

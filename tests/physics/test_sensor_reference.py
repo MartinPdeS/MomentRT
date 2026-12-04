@@ -93,9 +93,7 @@ def isotropic_rte(*, layers: tuple[LayerOptics, ...], order: int) -> np.ndarray:
         assert layer.anisotropy == 0
         scattering = layer.reduced_scattering_per_mm
         extinction = layer.absorption_per_mm + scattering
-        generator = (
-            0.5 * scattering * angular_weights[None, :] - extinction * np.eye(order)
-        ) / direction_cosines[:, None]
+        generator = (0.5 * scattering * angular_weights[None, :] - extinction * np.eye(order)) / direction_cosines[:, None]
         transfer = expm(generator * layer.thickness_mm) @ transfer
     negative = np.flatnonzero(direction_cosines < 0)
     positive = np.flatnonzero(direction_cosines > 0)
@@ -106,16 +104,8 @@ def isotropic_rte(*, layers: tuple[LayerOptics, ...], order: int) -> np.ndarray:
     )
     bottom = transfer @ np.concatenate((outgoing_top, incoming))
     incoming_flux = np.sum(angular_weights[positive] * direction_cosines[positive])
-    reflected = (
-        -np.sum(angular_weights[negative] * direction_cosines[negative] * outgoing_top)
-        / incoming_flux
-    )
-    transmitted = (
-        np.sum(
-            angular_weights[positive] * direction_cosines[positive] * bottom[positive]
-        )
-        / incoming_flux
-    )
+    reflected = -np.sum(angular_weights[negative] * direction_cosines[negative] * outgoing_top) / incoming_flux
+    transmitted = np.sum(angular_weights[positive] * direction_cosines[positive] * bottom[positive]) / incoming_flux
     return np.array([reflected, transmitted])
 
 
@@ -142,9 +132,7 @@ def test_layered_photon_transport_matches_independent_rte():
     result = plane_slab(layers=layers)
     for index, face in enumerate(("z_min", "z_max")):
         standard_error = result["escaping_standard_error_by_face_w"][face]
-        assert result["escaping_power_by_face_w"][face] == pytest.approx(
-            fine[index], abs=5 * standard_error + quadrature_change[index]
-        )
+        assert result["escaping_power_by_face_w"][face] == pytest.approx(fine[index], abs=5 * standard_error + quadrature_change[index])
 
 
 def test_inserting_identical_material_interfaces_preserves_transport():
@@ -156,10 +144,7 @@ def test_inserting_identical_material_interfaces_preserves_transport():
     }
     homogeneous = plane_slab(layers=(LayerOptics(thickness_mm=1, **properties),))
     partitioned = plane_slab(
-        layers=tuple(
-            LayerOptics(thickness_mm=thickness, **properties)
-            for thickness in (0.1, 0.3, 0.6)
-        ),
+        layers=tuple(LayerOptics(thickness_mm=thickness, **properties) for thickness in (0.1, 0.3, 0.6)),
         seed=1730,
     )
     for face in ("z_min", "z_max"):
@@ -167,9 +152,7 @@ def test_inserting_identical_material_interfaces_preserves_transport():
             homogeneous["escaping_standard_error_by_face_w"][face],
             partitioned["escaping_standard_error_by_face_w"][face],
         )
-        assert homogeneous["escaping_power_by_face_w"][face] == pytest.approx(
-            partitioned["escaping_power_by_face_w"][face], abs=5 * uncertainty
-        )
+        assert homogeneous["escaping_power_by_face_w"][face] == pytest.approx(partitioned["escaping_power_by_face_w"][face], abs=5 * uncertainty)
 
 
 @pytest.mark.parametrize("anisotropy", [0, 0.8])
@@ -213,9 +196,7 @@ def test_nonabsorbing_sample_accounts_for_all_six_exit_faces():
         optical_power_w=1,
     )
     assert all(power > 0 for power in result["escaping_power_by_face_w"].values())
-    assert sum(result["escaping_power_by_face_w"].values()) == pytest.approx(
-        1, abs=1e-12
-    )
+    assert sum(result["escaping_power_by_face_w"].values()) == pytest.approx(1, abs=1e-12)
     assert result["absorbed_power_w"] == 0
     assert abs(result["energy_balance_residual_w"]) < 1e-12
     assert result["detector_power_w"][0] <= result["escaping_power_by_face_w"]["z_min"]

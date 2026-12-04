@@ -23,9 +23,7 @@ class FiniteElementGeometry:
     across material interfaces.
     """
 
-    def __init__(
-        self, *, mesh: MomentRT.mesh.CartesianMesh | MomentRT.mesh.TetrahedralMesh
-    ) -> None:
+    def __init__(self, *, mesh: MomentRT.mesh.CartesianMesh | MomentRT.mesh.TetrahedralMesh) -> None:
         """Initialize finite-element geometry from a mesh.
 
         Parameters
@@ -36,11 +34,7 @@ class FiniteElementGeometry:
 
         self.points = mesh.points.to("m").magnitude.reshape(-1, 3)
 
-        self.tetrahedra = (
-            mesh.tetrahedra
-            if isinstance(mesh, MomentRT.mesh.TetrahedralMesh)
-            else MomentRT.fem.tetrahedralize(mesh=mesh)
-        )
+        self.tetrahedra = mesh.tetrahedra if isinstance(mesh, MomentRT.mesh.TetrahedralMesh) else MomentRT.fem.tetrahedralize(mesh=mesh)
 
         self.volumes, self.gradients = MomentRT.fem.element_geometry(
             points=self.points,
@@ -66,9 +60,7 @@ class FiniteElementGeometry:
             for face, triangles in self.faces.items()
         }
 
-    def source_irradiance(
-        self, *, source: MomentRT.source.UniformSurfaceSource
-    ) -> tuple[NDArray[np.float64], float]:
+    def source_irradiance(self, *, source: MomentRT.source.UniformSurfaceSource) -> tuple[NDArray[np.float64], float]:
         """Evaluate incoming irradiance on the source's prepared face.
 
         Parameters
@@ -97,9 +89,7 @@ class FiniteElementGeometry:
             source=source,
         )
 
-    def source_load(
-        self, *, source: MomentRT.source.UniformSurfaceSource
-    ) -> tuple[NDArray[np.float64], float]:
+    def source_load(self, *, source: MomentRT.source.UniformSurfaceSource) -> tuple[NDArray[np.float64], float]:
         """Integrate incoming irradiance against the prepared face basis.
 
         Parameters
@@ -126,9 +116,7 @@ class FiniteElementGeometry:
 
         return local_load, sampled_area
 
-    def region_matrices(
-        self, *, labels: NDArray[np.int64]
-    ) -> dict[int, tuple[sparse.csr_matrix, sparse.csr_matrix]]:
+    def region_matrices(self, *, labels: NDArray[np.int64]) -> dict[int, tuple[sparse.csr_matrix, sparse.csr_matrix]]:
         """Assemble unit diffusion and absorption matrices for each occupied region.
 
         Parameters
@@ -143,9 +131,7 @@ class FiniteElementGeometry:
             Multiply by diffusion length (m) and absorption (1/m), respectively.
         """
 
-        stiffness = self.volumes[:, None, None] * np.einsum(
-            "tik,tjk->tij", self.gradients, self.gradients
-        )
+        stiffness = self.volumes[:, None, None] * np.einsum("tik,tjk->tij", self.gradients, self.gradients)
 
         mass = self.volumes[:, None, None] * (np.ones((4, 4)) + np.eye(4)) / 20
 
@@ -165,12 +151,8 @@ class FiniteElementGeometry:
             columns = np.broadcast_to(tetrahedra[:, None, :], local_shape).ravel()
 
             matrices[int(label)] = (
-                sparse.coo_matrix(
-                    (stiffness[selected].ravel(), (rows, columns)), shape=shape
-                ).tocsr(),
-                sparse.coo_matrix(
-                    (mass[selected].ravel(), (rows, columns)), shape=shape
-                ).tocsr(),
+                sparse.coo_matrix((stiffness[selected].ravel(), (rows, columns)), shape=shape).tocsr(),
+                sparse.coo_matrix((mass[selected].ravel(), (rows, columns)), shape=shape).tocsr(),
             )
 
         return matrices

@@ -91,13 +91,9 @@ class ScalarField:
             sample=sample,
             resolution=resolution,
         )
-        values = self.mesh._interpolate(
-            points=mesh.points, values=self.values.magnitude
-        )
+        values = self.mesh._interpolate(points=mesh.points, values=self.values.magnitude)
         metadata = copy.deepcopy(self.metadata)
-        metadata["display_interpolation"] = (
-            "linear basis functions on original tetrahedra"
-        )
+        metadata["display_interpolation"] = "linear basis functions on original tetrahedra"
         metadata["original_node_count"] = self.mesh.shape[0]
 
         return MomentRT.fields.ScalarField(
@@ -175,14 +171,10 @@ class ScalarField:
 
         if isinstance(self.mesh, MomentRT.mesh.TetrahedralMesh):
             if scale == "log" and np.any(self.values.magnitude <= 0):
-                raise ValueError(
-                    "Log display requires strictly positive original nodal values."
-                )
+                raise ValueError("Log display requires strictly positive original nodal values.")
 
             if display_resolution is None:
-                raise ValueError(
-                    "Tetrahedral plots require an explicit display_resolution."
-                )
+                raise ValueError("Tetrahedral plots require an explicit display_resolution.")
 
             field = self.resample(resolution=display_resolution)
         elif display_resolution is not None:
@@ -263,9 +255,7 @@ class BoundaryField:
         if face not in MomentRT.boundary.FACES:
             raise ValueError(f"face must be one of {MomentRT.boundary.FACES}.")
 
-        TypedUnit.validate_quantity(
-            registry=MomentRT.units.ureg, value=positions, unit="m", name="positions"
-        )
+        TypedUnit.validate_quantity(registry=MomentRT.units.ureg, value=positions, unit="m", name="positions")
 
         if positions.ndim < 2 or positions.shape[-1] != 3:
             raise ValueError("positions must have a trailing axis of length three.")
@@ -368,21 +358,13 @@ class VectorField:
             Nonempty name identifying this object.
         """
 
-        TypedUnit.validate_quantity(
-            registry=MomentRT.units.ureg, value=positions, unit="m", name="positions"
-        )
+        TypedUnit.validate_quantity(registry=MomentRT.units.ureg, value=positions, unit="m", name="positions")
 
         if positions.ndim != 2 or positions.shape[1] != 3 or len(positions) == 0:
             raise ValueError("positions must have shape (N, 3).")
 
-        if (
-            not isinstance(values, MomentRT.units.ureg.Quantity)
-            or values.shape != positions.shape
-            or not np.all(np.isfinite(values.magnitude))
-        ):
-            raise ValueError(
-                "values must be finite unit-bearing vectors matching positions."
-            )
+        if not isinstance(values, MomentRT.units.ureg.Quantity) or values.shape != positions.shape or not np.all(np.isfinite(values.magnitude)):
+            raise ValueError("values must be finite unit-bearing vectors matching positions.")
 
         self.positions = positions
 
@@ -390,9 +372,7 @@ class VectorField:
 
         self.name = name
 
-    def plot(
-        self, *, max_vectors: int = 500, length_unit: str = "mm", show: bool = True
-    ) -> MomentRT.plotting.Figure:
+    def plot(self, *, max_vectors: int = 500, length_unit: str = "mm", show: bool = True) -> MomentRT.plotting.Figure:
         """Create an interactive visualization of this object.
 
         Parameters
@@ -413,18 +393,12 @@ class VectorField:
             Composable interactive figure, also displayed when show is True.
         """
 
-        if (
-            isinstance(max_vectors, bool)
-            or not isinstance(max_vectors, (int, np.integer))
-            or max_vectors < 1
-        ):
+        if isinstance(max_vectors, bool) or not isinstance(max_vectors, (int, np.integer)) or max_vectors < 1:
             raise ValueError("max_vectors must be a positive integer.")
 
         go = MomentRT.plotting.go
 
-        selection = np.linspace(
-            0, len(self.values) - 1, min(max_vectors, len(self.values)), dtype=int
-        )
+        selection = np.linspace(0, len(self.values) - 1, min(max_vectors, len(self.values)), dtype=int)
 
         points = self.positions.to(length_unit).magnitude[selection]
 
@@ -447,9 +421,7 @@ class VectorField:
             )
         )
 
-        figure.update_layout(
-            title=f"{self.name} (element centers; relative arrow lengths)"
-        )
+        figure.update_layout(title=f"{self.name} (element centers; relative arrow lengths)")
 
         if show:
             figure.show()

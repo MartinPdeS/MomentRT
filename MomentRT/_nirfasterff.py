@@ -9,9 +9,7 @@ import MomentRT
 import numpy as np
 
 
-def load_case(
-    *, name: str
-) -> tuple[MomentRT.Simulation, np.ndarray, np.ndarray, np.ndarray, np.ndarray]:
+def load_case(*, name: str) -> tuple[MomentRT.Simulation, np.ndarray, np.ndarray, np.ndarray, np.ndarray]:
     """Build the finite-element simulation on the original reference nodes.
 
     Parameters
@@ -37,17 +35,13 @@ def load_case(
     with resource.open("rb") as stream, np.load(stream, allow_pickle=False) as data:
         case = json.loads(str(data["cases_json"]))[name]
         points = data["points_mm"]
-        mesh = MomentRT.TetrahedralMesh(
-            points=points * unit.mm, tetrahedra=data["tetrahedra"]
-        )
+        mesh = MomentRT.TetrahedralMesh(points=points * unit.mm, tetrahedra=data["tetrahedra"])
         reference_fluence = data[name + "_fluence_mw_mm2"]
         reference_powers = data[name + "_annular_power_mw"]
         edges = data["edges_mm"]
         wavelength = float(data["wavelength_nm"]) * unit.nm
 
-    medium = MomentRT.StructuredMedium(
-        origin=points.min(axis=0) * unit.mm, size=np.ptp(points, axis=0) * unit.mm
-    )
+    medium = MomentRT.StructuredMedium(origin=points.min(axis=0) * unit.mm, size=np.ptp(points, axis=0) * unit.mm)
     medium.add_background(
         material=MomentRT.Material(
             absorption=case["absorption_per_mm"] / unit.mm,
@@ -75,20 +69,12 @@ def load_case(
         medium=medium,
         mesh=mesh,
         source=source,
-        solver=MomentRT.P1(
-            boundaries=MomentRT.Boundaries.uniform(
-                condition=MomentRT.RobinBoundary(
-                    effective_reflectance=case["effective_reflectance"]
-                )
-            )
-        ),
+        solver=MomentRT.P1(boundaries=MomentRT.Boundaries.uniform(condition=MomentRT.RobinBoundary(effective_reflectance=case["effective_reflectance"]))),
     )
     return simulation, reference_fluence, reference_powers, edges, centre
 
 
-def annular_powers(
-    *, field: MomentRT.BoundaryField, edges_mm: np.ndarray, centre_mm: np.ndarray
-) -> np.ndarray:
+def annular_powers(*, field: MomentRT.BoundaryField, edges_mm: np.ndarray, centre_mm: np.ndarray) -> np.ndarray:
     """Integrate signed boundary power over annuli on a z face.
 
     Parameters
@@ -103,11 +89,7 @@ def annular_powers(
     numpy.ndarray
         Integrated outgoing partial current in milliwatts per annulus.
     """
-    radii = np.linalg.norm(
-        field.positions.to("mm").magnitude[..., :2] - centre_mm, axis=-1
-    )
+    radii = np.linalg.norm(field.positions.to("mm").magnitude[..., :2] - centre_mm, axis=-1)
     contributions = (field.area_weights * field.escaping_irradiance).to("mW").magnitude
-    cumulative = np.array(
-        [contributions[radii <= outer].sum() for outer in edges_mm[1:]]
-    )
+    cumulative = np.array([contributions[radii <= outer].sum() for outer in edges_mm[1:]])
     return np.diff(cumulative, prepend=0.0)

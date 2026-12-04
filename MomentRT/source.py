@@ -114,9 +114,7 @@ class SourceSpectrum:
         if np.any(np.diff(requested) <= 0):
             raise ValueError("wavelengths must be strictly increasing.")
         tolerance = 8 * np.finfo(float).eps * max(abs(grid[0]), abs(grid[-1]))
-        if np.any(requested < grid[0] - tolerance) or np.any(
-            requested > grid[-1] + tolerance
-        ):
+        if np.any(requested < grid[0] - tolerance) or np.any(requested > grid[-1] + tolerance):
             raise ValueError("Requested wavelengths are outside the source spectrum.")
         values = np.interp(
             np.clip(requested, grid[0], grid[-1]),
@@ -186,14 +184,10 @@ class _SourceEmission:
             if not isinstance(spectrum, SourceSpectrum):
                 raise TypeError("spectrum must be a SourceSpectrum object.")
             if wavelength is not None or optical_power is not None:
-                raise ValueError(
-                    "Supply spectrum or wavelength and optical_power exclusively."
-                )
+                raise ValueError("Supply spectrum or wavelength and optical_power exclusively.")
         else:
             if wavelength is None or optical_power is None:
-                raise ValueError(
-                    "Supply both wavelength and optical_power, or spectrum."
-                )
+                raise ValueError("Supply both wavelength and optical_power, or spectrum.")
             TypedUnit.validate_quantity(
                 registry=MomentRT.units.ureg,
                 value=wavelength,
@@ -229,9 +223,7 @@ class _SourceEmission:
             If the source is broadband and has no single wavelength.
         """
         if self.spectrum is not None or self._wavelength is None:
-            raise ValueError(
-                "A broadband source has no single wavelength; use Simulation.run()."
-            )
+            raise ValueError("A broadband source has no single wavelength; use Simulation.run().")
         return self._wavelength
 
     @wavelength.setter
@@ -258,9 +250,7 @@ class _SourceEmission:
     @optical_power.setter
     def optical_power(self, value: Quantity) -> None:
         if self.spectrum is not None:
-            raise ValueError(
-                "Set the source spectrum to change broadband optical power."
-            )
+            raise ValueError("Set the source spectrum to change broadband optical power.")
         self._optical_power = value
 
 
@@ -344,9 +334,7 @@ class PointSource(_SourceEmission):
 
         self.color = color
 
-    def _add_to_figure(
-        self, *, figure: MomentRT.plotting.Figure, context: Mapping[str, Any]
-    ) -> None:
+    def _add_to_figure(self, *, figure: MomentRT.plotting.Figure, context: Mapping[str, Any]) -> None:
         """Append this instrument geometry to an existing figure in place.
 
         Parameters
@@ -454,9 +442,7 @@ class UniformSurfaceSource(_SourceEmission):
 
         self.color = color
 
-    def _add_to_figure(
-        self, *, figure: MomentRT.plotting.Figure, context: Mapping[str, Any]
-    ) -> None:
+    def _add_to_figure(self, *, figure: MomentRT.plotting.Figure, context: Mapping[str, Any]) -> None:
         """Append this instrument geometry to an existing figure in place.
 
         Parameters
@@ -472,10 +458,7 @@ class UniformSurfaceSource(_SourceEmission):
         size = context.get("sample_size")
 
         if origin is None or size is None:
-            raise ValueError(
-                "UniformSurfaceSource overlays require finite-sample bounds; "
-                "use a finite Diffusion result or simulation.plot_system()."
-            )
+            raise ValueError("UniformSurfaceSource overlays require finite-sample bounds; use a finite Diffusion result or simulation.plot_system().")
 
         lower = origin.to(context["length_unit"]).magnitude
 
@@ -678,9 +661,7 @@ class SurfaceSource(UniformSurfaceSource):
         SurfaceSource
             Source with its absolute three-dimensional position recorded.
         """
-        position = MomentRT._face_geometry.face_position(
-            sample=sample, face=face, coordinates=coordinates
-        )
+        position = MomentRT._face_geometry.face_position(sample=sample, face=face, coordinates=coordinates)
 
         source = cls(
             face=face,
@@ -693,15 +674,11 @@ class SurfaceSource(UniformSurfaceSource):
             color=color,
         )
 
-        MomentRT._face_geometry.validate_face_disk(
-            sample=sample, face=face, position=source.position, radius=source.radius
-        )
+        MomentRT._face_geometry.validate_face_disk(sample=sample, face=face, position=source.position, radius=source.radius)
 
         return source
 
-    def _add_to_figure(
-        self, *, figure: MomentRT.plotting.Figure, context: Mapping[str, Any]
-    ) -> None:
+    def _add_to_figure(self, *, figure: MomentRT.plotting.Figure, context: Mapping[str, Any]) -> None:
         """Append this instrument geometry to an existing figure in place.
 
         Parameters
@@ -797,17 +774,13 @@ class SurfaceSourceGroup(UniformSurfaceSource):
 
         sources = tuple(sources)
 
-        if not sources or any(
-            not isinstance(source, SurfaceSource) for source in sources
-        ):
+        if not sources or any(not isinstance(source, SurfaceSource) for source in sources):
             raise ValueError("sources must contain at least one SurfaceSource.")
 
         first = sources[0]
 
         if any(source.spectrum is not None for source in sources):
-            raise ValueError(
-                "SurfaceSourceGroup currently requires monochromatic members."
-            )
+            raise ValueError("SurfaceSourceGroup currently requires monochromatic members.")
 
         if any(
             source.face != first.face
@@ -836,9 +809,7 @@ class SurfaceSourceGroup(UniformSurfaceSource):
 
         self.sources = sources
 
-    def _add_to_figure(
-        self, *, figure: MomentRT.plotting.Figure, context: Mapping[str, Any]
-    ) -> None:
+    def _add_to_figure(self, *, figure: MomentRT.plotting.Figure, context: Mapping[str, Any]) -> None:
         """Draw every member footprint with its own label and color.
 
         Parameters

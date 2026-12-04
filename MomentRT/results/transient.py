@@ -67,17 +67,9 @@ class TransientResult:
             registry=MomentRT.units.ureg,
             nonnegative=True,
         )
-        if (
-            times.ndim != 1
-            or len(times) < 2
-            or np.any(np.diff(times.to("s").magnitude) <= 0)
-        ):
-            raise ValueError(
-                "times must contain at least two strictly increasing samples."
-            )
-        if len(frames) != len(times) or any(
-            not isinstance(frame, MomentRT.results.SimulationResult) for frame in frames
-        ):
+        if times.ndim != 1 or len(times) < 2 or np.any(np.diff(times.to("s").magnitude) <= 0):
+            raise ValueError("times must contain at least two strictly increasing samples.")
+        if len(frames) != len(times) or any(not isinstance(frame, MomentRT.results.SimulationResult) for frame in frames):
             raise ValueError("frames must contain one SimulationResult per time.")
         for name, value, unit, shape in (
             ("stored_energy", stored_energy, "J", times.shape),
@@ -118,16 +110,7 @@ class TransientResult:
         """
         if not self.frames:
             return {}
-        return {
-            name: np.array(
-                [
-                    frame.detectors[name].collected_power.to("W").magnitude
-                    for frame in self.frames
-                ]
-            )
-            * MomentRT.units.ureg.watt
-            for name in self.frames[0].detectors
-        }
+        return {name: np.array([frame.detectors[name].collected_power.to("W").magnitude for frame in self.frames]) * MomentRT.units.ureg.watt for name in self.frames[0].detectors}
 
     @property
     def net_outward_power(self) -> Quantity:

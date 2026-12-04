@@ -37,15 +37,10 @@ def _energy_accounting(
         "incoming_power": incoming_power.copy(),
         "absorbed_power": absorbed_watts * watt,
         "escaping_power": escaping_total * watt,
-        "residual_power": (
-            incoming_power.to("W").magnitude - absorbed_watts - escaping_total
-        )
-        * watt,
+        "residual_power": (incoming_power.to("W").magnitude - absorbed_watts - escaping_total) * watt,
     }
 
-    by_face: dict[str, Quantity] = {
-        face: value * watt for face, value in escaping_watts.items()
-    }
+    by_face: dict[str, Quantity] = {face: value * watt for face, value in escaping_watts.items()}
 
     return balance, by_face
 
@@ -194,9 +189,7 @@ class SimulationResult:
         """
         return cast(Quantity | None, self.diagnostics.get("minimum_fluence"))
 
-    def summary(
-        self, *, convergence: MomentRT.results.DetectorConvergenceResult | None = None
-    ) -> str:
+    def summary(self, *, convergence: MomentRT.results.DetectorConvergenceResult | None = None) -> str:
         """Format detector powers, sampling, energy balance, and diagnostics.
 
         Parameters
@@ -226,66 +219,37 @@ class SimulationResult:
         lines.append(f"Mesh shape: {self.fluence.mesh.shape}")
 
         if convergence is None:
-            lines.append(
-                "Convergence study: not supplied; convergence is not established."
-            )
+            lines.append("Convergence study: not supplied; convergence is not established.")
         else:
-            lines.append(
-                f"Supplied convergence study: {'converged' if convergence.converged else 'not converged'}; "
-                f"recommended mesh: {convergence.recommended_shape}. "
-                "Verify that the study applies to this result."
-            )
+            lines.append(f"Supplied convergence study: {'converged' if convergence.converged else 'not converged'}; recommended mesh: {convergence.recommended_shape}. Verify that the study applies to this result.")
 
         for name, measurement in self.detectors.items():
-            lines.append(
-                f"Detector {name}: {measurement.collected_power:~P} (sampled area {measurement.sampled_area:~P}; geometric area {measurement.geometric_area:~P})"
-            )
+            lines.append(f"Detector {name}: {measurement.collected_power:~P} (sampled area {measurement.sampled_area:~P}; geometric area {measurement.geometric_area:~P})")
 
             if measurement.minimum_escaping_irradiance.magnitude < 0:
-                lines.append(
-                    f"Warning: detector {name} samples negative escaping irradiance."
-                )
+                lines.append(f"Warning: detector {name} samples negative escaping irradiance.")
 
-            area_error = abs(
-                (measurement.sampled_area / measurement.geometric_area).to("").magnitude
-                - 1
-            )
+            area_error = abs((measurement.sampled_area / measurement.geometric_area).to("").magnitude - 1)
 
             if area_error > 0.02:
-                lines.append(
-                    f"Warning: detector {name} sampled area differs from geometric area by {area_error:.1%}."
-                )
+                lines.append(f"Warning: detector {name} sampled area differs from geometric area by {area_error:.1%}.")
 
-        if (
-            self.source_sampled_area is not None
-            and self.source_geometric_area is not None
-        ):
-            lines.append(
-                f"Source sampled area: {self.source_sampled_area:~P}; geometric area: {self.source_geometric_area:~P}"
-            )
+        if self.source_sampled_area is not None and self.source_geometric_area is not None:
+            lines.append(f"Source sampled area: {self.source_sampled_area:~P}; geometric area: {self.source_geometric_area:~P}")
 
-            area_error = abs(
-                (self.source_sampled_area / self.source_geometric_area).to("").magnitude
-                - 1
-            )
+            area_error = abs((self.source_sampled_area / self.source_geometric_area).to("").magnitude - 1)
 
             if area_error > 0.02:
-                lines.append(
-                    f"Warning: source sampled area differs from geometric area by {area_error:.1%}."
-                )
+                lines.append(f"Warning: source sampled area differs from geometric area by {area_error:.1%}.")
 
         for name, power in self.energy_balance.items():
             lines.append(f"{name.replace('_', ' ').capitalize()}: {power:~P}")
 
         if self.linear_relative_residual is not None:
-            lines.append(
-                f"Linear relative residual: {self.linear_relative_residual:.3g}"
-            )
+            lines.append(f"Linear relative residual: {self.linear_relative_residual:.3g}")
 
         if self.minimum_fluence is not None and self.minimum_fluence.magnitude < 0:
-            lines.append(
-                f"Warning: minimum fluence is negative: {self.minimum_fluence:~P}"
-            )
+            lines.append(f"Warning: minimum fluence is negative: {self.minimum_fluence:~P}")
 
         return "\n".join(lines)
 
@@ -299,7 +263,4 @@ class SimulationResult:
             Collected optical powers keyed by detector name.
         """
 
-        return {
-            name: measurement.collected_power
-            for name, measurement in self.detectors.items()
-        }
+        return {name: measurement.collected_power for name, measurement in self.detectors.items()}

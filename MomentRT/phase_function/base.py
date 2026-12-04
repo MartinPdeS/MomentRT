@@ -17,11 +17,7 @@ def _cosines(*, cosine: ArrayLike) -> NDArray[np.float64]:
 
     values = np.asarray(cosine)
 
-    if (
-        values.dtype.kind not in "iuf"
-        or not np.all(np.isfinite(values))
-        or np.any(np.abs(values) > 1)
-    ):
+    if values.dtype.kind not in "iuf" or not np.all(np.isfinite(values)) or np.any(np.abs(values) > 1):
         raise ValueError("cosine must contain finite plain numbers in [-1, 1].")
 
     return values.astype(float)
@@ -36,9 +32,7 @@ class PhaseFunction(ABC):
     """
 
     @abstractmethod
-    def evaluate(
-        self, *, cosine: ArrayLike, anisotropy: float | None = None
-    ) -> NDArray[np.float64]:
+    def evaluate(self, *, cosine: ArrayLike, anisotropy: float | None = None) -> NDArray[np.float64]:
         """Evaluate probability density per unit solid angle.
 
         Parameters

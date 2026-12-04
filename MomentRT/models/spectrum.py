@@ -63,13 +63,7 @@ def _spectrum(
     integral = integrate.trapezoid(density, x=grid)
     if not np.isfinite(integral) or integral <= 0:
         raise ValueError("The wavelength grid does not resolve the source profile.")
-    spectral_power = (
-        density
-        / integral
-        * optical_power.to("W").magnitude
-        * MomentRT.ureg.W
-        / MomentRT.ureg.m
-    )
+    spectral_power = density / integral * optical_power.to("W").magnitude * MomentRT.ureg.W / MomentRT.ureg.m
     return MomentRT.source.SourceSpectrum(
         wavelengths=wavelengths,
         spectral_power=spectral_power,

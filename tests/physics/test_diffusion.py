@@ -58,13 +58,9 @@ def test_diffusion_energy_and_radial_symmetry():
 
     radius = np.linalg.norm(simulation.mesh.points.to("m").magnitude, axis=-1)
 
-    outward_power = (
-        4 * np.pi * diffusion_length * radius * values * (1 + attenuation * radius)
-    )
+    outward_power = 4 * np.pi * diffusion_length * radius * values * (1 + attenuation * radius)
 
-    absorbed_power = 0.001 * (
-        1 - (1 + attenuation * radius) * np.exp(-attenuation * radius)
-    )
+    absorbed_power = 0.001 * (1 - (1 + attenuation * radius) * np.exp(-attenuation * radius))
 
     np.testing.assert_allclose(outward_power + absorbed_power, 0.001, rtol=1e-12)
 
@@ -97,10 +93,7 @@ def test_plotly_fields(view, tmp_path):
 
     figure = field.plot(view=view, scale="log", show=False)
 
-    assert (
-        figure.data[0].type
-        == {"slices": "surface", "volume": "volume", "isosurfaces": "isosurface"}[view]
-    )
+    assert figure.data[0].type == {"slices": "surface", "volume": "volume", "isosurfaces": "isosurface"}[view]
 
     assert figure.layout.scene.zaxis.autorange == "reversed"
 
@@ -115,11 +108,7 @@ def test_plotly_fields(view, tmp_path):
     else:
         np.testing.assert_allclose(figure.data[0].value, np.log10(original).ravel())
 
-        density_slider = next(
-            slider
-            for slider in figure.layout.sliders
-            if slider.currentvalue.prefix == "Iso-surface density: "
-        )
+        density_slider = next(slider for slider in figure.layout.sliders if slider.currentvalue.prefix == "Iso-surface density: ")
 
         assert density_slider.active == {"volume": 4, "isosurfaces": 3}[view]
 

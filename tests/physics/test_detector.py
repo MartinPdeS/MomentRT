@@ -32,22 +32,16 @@ def test_projected_acceptance_for_aligned_and_tilted_cones():
     for half_angle in (0, 15, 30, 60, 90):
         aperture = detector(face="z_max", axis=[0, 0, 1], angle=half_angle)
 
-        assert aperture.angular_fraction == pytest.approx(
-            np.sin(np.deg2rad(half_angle)) ** 2, abs=1e-12
-        )
+        assert aperture.angular_fraction == pytest.approx(np.sin(np.deg2rad(half_angle)) ** 2, abs=1e-12)
 
     aperture = detector(face="z_min", axis=[1, 0, -1], angle=30)
 
-    assert aperture.angular_fraction == pytest.approx(
-        np.cos(np.pi / 4) * 0.25, abs=1e-12
-    )
+    assert aperture.angular_fraction == pytest.approx(np.cos(np.pi / 4) * 0.25, abs=1e-12)
 
     # For two intersecting hemispheres the cosine-weighted fraction is (1+cos tilt)/2.
     aperture = detector(face="z_max", axis=[1, 0, 1], angle=90)
 
-    assert aperture.angular_fraction == pytest.approx(
-        (1 + np.cos(np.pi / 4)) / 2, abs=1e-10
-    )
+    assert aperture.angular_fraction == pytest.approx((1 + np.cos(np.pi / 4)) / 2, abs=1e-10)
 
 
 def test_contact_collection_in_exact_nonabsorbing_slab():
@@ -73,10 +67,7 @@ def test_contact_collection_in_exact_nonabsorbing_slab():
         optical_power=1 * ureg.mW,
     )
 
-    boundaries = {
-        face: ReflectingBoundary()
-        for face in ("x_min", "x_max", "y_min", "y_max", "z_min", "z_max")
-    }
+    boundaries = {face: ReflectingBoundary() for face in ("x_min", "x_max", "y_min", "y_max", "z_min", "z_max")}
 
     boundaries["z_min"] = RobinBoundary(effective_reflectance=0.3)
 
@@ -107,32 +98,20 @@ def test_contact_collection_in_exact_nonabsorbing_slab():
 
     measurement = result.detectors["transmitted"]
 
-    expected_transmission = (
-        current * measurement.sampled_area.to("m^2").magnitude * 0.25
-    )
+    expected_transmission = current * measurement.sampled_area.to("m^2").magnitude * 0.25
 
-    assert measurement.collected_power.to("W").magnitude == pytest.approx(
-        expected_transmission, rel=1e-11
-    )
+    assert measurement.collected_power.to("W").magnitude == pytest.approx(expected_transmission, rel=1e-11)
 
     reflection = result.detectors["reflected"]
 
-    expected_reflection = (incoming - current) * reflection.sampled_area.to(
-        "m^2"
-    ).magnitude
+    expected_reflection = (incoming - current) * reflection.sampled_area.to("m^2").magnitude
 
-    assert reflection.collected_power.to("W").magnitude == pytest.approx(
-        expected_reflection, rel=1e-11
-    )
+    assert reflection.collected_power.to("W").magnitude == pytest.approx(expected_reflection, rel=1e-11)
 
-    assert measurement.sampled_area.to("mm^2").magnitude == pytest.approx(
-        np.pi * 0.7**2, rel=0.08
-    )
+    assert measurement.sampled_area.to("mm^2").magnitude == pytest.approx(np.pi * 0.7**2, rel=0.08)
 
     for face, field in result.boundary_fields.items():
-        assert field.escaping_power.to("W").magnitude == pytest.approx(
-            result.outgoing_power_by_face[face].to("W").magnitude, abs=1e-15
-        )
+        assert field.escaping_power.to("W").magnitude == pytest.approx(result.outgoing_power_by_face[face].to("W").magnitude, abs=1e-15)
 
     assert result.detector_power["transmitted"] == measurement.collected_power
 
@@ -210,10 +189,7 @@ def test_spectral_slab_detector_signals_match_constant_current_solutions():
         optical_power=1 * ureg.mW,
     )
 
-    boundaries = {
-        face: ReflectingBoundary()
-        for face in ("x_min", "x_max", "y_min", "y_max", "z_min", "z_max")
-    }
+    boundaries = {face: ReflectingBoundary() for face in ("x_min", "x_max", "y_min", "y_max", "z_min", "z_max")}
 
     boundaries["z_min"] = RobinBoundary(effective_reflectance=0.3)
 
@@ -242,9 +218,7 @@ def test_spectral_slab_detector_signals_match_constant_current_solutions():
 
         current = (2 / 1.3) * 250 / (2 + beta * 0.004 / diffusion_length)
 
-        expected.append(
-            current * result.detectors["transmission"].sampled_area.to("m^2").magnitude
-        )
+        expected.append(current * result.detectors["transmission"].sampled_area.to("m^2").magnitude)
 
     np.testing.assert_allclose(measured, expected, rtol=1e-11)
 
@@ -252,10 +226,7 @@ def test_spectral_slab_detector_signals_match_constant_current_solutions():
 
     assert sample.background is material
 
-    assert all(
-        result.detectors["transmission"].detector is not aperture
-        for result in spectrum.results
-    )
+    assert all(result.detectors["transmission"].detector is not aperture for result in spectrum.results)
 
 
 @pytest.mark.parametrize("face", MomentRT.boundary.FACES)
@@ -280,9 +251,7 @@ def test_full_hemisphere_detector_on_each_face(face):
 
     np.testing.assert_array_equal(aperture.collection_axis, expected)
 
-    assert aperture.position[axis].to("mm").magnitude == (
-        0 if face.endswith("min") else 4
-    )
+    assert aperture.position[axis].to("mm").magnitude == (0 if face.endswith("min") else 4)
 
     assert aperture.angular_fraction == pytest.approx(1)
 
@@ -325,21 +294,13 @@ def test_illuminated_disk_rejects_negative_collected_power(solver_class):
         medium=sample,
         source=source,
         mesh=mesh,
-        solver=solver_class(
-            boundaries=MomentRT.Boundaries.uniform(
-                condition=MomentRT.RobinBoundary(effective_reflectance=0)
-            )
-        ),
+        solver=solver_class(boundaries=MomentRT.Boundaries.uniform(condition=MomentRT.RobinBoundary(effective_reflectance=0))),
     )
     field = simulation.run().boundary_fields["z_min"]
     radius = np.linalg.norm(field.positions.to("mm").magnitude[..., :2], axis=-1)
-    assert (field.escaping_irradiance * field.area_weights)[radius <= 0.1].sum().to(
-        "mW"
-    ).magnitude < -0.01
+    assert (field.escaping_irradiance * field.area_weights)[radius <= 0.1].sum().to("mW").magnitude < -0.01
     simulation.detectors = {"disk": aperture}
-    with pytest.raises(
-        MomentRT.NegativeDetectorPowerError, match="negative collected power"
-    ):
+    with pytest.raises(MomentRT.NegativeDetectorPowerError, match="negative collected power"):
         simulation.run()
 
 
@@ -374,14 +335,10 @@ def test_signed_aperture_cancellation(values, expected):
     )
     result = MomentRT.SimulationResult(fluence=None, boundary_fields={"z_min": field})
     if expected is None:
-        with pytest.raises(
-            MomentRT.NegativeDetectorPowerError, match="negative collected power"
-        ):
+        with pytest.raises(MomentRT.NegativeDetectorPowerError, match="negative collected power"):
             aperture.measure(result=result)
     else:
         measurement = aperture.measure(result=result)
         assert measurement.collected_power.to("uW").magnitude == expected
         assert measurement.minimum_escaping_irradiance == irradiance.min()
-    np.testing.assert_array_equal(
-        field.escaping_irradiance.magnitude, irradiance.magnitude
-    )
+    np.testing.assert_array_equal(field.escaping_irradiance.magnitude, irradiance.magnitude)

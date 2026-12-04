@@ -5,9 +5,7 @@ import pytest
 import MomentRT
 
 
-def configuration(
-    *, step_ps=2.0, duration_ps=1000.0, layered=False, detector=False, reflectance=0
-):
+def configuration(*, step_ps=2.0, duration_ps=1000.0, layered=False, detector=False, reflectance=0):
     """Build a sample with uniform illumination and reflecting lateral faces."""
     unit = MomentRT.ureg
     material = MomentRT.Material(
@@ -32,9 +30,7 @@ def configuration(
                 phase_function=MomentRT.Isotropic(),
             ),
         )
-    boundaries = {
-        face: MomentRT.ReflectingBoundary() for face in MomentRT.boundary.FACES
-    }
+    boundaries = {face: MomentRT.ReflectingBoundary() for face in MomentRT.boundary.FACES}
     boundaries["z_min"] = MomentRT.RobinBoundary(effective_reflectance=reflectance)
     boundaries["z_max"] = MomentRT.RobinBoundary(effective_reflectance=reflectance)
     source = MomentRT.UniformSurfaceSource(
@@ -81,9 +77,7 @@ def exact_slab_transmission(*, angular_frequency):
     diffusion = 1 / (3 * (transport + 1j * angular_frequency / speed))
     wave_number = np.sqrt((absorption + 1j * angular_frequency / speed) / diffusion)
     attenuation = diffusion * wave_number
-    denominator = 2 * beta * np.cosh(wave_number * thickness) + (
-        attenuation + beta**2 / attenuation
-    ) * np.sinh(wave_number * thickness)
+    denominator = 2 * beta * np.cosh(wave_number * thickness) + (attenuation + beta**2 / attenuation) * np.sinh(wave_number * thickness)
     return 2 * incoming_irradiance / denominator
 
 
@@ -97,9 +91,7 @@ def test_periodic_slab_against_independent_complex_p1_solution():
     for index in (-1, -13, -26, -38):
         time = result.times[index].to("s").magnitude
         expected = steady - np.real(harmonic * np.exp(1j * omega * time))
-        calculated = (
-            result.frames[index].fluence.values.to("W/m^2").magnitude[:, :, -1].mean()
-        )
+        calculated = result.frames[index].fluence.values.to("W/m^2").magnitude[:, :, -1].mean()
         assert calculated == pytest.approx(expected, rel=0.06)
 
 
@@ -145,10 +137,7 @@ def test_transient_detector_rejects_negative_startup_power():
     assert rejected.value.power.to("W").magnitude < 0
     simulation.detectors.clear()
     result = simulation.run()
-    assert any(
-        frame.boundary_fields["z_max"].escaping_irradiance.min().magnitude < 0
-        for frame in result.frames
-    )
+    assert any(frame.boundary_fields["z_max"].escaping_irradiance.min().magnitude < 0 for frame in result.frames)
 
 
 def test_time_refinement_reduces_layered_solution_error():
@@ -186,9 +175,7 @@ def test_layered_continuous_illumination_approaches_steady_p1():
 def test_transient_input_validation():
     """Time grid, source pulse, and energy speed must be explicit and valid."""
     unit = MomentRT.ureg
-    boundary = MomentRT.Boundaries.uniform(
-        condition=MomentRT.RobinBoundary(effective_reflectance=0)
-    )
+    boundary = MomentRT.Boundaries.uniform(condition=MomentRT.RobinBoundary(effective_reflectance=0))
     arguments = dict(
         boundaries=boundary,
         times=np.array([0, 1, 2]) * unit.ps,

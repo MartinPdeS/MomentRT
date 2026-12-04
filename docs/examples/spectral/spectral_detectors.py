@@ -87,10 +87,7 @@ mesh = CartesianMesh.from_sample(
 boundary = RobinBoundary(effective_reflectance=0.4)
 
 solver = P1(
-    boundaries={
-        face: boundary
-        for face in ("x_min", "x_max", "y_min", "y_max", "z_min", "z_max")
-    },
+    boundaries={face: boundary for face in ("x_min", "x_max", "y_min", "y_max", "z_min", "z_max")},
 )
 
 reflection_detector = SurfaceDetector(

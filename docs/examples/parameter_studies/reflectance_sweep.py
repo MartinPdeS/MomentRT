@@ -73,11 +73,7 @@ center_index_x = mesh.shape[0] // 2
 
 center_index_y = mesh.shape[1] // 2
 
-depth = (
-    (mesh.origin[2] + np.arange(mesh.shape[2]) * mesh.spacing[2])
-    .to("millimeter")
-    .magnitude
-)
+depth = (mesh.origin[2] + np.arange(mesh.shape[2]) * mesh.spacing[2]).to("millimeter").magnitude
 
 centerline_profiles = []
 
@@ -140,11 +136,7 @@ for reflectance, result in zip(reflectance_values, results):
 
     escaping_power = result.energy_balance["escaping_power"].to("milliwatt")
 
-    print(
-        f"R = {reflectance:g}: "
-        f"incoming = {incoming_power:.4g}, "
-        f"escaping = {escaping_power:.4g}"
-    )
+    print(f"R = {reflectance:g}: incoming = {incoming_power:.4g}, escaping = {escaping_power:.4g}")
 
 if show_figures:
     plt.show()

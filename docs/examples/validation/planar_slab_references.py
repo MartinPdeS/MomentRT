@@ -73,9 +73,7 @@ depth = mesh.points[0, 0, :, 2].to("meter").magnitude
 length = thickness.to("meter").magnitude
 mu_a = absorption.to("1/meter").magnitude
 mu_s1 = reduced_scattering.to("1/meter").magnitude
-incident = source.optical_power.to("watt").magnitude / np.prod(
-    sample.size[:2].to("meter").magnitude
-)
+incident = source.optical_power.to("watt").magnitude / np.prod(sample.size[:2].to("meter").magnitude)
 
 # %%
 # Calculate an independent closed-form P1 solution
@@ -90,19 +88,15 @@ source_coefficient = 2 / (1 + open_face.effective_reflectance)
 top_row = np.array([beta, -diffusion_coefficient * attenuation])
 bottom_row = np.array(
     [
-        diffusion_coefficient * attenuation * np.sinh(attenuation * length)
-        + beta * np.cosh(attenuation * length),
-        diffusion_coefficient * attenuation * np.cosh(attenuation * length)
-        + beta * np.sinh(attenuation * length),
+        diffusion_coefficient * attenuation * np.sinh(attenuation * length) + beta * np.cosh(attenuation * length),
+        diffusion_coefficient * attenuation * np.cosh(attenuation * length) + beta * np.sinh(attenuation * length),
     ]
 )
 constants = np.linalg.solve(
     np.vstack((top_row, bottom_row)),
     np.array([source_coefficient * incident, 0]),
 )
-p1_reference = constants[0] * np.cosh(attenuation * depth) + constants[1] * np.sinh(
-    attenuation * depth
-)
+p1_reference = constants[0] * np.cosh(attenuation * depth) + constants[1] * np.sinh(attenuation * depth)
 
 # %%
 # Calculate an independent SP3 matrix-exponential solution

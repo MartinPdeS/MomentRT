@@ -38,16 +38,10 @@ def imported(cartesian):
     ), permutation
 
 
-@pytest.mark.parametrize(
-    "solver_class", [MomentRT.Diffusion, MomentRT.SP3, MomentRT.P3]
-)
-def test_unstructured_node_order_matches_cartesian_solution(
-    sample, cartesian, imported, solver_class
-):
+@pytest.mark.parametrize("solver_class", [MomentRT.Diffusion, MomentRT.SP3, MomentRT.P3])
+def test_unstructured_node_order_matches_cartesian_solution(sample, cartesian, imported, solver_class):
     mesh, permutation = imported
-    source = MomentRT.UniformSurfaceSource(
-        face="z_min", wavelength=850 * u.nm, optical_power=1 * u.mW
-    )
+    source = MomentRT.UniformSurfaceSource(face="z_min", wavelength=850 * u.nm, optical_power=1 * u.mW)
     detector = MomentRT.SurfaceDetector.on_face(
         sample=sample,
         face="z_max",
@@ -56,11 +50,7 @@ def test_unstructured_node_order_matches_cartesian_solution(
         orientation="outward_normal",
         acceptance_angle=45 * u.degree,
     )
-    solver = solver_class(
-        boundaries=MomentRT.Boundaries.uniform(
-            condition=MomentRT.RobinBoundary(effective_reflectance=0)
-        )
-    )
+    solver = solver_class(boundaries=MomentRT.Boundaries.uniform(condition=MomentRT.RobinBoundary(effective_reflectance=0)))
     results = []
     for candidate in (cartesian, mesh):
         simulation = MomentRT.Simulation(
@@ -85,9 +75,7 @@ def test_unstructured_node_order_matches_cartesian_solution(
         rtol=1e-10,
         atol=1e-10,
     )
-    assert actual.detector_power["collection"].to("W").magnitude == pytest.approx(
-        reference.detector_power["collection"].to("W").magnitude, rel=1e-11
-    )
+    assert actual.detector_power["collection"].to("W").magnitude == pytest.approx(reference.detector_power["collection"].to("W").magnitude, rel=1e-11)
     assert abs(actual.energy_balance["residual_power"].to("W").magnitude) < 1e-14
 
 
@@ -110,9 +98,7 @@ def test_invalid_connectivity_is_rejected(imported):
     mesh, _ = imported
     cells = mesh.tetrahedra
     with pytest.raises(ValueError, match="Duplicate"):
-        MomentRT.TetrahedralMesh(
-            points=mesh.points, tetrahedra=np.vstack([cells, cells[:1]])
-        )
+        MomentRT.TetrahedralMesh(points=mesh.points, tetrahedra=np.vstack([cells, cells[:1]]))
     with pytest.raises(ValueError, match="integer indices"):
         MomentRT.TetrahedralMesh(points=mesh.points, tetrahedra=cells.astype(float))
     invalid = cells.copy()
@@ -140,9 +126,7 @@ def test_region_interfaces_and_atomic_refinement(sample):
     mesh.refine_region(name="Epidermis", resolution=0.12 * u.mm)
     assert len(mesh.tetrahedra) > len(original.tetrahedra)
     depths = mesh.points[mesh.tetrahedra].to("mm").magnitude[..., 2]
-    assert not np.any(
-        (depths.min(axis=1) < 0.25 - 1e-8) & (depths.max(axis=1) > 0.25 + 1e-8)
-    )
+    assert not np.any((depths.min(axis=1) < 0.25 - 1e-8) & (depths.max(axis=1) > 0.25 + 1e-8))
     before = mesh.tetrahedra.copy()
     with pytest.raises(ValueError, match="Unknown"):
         mesh.refine_region(name="missing", resolution=0.1 * u.mm)
@@ -166,23 +150,14 @@ def test_refine_near_respects_contact_footprint(sample):
     mesh.refine_near(objects=[source], resolution=0.06 * u.mm, distance=0.1 * u.mm)
     vertices = mesh.points[mesh.tetrahedra].to("mm").magnitude
     centers = vertices.mean(axis=1)
-    gap = np.sqrt(
-        np.maximum(0, np.linalg.norm(centers[:, :2] - 0.5, axis=1) - 0.15) ** 2
-        + centers[:, 2] ** 2
-    )
+    gap = np.sqrt(np.maximum(0, np.linalg.norm(centers[:, :2] - 0.5, axis=1) - 0.15) ** 2 + centers[:, 2] ** 2)
     sizes = np.max(
         np.linalg.norm(vertices[:, :, None] - vertices[:, None, :], axis=-1),
         axis=(1, 2),
     )
     assert np.median(sizes[gap < 0.1]) < 0.6 * np.median(sizes[gap > 0.6])
-    solver = MomentRT.Diffusion(
-        boundaries=MomentRT.Boundaries.uniform(
-            condition=MomentRT.RobinBoundary(effective_reflectance=0)
-        )
-    )
-    simulation = MomentRT.Simulation(
-        medium=sample, source=source, mesh=mesh, solver=solver
-    )
+    solver = MomentRT.Diffusion(boundaries=MomentRT.Boundaries.uniform(condition=MomentRT.RobinBoundary(effective_reflectance=0)))
+    simulation = MomentRT.Simulation(medium=sample, source=source, mesh=mesh, solver=solver)
     assert simulation.validate().valid
     result = simulation.run()
     assert result.diagnostics["linear_relative_residual"] < 1e-10
@@ -208,9 +183,7 @@ def test_external_gmsh_session_is_preserved(sample):
 
 def test_tetrahedral_plot_and_explicit_display_resolution(imported):
     mesh, _ = imported
-    field = MomentRT.ScalarField(
-        mesh=mesh, values=np.ones(mesh.shape) * u.W / u.m**2, name="Fluence"
-    )
+    field = MomentRT.ScalarField(mesh=mesh, values=np.ones(mesh.shape) * u.W / u.m**2, name="Fluence")
     with pytest.raises(ValueError, match="display_resolution"):
         field.plot(show=False)
     figure = field.plot(display_resolution=0.25 * u.mm, show=False)
@@ -237,23 +210,13 @@ def test_contact_refinement_on_every_face(sample, face):
 
 def test_fitted_mesh_rejects_changed_sample_geometry(sample):
     mesh = MomentRT.TetrahedralMesh.from_sample(sample=sample, resolution=0.4 * u.mm)
-    source = MomentRT.UniformSurfaceSource(
-        face="z_min", wavelength=850 * u.nm, optical_power=1 * u.mW
-    )
-    solver = MomentRT.Diffusion(
-        boundaries=MomentRT.Boundaries.uniform(
-            condition=MomentRT.RobinBoundary(effective_reflectance=0)
-        )
-    )
-    simulation = MomentRT.Simulation(
-        medium=sample, source=source, mesh=mesh, solver=solver
-    )
+    source = MomentRT.UniformSurfaceSource(face="z_min", wavelength=850 * u.nm, optical_power=1 * u.mW)
+    solver = MomentRT.Diffusion(boundaries=MomentRT.Boundaries.uniform(condition=MomentRT.RobinBoundary(effective_reflectance=0)))
+    simulation = MomentRT.Simulation(medium=sample, source=source, mesh=mesh, solver=solver)
     result = simulation.run()
     original = result.fluence.mesh.points.copy()
     mesh.refine_region(name="Epidermis", resolution=0.2 * u.mm)
-    np.testing.assert_array_equal(
-        result.fluence.mesh.points.magnitude, original.magnitude
-    )
+    np.testing.assert_array_equal(result.fluence.mesh.points.magnitude, original.magnitude)
     sample.structures[0].thickness = 0.4 * u.mm
     assert not simulation.validate().valid
     with pytest.raises(ValueError, match="geometry changed"):
@@ -262,21 +225,11 @@ def test_fitted_mesh_rejects_changed_sample_geometry(sample):
 
 def test_unstructured_sweep_preserves_mesh_and_coefficients(sample, imported):
     mesh, _ = imported
-    source = MomentRT.UniformSurfaceSource(
-        face="z_min", wavelength=850 * u.nm, optical_power=1 * u.mW
-    )
-    solver = MomentRT.SP3(
-        boundaries=MomentRT.Boundaries.uniform(
-            condition=MomentRT.RobinBoundary(effective_reflectance=0)
-        )
-    )
-    simulation = MomentRT.Simulation(
-        medium=sample, source=source, mesh=mesh, solver=solver
-    )
+    source = MomentRT.UniformSurfaceSource(face="z_min", wavelength=850 * u.nm, optical_power=1 * u.mW)
+    solver = MomentRT.SP3(boundaries=MomentRT.Boundaries.uniform(condition=MomentRT.RobinBoundary(effective_reflectance=0)))
+    simulation = MomentRT.Simulation(medium=sample, source=source, mesh=mesh, solver=solver)
     original = mesh.points.copy()
-    sweep = simulation.sweep(
-        wavelengths=np.array([800, 850]) * u.nm, optical_power=np.array([1, 2]) * u.mW
-    )
+    sweep = simulation.sweep(wavelengths=np.array([800, 850]) * u.nm, optical_power=np.array([1, 2]) * u.mW)
     assert sweep.diagnostics["geometry_preparations"] == 1
     np.testing.assert_allclose(
         sweep.results[1].fluence.values.magnitude,
@@ -304,9 +257,7 @@ def test_log_display_checks_original_tetrahedral_values(imported):
     mesh, _ = imported
     values = np.ones(mesh.shape)
     values[0] = -1
-    field = MomentRT.ScalarField(
-        mesh=mesh, values=values * u.W / u.m**2, name="Fluence"
-    )
+    field = MomentRT.ScalarField(mesh=mesh, values=values * u.W / u.m**2, name="Fluence")
     with pytest.raises(ValueError, match="original nodal"):
         field.plot(scale="log", display_resolution=2 * u.mm, show=False)
 
@@ -355,9 +306,7 @@ def test_contact_groups_and_repeated_refinement(sample):
         acceptance_angle=30 * u.degree,
     )
     mesh = MomentRT.TetrahedralMesh.from_sample(sample=sample, resolution=0.4 * u.mm)
-    mesh.refine_near(
-        objects=[group, detector], resolution=0.15 * u.mm, distance=0.08 * u.mm
-    )
+    mesh.refine_near(objects=[group, detector], resolution=0.15 * u.mm, distance=0.08 * u.mm)
     first = len(mesh.points)
     mesh.refine_near(objects=sources, resolution=0.04 * u.mm, distance=0.08 * u.mm)
     assert len(mesh.points) > first

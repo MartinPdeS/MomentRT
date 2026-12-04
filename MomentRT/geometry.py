@@ -25,9 +25,7 @@ def _validate_region(
         Nonempty name identifying this object.
     """
 
-    if not isinstance(
-        material, (MomentRT.material.Material, MomentRT.material.SpectralMaterial)
-    ):
+    if not isinstance(material, (MomentRT.material.Material, MomentRT.material.SpectralMaterial)):
         raise TypeError("material must be a Material or SpectralMaterial.")
 
     if not isinstance(name, str) or not name.strip():
@@ -244,9 +242,7 @@ class Layer:
             Nonempty name identifying this object.
         """
 
-        TypedUnit.validate_quantity(
-            registry=MomentRT.units.ureg, value=depth, unit="m", name="depth", shape=()
-        )
+        TypedUnit.validate_quantity(registry=MomentRT.units.ureg, value=depth, unit="m", name="depth", shape=())
 
         TypedUnit.validate_quantity(
             registry=MomentRT.units.ureg,
@@ -289,9 +285,7 @@ class Layer:
 
         return (z >= lower) & (z <= upper)
 
-    def _add_to_figure(
-        self, *, figure: MomentRT.plotting.Figure, context: Mapping[str, Any]
-    ) -> None:
+    def _add_to_figure(self, *, figure: MomentRT.plotting.Figure, context: Mapping[str, Any]) -> None:
         """Draw this layer as a transparent box over a scalar-field plot.
 
         Parameters
@@ -307,9 +301,7 @@ class Layer:
         sample_size = context.get("sample_size")
 
         if sample_origin is None or sample_size is None:
-            raise ValueError(
-                "Layer overlays require finite-sample bounds saved by the solver."
-            )
+            raise ValueError("Layer overlays require finite-sample bounds saved by the solver.")
 
         length_unit = context["length_unit"]
         origin = np.array(
@@ -324,10 +316,7 @@ class Layer:
         )
         origin[2] = self.depth.to(length_unit).magnitude
         size[2] = self.thickness.to(length_unit).magnitude
-        hover = (
-            f"{self.name}<br>Depth: {self.depth.to(length_unit):~P}"
-            f"<br>Thickness: {self.thickness.to(length_unit):~P}<extra></extra>"
-        )
+        hover = f"{self.name}<br>Depth: {self.depth.to(length_unit):~P}<br>Thickness: {self.thickness.to(length_unit):~P}<extra></extra>"
 
         figure.add_trace(
             MomentRT.plotting._box_surface(

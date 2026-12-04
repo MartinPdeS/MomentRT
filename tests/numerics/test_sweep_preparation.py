@@ -70,10 +70,7 @@ def configuration():
         source=source,
         mesh=mesh,
         solver=Diffusion(
-            boundaries={
-                face: boundary
-                for face in ("x_min", "x_max", "y_min", "y_max", "z_min", "z_max")
-            },
+            boundaries={face: boundary for face in ("x_min", "x_max", "y_min", "y_max", "z_min", "z_max")},
         ),
         detectors={"transmission": detector},
     )
@@ -121,14 +118,10 @@ def test_geometry_and_labels_are_prepared_once_per_sweep(monkeypatch):
 
     assert spectrum.diagnostics["solve_times"].to("s").shape == (3,)
 
-    assert [
-        result.diagnostics["preparation_reused"] for result in spectrum.results
-    ] == [False, True, True]
+    assert [result.diagnostics["preparation_reused"] for result in spectrum.results] == [False, True, True]
 
     # A later call creates fresh geometry rather than relying on stale state.
-    simulation.mesh = CartesianMesh.from_sample(
-        sample=simulation.medium, shape=(9, 9, 9)
-    )
+    simulation.mesh = CartesianMesh.from_sample(sample=simulation.medium, shape=(9, 9, 9))
 
     simulation.source.radius = 0.9 * ureg.mm
 
@@ -140,9 +133,7 @@ def test_geometry_and_labels_are_prepared_once_per_sweep(monkeypatch):
 
     assert second.results[0].fluence.values.shape == (9, 9, 9)
 
-    assert second.results[0].diagnostics["source_geometric_area"].to(
-        "mm^2"
-    ).magnitude == pytest.approx(np.pi * 0.9**2)
+    assert second.results[0].diagnostics["source_geometric_area"].to("mm^2").magnitude == pytest.approx(np.pi * 0.9**2)
 
 
 def test_prepared_fields_and_measurements_match_fresh_solves():
@@ -171,13 +162,9 @@ def test_prepared_fields_and_measurements_match_fresh_solves():
 
         fresh = independent.run()
 
-        np.testing.assert_allclose(
-            reused.fluence.values.magnitude, fresh.fluence.values.magnitude, rtol=1e-12
-        )
+        np.testing.assert_allclose(reused.fluence.values.magnitude, fresh.fluence.values.magnitude, rtol=1e-12)
 
-        np.testing.assert_allclose(
-            reused.flux.values.magnitude, fresh.flux.values.magnitude, atol=1e-10
-        )
+        np.testing.assert_allclose(reused.flux.values.magnitude, fresh.flux.values.magnitude, atol=1e-10)
 
         for face in reused.boundary_fields:
             np.testing.assert_allclose(
@@ -186,9 +173,7 @@ def test_prepared_fields_and_measurements_match_fresh_solves():
                 atol=1e-10,
             )
 
-        assert reused.detector_power["transmission"].to("W").magnitude == pytest.approx(
-            fresh.detector_power["transmission"].to("W").magnitude, rel=1e-12
-        )
+        assert reused.detector_power["transmission"].to("W").magnitude == pytest.approx(fresh.detector_power["transmission"].to("W").magnitude, rel=1e-12)
 
         assert abs(reused.energy_balance["residual_power"].to("W").magnitude) < 1e-13
 

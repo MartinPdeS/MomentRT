@@ -103,9 +103,7 @@ class BroadbandDetectorResult:
                     rtol=1e-12,
                     atol=0,
                 ):
-                    raise ValueError(
-                        "Reference measurement wavelengths must match the grid."
-                    )
+                    raise ValueError("Reference measurement wavelengths must match the grid.")
                 if (
                     not np.isclose(
                         measurement.sampled_area.to("m^2").magnitude,
@@ -121,23 +119,16 @@ class BroadbandDetectorResult:
                     )
                     or measurement.angular_fraction != first.angular_fraction
                 ):
-                    raise ValueError(
-                        "Broadband measurements must use the same aperture quadrature."
-                    )
+                    raise ValueError("Broadband measurements must use the same aperture quadrature.")
             self.sampled_area = first.sampled_area.copy()
             self.geometric_area = first.geometric_area.copy()
             self.angular_fraction = first.angular_fraction
             self.detector = copy.deepcopy(first.detector)
-        self.collected_power = (
-            integrate.trapezoid(spectral_power.to("W/m").magnitude, x=grid)
-            * MomentRT.units.ureg.watt
-        )
+        self.collected_power = integrate.trapezoid(spectral_power.to("W/m").magnitude, x=grid) * MomentRT.units.ureg.watt
         self.spectral_photocurrent: Quantity | None = None
         self.photocurrent: Quantity | None = None
         if self.responsivity is not None:
-            self.spectral_photocurrent = spectral_power * self.responsivity.at(
-                wavelength=wavelengths
-            )
+            self.spectral_photocurrent = spectral_power * self.responsivity.at(wavelength=wavelengths)
             self.photocurrent = (
                 integrate.trapezoid(
                     self.spectral_photocurrent.to("A/m").magnitude,
@@ -187,14 +178,11 @@ class BroadbandSimulationResult:
             shape=(),
             positive=True,
         )
-        if (
-            spectrum.wavelengths.shape != reference_results.wavelengths.shape
-            or not np.allclose(
-                spectrum.wavelengths.to("m").magnitude,
-                reference_results.wavelengths.to("m").magnitude,
-                rtol=8 * np.finfo(float).eps,
-                atol=0,
-            )
+        if spectrum.wavelengths.shape != reference_results.wavelengths.shape or not np.allclose(
+            spectrum.wavelengths.to("m").magnitude,
+            reference_results.wavelengths.to("m").magnitude,
+            rtol=8 * np.finfo(float).eps,
+            atol=0,
         ):
             raise ValueError("Reference wavelengths must match the source spectrum.")
         self.wavelengths = spectrum.wavelengths.copy()
@@ -204,8 +192,7 @@ class BroadbandSimulationResult:
         self.detectors = {
             name: MomentRT.results.BroadbandDetectorResult(
                 wavelengths=self.wavelengths,
-                spectral_power=(power / reference_optical_power)
-                * spectrum.spectral_power,
+                spectral_power=(power / reference_optical_power) * spectrum.spectral_power,
                 responsivity=reference_results.detectors[name][0].detector.responsivity,
                 reference_measurements=reference_results.detectors[name],
             )
@@ -289,18 +276,13 @@ class SpectralSimulationResult:
 
         results = tuple(results)
 
-        if len(results) != len(wavelengths) or any(
-            not isinstance(result, MomentRT.results.SimulationResult)
-            for result in results
-        ):
+        if len(results) != len(wavelengths) or any(not isinstance(result, MomentRT.results.SimulationResult) for result in results):
             raise ValueError("Supply one SimulationResult for each wavelength.")
 
         names = set(results[0].detectors)
 
         if any(set(result.detectors) != names for result in results):
-            raise ValueError(
-                "All spectral results must contain the same detector names."
-            )
+            raise ValueError("All spectral results must contain the same detector names.")
 
         self.wavelengths = wavelengths.copy()
 
@@ -319,10 +301,7 @@ class SpectralSimulationResult:
             collected power and sampled and geometric aperture areas. These
             are independent solves, not a broadband integral.
         """
-        return {
-            name: tuple(result.detectors[name] for result in self.results)
-            for name in self.results[0].detectors
-        }
+        return {name: tuple(result.detectors[name] for result in self.results) for name in self.results[0].detectors}
 
     @property
     def detector_power(self) -> dict[str, Quantity]:
@@ -334,20 +313,9 @@ class SpectralSimulationResult:
             Collected optical powers keyed by detector name.
         """
 
-        return {
-            name: np.array(
-                [
-                    result.detector_power[name].to("W").magnitude
-                    for result in self.results
-                ]
-            )
-            * MomentRT.units.ureg.watt
-            for name in self.results[0].detectors
-        }
+        return {name: np.array([result.detector_power[name].to("W").magnitude for result in self.results]) * MomentRT.units.ureg.watt for name in self.results[0].detectors}
 
-    def plot(
-        self, *, wavelength_unit: str = "nm", power_unit: str = "mW", show: bool = True
-    ) -> MomentRT.plotting.Figure:
+    def plot(self, *, wavelength_unit: str = "nm", power_unit: str = "mW", show: bool = True) -> MomentRT.plotting.Figure:
         """Plot collected power for each detector; no spectral integration is applied.
 
         Parameters

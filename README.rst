@@ -7,7 +7,9 @@ MomentRT
 
 Python tools for deterministic light transport in scattering media using diffusion and spherical-harmonic finite-element models.
 
-|mps-docs| |mps-python|
+|mps-pypi| |mps-downloads| |mps-pypi-release|
+
+|mps-conda| |mps-conda-downloads| |mps-conda-release|
 
 Model diffuse fluence in scattering materials and the power collected by a contact
 sensor. The layered-skin example uses coefficients from one ex vivo dataset near 850
@@ -16,48 +18,35 @@ sensor.
 
 See the `usage guide <https://github.com/MartinPdeS/MomentRT/blob/HEAD/USAGE.rst>`__ for further examples and implementation details.
 
+|mps-docs| |mps-python|
+
 Installation
 ------------
 
-|mps-pypi| |mps-downloads| |mps-pypi-release|
-
-|mps-conda| |mps-conda-downloads| |mps-conda-release|
-
 Requires Python ``>=3.11``.
 
-.. code-block:: console
+**PyPI**
 
-   $ python -m pip install MomentRT
+.. code-block:: bash
 
-Install from the ``martinpdes`` Conda channel:
+   python -m pip install MomentRT
 
-.. code-block:: console
+**Conda · martinpdes channel**
 
-   $ conda install -c martinpdes momentrt
+.. code-block:: bash
 
-For an editable source installation:
-
-.. code-block:: console
-
-   $ git clone https://github.com/MartinPdeS/MomentRT.git
-   $ cd MomentRT
-   $ python -m pip install -e .
+   conda install -c martinpdes momentrt
 
 Model a contact sensor on layered skin
 --------------------------------------
 
+Build an illustrative three-layer skin sample, generate a tetrahedral mesh,
+and calculate diffuse fluence and the power reaching a contact detector. The
+material coefficients describe one ex vivo dataset near 850 nm, not a
+universal or patient-specific skin model. P1 and the Lambertian detector model
+are approximations and require independent validation for the intended sensor.
+
 .. code-block:: python
-
-   """
-   Simulate a contact sensor on layered skin
-   =========================================
-
-   Build an illustrative three-layer skin sample, generate a tetrahedral mesh,
-   and calculate diffuse fluence and the power reaching a contact detector. The
-   material coefficients describe one ex vivo dataset near 850 nm, not a
-   universal or patient-specific skin model. P1 and the Lambertian detector model
-   are approximations and require independent validation for the intended sensor.
-   """
 
    # sphinx_gallery_thumbnail_path = '_static/images/gallery_systems/skin_contact.png'
    import MomentRT
@@ -156,6 +145,8 @@ Model a contact sensor on layered skin
 
    Simulated fluence in the layered-skin contact-sensor model.
 
+`View the example source <https://github.com/MartinPdeS/MomentRT/blob/HEAD/docs/examples/getting_started/skin_contact.py>`__.
+
 Documentation
 -------------
 
@@ -172,8 +163,15 @@ Contributing
 
 |mps-ci| |mps-coverage|
 
-Bug reports, worked examples, and documentation corrections are welcome.
-To set up a development checkout and run the tests, follow the `contributing guide <https://github.com/MartinPdeS/MomentRT/blob/HEAD/CONTRIBUTING.rst>`__.
+For an editable source installation:
+
+.. code-block:: bash
+
+   git clone https://github.com/MartinPdeS/MomentRT.git
+   cd MomentRT
+   python -m pip install -e .
+
+For development setup, tests, and pull requests, see the `contributing guide <https://github.com/MartinPdeS/MomentRT/blob/HEAD/CONTRIBUTING.rst>`__.
 
 Contact
 -------
@@ -186,41 +184,57 @@ License
 MomentRT is licensed under `MIT <https://github.com/MartinPdeS/MomentRT/blob/HEAD/LICENSE>`__.
 
 .. |mps-python| image:: https://img.shields.io/pypi/pyversions/momentrt.svg?style=flat&labelColor=282D35&logoColor=white&label=Python&logo=python&color=505E70
+   :height: 22px
    :alt: Supported Python versions
    :target: https://pypi.org/project/momentrt/
 
 .. |mps-pypi| image:: https://img.shields.io/pypi/v/momentrt.svg?style=flat&labelColor=282D35&logoColor=white&label=PyPI&logo=pypi&color=23679C
+   :width: 110px
+   :height: 22px
    :alt: PyPI version
    :target: https://pypi.org/project/momentrt/
 
-.. |mps-downloads| image:: https://img.shields.io/pypi/dm/momentrt.svg?style=flat&labelColor=282D35&logoColor=white&label=PyPI+stats&logo=simpleanalytics&color=23679C
-   :alt: Monthly PyPI downloads
-   :target: https://pypistats.org/packages/momentrt
+.. |mps-downloads| image:: https://img.shields.io/badge/dynamic/xml?url=https%3A%2F%2Fpepy.tech%2Fbadge%2Fmomentrt&query=%28%2F%2F%2A%5Blocal-name%28%29%3D%27text%27%5D%29%5Blast%28%29%5D%2Ftext%28%29&style=flat&labelColor=282D35&logoColor=white&label=Total+downloads&logo=simpleanalytics&color=23679C
+   :width: 165px
+   :height: 22px
+   :alt: Total PyPI downloads
+   :target: https://pepy.tech/projects/momentrt
 
-.. |mps-pypi-release| image:: https://img.shields.io/badge/dynamic/xml?url=https%3A%2F%2Fpypi.org%2Frss%2Fproject%2Fmomentrt%2Freleases.xml&query=substring%28%2Frss%2Fchannel%2Fitem%5B1%5D%2FpubDate%2C+6%2C+11%29&style=flat&labelColor=282D35&logoColor=white&label=PyPI+release&logo=pypi&color=23679C
+.. |mps-pypi-release| image:: https://img.shields.io/badge/dynamic/xml?url=https%3A%2F%2Fpypi.org%2Frss%2Fproject%2Fmomentrt%2Freleases.xml&query=substring%28%2Frss%2Fchannel%2Fitem%5B1%5D%2FpubDate%2C+6%2C+11%29&style=flat&labelColor=282D35&logoColor=white&label=Released&logo=pypi&color=23679C
+   :width: 167px
+   :height: 22px
    :alt: Latest PyPI release date
    :target: https://pypi.org/project/momentrt/#history
 
 .. |mps-docs| image:: https://img.shields.io/github/actions/workflow/status/MartinPdeS/MomentRT/deploy_documentation.yml?style=flat&labelColor=282D35&logoColor=white&label=Docs&logo=readthedocs
+   :height: 22px
    :alt: Documentation
    :target: https://martinpdes.github.io/MomentRT/docs/latest/
 
 .. |mps-ci| image:: https://img.shields.io/github/actions/workflow/status/MartinPdeS/MomentRT/tests.yml?style=flat&labelColor=282D35&logoColor=white&label=Tests&logo=githubactions
+   :height: 22px
    :alt: Tests
    :target: https://github.com/MartinPdeS/MomentRT/actions/workflows/tests.yml
 
 .. |mps-coverage| image:: https://img.shields.io/badge/dynamic/xml?url=https%3A%2F%2Fraw.githubusercontent.com%2FMartinPdeS%2FMomentRT%2Fpython-coverage-comment-action-data%2Fbadge.svg&query=%28%2F%2F%2A%5Blocal-name%28%29%3D%27text%27%5D%29%5Blast%28%29%5D%2Ftext%28%29&style=flat&labelColor=282D35&logoColor=white&label=Coverage&logo=codecov&color=505E70
+   :height: 22px
    :alt: Test coverage
    :target: https://htmlpreview.github.io/?https://github.com/MartinPdeS/MomentRT/blob/python-coverage-comment-action-data/htmlcov/index.html
 
 .. |mps-conda| image:: https://img.shields.io/conda/vn/martinpdes/momentrt?style=flat&labelColor=282D35&logoColor=white&label=Conda&logo=anaconda&color=286A50
+   :width: 110px
+   :height: 22px
    :alt: Conda version
    :target: https://anaconda.org/martinpdes/momentrt
 
-.. |mps-conda-downloads| image:: https://img.shields.io/conda/dn/martinpdes/momentrt?style=flat&labelColor=282D35&logoColor=white&label=Conda+total&logo=simpleanalytics&color=286A50
+.. |mps-conda-downloads| image:: https://img.shields.io/conda/dn/martinpdes/momentrt?style=flat&labelColor=282D35&logoColor=white&label=Total+downloads&logo=simpleanalytics&color=286A50
+   :width: 165px
+   :height: 22px
    :alt: Total Conda downloads
    :target: https://anaconda.org/martinpdes/momentrt
 
-.. |mps-conda-release| image:: https://img.shields.io/badge/dynamic/xml?url=https%3A%2F%2Fanaconda.org%2Fmartinpdes%2Fmomentrt%2Fbadges%2Flatest_release_relative_date.svg&query=%28%2F%2F%2A%5Blocal-name%28%29%3D%27text%27%5D%29%5Blast%28%29%5D%2Ftext%28%29&style=flat&labelColor=282D35&logoColor=white&label=Conda+release&logo=anaconda&color=286A50
-   :alt: Latest Conda release
+.. |mps-conda-release| image:: https://img.shields.io/badge/dynamic/xml?url=https%3A%2F%2Fanaconda.org%2Fmartinpdes%2Fmomentrt%2Fbadges%2Flatest_release_date.svg&query=%28%2F%2F%2A%5Blocal-name%28%29%3D%27text%27%5D%29%5Blast%28%29%5D%2Ftext%28%29&style=flat&labelColor=282D35&logoColor=white&label=Released&logo=anaconda&color=286A50
+   :width: 167px
+   :height: 22px
+   :alt: Latest Conda release date
    :target: https://anaconda.org/martinpdes/momentrt

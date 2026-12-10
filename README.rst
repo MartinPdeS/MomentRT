@@ -111,8 +111,13 @@ are approximations and require independent validation for the intended sensor.
        detectors={"contact": detector},
    )
 
+   # %%
    system_figure = simulation.plot_system(show=False)
+
+   # %%
    mesh_figure = mesh.plot(max_edges=4000, show=False)
+
+   # %%
    print(f"Tetrahedra: {len(mesh.tetrahedra)}")
 
    # %%
@@ -132,6 +137,7 @@ are approximations and require independent validation for the intended sensor.
    print(f"Geometric detector area: {measurement.geometric_area.to('mm^2'):~P}")
    print(f"Minimum nodal fluence: {result.fluence.values.min().to('W/m^2'):~P}")
 
+   # %%
    gallery_system_figure = result.fluence.plot(
        view="volume",
        scale="log",

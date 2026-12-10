@@ -123,6 +123,7 @@ x_axis = (mesh.origin[0] + np.arange(mesh.shape[0]) * mesh.spacing[0]).to("milli
 
 y_axis = (mesh.origin[1] + np.arange(mesh.shape[1]) * mesh.spacing[1]).to("millimeter").magnitude
 
+# %%
 figure_static, axes = plt.subplots(figsize=(6, 5))
 
 image = axes.pcolormesh(

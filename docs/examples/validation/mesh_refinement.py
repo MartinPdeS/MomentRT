@@ -116,6 +116,7 @@ for shape in mesh_shapes:
 
 common_depth = np.linspace(0, 4, 81)
 
+# %%
 figure, axes = plt.subplots(figsize=(8, 5))
 
 for shape, depth, profile in zip(mesh_shapes, depth_axes, depth_profiles):
@@ -172,6 +173,7 @@ benchmark_rows = [
     ("25³", "15,625", "0.283", "0.90", "0.951", "0.951", "605"),
 ]
 
+# %%
 benchmark_figure, benchmark_axes = plt.subplots(figsize=(11, 3.2))
 
 benchmark_axes.axis("off")

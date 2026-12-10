@@ -168,6 +168,7 @@ study = MomentRT.MeshConvergence(
 
 convergence_result = study.run()
 
+# %%
 convergence_figure = convergence_result.plot(
     power_unit="uW",
     area_unit="mm^2",
@@ -294,6 +295,7 @@ background_layer = MomentRT.Layer(
     material=background,
 )
 
+# %%
 gallery_system_figure = fitted.results[0].fluence.plot(
     view="volume",
     scale="linear",

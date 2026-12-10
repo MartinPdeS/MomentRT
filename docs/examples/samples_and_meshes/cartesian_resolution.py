@@ -39,11 +39,13 @@ mesh = CartesianMesh.from_sample(
     resolution=(0.5, 0.5, 0.25) * ureg.millimeter,
 )
 
+# %%
 figure = mesh.plot(
     length_unit="mm",
     show=False,
 )
 
+# %%
 print(f"Requested resolution: {mesh.resolution.to('mm')}")
 print(f"Node counts: {mesh.shape}")
 print(f"Actual spacing: {mesh.spacing.to('mm')}")

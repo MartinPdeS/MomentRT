@@ -37,10 +37,12 @@ mesh = TetrahedralMesh.from_sample(
     resolution=0.5 * ureg.millimeter,
 )
 
+# %%
 figure = mesh.plot(
     length_unit="mm",
     show=False,
 )
 
+# %%
 print(f"Tetrahedral mesh nodes: {len(mesh.points)}")
 print(f"Tetrahedral elements: {len(mesh.tetrahedra)}")

@@ -94,6 +94,7 @@ for absorption_value in absorption_values:
 
 order = np.argsort(radial_distance)
 
+# %%
 figure, axes = plt.subplots(figsize=(8, 5))
 
 for absorption_value, profile in zip(absorption_values, fluence_profiles):

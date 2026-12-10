@@ -91,6 +91,7 @@ for candidate in candidates:
     predictions = np.array([field[index] for index in sample_indices])
     objective.append(np.sum(((predictions - observations) / observations) ** 2))
 
+# %%
 figure, axes = plt.subplots()
 axes.plot(candidates, objective, label="Relative squared residual")
 axes.axvline(true_absorption, color="black", linestyle="--", label="True value")

@@ -37,10 +37,12 @@ mesh = CartesianMesh.from_sample(
     shape=(9, 9, 7),
 )
 
+# %%
 figure = mesh.plot(
     length_unit="mm",
     show=False,
 )
 
+# %%
 print(f"Cartesian mesh node counts: {mesh.shape}")
 print(f"Cartesian mesh spacing: {mesh.spacing.to('mm')}")

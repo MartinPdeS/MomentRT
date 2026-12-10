@@ -163,6 +163,7 @@ print(f"Collection geometric area: {detector_result.geometric_area.to('mm^2'):~P
 
 overlays = [*sources, detector, *sample.structures]
 
+# %%
 gallery_system_figure = result.fluence.plot(
     view="volume",
     scale="linear",

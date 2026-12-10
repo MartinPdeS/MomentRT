@@ -105,12 +105,14 @@ study = simulation.mesh_convergence(
     required_consecutive=2,
 )
 
+# %%
 convergence_figure = study.plot(
     power_unit="mW",
     area_unit="mm^2",
     show=show_figures,
 )
 
+# %%
 for record in study.records:
     measurement = record["detectors"]["reflection"]
 
@@ -133,6 +135,7 @@ print(f"Recommended shape: {study.recommended_shape}")
 
 finest_result = study.results[-1]
 
+# %%
 fluence_figure = finest_result.fluence.plot(
     view="volume",
     scale="log",

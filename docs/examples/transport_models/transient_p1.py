@@ -113,6 +113,7 @@ for frame_index, frame in enumerate(result.frames):
     collected_mw[frame_index] = reading.collected_power.to("mW").magnitude
 print(f"Frames with rejected detector power: {np.isnan(collected_mw).sum()}")
 
+# %%
 figure, axes = plt.subplots(1, 2, figsize=(10, 4), constrained_layout=True)
 axes[0].plot(
     result.times.to("ps").magnitude,
@@ -142,6 +143,8 @@ print(f"Maximum midpoint energy residual: {np.max(np.abs(result.interval_energy_
 
 peak_index = int(np.argmax(profile))
 peak = result.frames[peak_index]
+
+# %%
 gallery_system_figure = peak.fluence.plot(
     view="volume",
     scale="linear",

@@ -107,6 +107,7 @@ print(f"Geometry preparations: {result.diagnostics['geometry_preparations']}")
 print(f"Sampled detector area: {measurement.sampled_area.to('mm^2'):~P}")
 print(f"Geometric detector area: {measurement.geometric_area.to('mm^2'):~P}")
 
+# %%
 figure, axes = plt.subplots(1, 3, figsize=(13, 4), constrained_layout=True)
 axes[0].plot(
     wavelengths.to("nm").magnitude,
@@ -150,14 +151,22 @@ print(f"Sampled detector area: {reference.detectors['sensor'].sampled_area.to('m
 # by default. Inspect its actual grids and failures before using a recommendation.
 
 source_figure = source.spectrum.plot(show=False)
+
+# %%
 responsivity_figure = detector.responsivity.plot(show=False)
+
+# %%
 study = simulation.spectral_convergence(
     wavelength_grids=[np.linspace(750, 900, count) * unit.nm for count in (31, 61, 121)],
     power_rtol=0.01,
     photocurrent_rtol=0.01,
     required_consecutive=2,
 )
+
+# %%
 convergence_figure = study.plot(show=False)
+
+# %%
 print(study.summary())
 recommended = study.recommended_wavelengths
 print(f"Recommended wavelength samples: {None if recommended is None else len(recommended)}")

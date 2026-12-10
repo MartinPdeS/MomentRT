@@ -166,6 +166,7 @@ for name, solver in solvers.items():
 
 overlays = [*sources, detector]
 
+# %%
 fluence_figure = combined_fields["P3"].plot(
     view="volume",
     scale="linear",

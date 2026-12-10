@@ -53,6 +53,8 @@ errors = np.array(
     dtype=float,
 )
 color_limit = max(100, min(200, np.ceil(np.nanmax(np.abs(errors)) / 25) * 25))
+
+# %%
 figure, axes = plt.subplots(
     1,
     len(solver_names),

@@ -100,6 +100,7 @@ simulation = Simulation(
     },
 )
 
+# %%
 system_figure = simulation.plot_system(
     show=show_figures,
 )
@@ -122,6 +123,7 @@ for name, measurement in result.detectors.items():
 
     print(f"{name} geometric area: {measurement.geometric_area.to('mm^2'):~P}")
 
+# %%
 fluence_figure = result.fluence.plot(
     view="volume",
     scale="log",

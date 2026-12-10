@@ -91,11 +91,13 @@ mesh.refine_near(
     distance=0.2 * ureg.millimeter,
 )
 
+# %%
 figure = mesh.plot(
     length_unit="mm",
     max_edges=4000,
     show=False,
 )
 
+# %%
 print(f"Locally refined mesh nodes: {len(mesh.points)}")
 print(f"Locally refined tetrahedra: {len(mesh.tetrahedra)}")

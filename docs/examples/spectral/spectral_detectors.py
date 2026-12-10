@@ -117,6 +117,7 @@ simulation = Simulation(
     },
 )
 
+# %%
 system_figure = simulation.plot_system(
     show=show_figures,
 )
@@ -139,12 +140,14 @@ print(f"Preparation time: {spectrum.diagnostics['preparation_time'].to('s'):~P}"
 
 print(f"Per-wavelength run times: {spectrum.diagnostics['solve_times'].to('s'):~P}")
 
+# %%
 spectral_figure = spectrum.plot(
     wavelength_unit="nm",
     power_unit="mW",
     show=show_figures,
 )
 
+# %%
 for wavelength, power in zip(wavelengths, spectrum.detector_power["reflection"]):
     print(f"Reflection at {wavelength:~P}: {power.to('mW'):~P}")
 

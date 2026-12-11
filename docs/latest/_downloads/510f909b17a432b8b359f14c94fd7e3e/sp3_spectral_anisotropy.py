@@ -113,12 +113,9 @@ for wavelength, power in zip(wavelengths, spectrum.detector_power["contact"]):
 
     epidermis_at_wavelength = epidermis.at(wavelength=wavelength)
 
-    print(
-        f"{wavelength:~P}: dermis g={dermis_at_wavelength.anisotropy:.3f}, "
-        f"epidermis g={epidermis_at_wavelength.anisotropy:.3f}, "
-        f"collected power={power.to('mW'):~P}"
-    )
+    print(f"{wavelength:~P}: dermis g={dermis_at_wavelength.anisotropy:.3f}, epidermis g={epidermis_at_wavelength.anisotropy:.3f}, collected power={power.to('mW'):~P}")
 
+# %%
 spectral_figure = spectrum.plot(
     wavelength_unit="nm",
     power_unit="mW",

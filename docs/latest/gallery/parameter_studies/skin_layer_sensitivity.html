@@ -1,19 +1,19 @@
 <!DOCTYPE html>
 
 
-<html lang="en" data-content_root="../../" data-theme="dark">
+<html lang="en" data-content_root="../../" data-theme="auto">
 
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
-    <title>Which skin layer changes the fiber signal? &#8212; MomentRT 0.13.0 documentation</title>
+    <title>Which skin layer changes the fiber signal? &#8212; MomentRT 0.14.0 documentation</title>
   
   
   
   <script data-cfasync="false">
-    document.documentElement.dataset.mode = localStorage.getItem("mode") || "dark";
-    document.documentElement.dataset.theme = localStorage.getItem("theme") || "dark";
+    document.documentElement.dataset.mode = localStorage.getItem("mode") || "auto";
+    document.documentElement.dataset.theme = localStorage.getItem("theme") || "auto";
   </script>
   <!--
     this give us a css class that will be invisible only if js is disabled
@@ -26,8 +26,8 @@
   </noscript>
   
   <!-- Loaded before other Sphinx assets -->
-  <link href="../../_static/styles/theme.css?digest=75c7c72ae941e8b558d8" rel="stylesheet" />
-<link href="../../_static/styles/pydata-sphinx-theme.css?digest=75c7c72ae941e8b558d8" rel="stylesheet" />
+  <link href="../../_static/styles/theme.css?digest=635c5482e65e7b04ff08" rel="stylesheet" />
+<link href="../../_static/styles/pydata-sphinx-theme.css?digest=635c5482e65e7b04ff08" rel="stylesheet" />
 
     <link rel="stylesheet" type="text/css" href="../../_static/pygments.css?v=03e43079" />
     <link rel="stylesheet" type="text/css" href="../../_static/sg_gallery.css?v=c83e6b79" />
@@ -36,25 +36,26 @@
     <link rel="stylesheet" type="text/css" href="../../_static/sg_gallery-rendered-html.css?v=1277b6f3" />
     <link rel="stylesheet" type="text/css" href="../../_static/sphinx-design.min.css?v=6a604523" />
     <link rel="stylesheet" type="text/css" href="../../_static/default.css" />
-    <link rel="stylesheet" type="text/css" href="../../_static/martinpdes_layout.css?v=a8cc01cd" />
+    <link rel="stylesheet" type="text/css" href="../../_static/martinpdes_layout.css?v=1eea56c3" />
+    <link rel="stylesheet" type="text/css" href="../../_static/martinpdes_brand.css?v=51269e3d" />
     <link rel="stylesheet" type="text/css" href="../../_static/layout.css?v=1307682e" />
   
   <!-- So that users can add custom icons -->
-  <script defer src="../../_static/scripts/fontawesome.js?digest=75c7c72ae941e8b558d8"></script>
+  <script defer src="../../_static/scripts/fontawesome.js?digest=635c5482e65e7b04ff08"></script>
   <!-- Pre-loaded scripts that we'll load fully later -->
-  <link rel="preload" as="script" href="../../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
-<link rel="preload" as="script" href="../../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
+  <link rel="preload" as="script" href="../../_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08" />
+<link rel="preload" as="script" href="../../_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08" />
 
-    <script src="../../_static/documentation_options.js?v=d304bea3"></script>
+    <script src="../../_static/documentation_options.js?v=361a893e"></script>
     <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../_static/sg-tags.js?v=d80f6fa4"></script>
     <script data-sd-tabs-storage-prefix="sphinx-design-tab-id-" src="../../_static/design-tabs.js?v=fcb327ea"></script>
     <script>DOCUMENTATION_OPTIONS.pagename = 'gallery/parameter_studies/skin_layer_sensitivity';</script>
     <script>
-        DOCUMENTATION_OPTIONS.theme_version = '0.24.0';
+        DOCUMENTATION_OPTIONS.theme_version = '0.25.0';
         DOCUMENTATION_OPTIONS.theme_switcher_json_url = 'https://raw.githubusercontent.com/MartinPdeS/MomentRT/documentation_page/version_switcher.json';
-        DOCUMENTATION_OPTIONS.theme_switcher_version_match = '0.13.0';
+        DOCUMENTATION_OPTIONS.theme_switcher_version_match = '0.14.0';
         DOCUMENTATION_OPTIONS.show_version_warning_banner =
             true;
         </script>
@@ -67,7 +68,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.13.0" />
+  <meta name="docsearch:version" content="0.14.0" />
   
     
     <script src="../../_static/searchtools.js"></script>
@@ -75,10 +76,33 @@
     <script src="../../searchindex.js"></script>
   
   </head>
-  <body data-default-mode="dark">
+  
+    
+    <body data-default-mode="auto"
+          data-mpd-layout="docs"
+          >
+  
+
+  
   
   
   <div id="pst-skip-link" class="skip-link d-print-none"><a href="#main-content">Skip to main content</a></div>
+
+  
+    <div class="mpd-masthead d-print-none">
+      <div class="mpd-masthead-inner bd-page-width">
+        <span class="mpd-byline">
+          <span class="mpd-mark" aria-hidden="true"></span>
+          <span>Martin Poinsinet de Sivry-Houle</span>
+        </span>
+        
+          <a class="mpd-projects-link" href="https://github.com/MartinPdeS?tab=repositories">
+            Projects <span aria-hidden="true">↗</span>
+          </a>
+        
+      </div>
+    </div>
+  
 
   
   <div id="pst-scroll-pixel-helper"></div>
@@ -136,9 +160,11 @@
   
     
     
+      
     
-    <img src="../../_static/logo-dark.svg" class="logo__image only-dark" alt="MomentRT deterministic light transport"/>
-    <img src="../../_static/logo-light.svg" class="logo__image only-light pst-js-only" alt="MomentRT deterministic light transport"/>
+    
+    <img src="../../_static/logo-light.svg" class="logo__image only-light" alt="MomentRT deterministic light transport"/>
+    <img src="../../_static/logo-dark.svg" class="logo__image only-dark pst-js-only" alt="MomentRT deterministic light transport"/>
   
   
 </a></div>
@@ -454,9 +480,17 @@
 </button></div>
         <div class="sidebar-primary-item">
 
-<nav class="bd-docs-nav bd-links"
-     aria-label="Section Navigation">
-  <p class="bd-links__title" role="heading" aria-level="1">Section Navigation</p>
+
+  
+
+
+
+<nav class="bd-docs-nav bd-links" aria-label="Section Navigation">
+  <p class="bd-links__title">
+    
+    <a href="../index.html">Examples</a>
+    
+  </p>
   <div class="bd-toc-item navbar-nav"><ul class="current nav bd-sidenav">
 <li class="toctree-l1 has-children"><a class="reference internal" href="../getting_started/index.html">Getting started</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
 <li class="toctree-l2"><a class="reference internal" href="../getting_started/infinite_diffusion.html">Infinite-medium diffusion</a></li>
@@ -512,13 +546,14 @@
 </ul>
 </details></li>
 <li class="toctree-l1 has-children"><a class="reference internal" href="../inverse_problems/index.html">Inverse problems</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l2"><a class="reference internal" href="../inverse_problems/adjoint_sensitivity.html">Which depths affect a contact detector?</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../inverse_problems/epidermis_change.html">Recover an epidermis change</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../inverse_problems/mesh_convergence.html">Check detector mesh convergence</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../inverse_problems/objective_landscape.html">Explore a synthetic objective landscape</a></li>
 </ul>
 </details></li>
-</ul>
-</div>
+</ul></div>
+  
 </nav></div>
     </div>
   
@@ -580,6 +615,8 @@
 <div id="searchbox"></div>
                 <article class="bd-article">
                   
+  
+  
   <div class="sphx-glr-download-link-note admonition note">
 <p class="admonition-title">Note</p>
 <p><a class="reference internal" href="#sphx-glr-download-gallery-parameter-studies-skin-layer-sensitivity-py"><span class="std std-ref">Go to the end</span></a>
@@ -677,15 +714,11 @@ Hypodermis includes both its named region and the background below that region.<
 </span><span class="w">
 </span><span class="n">layer_names</span> <span class="o">=</span> <span class="p">(</span><span class="kc">None</span><span class="p">,</span> <span class="s2">&quot;</span><span class="s2">Epidermis</span><span class="s2">&quot;</span><span class="p">,</span> <span class="s2">&quot;</span><span class="s2">Dermis</span><span class="s2">&quot;</span><span class="p">,</span> <span class="s2">&quot;</span><span class="s2">Hypodermis (subcutaneous fat)</span><span class="s2">&quot;</span><span class="p">)</span><span class="w">
 </span><span class="w">
-</span><span class="n">collected_power_uw</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">empty</span><span class="p">(</span><span class="w">
-</span>    <span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">mesh_resolutions_mm</span><span class="p">)</span><span class="p">,</span> <span class="nb">len</span><span class="p">(</span><span class="n">case_names</span><span class="p">)</span><span class="p">,</span> <span class="nb">len</span><span class="p">(</span><span class="n">detectors</span><span class="p">)</span><span class="p">)</span><span class="w">
-</span><span class="p">)</span><span class="w">
+</span><span class="n">collected_power_uw</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">empty</span><span class="p">(</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">mesh_resolutions_mm</span><span class="p">)</span><span class="p">,</span> <span class="nb">len</span><span class="p">(</span><span class="n">case_names</span><span class="p">)</span><span class="p">,</span> <span class="nb">len</span><span class="p">(</span><span class="n">detectors</span><span class="p">)</span><span class="p">)</span><span class="p">)</span><span class="w">
 </span><span class="w">
 </span><span class="n">area_errors</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">empty</span><span class="p">(</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">mesh_resolutions_mm</span><span class="p">)</span><span class="p">,</span> <span class="nb">len</span><span class="p">(</span><span class="n">case_names</span><span class="p">)</span><span class="p">)</span><span class="p">)</span><span class="w">
 </span><span class="w">
-</span><span class="k">for</span> <span class="n">level</span><span class="p">,</span> <span class="p">(</span><span class="n">bulk_resolution</span><span class="p">,</span> <span class="n">contact_resolution</span><span class="p">)</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="w">
-</span>    <span class="nb">zip</span><span class="p">(</span><span class="n">mesh_resolutions_mm</span><span class="p">,</span> <span class="n">contact_resolutions_mm</span><span class="p">)</span><span class="w">
-</span><span class="p">)</span><span class="p">:</span><span class="w">
+</span><span class="k">for</span> <span class="n">level</span><span class="p">,</span> <span class="p">(</span><span class="n">bulk_resolution</span><span class="p">,</span> <span class="n">contact_resolution</span><span class="p">)</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="nb">zip</span><span class="p">(</span><span class="n">mesh_resolutions_mm</span><span class="p">,</span> <span class="n">contact_resolutions_mm</span><span class="p">)</span><span class="p">)</span><span class="p">:</span><span class="w">
 </span>    <a class="sphx-glr-backref-module-MomentRT sphx-glr-backref-type-py-class sphx-glr-backref-instance reference internal" href="../../python_api.html#MomentRT.medium.StructuredMedium" title="MomentRT.StructuredMedium"><span class="n">sample</span></a> <span class="o">=</span> <a class="sphx-glr-backref-module-MomentRT sphx-glr-backref-type-py-class sphx-glr-backref-instance reference internal" href="../../python_api.html#MomentRT.medium.StructuredMedium" title="MomentRT.StructuredMedium"><span class="n">baseline_sample</span></a><span class="w">
 </span><span class="w">
 </span>    <a class="sphx-glr-backref-module-MomentRT sphx-glr-backref-type-py-class sphx-glr-backref-instance reference internal" href="../../python_api.html#MomentRT.mesh.TetrahedralMesh" title="MomentRT.TetrahedralMesh"><span class="n">mesh</span></a> <span class="o">=</span> <a class="sphx-glr-backref-module-MomentRT sphx-glr-backref-type-py-method reference internal" href="../../python_api.html#MomentRT.mesh.TetrahedralMesh.from_sample" title="MomentRT.TetrahedralMesh.from_sample"><span class="n">MomentRT</span><span class="o">.</span><span class="n">TetrahedralMesh</span><span class="o">.</span><span class="n">from_sample</span></a><span class="p">(</span><span class="w">
@@ -708,9 +741,7 @@ Hypodermis includes both its named region and the background below that region.<
 </span>        <a class="sphx-glr-backref-module-MomentRT sphx-glr-backref-type-py-class sphx-glr-backref-instance reference internal" href="../../python_api.html#MomentRT.medium.StructuredMedium" title="MomentRT.StructuredMedium"><span class="n">sample</span></a> <span class="o">=</span> <span class="n">copy</span><span class="o">.</span><span class="n">deepcopy</span><span class="p">(</span><a class="sphx-glr-backref-module-MomentRT sphx-glr-backref-type-py-class sphx-glr-backref-instance reference internal" href="../../python_api.html#MomentRT.medium.StructuredMedium" title="MomentRT.StructuredMedium"><span class="n">baseline_sample</span></a><span class="p">)</span><span class="w">
 </span><span class="w">
 </span>        <span class="k">if</span> <span class="n">layer_name</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span><span class="w">
-</span>            <a class="sphx-glr-backref-module-MomentRT sphx-glr-backref-type-py-class sphx-glr-backref-instance reference internal" href="../../python_api.html#MomentRT.geometry.Layer" title="MomentRT.Layer"><span class="n">layer</span></a> <span class="o">=</span> <span class="nb">next</span><span class="p">(</span><span class="w">
-</span>                <span class="n">region</span> <span class="k">for</span> <span class="n">region</span> <span class="ow">in</span> <a class="sphx-glr-backref-module-MomentRT sphx-glr-backref-type-py-property reference internal" href="../../python_api.html#MomentRT.medium.StructuredMedium.structures" title="MomentRT.StructuredMedium.structures"><span class="n">sample</span><span class="o">.</span><span class="n">structures</span></a> <span class="k">if</span> <span class="n">region</span><span class="o">.</span><span class="n">name</span> <span class="o">==</span> <span class="n">layer_name</span><span class="w">
-</span>            <span class="p">)</span><span class="w">
+</span>            <a class="sphx-glr-backref-module-MomentRT sphx-glr-backref-type-py-class sphx-glr-backref-instance reference internal" href="../../python_api.html#MomentRT.geometry.Layer" title="MomentRT.Layer"><span class="n">layer</span></a> <span class="o">=</span> <span class="nb">next</span><span class="p">(</span><span class="n">region</span> <span class="k">for</span> <span class="n">region</span> <span class="ow">in</span> <a class="sphx-glr-backref-module-MomentRT sphx-glr-backref-type-py-property reference internal" href="../../python_api.html#MomentRT.medium.StructuredMedium.structures" title="MomentRT.StructuredMedium.structures"><span class="n">sample</span><span class="o">.</span><span class="n">structures</span></a> <span class="k">if</span> <span class="n">region</span><span class="o">.</span><span class="n">name</span> <span class="o">==</span> <span class="n">layer_name</span><span class="p">)</span><span class="w">
 </span><span class="w">
 </span>            <a class="sphx-glr-backref-module-MomentRT sphx-glr-backref-type-py-class sphx-glr-backref-instance reference internal" href="../../python_api.html#MomentRT.material.Material" title="MomentRT.Material"><span class="n">material</span></a> <span class="o">=</span> <a class="sphx-glr-backref-module-MomentRT sphx-glr-backref-type-py-class sphx-glr-backref-instance reference internal" href="../../python_api.html#MomentRT.material.Material" title="MomentRT.Material"><span class="n">layer</span><span class="o">.</span><span class="n">material</span></a><span class="w">
 </span><span class="w">
@@ -735,44 +766,27 @@ Hypodermis includes both its named region and the background below that region.<
 </span><span class="w">
 </span>        <a class="sphx-glr-backref-module-MomentRT sphx-glr-backref-type-py-class sphx-glr-backref-instance reference internal" href="../../python_api.html#MomentRT.results.SimulationResult" title="MomentRT.SimulationResult"><span class="n">result</span></a> <span class="o">=</span> <a class="sphx-glr-backref-module-MomentRT sphx-glr-backref-type-py-method reference internal" href="../../python_api.html#MomentRT.simulation.Simulation.run" title="MomentRT.Simulation.run"><span class="n">simulation</span><span class="o">.</span><span class="n">run</span></a><span class="p">(</span><span class="p">)</span><span class="w">
 </span><span class="w">
-</span>        <span class="n">collected_power_uw</span><span class="p">[</span><span class="n">level</span><span class="p">,</span> <span class="n">case</span><span class="p">]</span> <span class="o">=</span> <span class="p">[</span><span class="w">
-</span>            <a class="sphx-glr-backref-module-MomentRT sphx-glr-backref-type-py-property reference internal" href="../../python_api.html#MomentRT.results.SimulationResult.detector_power" title="MomentRT.SimulationResult.detector_power"><span class="n">result</span><span class="o">.</span><span class="n">detector_power</span></a><span class="p">[</span><span class="n">name</span><span class="p">]</span><span class="o">.</span><span class="n">to</span><span class="p">(</span><span class="s2">&quot;</span><span class="s2">uW</span><span class="s2">&quot;</span><span class="p">)</span><span class="o">.</span><span class="n">magnitude</span> <span class="k">for</span> <span class="n">name</span> <span class="ow">in</span> <span class="n">detectors</span><span class="w">
-</span>        <span class="p">]</span><span class="w">
+</span>        <span class="n">collected_power_uw</span><span class="p">[</span><span class="n">level</span><span class="p">,</span> <span class="n">case</span><span class="p">]</span> <span class="o">=</span> <span class="p">[</span><a class="sphx-glr-backref-module-MomentRT sphx-glr-backref-type-py-property reference internal" href="../../python_api.html#MomentRT.results.SimulationResult.detector_power" title="MomentRT.SimulationResult.detector_power"><span class="n">result</span><span class="o">.</span><span class="n">detector_power</span></a><span class="p">[</span><span class="n">name</span><span class="p">]</span><span class="o">.</span><span class="n">to</span><span class="p">(</span><span class="s2">&quot;</span><span class="s2">uW</span><span class="s2">&quot;</span><span class="p">)</span><span class="o">.</span><span class="n">magnitude</span> <span class="k">for</span> <span class="n">name</span> <span class="ow">in</span> <span class="n">detectors</span><span class="p">]</span><span class="w">
 </span><span class="w">
 </span>        <span class="n">area_ratios</span> <span class="o">=</span> <span class="p">[</span><span class="w">
-</span>            <span class="p">(</span><a class="sphx-glr-backref-module-MomentRT sphx-glr-backref-type-py-property reference internal" href="../../python_api.html#MomentRT.results.SimulationResult.source_sampled_area" title="MomentRT.SimulationResult.source_sampled_area"><span class="n">result</span><span class="o">.</span><span class="n">source_sampled_area</span></a> <span class="o">/</span> <a class="sphx-glr-backref-module-MomentRT sphx-glr-backref-type-py-property reference internal" href="../../python_api.html#MomentRT.results.SimulationResult.source_geometric_area" title="MomentRT.SimulationResult.source_geometric_area"><span class="n">result</span><span class="o">.</span><span class="n">source_geometric_area</span></a><span class="p">)</span><span class="w">
-</span>            <span class="o">.</span><span class="n">to</span><span class="p">(</span><span class="s2">&quot;</span><span class="s2">&quot;</span><span class="p">)</span><span class="w">
-</span>            <span class="o">.</span><span class="n">magnitude</span><span class="p">,</span><span class="w">
-</span>            <span class="o">*</span><span class="p">[</span><span class="w">
-</span>                <span class="p">(</span><span class="n">measurement</span><span class="o">.</span><span class="n">sampled_area</span> <span class="o">/</span> <span class="n">measurement</span><span class="o">.</span><span class="n">geometric_area</span><span class="p">)</span><span class="o">.</span><span class="n">to</span><span class="p">(</span><span class="s2">&quot;</span><span class="s2">&quot;</span><span class="p">)</span><span class="o">.</span><span class="n">magnitude</span><span class="w">
-</span>                <span class="k">for</span> <span class="n">measurement</span> <span class="ow">in</span> <a class="sphx-glr-backref-module-MomentRT sphx-glr-backref-type-py-class sphx-glr-backref-instance reference internal" href="../../python_api.html#MomentRT.results.SimulationResult" title="MomentRT.SimulationResult"><span class="n">result</span></a><span class="o">.</span><span class="n">detectors</span><span class="o">.</span><span class="n">values</span><span class="p">(</span><span class="p">)</span><span class="w">
-</span>            <span class="p">]</span><span class="p">,</span><span class="w">
+</span>            <span class="p">(</span><a class="sphx-glr-backref-module-MomentRT sphx-glr-backref-type-py-property reference internal" href="../../python_api.html#MomentRT.results.SimulationResult.source_sampled_area" title="MomentRT.SimulationResult.source_sampled_area"><span class="n">result</span><span class="o">.</span><span class="n">source_sampled_area</span></a> <span class="o">/</span> <a class="sphx-glr-backref-module-MomentRT sphx-glr-backref-type-py-property reference internal" href="../../python_api.html#MomentRT.results.SimulationResult.source_geometric_area" title="MomentRT.SimulationResult.source_geometric_area"><span class="n">result</span><span class="o">.</span><span class="n">source_geometric_area</span></a><span class="p">)</span><span class="o">.</span><span class="n">to</span><span class="p">(</span><span class="s2">&quot;</span><span class="s2">&quot;</span><span class="p">)</span><span class="o">.</span><span class="n">magnitude</span><span class="p">,</span><span class="w">
+</span>            <span class="o">*</span><span class="p">[</span><span class="p">(</span><span class="n">measurement</span><span class="o">.</span><span class="n">sampled_area</span> <span class="o">/</span> <span class="n">measurement</span><span class="o">.</span><span class="n">geometric_area</span><span class="p">)</span><span class="o">.</span><span class="n">to</span><span class="p">(</span><span class="s2">&quot;</span><span class="s2">&quot;</span><span class="p">)</span><span class="o">.</span><span class="n">magnitude</span> <span class="k">for</span> <span class="n">measurement</span> <span class="ow">in</span> <a class="sphx-glr-backref-module-MomentRT sphx-glr-backref-type-py-class sphx-glr-backref-instance reference internal" href="../../python_api.html#MomentRT.results.SimulationResult" title="MomentRT.SimulationResult"><span class="n">result</span></a><span class="o">.</span><span class="n">detectors</span><span class="o">.</span><span class="n">values</span><span class="p">(</span><span class="p">)</span><span class="p">]</span><span class="p">,</span><span class="w">
 </span>        <span class="p">]</span><span class="w">
 </span><span class="w">
 </span>        <span class="n">area_errors</span><span class="p">[</span><span class="n">level</span><span class="p">,</span> <span class="n">case</span><span class="p">]</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">max</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">abs</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">area_ratios</span><span class="p">)</span> <span class="o">-</span> <span class="mi">1</span><span class="p">)</span><span class="p">)</span><span class="w">
 </span><span class="w">
-</span>        <span class="n">residual_fraction</span> <span class="o">=</span> <span class="p">(</span><span class="w">
-</span>            <span class="p">(</span><a class="sphx-glr-backref-module-MomentRT sphx-glr-backref-type-py-class sphx-glr-backref-instance reference internal" href="../../python_api.html#MomentRT.results.SimulationResult" title="MomentRT.SimulationResult"><span class="n">result</span></a><span class="o">.</span><span class="n">energy_balance</span><span class="p">[</span><span class="s2">&quot;</span><span class="s2">residual_power</span><span class="s2">&quot;</span><span class="p">]</span> <span class="o">/</span> <a class="sphx-glr-backref-module-MomentRT sphx-glr-backref-type-py-class sphx-glr-backref-instance reference internal" href="../../python_api.html#MomentRT.source.SurfaceSource" title="MomentRT.SurfaceSource"><span class="n">source</span></a><span class="o">.</span><span class="n">optical_power</span><span class="p">)</span><span class="w">
-</span>            <span class="o">.</span><span class="n">to</span><span class="p">(</span><span class="s2">&quot;</span><span class="s2">&quot;</span><span class="p">)</span><span class="w">
-</span>            <span class="o">.</span><span class="n">magnitude</span><span class="w">
-</span>        <span class="p">)</span><span class="w">
+</span>        <span class="n">residual_fraction</span> <span class="o">=</span> <span class="p">(</span><a class="sphx-glr-backref-module-MomentRT sphx-glr-backref-type-py-class sphx-glr-backref-instance reference internal" href="../../python_api.html#MomentRT.results.SimulationResult" title="MomentRT.SimulationResult"><span class="n">result</span></a><span class="o">.</span><span class="n">energy_balance</span><span class="p">[</span><span class="s2">&quot;</span><span class="s2">residual_power</span><span class="s2">&quot;</span><span class="p">]</span> <span class="o">/</span> <a class="sphx-glr-backref-module-MomentRT sphx-glr-backref-type-py-class sphx-glr-backref-instance reference internal" href="../../python_api.html#MomentRT.source.SurfaceSource" title="MomentRT.SurfaceSource"><span class="n">source</span></a><span class="o">.</span><span class="n">optical_power</span><span class="p">)</span><span class="o">.</span><span class="n">to</span><span class="p">(</span><span class="s2">&quot;</span><span class="s2">&quot;</span><span class="p">)</span><span class="o">.</span><span class="n">magnitude</span><span class="w">
 </span><span class="w">
-</span>        <span class="nb">print</span><span class="p">(</span><span class="w">
-</span>            <span class="sa">f</span><span class="s2">&quot;</span><span class="s2">Mesh </span><span class="si">{</span><span class="n">level</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="mi">1</span><span class="si">}</span><span class="s2">, </span><span class="si">{</span><span class="n">case_names</span><span class="p">[</span><span class="n">case</span><span class="p">]</span><span class="si">}</span><span class="s2">: </span><span class="s2">&quot;</span><span class="w">
-</span>            <span class="sa">f</span><span class="s2">&quot;</span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><a class="sphx-glr-backref-module-MomentRT sphx-glr-backref-type-py-property reference internal" href="../../python_api.html#MomentRT.mesh.TetrahedralMesh.tetrahedra" title="MomentRT.TetrahedralMesh.tetrahedra"><span class="n">mesh</span><span class="o">.</span><span class="n">tetrahedra</span></a><span class="p">)</span><span class="si">}</span><span class="s2"> tetrahedra, </span><span class="s2">&quot;</span><span class="w">
-</span>            <span class="sa">f</span><span class="s2">&quot;</span><span class="s2">maximum source/aperture area error = </span><span class="si">{</span><span class="n">area_errors</span><span class="p">[</span><span class="n">level</span><span class="p">,</span><span class="w"> </span><span class="n">case</span><span class="p">]</span><span class="si">:</span><span class="s2">.2%</span><span class="si">}</span><span class="s2">, </span><span class="s2">&quot;</span><span class="w">
-</span>            <span class="sa">f</span><span class="s2">&quot;</span><span class="s2">energy residual / input = </span><span class="si">{</span><span class="n">residual_fraction</span><span class="si">:</span><span class="s2">.2e</span><span class="si">}</span><span class="s2">, </span><span class="s2">&quot;</span><span class="w">
-</span>            <span class="sa">f</span><span class="s2">&quot;</span><span class="s2">minimum fluence = </span><span class="si">{</span><a class="sphx-glr-backref-module-MomentRT sphx-glr-backref-type-py-class sphx-glr-backref-instance reference internal" href="../../python_api.html#MomentRT.results.SimulationResult" title="MomentRT.SimulationResult"><span class="n">result</span></a><span class="o">.</span><span class="n">fluence</span><span class="o">.</span><span class="n">values</span><span class="o">.</span><span class="n">min</span><span class="p">(</span><span class="p">)</span><span class="o">.</span><span class="n">to</span><span class="p">(</span><span class="s1">'</span><span class="s1">W/m^2</span><span class="s1">'</span><span class="p">)</span><span class="si">:</span><span class="s2">~P</span><span class="si">}</span><span class="s2">&quot;</span><span class="w">
-</span>        <span class="p">)</span><span class="w">
+</span>        <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;</span><span class="s2">Mesh </span><span class="si">{</span><span class="n">level</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="mi">1</span><span class="si">}</span><span class="s2">, </span><span class="si">{</span><span class="n">case_names</span><span class="p">[</span><span class="n">case</span><span class="p">]</span><span class="si">}</span><span class="s2">: </span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><a class="sphx-glr-backref-module-MomentRT sphx-glr-backref-type-py-property reference internal" href="../../python_api.html#MomentRT.mesh.TetrahedralMesh.tetrahedra" title="MomentRT.TetrahedralMesh.tetrahedra"><span class="n">mesh</span><span class="o">.</span><span class="n">tetrahedra</span></a><span class="p">)</span><span class="si">}</span><span class="s2"> tetrahedra, maximum source/aperture area error = </span><span class="si">{</span><span class="n">area_errors</span><span class="p">[</span><span class="n">level</span><span class="p">,</span><span class="w"> </span><span class="n">case</span><span class="p">]</span><span class="si">:</span><span class="s2">.2%</span><span class="si">}</span><span class="s2">, energy residual / input = </span><span class="si">{</span><span class="n">residual_fraction</span><span class="si">:</span><span class="s2">.2e</span><span class="si">}</span><span class="s2">, minimum fluence = </span><span class="si">{</span><a class="sphx-glr-backref-module-MomentRT sphx-glr-backref-type-py-class sphx-glr-backref-instance reference internal" href="../../python_api.html#MomentRT.results.SimulationResult" title="MomentRT.SimulationResult"><span class="n">result</span></a><span class="o">.</span><span class="n">fluence</span><span class="o">.</span><span class="n">values</span><span class="o">.</span><span class="n">min</span><span class="p">(</span><span class="p">)</span><span class="o">.</span><span class="n">to</span><span class="p">(</span><span class="s1">'</span><span class="s1">W/m^2</span><span class="s1">'</span><span class="p">)</span><span class="si">:</span><span class="s2">~P</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span><span class="w">
 </span></pre></div></div>
-<div class="sphx-glr-script-out highlight-none notranslate"><div class="highlight"><pre><span></span>Mesh 1, Baseline: 106032 tetrahedra, maximum source/aperture area error = 2.55%, energy residual / input = 5.42e-16, minimum fluence = 0.00016694191035981557 W/m²
-Mesh 1, Epidermis + absorption: 106032 tetrahedra, maximum source/aperture area error = 2.55%, energy residual / input = -6.51e-16, minimum fluence = 0.00014146978518641109 W/m²
-Mesh 1, Dermis + absorption: 106032 tetrahedra, maximum source/aperture area error = 2.55%, energy residual / input = 8.67e-16, minimum fluence = 3.789834992244184×10⁻⁵ W/m²
-Mesh 1, Hypodermis + absorption: 106032 tetrahedra, maximum source/aperture area error = 2.55%, energy residual / input = 1.84e-15, minimum fluence = 4.7298512900972704×10⁻⁵ W/m²
-Mesh 2, Baseline: 314343 tetrahedra, maximum source/aperture area error = 1.14%, energy residual / input = 6.51e-16, minimum fluence = 0.0002500335174666656 W/m²
-Mesh 2, Epidermis + absorption: 314343 tetrahedra, maximum source/aperture area error = 1.14%, energy residual / input = 2.17e-15, minimum fluence = 0.0002190969039579888 W/m²
-Mesh 2, Dermis + absorption: 314343 tetrahedra, maximum source/aperture area error = 1.14%, energy residual / input = 1.63e-15, minimum fluence = 6.141462303361963×10⁻⁵ W/m²
-Mesh 2, Hypodermis + absorption: 314343 tetrahedra, maximum source/aperture area error = 1.14%, energy residual / input = 1.73e-15, minimum fluence = 6.927423313854669×10⁻⁵ W/m²
+<div class="sphx-glr-script-out highlight-none notranslate"><div class="highlight"><pre><span></span>Mesh 1, Baseline: 106032 tetrahedra, maximum source/aperture area error = 2.55%, energy residual / input = 7.59e-16, minimum fluence = 0.0001669419103598155 W/m²
+Mesh 1, Epidermis + absorption: 106032 tetrahedra, maximum source/aperture area error = 2.55%, energy residual / input = -7.59e-16, minimum fluence = 0.00014146978518641122 W/m²
+Mesh 1, Dermis + absorption: 106032 tetrahedra, maximum source/aperture area error = 2.55%, energy residual / input = 2.17e-16, minimum fluence = 3.789834992244188×10⁻⁵ W/m²
+Mesh 1, Hypodermis + absorption: 106032 tetrahedra, maximum source/aperture area error = 2.55%, energy residual / input = 1.84e-15, minimum fluence = 4.729851290097273×10⁻⁵ W/m²
+Mesh 2, Baseline: 314343 tetrahedra, maximum source/aperture area error = 1.14%, energy residual / input = 4.34e-16, minimum fluence = 0.00025003351746666596 W/m²
+Mesh 2, Epidermis + absorption: 314343 tetrahedra, maximum source/aperture area error = 1.14%, energy residual / input = 1.52e-15, minimum fluence = 0.000219096903957989 W/m²
+Mesh 2, Dermis + absorption: 314343 tetrahedra, maximum source/aperture area error = 1.14%, energy residual / input = 1.84e-15, minimum fluence = 6.141462303361964×10⁻⁵ W/m²
+Mesh 2, Hypodermis + absorption: 314343 tetrahedra, maximum source/aperture area error = 1.14%, energy residual / input = 7.59e-16, minimum fluence = 6.927423313854673×10⁻⁵ W/m²
 </pre></div>
 </div>
 </section>
@@ -787,18 +801,12 @@ a radiative-transfer or Monte Carlo reference, especially near the source.</p>
 <div class="highlight-Python notranslate"><div class="highlight"><pre><span class="k">if</span> <span class="ow">not</span> <span class="n">np</span><span class="o">.</span><span class="n">all</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">isfinite</span><span class="p">(</span><span class="n">collected_power_uw</span><span class="p">)</span><span class="p">)</span> <span class="ow">or</span> <span class="n">np</span><span class="o">.</span><span class="n">any</span><span class="p">(</span><span class="n">collected_power_uw</span> <span class="o">&lt;</span><span class="o">=</span> <span class="mi">0</span><span class="p">)</span><span class="p">:</span><span class="w">
 </span>    <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">&quot;</span><span class="s2">Unresolved or nonpositive detector powers; refine the study.</span><span class="s2">&quot;</span><span class="p">)</span><span class="w">
 </span><span class="w">
-</span><span class="n">relative_change</span> <span class="o">=</span> <span class="p">(</span><span class="w">
-</span>    <span class="n">np</span><span class="o">.</span><span class="n">abs</span><span class="p">(</span><span class="n">collected_power_uw</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span> <span class="o">-</span> <span class="n">collected_power_uw</span><span class="p">[</span><span class="o">-</span><span class="mi">2</span><span class="p">]</span><span class="p">)</span> <span class="o">/</span> <span class="n">collected_power_uw</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span><span class="w">
-</span><span class="p">)</span><span class="w">
+</span><span class="n">relative_change</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">abs</span><span class="p">(</span><span class="n">collected_power_uw</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span> <span class="o">-</span> <span class="n">collected_power_uw</span><span class="p">[</span><span class="o">-</span><span class="mi">2</span><span class="p">]</span><span class="p">)</span> <span class="o">/</span> <span class="n">collected_power_uw</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span><span class="w">
 </span><span class="w">
 </span><span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;</span><span class="s2">Maximum collected-power change on refinement: </span><span class="si">{</span><span class="n">np</span><span class="o">.</span><span class="n">max</span><span class="p">(</span><span class="n">relative_change</span><span class="p">)</span><span class="si">:</span><span class="s2">.2%</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span><span class="w">
 </span><span class="w">
 </span><span class="k">for</span> <span class="n">case</span><span class="p">,</span> <span class="n">name</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">case_names</span><span class="p">)</span><span class="p">:</span><span class="w">
-</span>    <span class="nb">print</span><span class="p">(</span><span class="w">
-</span>        <span class="sa">f</span><span class="s2">&quot;</span><span class="si">{</span><span class="n">name</span><span class="si">}</span><span class="s2">: finest-mesh power at 0.8 / 4 mm = </span><span class="s2">&quot;</span><span class="w">
-</span>        <span class="sa">f</span><span class="s2">&quot;</span><span class="si">{</span><span class="n">collected_power_uw</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="n">case</span><span class="p">,</span><span class="w"> </span><span class="mi">0</span><span class="p">]</span><span class="si">:</span><span class="s2">.4g</span><span class="si">}</span><span class="s2"> / </span><span class="s2">&quot;</span><span class="w">
-</span>        <span class="sa">f</span><span class="s2">&quot;</span><span class="si">{</span><span class="n">collected_power_uw</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="n">case</span><span class="p">,</span><span class="w"> </span><span class="o">-</span><span class="mi">1</span><span class="p">]</span><span class="si">:</span><span class="s2">.4g</span><span class="si">}</span><span class="s2"> uW</span><span class="s2">&quot;</span><span class="w">
-</span>    <span class="p">)</span><span class="w">
+</span>    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;</span><span class="si">{</span><span class="n">name</span><span class="si">}</span><span class="s2">: finest-mesh power at 0.8 / 4 mm = </span><span class="si">{</span><span class="n">collected_power_uw</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="n">case</span><span class="p">,</span><span class="w"> </span><span class="mi">0</span><span class="p">]</span><span class="si">:</span><span class="s2">.4g</span><span class="si">}</span><span class="s2"> / </span><span class="si">{</span><span class="n">collected_power_uw</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="n">case</span><span class="p">,</span><span class="w"> </span><span class="o">-</span><span class="mi">1</span><span class="p">]</span><span class="si">:</span><span class="s2">.4g</span><span class="si">}</span><span class="s2"> uW</span><span class="s2">&quot;</span><span class="p">)</span><span class="w">
 </span></pre></div></div>
 <div class="sphx-glr-script-out highlight-none notranslate"><div class="highlight"><pre><span></span>Maximum collected-power change on refinement: 3.19%
 Baseline: finest-mesh power at 0.8 / 4 mm = 4.714 / 0.02392 uW
@@ -833,9 +841,7 @@ distance scan alone does not establish a unique depth or absorption profile.</p>
 </span>        <span class="p">)</span><span class="w">
 </span><span class="w">
 </span>        <span class="k">if</span> <span class="n">case</span><span class="p">:</span><span class="w">
-</span>            <span class="n">suppression</span> <span class="o">=</span> <span class="mi">100</span> <span class="o">*</span> <span class="p">(</span><span class="w">
-</span>                <span class="mi">1</span> <span class="o">-</span> <span class="n">collected_power_uw</span><span class="p">[</span><span class="n">level</span><span class="p">,</span> <span class="n">case</span><span class="p">]</span> <span class="o">/</span> <span class="n">collected_power_uw</span><span class="p">[</span><span class="n">level</span><span class="p">,</span> <span class="mi">0</span><span class="p">]</span><span class="w">
-</span>            <span class="p">)</span><span class="w">
+</span>            <span class="n">suppression</span> <span class="o">=</span> <span class="mi">100</span> <span class="o">*</span> <span class="p">(</span><span class="mi">1</span> <span class="o">-</span> <span class="n">collected_power_uw</span><span class="p">[</span><span class="n">level</span><span class="p">,</span> <span class="n">case</span><span class="p">]</span> <span class="o">/</span> <span class="n">collected_power_uw</span><span class="p">[</span><span class="n">level</span><span class="p">,</span> <span class="mi">0</span><span class="p">]</span><span class="p">)</span><span class="w">
 </span><span class="w">
 </span>            <span class="n">axes</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span><span class="o">.</span><span class="n">plot</span><span class="p">(</span><span class="w">
 </span>                <span class="n">separations</span><span class="o">.</span><span class="n">to</span><span class="p">(</span><span class="s2">&quot;</span><span class="s2">mm</span><span class="s2">&quot;</span><span class="p">)</span><span class="o">.</span><span class="n">magnitude</span><span class="p">,</span><span class="w">
@@ -847,11 +853,7 @@ distance scan alone does not establish a unique depth or absorption profile.</p>
 </span>            <span class="p">)</span><span class="w">
 </span><span class="w">
 </span>    <span class="k">if</span> <span class="n">case</span><span class="p">:</span><span class="w">
-</span>        <span class="nb">print</span><span class="p">(</span><span class="w">
-</span>            <span class="sa">f</span><span class="s2">&quot;</span><span class="si">{</span><span class="n">name</span><span class="si">}</span><span class="s2">: signal suppression at 0.8 / 4 mm = </span><span class="s2">&quot;</span><span class="w">
-</span>            <span class="sa">f</span><span class="s2">&quot;</span><span class="si">{</span><span class="mi">100</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="p">(</span><span class="mi">1</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="n">collected_power_uw</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="n">case</span><span class="p">,</span><span class="w"> </span><span class="mi">0</span><span class="p">]</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="n">collected_power_uw</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="mi">0</span><span class="p">,</span><span class="w"> </span><span class="mi">0</span><span class="p">]</span><span class="p">)</span><span class="si">:</span><span class="s2">.2f</span><span class="si">}</span><span class="s2">% / </span><span class="s2">&quot;</span><span class="w">
-</span>            <span class="sa">f</span><span class="s2">&quot;</span><span class="si">{</span><span class="mi">100</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="p">(</span><span class="mi">1</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="n">collected_power_uw</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="n">case</span><span class="p">,</span><span class="w"> </span><span class="o">-</span><span class="mi">1</span><span class="p">]</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="n">collected_power_uw</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="mi">0</span><span class="p">,</span><span class="w"> </span><span class="o">-</span><span class="mi">1</span><span class="p">]</span><span class="p">)</span><span class="si">:</span><span class="s2">.2f</span><span class="si">}</span><span class="s2">%</span><span class="s2">&quot;</span><span class="w">
-</span>        <span class="p">)</span><span class="w">
+</span>        <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;</span><span class="si">{</span><span class="n">name</span><span class="si">}</span><span class="s2">: signal suppression at 0.8 / 4 mm = </span><span class="si">{</span><span class="mi">100</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="p">(</span><span class="mi">1</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="n">collected_power_uw</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="n">case</span><span class="p">,</span><span class="w"> </span><span class="mi">0</span><span class="p">]</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="n">collected_power_uw</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="mi">0</span><span class="p">,</span><span class="w"> </span><span class="mi">0</span><span class="p">]</span><span class="p">)</span><span class="si">:</span><span class="s2">.2f</span><span class="si">}</span><span class="s2">% / </span><span class="si">{</span><span class="mi">100</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="p">(</span><span class="mi">1</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="n">collected_power_uw</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="n">case</span><span class="p">,</span><span class="w"> </span><span class="o">-</span><span class="mi">1</span><span class="p">]</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="n">collected_power_uw</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="mi">0</span><span class="p">,</span><span class="w"> </span><span class="o">-</span><span class="mi">1</span><span class="p">]</span><span class="p">)</span><span class="si">:</span><span class="s2">.2f</span><span class="si">}</span><span class="s2">%</span><span class="s2">&quot;</span><span class="p">)</span><span class="w">
 </span><span class="w">
 </span><span class="n">axes</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">set_title</span><span class="p">(</span><span class="s2">&quot;</span><span class="s2">Same absorption increment, different layer</span><span class="s2">&quot;</span><span class="p">)</span><span class="w">
 </span><span class="n">axes</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">set_ylabel</span><span class="p">(</span><span class="s2">&quot;</span><span class="s2">Collected power (µW), 1 mW coupled input</span><span class="s2">&quot;</span><span class="p">)</span><span class="w">
@@ -887,7 +889,7 @@ the interpolated field; sampled layer surfaces are construction overlays.</p>
 </span>    <span class="n">show</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span><span class="w">
 </span><span class="p">)</span><span class="w">
 </span></pre></div></div>
-<iframe src="../../_static/gallery/skin_layer_sensitivity-1.html" title="Fluence rate — volume (linear scale) — interpolated display" width="100%" height="600" loading="lazy" style="border:0;"></iframe><p class="sphx-glr-timing"><strong>Total running time of the script:</strong> (1 minutes 6.457 seconds)</p>
+<iframe src="../../_static/gallery/skin_layer_sensitivity-1.html" title="Fluence rate — volume (linear scale) — interpolated display" width="100%" height="600" loading="lazy" style="border:0;"></iframe><p class="sphx-glr-timing"><strong>Total running time of the script:</strong> (0 minutes 44.781 seconds)</p>
 <div class="sphx-glr-footer sphx-glr-footer-example docutils container" id="sphx-glr-download-gallery-parameter-studies-skin-layer-sensitivity-py">
 <div class="sphx-glr-download sphx-glr-download-jupyter docutils container">
 <p><a class="reference download internal" download="" href="../../_downloads/a7204113f632ad7d461c117538d7998d/skin_layer_sensitivity.ipynb"><code class="xref download docutils literal notranslate"><span class="pre">Download</span> <span class="pre">Jupyter</span> <span class="pre">notebook:</span> <span class="pre">skin_layer_sensitivity.ipynb</span></code></a></p>
@@ -899,9 +901,9 @@ the interpolated field; sampled layer surfaces are construction overlays.</p>
 <p><a class="reference download internal" download="" href="../../_downloads/0810b0a62567323c757db029bf650294/skin_layer_sensitivity.zip"><code class="xref download docutils literal notranslate"><span class="pre">Download</span> <span class="pre">zipped:</span> <span class="pre">skin_layer_sensitivity.zip</span></code></a></p>
 </div>
 </div>
-<p class="sphx-glr-signature"><a class="reference external" href="https://sphinx-gallery.github.io">Gallery generated by Sphinx-Gallery</a></p>
 </section>
 </section>
+
 
 
                 </article>
@@ -935,31 +937,6 @@ the interpolated field; sampled layer surfaces are construction overlays.</p>
 </ul>
   </nav></div>
 
-  <div class="sidebar-secondary-item">
-
-  
-  <div class="tocsection editthispage">
-    <a href="https://github.com/MartinPdeS/MomentRT/edit/v0.13.0/docs/source/gallery/parameter_studies/skin_layer_sensitivity.rst">
-      <i class="fa-solid fa-pencil"></i>
-      
-      
-        
-          Edit on GitHub
-        
-      
-    </a>
-  </div>
-</div>
-
-  <div class="sidebar-secondary-item">
-
-  <div class="tocsection sourcelink">
-    <a href="../../_sources/gallery/parameter_studies/skin_layer_sensitivity.rst.txt">
-      <i class="fa-solid fa-file-lines"></i> Show Source
-    </a>
-  </div>
-</div>
-
 </div></div>
               
             
@@ -973,13 +950,14 @@ the interpolated field; sampled layer surfaces are construction overlays.</p>
   </div>
   
   <!-- Scripts loaded after <body> so the DOM is not blocked -->
-  <script defer src="../../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8"></script>
-<script defer src="../../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8"></script>
+  <script defer src="../../_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08"></script>
+<script defer src="../../_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08"></script>
 
   <footer class="bd-footer">
 <div class="bd-footer__inner bd-page-width">
   
-    <div class="footer-items__start">
+  
+    <div class="footer-items__center">
       
         <div class="footer-item">
 
@@ -992,7 +970,6 @@ the interpolated field; sampled layer surfaces are construction overlays.</p>
 </div>
       
     </div>
-  
   
   
 </div>

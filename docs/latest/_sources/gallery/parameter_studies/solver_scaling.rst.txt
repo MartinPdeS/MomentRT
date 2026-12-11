@@ -54,16 +54,12 @@ Isolated processes give each solver and mesh its own peak-RSS measurement.
 The target sizes produce a small enough study for a documentation build while
 still showing how the six-field P3 system begins to cost more than P1/SP3.
 
-.. GENERATED FROM PYTHON SOURCE LINES 26-64
+.. GENERATED FROM PYTHON SOURCE LINES 26-51
 
 .. code-block:: Python
 
 
-    repository_root = next(
-        parent
-        for parent in (Path.cwd().resolve(), *Path.cwd().resolve().parents)
-        if (parent / "tools" / "benchmark_scaling.py").is_file()
-    )
+    repository_root = next(parent for parent in (Path.cwd().resolve(), *Path.cwd().resolve().parents) if (parent / "tools" / "benchmark_scaling.py").is_file())
     benchmark_script = repository_root / "tools" / "benchmark_scaling.py"
     target_resolutions_mm = (2.0, 1.0, 0.75)
 
@@ -84,17 +80,8 @@ still showing how the six-field P3 system begins to cost more than P1/SP3.
     colors = {"p1": "#0072B2", "sp3": "#D55E00", "p3": "#009E73"}
 
     for case in cases:
-        memory_mib = (
-            "unavailable"
-            if case["peak_process_rss_bytes"] is None
-            else f"{case['peak_process_rss_bytes'] / 2**20:.1f} MiB"
-        )
-        print(
-            f"{case['solver'].upper():>3} | "
-            f"{case['tetrahedra']:>6} tetrahedra | "
-            f"solve {case['solve_seconds']:.4f} s | "
-            f"peak process RSS {memory_mib}"
-        )
+        memory_mib = "unavailable" if case["peak_process_rss_bytes"] is None else f"{case['peak_process_rss_bytes'] / 2**20:.1f} MiB"
+        print(f"{case['solver'].upper():>3} | {case['tetrahedra']:>6} tetrahedra | solve {case['solve_seconds']:.4f} s | peak process RSS {memory_mib}")
 
 
 
@@ -104,20 +91,20 @@ still showing how the six-field P3 system begins to cost more than P1/SP3.
 
  .. code-block:: none
 
-     P1 |    166 tetrahedra | solve 0.0121 s | peak process RSS 214.7 MiB
-     P1 |    812 tetrahedra | solve 0.0163 s | peak process RSS 216.1 MiB
-     P1 |   1767 tetrahedra | solve 0.0159 s | peak process RSS 218.0 MiB
-    SP3 |    166 tetrahedra | solve 0.0134 s | peak process RSS 215.2 MiB
-    SP3 |    812 tetrahedra | solve 0.0200 s | peak process RSS 217.6 MiB
-    SP3 |   1767 tetrahedra | solve 0.0227 s | peak process RSS 219.9 MiB
-     P3 |    166 tetrahedra | solve 0.0557 s | peak process RSS 217.0 MiB
-     P3 |    812 tetrahedra | solve 0.1078 s | peak process RSS 225.3 MiB
-     P3 |   1767 tetrahedra | solve 0.2611 s | peak process RSS 243.4 MiB
+     P1 |    166 tetrahedra | solve 0.0064 s | peak process RSS 214.2 MiB
+     P1 |    812 tetrahedra | solve 0.0086 s | peak process RSS 215.7 MiB
+     P1 |   1767 tetrahedra | solve 0.0126 s | peak process RSS 217.2 MiB
+    SP3 |    166 tetrahedra | solve 0.0070 s | peak process RSS 214.7 MiB
+    SP3 |    812 tetrahedra | solve 0.0114 s | peak process RSS 216.9 MiB
+    SP3 |   1767 tetrahedra | solve 0.0178 s | peak process RSS 219.2 MiB
+     P3 |    166 tetrahedra | solve 0.0297 s | peak process RSS 216.3 MiB
+     P3 |    812 tetrahedra | solve 0.0682 s | peak process RSS 224.3 MiB
+     P3 |   1767 tetrahedra | solve 0.1220 s | peak process RSS 236.7 MiB
 
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 65-70
+.. GENERATED FROM PYTHON SOURCE LINES 52-57
 
 Compare solve time and peak memory
 ----------------------------------
@@ -125,7 +112,7 @@ Peak process RSS includes Python, NumPy, SciPy, and the mesh as well as the
 solver. Compare growth across mesh sizes, and treat small differences near
 the process baseline as approximate.
 
-.. GENERATED FROM PYTHON SOURCE LINES 70-113
+.. GENERATED FROM PYTHON SOURCE LINES 57-100
 
 .. code-block:: Python
 
@@ -184,7 +171,7 @@ the process baseline as approximate.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 114-122
+.. GENERATED FROM PYTHON SOURCE LINES 101-109
 
 Decide what to benchmark next
 -----------------------------
@@ -195,21 +182,16 @@ methods and preconditioners on representative larger systems. That follow-up
 must compare solution residuals, detector-power accuracy, convergence rate,
 and total memory; a lower memory estimate alone is not enough.
 
-.. GENERATED FROM PYTHON SOURCE LINES 122-133
+.. GENERATED FROM PYTHON SOURCE LINES 109-115
 
 .. code-block:: Python
 
 
     finest_tetrahedra = max(case["tetrahedra"] for case in cases)
-    finest_cases = {
-        case["solver"]: case for case in cases if case["tetrahedra"] == finest_tetrahedra
-    }
+    finest_cases = {case["solver"]: case for case in cases if case["tetrahedra"] == finest_tetrahedra}
     p1_time = finest_cases["p1"]["solve_seconds"]
     p3_time = finest_cases["p3"]["solve_seconds"]
-    print(
-        f"At {finest_tetrahedra:,} tetrahedra, P3 took "
-        f"{p3_time / p1_time:.1f}× the P1 solve time in this run."
-    )
+    print(f"At {finest_tetrahedra:,} tetrahedra, P3 took {p3_time / p1_time:.1f}× the P1 solve time in this run.")
 
 
 
@@ -218,7 +200,7 @@ and total memory; a lower memory estimate alone is not enough.
 
  .. code-block:: none
 
-    At 1,767 tetrahedra, P3 took 16.4× the P1 solve time in this run.
+    At 1,767 tetrahedra, P3 took 9.6× the P1 solve time in this run.
 
 
 
@@ -226,7 +208,7 @@ and total memory; a lower memory estimate alone is not enough.
 
 .. rst-class:: sphx-glr-timing
 
-   **Total running time of the script:** (0 minutes 12.385 seconds)
+   **Total running time of the script:** (0 minutes 8.375 seconds)
 
 
 .. _sphx_glr_download_gallery_parameter_studies_solver_scaling.py:
@@ -246,10 +228,3 @@ and total memory; a lower memory estimate alone is not enough.
     .. container:: sphx-glr-download sphx-glr-download-zip
 
       :download:`Download zipped: solver_scaling.zip <solver_scaling.zip>`
-
-
-.. only:: html
-
- .. rst-class:: sphx-glr-signature
-
-    `Gallery generated by Sphinx-Gallery <https://sphinx-gallery.github.io>`_

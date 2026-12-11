@@ -199,6 +199,7 @@ simulation = Simulation(
 
 result = simulation.run()
 
+# %%
 fluence_figure = result.fluence.plot(
     view="volume",
     scale="log",

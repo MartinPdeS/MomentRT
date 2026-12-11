@@ -62,10 +62,7 @@ mesh = CartesianMesh.from_sample(
 boundary = RobinBoundary(effective_reflectance=0.4)
 
 solver = P1(
-    boundaries={
-        face: boundary
-        for face in ("x_min", "x_max", "y_min", "y_max", "z_min", "z_max")
-    },
+    boundaries={face: boundary for face in ("x_min", "x_max", "y_min", "y_max", "z_min", "z_max")},
 )
 
 # %%
@@ -103,6 +100,7 @@ simulation = Simulation(
     },
 )
 
+# %%
 system_figure = simulation.plot_system(
     show=show_figures,
 )
@@ -125,6 +123,7 @@ for name, measurement in result.detectors.items():
 
     print(f"{name} geometric area: {measurement.geometric_area.to('mm^2'):~P}")
 
+# %%
 fluence_figure = result.fluence.plot(
     view="volume",
     scale="log",

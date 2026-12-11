@@ -128,15 +128,13 @@ those values lets the existing spectral sweep reuse geometry within a trial.
 Only melanin fraction varies; all other parameters are assumed known. This
 model fraction is not a direct clinical pigmentation measurement.
 
-.. GENERATED FROM PYTHON SOURCE LINES 87-147
+.. GENERATED FROM PYTHON SOURCE LINES 87-139
 
 .. code-block:: Python
 
 
 
-    def configure_simulation(
-        *, melanin_fraction: float, trial_mesh: MomentRT.TetrahedralMesh
-    ) -> MomentRT.Simulation:
+    def configure_simulation(*, melanin_fraction: float, trial_mesh: MomentRT.TetrahedralMesh) -> MomentRT.Simulation:
         """Configure a simulation for a dimensionless epidermal melanin fraction.
 
         Parameters
@@ -162,14 +160,8 @@ model fraction is not a direct clinical pigmentation measurement.
 
         material = MomentRT.SpectralMaterial(
             wavelengths=wavelengths,
-            absorption=np.array(
-                [item.absorption.to("1/mm").magnitude for item in epidermis]
-            )
-            / ureg.mm,
-            reduced_scattering=np.array(
-                [item.reduced_scattering.to("1/mm").magnitude for item in epidermis]
-            )
-            / ureg.mm,
+            absorption=np.array([item.absorption.to("1/mm").magnitude for item in epidermis]) / ureg.mm,
+            reduced_scattering=np.array([item.reduced_scattering.to("1/mm").magnitude for item in epidermis]) / ureg.mm,
             refractive_index=1.4,
             phase_function=MomentRT.Isotropic(),
         )
@@ -199,7 +191,7 @@ model fraction is not a direct clinical pigmentation measurement.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 148-155
+.. GENERATED FROM PYTHON SOURCE LINES 140-147
 
 Check mesh convergence before fitting
 -------------------------------------
@@ -209,7 +201,7 @@ values, including the unknown changed state. Two successive refinements must
 pass the power and footprint-area tolerances. A passing study does not
 establish P1 model accuracy.
 
-.. GENERATED FROM PYTHON SOURCE LINES 155-189
+.. GENERATED FROM PYTHON SOURCE LINES 147-171
 
 .. code-block:: Python
 
@@ -237,6 +229,36 @@ establish P1 model accuracy.
 
     convergence_result = study.run()
 
+
+
+
+
+.. rst-class:: sphx-glr-script-out
+
+ .. code-block:: none
+
+    Detector mesh convergence at 650.0 nm
+             Mesh      Nodes   Time (s)  Source err        near µW    Δ power   Area err         far µW    Δ power   Area err
+    -------------------------------------------------------------------------------------------------------------------------
+           0.8 mm        479       0.04      0.93%          6.284          —     2.18%         0.9677          —     6.79%
+      fluence: Negative nodal fluence.
+           0.4 mm      2,086       0.16      0.80%          5.149     22.05%     1.98%         0.8497     13.88%     1.39%
+           0.2 mm     12,462       1.38      0.76%          4.319     19.22%     1.66%         0.9363      9.24%     1.62%
+          0.15 mm     27,861       6.16      0.31%          4.317      0.03%     0.03%         0.9669      3.16%     0.03%
+           0.1 mm     87,318      71.31      0.36%          4.398      1.83%     0.11%         0.9851      1.86%     0.38%
+    Converged: True
+    Consecutive passing refinements at the fine end: 2 of 2 required.
+    Tolerances: power 5.00% relative + 0 µW absolute; footprint area 5.00% relative.
+    Recommended mesh: 0.1 mm target resolution.
+    Total time: 79.07 s
+
+
+
+
+.. GENERATED FROM PYTHON SOURCE LINES 172-182
+
+.. code-block:: Python
+
     convergence_figure = convergence_result.plot(
         power_unit="uW",
         area_unit="mm^2",
@@ -255,29 +277,10 @@ establish P1 model accuracy.
    <iframe src="../../_static/gallery/epidermis_change-1.html" title="Detector refinement at 650.0 nm — recommended 0.1 mm" width="100%" height="600" loading="lazy" style="border:0;"></iframe>
 
 
-.. rst-class:: sphx-glr-script-out
-
- .. code-block:: none
-
-    Detector mesh convergence at 650.0 nm
-             Mesh      Nodes   Time (s)  Source err        near µW    Δ power   Area err         far µW    Δ power   Area err
-    -------------------------------------------------------------------------------------------------------------------------
-           0.8 mm        479       0.07      0.93%          6.284          —     2.18%         0.9677          —     6.79%
-      fluence: Negative nodal fluence.
-           0.4 mm      2,086       0.24      0.80%          5.149     22.05%     1.98%         0.8497     13.88%     1.39%
-           0.2 mm     12,462       2.35      0.76%          4.319     19.22%     1.66%         0.9363      9.24%     1.62%
-          0.15 mm     27,861       9.85      0.31%          4.317      0.03%     0.03%         0.9669      3.16%     0.03%
-           0.1 mm     87,318     119.97      0.36%          4.398      1.83%     0.11%         0.9851      1.86%     0.38%
-    Converged: True
-    Consecutive passing refinements at the fine end: 2 of 2 required.
-    Tolerances: power 5.00% relative + 0 µW absolute; footprint area 5.00% relative.
-    Recommended mesh: 0.1 mm target resolution.
-    Total time: 132.49 s
 
 
 
-
-.. GENERATED FROM PYTHON SOURCE LINES 190-197
+.. GENERATED FROM PYTHON SOURCE LINES 183-190
 
 Generate and fit noiseless measurements
 ----------------------------------------
@@ -287,7 +290,7 @@ detector assumptions. Normalizing each residual by its simulated measurement
 gives each detector and wavelength equal relative weight; it is not a noise
 model. Each optimizer evaluation performs a new wavelength sweep.
 
-.. GENERATED FROM PYTHON SOURCE LINES 197-261
+.. GENERATED FROM PYTHON SOURCE LINES 190-250
 
 .. code-block:: Python
 
@@ -301,9 +304,7 @@ model. Each optimizer evaluation performs a new wavelength sweep.
 
     observed = observed_simulation.sweep(wavelengths=wavelengths)
 
-    observed_power = np.stack(
-        [observed.detector_power[name].to("W").magnitude for name in detectors]
-    )
+    observed_power = np.stack([observed.detector_power[name].to("W").magnitude for name in detectors])
 
 
     def objective(*, change: float) -> float:
@@ -326,9 +327,7 @@ model. Each optimizer evaluation performs a new wavelength sweep.
 
         predicted = simulation.sweep(wavelengths=wavelengths)
 
-        power = np.stack(
-            [predicted.detector_power[name].to("W").magnitude for name in detectors]
-        )
+        power = np.stack([predicted.detector_power[name].to("W").magnitude for name in detectors])
 
         return float(np.sum(((power - observed_power) / observed_power) ** 2))
 
@@ -371,7 +370,7 @@ model. Each optimizer evaluation performs a new wavelength sweep.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 262-268
+.. GENERATED FROM PYTHON SOURCE LINES 251-257
 
 Compare the detector spectra
 ----------------------------
@@ -380,7 +379,7 @@ Detector powers integrate modeled escaping irradiance over each sampled
 aperture with a Lambertian angular approximation. A close fit here is expected
 because the simulated observations were generated by exactly the same model.
 
-.. GENERATED FROM PYTHON SOURCE LINES 268-290
+.. GENERATED FROM PYTHON SOURCE LINES 257-279
 
 .. code-block:: Python
 
@@ -418,7 +417,7 @@ because the simulated observations were generated by exactly the same model.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 291-301
+.. GENERATED FROM PYTHON SOURCE LINES 280-290
 
 Inspect the modeled fluence
 ---------------------------
@@ -431,7 +430,7 @@ sampled source and apertures need convergence checks. P1 can be inaccurate
 near illumination, and real retrieval additionally needs noise, calibration,
 parameter-identifiability, and independent forward-model validation.
 
-.. GENERATED FROM PYTHON SOURCE LINES 301-323
+.. GENERATED FROM PYTHON SOURCE LINES 290-298
 
 .. code-block:: Python
 
@@ -442,6 +441,17 @@ parameter-identifiability, and independent forward-model validation.
         thickness=2.5 * ureg.mm,
         material=background,
     )
+
+
+
+
+
+
+
+
+.. GENERATED FROM PYTHON SOURCE LINES 299-313
+
+.. code-block:: Python
 
     gallery_system_figure = fitted.results[0].fluence.plot(
         view="volume",
@@ -468,14 +478,14 @@ parameter-identifiability, and independent forward-model validation.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 324-328
+.. GENERATED FROM PYTHON SOURCE LINES 314-318
 
 Display figures when running the script directly
 ------------------------------------------------
 Sphinx-Gallery embeds the figures itself, so opening interactive windows is
 only useful outside the documentation build.
 
-.. GENERATED FROM PYTHON SOURCE LINES 328-333
+.. GENERATED FROM PYTHON SOURCE LINES 318-323
 
 .. code-block:: Python
 
@@ -494,7 +504,7 @@ only useful outside the documentation build.
 
 .. rst-class:: sphx-glr-timing
 
-   **Total running time of the script:** (3 minutes 53.597 seconds)
+   **Total running time of the script:** (2 minutes 21.566 seconds)
 
 
 .. _sphx_glr_download_gallery_inverse_problems_epidermis_change.py:
@@ -514,10 +524,3 @@ only useful outside the documentation build.
     .. container:: sphx-glr-download sphx-glr-download-zip
 
       :download:`Download zipped: epidermis_change.zip <epidermis_change.zip>`
-
-
-.. only:: html
-
- .. rst-class:: sphx-glr-signature
-
-    `Gallery generated by Sphinx-Gallery <https://sphinx-gallery.github.io>`_

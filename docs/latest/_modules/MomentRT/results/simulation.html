@@ -1,18 +1,18 @@
 <!DOCTYPE html>
 
 
-<html lang="en" data-content_root="../../../" data-theme="dark">
+<html lang="en" data-content_root="../../../" data-theme="auto">
 
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>MomentRT.results.simulation &#8212; MomentRT 0.13.0 documentation</title>
+    <title>MomentRT.results.simulation &#8212; MomentRT 0.14.0 documentation</title>
   
   
   
   <script data-cfasync="false">
-    document.documentElement.dataset.mode = localStorage.getItem("mode") || "dark";
-    document.documentElement.dataset.theme = localStorage.getItem("theme") || "dark";
+    document.documentElement.dataset.mode = localStorage.getItem("mode") || "auto";
+    document.documentElement.dataset.theme = localStorage.getItem("theme") || "auto";
   </script>
   <!--
     this give us a css class that will be invisible only if js is disabled
@@ -25,8 +25,8 @@
   </noscript>
   
   <!-- Loaded before other Sphinx assets -->
-  <link href="../../../_static/styles/theme.css?digest=75c7c72ae941e8b558d8" rel="stylesheet" />
-<link href="../../../_static/styles/pydata-sphinx-theme.css?digest=75c7c72ae941e8b558d8" rel="stylesheet" />
+  <link href="../../../_static/styles/theme.css?digest=635c5482e65e7b04ff08" rel="stylesheet" />
+<link href="../../../_static/styles/pydata-sphinx-theme.css?digest=635c5482e65e7b04ff08" rel="stylesheet" />
 
     <link rel="stylesheet" type="text/css" href="../../../_static/pygments.css?v=03e43079" />
     <link rel="stylesheet" type="text/css" href="../../../_static/sg_gallery.css?v=c83e6b79" />
@@ -35,25 +35,26 @@
     <link rel="stylesheet" type="text/css" href="../../../_static/sg_gallery-rendered-html.css?v=1277b6f3" />
     <link rel="stylesheet" type="text/css" href="../../../_static/sphinx-design.min.css?v=6a604523" />
     <link rel="stylesheet" type="text/css" href="../../../_static/default.css" />
-    <link rel="stylesheet" type="text/css" href="../../../_static/martinpdes_layout.css?v=a8cc01cd" />
+    <link rel="stylesheet" type="text/css" href="../../../_static/martinpdes_layout.css?v=1eea56c3" />
+    <link rel="stylesheet" type="text/css" href="../../../_static/martinpdes_brand.css?v=51269e3d" />
     <link rel="stylesheet" type="text/css" href="../../../_static/layout.css?v=1307682e" />
   
   <!-- So that users can add custom icons -->
-  <script defer src="../../../_static/scripts/fontawesome.js?digest=75c7c72ae941e8b558d8"></script>
+  <script defer src="../../../_static/scripts/fontawesome.js?digest=635c5482e65e7b04ff08"></script>
   <!-- Pre-loaded scripts that we'll load fully later -->
-  <link rel="preload" as="script" href="../../../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
-<link rel="preload" as="script" href="../../../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
+  <link rel="preload" as="script" href="../../../_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08" />
+<link rel="preload" as="script" href="../../../_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08" />
 
-    <script src="../../../_static/documentation_options.js?v=d304bea3"></script>
+    <script src="../../../_static/documentation_options.js?v=361a893e"></script>
     <script src="../../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../../_static/sg-tags.js?v=d80f6fa4"></script>
     <script data-sd-tabs-storage-prefix="sphinx-design-tab-id-" src="../../../_static/design-tabs.js?v=fcb327ea"></script>
     <script>DOCUMENTATION_OPTIONS.pagename = '_modules/MomentRT/results/simulation';</script>
     <script>
-        DOCUMENTATION_OPTIONS.theme_version = '0.24.0';
+        DOCUMENTATION_OPTIONS.theme_version = '0.25.0';
         DOCUMENTATION_OPTIONS.theme_switcher_json_url = 'https://raw.githubusercontent.com/MartinPdeS/MomentRT/documentation_page/version_switcher.json';
-        DOCUMENTATION_OPTIONS.theme_switcher_version_match = '0.13.0';
+        DOCUMENTATION_OPTIONS.theme_switcher_version_match = '0.14.0';
         DOCUMENTATION_OPTIONS.show_version_warning_banner =
             true;
         </script>
@@ -64,7 +65,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.13.0" />
+  <meta name="docsearch:version" content="0.14.0" />
   
     
     <script src="../../../_static/searchtools.js"></script>
@@ -72,10 +73,33 @@
     <script src="../../../searchindex.js"></script>
   
   </head>
-  <body data-default-mode="dark">
+  
+    
+    <body data-default-mode="auto"
+          data-mpd-layout="docs"
+          >
+  
+
+  
   
   
   <div id="pst-skip-link" class="skip-link d-print-none"><a href="#main-content">Skip to main content</a></div>
+
+  
+    <div class="mpd-masthead d-print-none">
+      <div class="mpd-masthead-inner bd-page-width">
+        <span class="mpd-byline">
+          <span class="mpd-mark" aria-hidden="true"></span>
+          <span>Martin Poinsinet de Sivry-Houle</span>
+        </span>
+        
+          <a class="mpd-projects-link" href="https://github.com/MartinPdeS?tab=repositories">
+            Projects <span aria-hidden="true">↗</span>
+          </a>
+        
+      </div>
+    </div>
+  
 
   
   <div id="pst-scroll-pixel-helper"></div>
@@ -133,9 +157,11 @@
   
     
     
+      
     
-    <img src="../../../_static/logo-dark.svg" class="logo__image only-dark" alt="MomentRT deterministic light transport"/>
-    <img src="../../../_static/logo-light.svg" class="logo__image only-light pst-js-only" alt="MomentRT deterministic light transport"/>
+    
+    <img src="../../../_static/logo-light.svg" class="logo__image only-light" alt="MomentRT deterministic light transport"/>
+    <img src="../../../_static/logo-dark.svg" class="logo__image only-dark pst-js-only" alt="MomentRT deterministic light transport"/>
   
   
 </a></div>
@@ -494,11 +520,14 @@
 <div id="searchbox"></div>
                 <article class="bd-article">
                   
+  
+  
   <h1>Source code for MomentRT.results.simulation</h1><div class="highlight"><pre>
 <span></span><span class="sd">"""Simulation result containers."""</span>
 
 <span class="kn">from</span><span class="w"> </span><span class="nn">__future__</span><span class="w"> </span><span class="kn">import</span> <span class="n">annotations</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">collections.abc</span><span class="w"> </span><span class="kn">import</span> <span class="n">Mapping</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">dataclasses</span><span class="w"> </span><span class="kn">import</span> <span class="n">dataclass</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">cast</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">pint</span><span class="w"> </span><span class="kn">import</span> <span class="n">Quantity</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">MomentRT</span>
@@ -534,17 +563,46 @@
         <span class="s2">"incoming_power"</span><span class="p">:</span> <span class="n">incoming_power</span><span class="o">.</span><span class="n">copy</span><span class="p">(),</span>
         <span class="s2">"absorbed_power"</span><span class="p">:</span> <span class="n">absorbed_watts</span> <span class="o">*</span> <span class="n">watt</span><span class="p">,</span>
         <span class="s2">"escaping_power"</span><span class="p">:</span> <span class="n">escaping_total</span> <span class="o">*</span> <span class="n">watt</span><span class="p">,</span>
-        <span class="s2">"residual_power"</span><span class="p">:</span> <span class="p">(</span>
-            <span class="n">incoming_power</span><span class="o">.</span><span class="n">to</span><span class="p">(</span><span class="s2">"W"</span><span class="p">)</span><span class="o">.</span><span class="n">magnitude</span> <span class="o">-</span> <span class="n">absorbed_watts</span> <span class="o">-</span> <span class="n">escaping_total</span>
-        <span class="p">)</span>
-        <span class="o">*</span> <span class="n">watt</span><span class="p">,</span>
+        <span class="s2">"residual_power"</span><span class="p">:</span> <span class="p">(</span><span class="n">incoming_power</span><span class="o">.</span><span class="n">to</span><span class="p">(</span><span class="s2">"W"</span><span class="p">)</span><span class="o">.</span><span class="n">magnitude</span> <span class="o">-</span> <span class="n">absorbed_watts</span> <span class="o">-</span> <span class="n">escaping_total</span><span class="p">)</span> <span class="o">*</span> <span class="n">watt</span><span class="p">,</span>
     <span class="p">}</span>
 
-    <span class="n">by_face</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Quantity</span><span class="p">]</span> <span class="o">=</span> <span class="p">{</span>
-        <span class="n">face</span><span class="p">:</span> <span class="n">value</span> <span class="o">*</span> <span class="n">watt</span> <span class="k">for</span> <span class="n">face</span><span class="p">,</span> <span class="n">value</span> <span class="ow">in</span> <span class="n">escaping_watts</span><span class="o">.</span><span class="n">items</span><span class="p">()</span>
-    <span class="p">}</span>
+    <span class="n">by_face</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Quantity</span><span class="p">]</span> <span class="o">=</span> <span class="p">{</span><span class="n">face</span><span class="p">:</span> <span class="n">value</span> <span class="o">*</span> <span class="n">watt</span> <span class="k">for</span> <span class="n">face</span><span class="p">,</span> <span class="n">value</span> <span class="ow">in</span> <span class="n">escaping_watts</span><span class="o">.</span><span class="n">items</span><span class="p">()}</span>
 
     <span class="k">return</span> <span class="n">balance</span><span class="p">,</span> <span class="n">by_face</span>
+
+
+<div class="viewcode-block" id="DetectorSensitivity">
+<a class="viewcode-back" href="../../../python_api.html#MomentRT.results.DetectorSensitivity">[docs]</a>
+<span class="nd">@dataclass</span><span class="p">(</span><span class="n">kw_only</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+<span class="k">class</span><span class="w"> </span><span class="nc">DetectorSensitivity</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""</span>
+<span class="sd">    Signed derivatives of collected optical power on a fixed P1 mesh.</span>
+
+<span class="sd">    Parameters</span>
+<span class="sd">    ----------</span>
+<span class="sd">    positions : pint.Quantity</span>
+<span class="sd">        Tetrahedron centroids in metres, shape (T, 3), in flux field order.</span>
+<span class="sd">    volumes : pint.Quantity</span>
+<span class="sd">        Element volumes in cubic metres, shape (T,).</span>
+<span class="sd">    absorption : pint.Quantity</span>
+<span class="sd">        Power derivatives with respect to element absorption, shape (T,), in W m.</span>
+<span class="sd">    reduced_scattering : pint.Quantity</span>
+<span class="sd">        Power derivatives with respect to element reduced scattering, shape (T,), in W m.</span>
+<span class="sd">    linear_relative_residual : float</span>
+<span class="sd">        Relative adjoint residual, or absolute residual for a zero detector load.</span>
+
+<span class="sd">    Notes</span>
+<span class="sd">    -----</span>
+<span class="sd">    Each derivative already includes the element volume. Sum over a region</span>
+<span class="sd">    for a uniform coefficient change there. Divide by volumes for a density.</span>
+<span class="sd">    """</span>
+
+    <span class="n">positions</span><span class="p">:</span> <span class="n">Quantity</span>
+    <span class="n">volumes</span><span class="p">:</span> <span class="n">Quantity</span>
+    <span class="n">absorption</span><span class="p">:</span> <span class="n">Quantity</span>
+    <span class="n">reduced_scattering</span><span class="p">:</span> <span class="n">Quantity</span>
+    <span class="n">linear_relative_residual</span><span class="p">:</span> <span class="nb">float</span></div>
+
 
 
 <div class="viewcode-block" id="SimulationResult">
@@ -649,6 +707,37 @@
 
         <span class="bp">self</span><span class="o">.</span><span class="n">detectors</span> <span class="o">=</span> <span class="nb">dict</span><span class="p">(</span><span class="n">detectors</span> <span class="ow">or</span> <span class="p">{})</span>
 
+        <span class="bp">self</span><span class="o">.</span><span class="n">_adjoint</span><span class="p">:</span> <span class="n">MomentRT</span><span class="o">.</span><span class="n">transport</span><span class="o">.</span><span class="n">p1</span><span class="o">.</span><span class="n">_P1Adjoint</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span>
+
+<div class="viewcode-block" id="SimulationResult.sensitivity">
+<a class="viewcode-back" href="../../../python_api.html#MomentRT.results.SimulationResult.sensitivity">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">sensitivity</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">detector</span><span class="p">:</span> <span class="n">MomentRT</span><span class="o">.</span><span class="n">detector</span><span class="o">.</span><span class="n">SurfaceDetector</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">DetectorSensitivity</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""</span>
+<span class="sd">        Compute both elementwise power derivatives with one transpose solve.</span>
+
+<span class="sd">        Parameters</span>
+<span class="sd">        ----------</span>
+<span class="sd">        detector : SurfaceDetector</span>
+<span class="sd">            Finite aperture and Lambertian acceptance for the power measurement.</span>
+
+<span class="sd">        Returns</span>
+<span class="sd">        -------</span>
+<span class="sd">        DetectorSensitivity</span>
+<span class="sd">            Signed absorption and reduced-scattering derivatives in W m.</span>
+<span class="sd">            Source, mesh, boundary conditions and detector geometry stay fixed.</span>
+
+<span class="sd">        Raises</span>
+<span class="sd">        ------</span>
+<span class="sd">        ValueError</span>
+<span class="sd">            If the result lacks a retained steady-state P1 factorization or</span>
+<span class="sd">            the aperture measurement is invalid.</span>
+<span class="sd">        """</span>
+        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">_adjoint</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"Detector sensitivities require P1(retain_adjoint=True)."</span><span class="p">)</span>
+
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_adjoint</span><span class="o">.</span><span class="n">sensitivity</span><span class="p">(</span><span class="n">result</span><span class="o">=</span><span class="bp">self</span><span class="p">,</span> <span class="n">detector</span><span class="o">=</span><span class="n">detector</span><span class="p">)</span></div>
+
+
     <span class="nd">@property</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">source_sampled_area</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Quantity</span> <span class="o">|</span> <span class="kc">None</span><span class="p">:</span>
 <span class="w">        </span><span class="sd">"""Return the sampled source footprint area, when available.</span>
@@ -695,9 +784,7 @@
 
 <div class="viewcode-block" id="SimulationResult.summary">
 <a class="viewcode-back" href="../../../python_api.html#MomentRT.results.SimulationResult.summary">[docs]</a>
-    <span class="k">def</span><span class="w"> </span><span class="nf">summary</span><span class="p">(</span>
-        <span class="bp">self</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">convergence</span><span class="p">:</span> <span class="n">MomentRT</span><span class="o">.</span><span class="n">results</span><span class="o">.</span><span class="n">DetectorConvergenceResult</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span>
-    <span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">summary</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">convergence</span><span class="p">:</span> <span class="n">MomentRT</span><span class="o">.</span><span class="n">results</span><span class="o">.</span><span class="n">DetectorConvergenceResult</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
 <span class="w">        </span><span class="sd">"""Format detector powers, sampling, energy balance, and diagnostics.</span>
 
 <span class="sd">        Parameters</span>
@@ -727,66 +814,37 @@
         <span class="n">lines</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Mesh shape: </span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">fluence</span><span class="o">.</span><span class="n">mesh</span><span class="o">.</span><span class="n">shape</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
 
         <span class="k">if</span> <span class="n">convergence</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
-            <span class="n">lines</span><span class="o">.</span><span class="n">append</span><span class="p">(</span>
-                <span class="s2">"Convergence study: not supplied; convergence is not established."</span>
-            <span class="p">)</span>
+            <span class="n">lines</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="s2">"Convergence study: not supplied; convergence is not established."</span><span class="p">)</span>
         <span class="k">else</span><span class="p">:</span>
-            <span class="n">lines</span><span class="o">.</span><span class="n">append</span><span class="p">(</span>
-                <span class="sa">f</span><span class="s2">"Supplied convergence study: </span><span class="si">{</span><span class="s1">'converged'</span><span class="w"> </span><span class="k">if</span><span class="w"> </span><span class="n">convergence</span><span class="o">.</span><span class="n">converged</span><span class="w"> </span><span class="k">else</span><span class="w"> </span><span class="s1">'not converged'</span><span class="si">}</span><span class="s2">; "</span>
-                <span class="sa">f</span><span class="s2">"recommended mesh: </span><span class="si">{</span><span class="n">convergence</span><span class="o">.</span><span class="n">recommended_shape</span><span class="si">}</span><span class="s2">. "</span>
-                <span class="s2">"Verify that the study applies to this result."</span>
-            <span class="p">)</span>
+            <span class="n">lines</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Supplied convergence study: </span><span class="si">{</span><span class="s1">'converged'</span><span class="w"> </span><span class="k">if</span><span class="w"> </span><span class="n">convergence</span><span class="o">.</span><span class="n">converged</span><span class="w"> </span><span class="k">else</span><span class="w"> </span><span class="s1">'not converged'</span><span class="si">}</span><span class="s2">; recommended mesh: </span><span class="si">{</span><span class="n">convergence</span><span class="o">.</span><span class="n">recommended_shape</span><span class="si">}</span><span class="s2">. Verify that the study applies to this result."</span><span class="p">)</span>
 
         <span class="k">for</span> <span class="n">name</span><span class="p">,</span> <span class="n">measurement</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">detectors</span><span class="o">.</span><span class="n">items</span><span class="p">():</span>
-            <span class="n">lines</span><span class="o">.</span><span class="n">append</span><span class="p">(</span>
-                <span class="sa">f</span><span class="s2">"Detector </span><span class="si">{</span><span class="n">name</span><span class="si">}</span><span class="s2">: </span><span class="si">{</span><span class="n">measurement</span><span class="o">.</span><span class="n">collected_power</span><span class="si">:</span><span class="s2">~P</span><span class="si">}</span><span class="s2"> (sampled area </span><span class="si">{</span><span class="n">measurement</span><span class="o">.</span><span class="n">sampled_area</span><span class="si">:</span><span class="s2">~P</span><span class="si">}</span><span class="s2">; geometric area </span><span class="si">{</span><span class="n">measurement</span><span class="o">.</span><span class="n">geometric_area</span><span class="si">:</span><span class="s2">~P</span><span class="si">}</span><span class="s2">)"</span>
-            <span class="p">)</span>
+            <span class="n">lines</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Detector </span><span class="si">{</span><span class="n">name</span><span class="si">}</span><span class="s2">: </span><span class="si">{</span><span class="n">measurement</span><span class="o">.</span><span class="n">collected_power</span><span class="si">:</span><span class="s2">~P</span><span class="si">}</span><span class="s2"> (sampled area </span><span class="si">{</span><span class="n">measurement</span><span class="o">.</span><span class="n">sampled_area</span><span class="si">:</span><span class="s2">~P</span><span class="si">}</span><span class="s2">; geometric area </span><span class="si">{</span><span class="n">measurement</span><span class="o">.</span><span class="n">geometric_area</span><span class="si">:</span><span class="s2">~P</span><span class="si">}</span><span class="s2">)"</span><span class="p">)</span>
 
             <span class="k">if</span> <span class="n">measurement</span><span class="o">.</span><span class="n">minimum_escaping_irradiance</span><span class="o">.</span><span class="n">magnitude</span> <span class="o">&lt;</span> <span class="mi">0</span><span class="p">:</span>
-                <span class="n">lines</span><span class="o">.</span><span class="n">append</span><span class="p">(</span>
-                    <span class="sa">f</span><span class="s2">"Warning: detector </span><span class="si">{</span><span class="n">name</span><span class="si">}</span><span class="s2"> samples negative escaping irradiance."</span>
-                <span class="p">)</span>
+                <span class="n">lines</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Warning: detector </span><span class="si">{</span><span class="n">name</span><span class="si">}</span><span class="s2"> samples negative escaping irradiance."</span><span class="p">)</span>
 
-            <span class="n">area_error</span> <span class="o">=</span> <span class="nb">abs</span><span class="p">(</span>
-                <span class="p">(</span><span class="n">measurement</span><span class="o">.</span><span class="n">sampled_area</span> <span class="o">/</span> <span class="n">measurement</span><span class="o">.</span><span class="n">geometric_area</span><span class="p">)</span><span class="o">.</span><span class="n">to</span><span class="p">(</span><span class="s2">""</span><span class="p">)</span><span class="o">.</span><span class="n">magnitude</span>
-                <span class="o">-</span> <span class="mi">1</span>
-            <span class="p">)</span>
+            <span class="n">area_error</span> <span class="o">=</span> <span class="nb">abs</span><span class="p">((</span><span class="n">measurement</span><span class="o">.</span><span class="n">sampled_area</span> <span class="o">/</span> <span class="n">measurement</span><span class="o">.</span><span class="n">geometric_area</span><span class="p">)</span><span class="o">.</span><span class="n">to</span><span class="p">(</span><span class="s2">""</span><span class="p">)</span><span class="o">.</span><span class="n">magnitude</span> <span class="o">-</span> <span class="mi">1</span><span class="p">)</span>
 
             <span class="k">if</span> <span class="n">area_error</span> <span class="o">&gt;</span> <span class="mf">0.02</span><span class="p">:</span>
-                <span class="n">lines</span><span class="o">.</span><span class="n">append</span><span class="p">(</span>
-                    <span class="sa">f</span><span class="s2">"Warning: detector </span><span class="si">{</span><span class="n">name</span><span class="si">}</span><span class="s2"> sampled area differs from geometric area by </span><span class="si">{</span><span class="n">area_error</span><span class="si">:</span><span class="s2">.1%</span><span class="si">}</span><span class="s2">."</span>
-                <span class="p">)</span>
+                <span class="n">lines</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Warning: detector </span><span class="si">{</span><span class="n">name</span><span class="si">}</span><span class="s2"> sampled area differs from geometric area by </span><span class="si">{</span><span class="n">area_error</span><span class="si">:</span><span class="s2">.1%</span><span class="si">}</span><span class="s2">."</span><span class="p">)</span>
 
-        <span class="k">if</span> <span class="p">(</span>
-            <span class="bp">self</span><span class="o">.</span><span class="n">source_sampled_area</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span>
-            <span class="ow">and</span> <span class="bp">self</span><span class="o">.</span><span class="n">source_geometric_area</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span>
-        <span class="p">):</span>
-            <span class="n">lines</span><span class="o">.</span><span class="n">append</span><span class="p">(</span>
-                <span class="sa">f</span><span class="s2">"Source sampled area: </span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">source_sampled_area</span><span class="si">:</span><span class="s2">~P</span><span class="si">}</span><span class="s2">; geometric area: </span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">source_geometric_area</span><span class="si">:</span><span class="s2">~P</span><span class="si">}</span><span class="s2">"</span>
-            <span class="p">)</span>
+        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">source_sampled_area</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="ow">and</span> <span class="bp">self</span><span class="o">.</span><span class="n">source_geometric_area</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="n">lines</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Source sampled area: </span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">source_sampled_area</span><span class="si">:</span><span class="s2">~P</span><span class="si">}</span><span class="s2">; geometric area: </span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">source_geometric_area</span><span class="si">:</span><span class="s2">~P</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
 
-            <span class="n">area_error</span> <span class="o">=</span> <span class="nb">abs</span><span class="p">(</span>
-                <span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">source_sampled_area</span> <span class="o">/</span> <span class="bp">self</span><span class="o">.</span><span class="n">source_geometric_area</span><span class="p">)</span><span class="o">.</span><span class="n">to</span><span class="p">(</span><span class="s2">""</span><span class="p">)</span><span class="o">.</span><span class="n">magnitude</span>
-                <span class="o">-</span> <span class="mi">1</span>
-            <span class="p">)</span>
+            <span class="n">area_error</span> <span class="o">=</span> <span class="nb">abs</span><span class="p">((</span><span class="bp">self</span><span class="o">.</span><span class="n">source_sampled_area</span> <span class="o">/</span> <span class="bp">self</span><span class="o">.</span><span class="n">source_geometric_area</span><span class="p">)</span><span class="o">.</span><span class="n">to</span><span class="p">(</span><span class="s2">""</span><span class="p">)</span><span class="o">.</span><span class="n">magnitude</span> <span class="o">-</span> <span class="mi">1</span><span class="p">)</span>
 
             <span class="k">if</span> <span class="n">area_error</span> <span class="o">&gt;</span> <span class="mf">0.02</span><span class="p">:</span>
-                <span class="n">lines</span><span class="o">.</span><span class="n">append</span><span class="p">(</span>
-                    <span class="sa">f</span><span class="s2">"Warning: source sampled area differs from geometric area by </span><span class="si">{</span><span class="n">area_error</span><span class="si">:</span><span class="s2">.1%</span><span class="si">}</span><span class="s2">."</span>
-                <span class="p">)</span>
+                <span class="n">lines</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Warning: source sampled area differs from geometric area by </span><span class="si">{</span><span class="n">area_error</span><span class="si">:</span><span class="s2">.1%</span><span class="si">}</span><span class="s2">."</span><span class="p">)</span>
 
         <span class="k">for</span> <span class="n">name</span><span class="p">,</span> <span class="n">power</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">energy_balance</span><span class="o">.</span><span class="n">items</span><span class="p">():</span>
             <span class="n">lines</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">name</span><span class="o">.</span><span class="n">replace</span><span class="p">(</span><span class="s1">'_'</span><span class="p">,</span><span class="w"> </span><span class="s1">' '</span><span class="p">)</span><span class="o">.</span><span class="n">capitalize</span><span class="p">()</span><span class="si">}</span><span class="s2">: </span><span class="si">{</span><span class="n">power</span><span class="si">:</span><span class="s2">~P</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
 
         <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">linear_relative_residual</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
-            <span class="n">lines</span><span class="o">.</span><span class="n">append</span><span class="p">(</span>
-                <span class="sa">f</span><span class="s2">"Linear relative residual: </span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">linear_relative_residual</span><span class="si">:</span><span class="s2">.3g</span><span class="si">}</span><span class="s2">"</span>
-            <span class="p">)</span>
+            <span class="n">lines</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Linear relative residual: </span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">linear_relative_residual</span><span class="si">:</span><span class="s2">.3g</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
 
         <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">minimum_fluence</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="ow">and</span> <span class="bp">self</span><span class="o">.</span><span class="n">minimum_fluence</span><span class="o">.</span><span class="n">magnitude</span> <span class="o">&lt;</span> <span class="mi">0</span><span class="p">:</span>
-            <span class="n">lines</span><span class="o">.</span><span class="n">append</span><span class="p">(</span>
-                <span class="sa">f</span><span class="s2">"Warning: minimum fluence is negative: </span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">minimum_fluence</span><span class="si">:</span><span class="s2">~P</span><span class="si">}</span><span class="s2">"</span>
-            <span class="p">)</span>
+            <span class="n">lines</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Warning: minimum fluence is negative: </span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">minimum_fluence</span><span class="si">:</span><span class="s2">~P</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
 
         <span class="k">return</span> <span class="s2">"</span><span class="se">\n</span><span class="s2">"</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">lines</span><span class="p">)</span></div>
 
@@ -801,12 +859,10 @@
 <span class="sd">            Collected optical powers keyed by detector name.</span>
 <span class="sd">        """</span>
 
-        <span class="k">return</span> <span class="p">{</span>
-            <span class="n">name</span><span class="p">:</span> <span class="n">measurement</span><span class="o">.</span><span class="n">collected_power</span>
-            <span class="k">for</span> <span class="n">name</span><span class="p">,</span> <span class="n">measurement</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">detectors</span><span class="o">.</span><span class="n">items</span><span class="p">()</span>
-        <span class="p">}</span></div>
+        <span class="k">return</span> <span class="p">{</span><span class="n">name</span><span class="p">:</span> <span class="n">measurement</span><span class="o">.</span><span class="n">collected_power</span> <span class="k">for</span> <span class="n">name</span><span class="p">,</span> <span class="n">measurement</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">detectors</span><span class="o">.</span><span class="n">items</span><span class="p">()}</span></div>
 
 </pre></div>
+
 
                 </article>
               
@@ -829,13 +885,14 @@
   </div>
   
   <!-- Scripts loaded after <body> so the DOM is not blocked -->
-  <script defer src="../../../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8"></script>
-<script defer src="../../../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8"></script>
+  <script defer src="../../../_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08"></script>
+<script defer src="../../../_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08"></script>
 
   <footer class="bd-footer">
 <div class="bd-footer__inner bd-page-width">
   
-    <div class="footer-items__start">
+  
+    <div class="footer-items__center">
       
         <div class="footer-item">
 
@@ -848,7 +905,6 @@
 </div>
       
     </div>
-  
   
   
 </div>

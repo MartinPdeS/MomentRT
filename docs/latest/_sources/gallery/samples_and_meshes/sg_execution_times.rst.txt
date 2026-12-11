@@ -6,7 +6,7 @@
 
 Computation times
 =================
-**00:00.652** total execution time for 5 files **from gallery/samples_and_meshes**:
+**00:00.422** total execution time for 5 files **from gallery/samples_and_meshes**:
 
 .. container::
 
@@ -33,17 +33,17 @@ Computation times
      - Time
      - Mem (MB)
    * - :ref:`sphx_glr_gallery_samples_and_meshes_tetrahedral_local.py` (``tetrahedral_local.py``)
-     - 00:00.434
+     - 00:00.286
      - 0.0
    * - :ref:`sphx_glr_gallery_samples_and_meshes_sample_models.py` (``sample_models.py``)
-     - 00:00.136
+     - 00:00.083
      - 0.0
    * - :ref:`sphx_glr_gallery_samples_and_meshes_tetrahedral_global.py` (``tetrahedral_global.py``)
-     - 00:00.034
+     - 00:00.023
      - 0.0
    * - :ref:`sphx_glr_gallery_samples_and_meshes_cartesian_resolution.py` (``cartesian_resolution.py``)
-     - 00:00.025
+     - 00:00.015
      - 0.0
    * - :ref:`sphx_glr_gallery_samples_and_meshes_cartesian_shape.py` (``cartesian_shape.py``)
-     - 00:00.024
+     - 00:00.015
      - 0.0

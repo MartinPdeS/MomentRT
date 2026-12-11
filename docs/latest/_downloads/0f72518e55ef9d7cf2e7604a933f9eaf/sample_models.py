@@ -100,6 +100,7 @@ result = simulation.run()
 print(f"Sampled source area: {result.source_sampled_area.to('mm^2'):~P}")
 print(f"Geometric source area: {result.source_geometric_area.to('mm^2'):~P}")
 
+# %%
 gallery_system_figure = result.fluence.plot(
     view="volume",
     scale="linear",

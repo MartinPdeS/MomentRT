@@ -87,10 +87,7 @@ mesh = CartesianMesh.from_sample(
 boundary = RobinBoundary(effective_reflectance=0.4)
 
 solver = P1(
-    boundaries={
-        face: boundary
-        for face in ("x_min", "x_max", "y_min", "y_max", "z_min", "z_max")
-    },
+    boundaries={face: boundary for face in ("x_min", "x_max", "y_min", "y_max", "z_min", "z_max")},
 )
 
 reflection_detector = SurfaceDetector(
@@ -120,6 +117,7 @@ simulation = Simulation(
     },
 )
 
+# %%
 system_figure = simulation.plot_system(
     show=show_figures,
 )
@@ -142,12 +140,14 @@ print(f"Preparation time: {spectrum.diagnostics['preparation_time'].to('s'):~P}"
 
 print(f"Per-wavelength run times: {spectrum.diagnostics['solve_times'].to('s'):~P}")
 
+# %%
 spectral_figure = spectrum.plot(
     wavelength_unit="nm",
     power_unit="mW",
     show=show_figures,
 )
 
+# %%
 for wavelength, power in zip(wavelengths, spectrum.detector_power["reflection"]):
     print(f"Reflection at {wavelength:~P}: {power.to('mW'):~P}")
 

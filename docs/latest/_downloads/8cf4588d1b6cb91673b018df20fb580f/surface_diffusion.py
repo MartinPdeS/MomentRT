@@ -166,24 +166,11 @@ fluence_values = display_field.values.to("watt / meter**2").magnitude
 
 center_y = display_mesh.shape[1] // 2
 
-x_axis = (
-    (
-        display_mesh.origin[0]
-        + np.arange(display_mesh.shape[0]) * display_mesh.spacing[0]
-    )
-    .to("millimeter")
-    .magnitude
-)
+x_axis = (display_mesh.origin[0] + np.arange(display_mesh.shape[0]) * display_mesh.spacing[0]).to("millimeter").magnitude
 
-z_axis = (
-    (
-        display_mesh.origin[2]
-        + np.arange(display_mesh.shape[2]) * display_mesh.spacing[2]
-    )
-    .to("millimeter")
-    .magnitude
-)
+z_axis = (display_mesh.origin[2] + np.arange(display_mesh.shape[2]) * display_mesh.spacing[2]).to("millimeter").magnitude
 
+# %%
 figure_static, axes = plt.subplots(figsize=(6, 4))
 
 image = axes.pcolormesh(

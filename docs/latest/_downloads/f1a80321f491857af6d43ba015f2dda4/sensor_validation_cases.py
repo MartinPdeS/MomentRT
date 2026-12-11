@@ -20,28 +20,8 @@ import numpy as np
 # detector radii, source-detector separations, Monte Carlo standard errors,
 # mesh sizes, sampled areas, and solver powers.
 
-repository_root = next(
-    parent
-    for parent in (Path.cwd().resolve(), *Path.cwd().resolve().parents)
-    if (
-        parent
-        / "docs"
-        / "source"
-        / "_static"
-        / "images"
-        / "sensor_validation"
-        / "sensor_validation.json"
-    ).is_file()
-)
-report_path = (
-    repository_root
-    / "docs"
-    / "source"
-    / "_static"
-    / "images"
-    / "sensor_validation"
-    / "sensor_validation.json"
-)
+repository_root = next(parent for parent in (Path.cwd().resolve(), *Path.cwd().resolve().parents) if (parent / "docs" / "source" / "_static" / "images" / "sensor_validation" / "sensor_validation.json").is_file())
+report_path = repository_root / "docs" / "source" / "_static" / "images" / "sensor_validation" / "sensor_validation.json"
 report = json.loads(report_path.read_text())
 print(f"Monte Carlo reference revision: {report['reference_revision']}")
 cases = report["cases"]
@@ -58,18 +38,8 @@ detector_names = [f"separation_{offset:g}_mm" for offset in detector_offsets_mm]
 
 for case in cases:
     configuration = case["configuration"]
-    layer_descriptions = "; ".join(
-        f"{layer['thickness_mm']:g} mm: "
-        f"mu_a={layer['absorption_per_mm']:g}/mm, "
-        f"mu_s'={layer['reduced_scattering_per_mm']:g}/mm, "
-        f"g={layer['anisotropy']:g}"
-        for layer in configuration["layers"]
-    )
-    print(
-        f"{case['name']}: source radius={configuration['source_radius_mm']:g} mm, "
-        f"detector radius={configuration['detector_radius_mm']:g} mm; "
-        f"{layer_descriptions}"
-    )
+    layer_descriptions = "; ".join(f"{layer['thickness_mm']:g} mm: mu_a={layer['absorption_per_mm']:g}/mm, mu_s'={layer['reduced_scattering_per_mm']:g}/mm, g={layer['anisotropy']:g}" for layer in configuration["layers"])
+    print(f"{case['name']}: source radius={configuration['source_radius_mm']:g} mm, detector radius={configuration['detector_radius_mm']:g} mm; {layer_descriptions}")
 
 # %%
 # Compare finest-mesh detector-power errors
@@ -79,21 +49,12 @@ for case in cases:
 # exact values and reference uncertainty remain in the JSON report.
 
 errors = np.array(
-    [
-        [
-            [
-                case["finite_element"][solver_name][-1]["detectors"][detector_name][
-                    "relative_error_percent"
-                ]
-                for detector_name in detector_names
-            ]
-            for case in cases
-        ]
-        for solver_name in solver_names
-    ],
+    [[[case["finite_element"][solver_name][-1]["detectors"][detector_name]["relative_error_percent"] for detector_name in detector_names] for case in cases] for solver_name in solver_names],
     dtype=float,
 )
 color_limit = max(100, min(200, np.ceil(np.nanmax(np.abs(errors)) / 25) * 25))
+
+# %%
 figure, axes = plt.subplots(
     1,
     len(solver_names),

@@ -131,11 +131,7 @@ for name, solver in solvers.items():
         results.append(result)
 
         if name == "P1":
-            print(
-                f"Fiber {fiber_number} source area: sampled "
-                f"{result.source_sampled_area.to('mm^2'):~P}, "
-                f"geometric {result.source_geometric_area.to('mm^2'):~P}"
-            )
+            print(f"Fiber {fiber_number} source area: sampled {result.source_sampled_area.to('mm^2'):~P}, geometric {result.source_geometric_area.to('mm^2'):~P}")
 
     combined_values = sum(result.fluence.values for result in results)
 
@@ -156,13 +152,9 @@ for name, solver in solvers.items():
 
     print(f"{name} energy residual: {residual_power:~P}")
 
-    print(
-        f"{name} sampled detector area: {results[0].detectors['contact'].sampled_area.to('mm^2'):~P}"
-    )
+    print(f"{name} sampled detector area: {results[0].detectors['contact'].sampled_area.to('mm^2'):~P}")
 
-    print(
-        f"{name} geometric detector area: {results[0].detectors['contact'].geometric_area.to('mm^2'):~P}"
-    )
+    print(f"{name} geometric detector area: {results[0].detectors['contact'].geometric_area.to('mm^2'):~P}")
 
 # %%
 # Explore the full P3 fluence
@@ -174,6 +166,7 @@ for name, solver in solvers.items():
 
 overlays = [*sources, detector]
 
+# %%
 fluence_figure = combined_fields["P3"].plot(
     view="volume",
     scale="linear",

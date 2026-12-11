@@ -112,7 +112,7 @@ Solve on coarse, medium, and fine grids
 Each grid has nodes at the centerline and at one-millimeter depth, so those
 physical points can be compared directly.
 
-.. GENERATED FROM PYTHON SOURCE LINES 71-115
+.. GENERATED FROM PYTHON SOURCE LINES 71-111
 
 .. code-block:: Python
 
@@ -150,11 +150,7 @@ physical points can be compared directly.
 
         centerline = fluence[shape[0] // 2, shape[1] // 2, :]
 
-        depth = (
-            (mesh.origin[2] + np.arange(shape[2]) * mesh.spacing[2])
-            .to("millimeter")
-            .magnitude
-        )
+        depth = (mesh.origin[2] + np.arange(shape[2]) * mesh.spacing[2]).to("millimeter").magnitude
 
         depth_profiles.append(centerline)
 
@@ -167,19 +163,30 @@ physical points can be compared directly.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 116-120
+.. GENERATED FROM PYTHON SOURCE LINES 112-116
 
 Compare interpolated centerline profiles
 ----------------------------------------
 Interpolation puts the plotted lines on the same depth coordinates; it does
 not change the finite-element solution or create additional mesh resolution.
 
-.. GENERATED FROM PYTHON SOURCE LINES 120-140
+.. GENERATED FROM PYTHON SOURCE LINES 116-119
 
 .. code-block:: Python
 
 
     common_depth = np.linspace(0, 4, 81)
+
+
+
+
+
+
+
+
+.. GENERATED FROM PYTHON SOURCE LINES 120-137
+
+.. code-block:: Python
 
     figure, axes = plt.subplots(figsize=(8, 5))
 
@@ -210,14 +217,14 @@ not change the finite-element solution or create additional mesh resolution.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 141-145
+.. GENERATED FROM PYTHON SOURCE LINES 138-142
 
 Report solver residuals and energy residuals
 --------------------------------------------
 Algebraic and energy residuals diagnose the solve, while profile changes
 show this observable's sensitivity to mesh resolution.
 
-.. GENERATED FROM PYTHON SOURCE LINES 145-157
+.. GENERATED FROM PYTHON SOURCE LINES 142-150
 
 .. code-block:: Python
 
@@ -227,11 +234,7 @@ show this observable's sensitivity to mesh resolution.
 
         energy_residual = result.energy_balance["residual_power"].to("watt")
 
-        print(
-            f"Grid {shape}: "
-            f"linear residual = {residual:.3e}, "
-            f"energy residual = {energy_residual:.3e}"
-        )
+        print(f"Grid {shape}: linear residual = {residual:.3e}, energy residual = {energy_residual:.3e}")
 
 
 
@@ -241,14 +244,14 @@ show this observable's sensitivity to mesh resolution.
 
  .. code-block:: none
 
-    Grid (7, 7, 5): linear residual = 9.366e-16, energy residual = 4.120e-18 watt
-    Grid (11, 11, 9): linear residual = 2.857e-15, energy residual = 1.193e-18 watt
-    Grid (15, 15, 13): linear residual = 6.061e-15, energy residual = -4.337e-19 watt
+    Grid (7, 7, 5): linear residual = 9.440e-16, energy residual = 4.120e-18 watt
+    Grid (11, 11, 9): linear residual = 2.907e-15, energy residual = 8.674e-19 watt
+    Grid (15, 15, 13): linear residual = 6.173e-15, energy residual = -5.421e-19 watt
 
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 158-174
+.. GENERATED FROM PYTHON SOURCE LINES 151-167
 
 Recorded FEM timing benchmark
 -----------------------------
@@ -267,7 +270,7 @@ and retained LU factors while another factorization is measured; it is not
 the peak memory of a single production solve. Timings are machine-specific
 and are not solver accuracy claims.
 
-.. GENERATED FROM PYTHON SOURCE LINES 174-215
+.. GENERATED FROM PYTHON SOURCE LINES 167-176
 
 .. code-block:: Python
 
@@ -279,6 +282,17 @@ and are not solver accuracy claims.
         ("21³", "9,261", "0.159", "0.48", "0.272", "0.275", "373"),
         ("25³", "15,625", "0.283", "0.90", "0.951", "0.951", "605"),
     ]
+
+
+
+
+
+
+
+
+.. GENERATED FROM PYTHON SOURCE LINES 177-209
+
+.. code-block:: Python
 
     benchmark_figure, benchmark_axes = plt.subplots(figsize=(11, 3.2))
 
@@ -324,14 +338,14 @@ and are not solver accuracy claims.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 216-220
+.. GENERATED FROM PYTHON SOURCE LINES 210-214
 
 Inspect the finest-grid fluence volume
 --------------------------------------
 This view uses the final mesh from the refinement sequence. A visually
 smooth volume alone does not establish numerical convergence.
 
-.. GENERATED FROM PYTHON SOURCE LINES 220-229
+.. GENERATED FROM PYTHON SOURCE LINES 214-223
 
 .. code-block:: Python
 
@@ -355,13 +369,13 @@ smooth volume alone does not establish numerical convergence.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 230-233
+.. GENERATED FROM PYTHON SOURCE LINES 224-227
 
 Inspect the modeled geometry
 ----------------------------
 This view shows the configured geometry and instrument footprints.
 
-.. GENERATED FROM PYTHON SOURCE LINES 233-235
+.. GENERATED FROM PYTHON SOURCE LINES 227-229
 
 .. code-block:: Python
 
@@ -381,7 +395,7 @@ This view shows the configured geometry and instrument footprints.
 
 .. rst-class:: sphx-glr-timing
 
-   **Total running time of the script:** (0 minutes 0.556 seconds)
+   **Total running time of the script:** (0 minutes 0.303 seconds)
 
 
 .. _sphx_glr_download_gallery_validation_mesh_refinement.py:
@@ -401,10 +415,3 @@ This view shows the configured geometry and instrument footprints.
     .. container:: sphx-glr-download sphx-glr-download-zip
 
       :download:`Download zipped: mesh_refinement.zip <mesh_refinement.zip>`
-
-
-.. only:: html
-
- .. rst-class:: sphx-glr-signature
-
-    `Gallery generated by Sphinx-Gallery <https://sphinx-gallery.github.io>`_

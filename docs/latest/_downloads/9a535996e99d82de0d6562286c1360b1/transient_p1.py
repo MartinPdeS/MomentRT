@@ -113,6 +113,7 @@ for frame_index, frame in enumerate(result.frames):
     collected_mw[frame_index] = reading.collected_power.to("mW").magnitude
 print(f"Frames with rejected detector power: {np.isnan(collected_mw).sum()}")
 
+# %%
 figure, axes = plt.subplots(1, 2, figsize=(10, 4), constrained_layout=True)
 axes[0].plot(
     result.times.to("ps").magnitude,
@@ -130,9 +131,7 @@ axes[0].legend()
 axes[1].plot(result.times.to("ps").magnitude, result.stored_energy.to("pJ").magnitude)
 axes[1].set_xlabel("Time (ps)")
 axes[1].set_ylabel("Stored energy (pJ)")
-print(
-    f"Maximum midpoint energy residual: {np.max(np.abs(result.interval_energy_residual)).to('W'):~P}"
-)
+print(f"Maximum midpoint energy residual: {np.max(np.abs(result.interval_energy_residual)).to('W'):~P}")
 
 # %%
 # View fluence at the pulse peak
@@ -144,6 +143,8 @@ print(
 
 peak_index = int(np.argmax(profile))
 peak = result.frames[peak_index]
+
+# %%
 gallery_system_figure = peak.fluence.plot(
     view="volume",
     scale="linear",
@@ -151,6 +152,4 @@ gallery_system_figure = peak.fluence.plot(
     overlays=[source, detector],
     show=False,
 )
-gallery_system_figure.update_layout(
-    title=f"Transient P1 fluence at {times[peak_index]:~P}"
-)
+gallery_system_figure.update_layout(title=f"Transient P1 fluence at {times[peak_index]:~P}")

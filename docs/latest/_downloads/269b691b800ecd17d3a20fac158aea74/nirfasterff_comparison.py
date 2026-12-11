@@ -44,9 +44,7 @@ for axis, (case, title) in zip(
     simulation, reference_fluence, reference_power, edges, centre = load_case(name=case)
     result = simulation.run()
     measured = result.fluence.values.to("mW/mm^2").magnitude
-    relative_error = np.linalg.norm(measured - reference_fluence) / np.linalg.norm(
-        reference_fluence
-    )
+    relative_error = np.linalg.norm(measured - reference_fluence) / np.linalg.norm(reference_fluence)
     print(f"{title}: relative nodal fluence error = {relative_error:.2e}")
     power = annular_powers(
         field=result.boundary_fields[simulation.source.face],

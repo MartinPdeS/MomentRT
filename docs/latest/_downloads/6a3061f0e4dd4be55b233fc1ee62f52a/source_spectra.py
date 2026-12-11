@@ -36,6 +36,7 @@ lorentzian = Lorentzian(**parameters)
 print(f"Gaussian integrated power: {gaussian.optical_power.to('mW'):~P}")
 print(f"Lorentzian integrated power: {lorentzian.optical_power.to('mW'):~P}")
 
+# %%
 figure, axes = plt.subplots()
 for name, spectrum in (("Gaussian", gaussian), ("Lorentzian", lorentzian)):
     axes.plot(
@@ -88,6 +89,8 @@ result = simulation.run()
 
 reference = result.reference_results.results[len(wavelengths) // 2]
 print(f"Reference power: {result.reference_optical_power:~P}")
+
+# %%
 gallery_system_figure = reference.fluence.plot(
     view="volume",
     scale="log",

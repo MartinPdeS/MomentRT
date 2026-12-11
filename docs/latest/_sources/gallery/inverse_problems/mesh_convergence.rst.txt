@@ -141,7 +141,7 @@ The source power is incoming diffuse light already coupled into the sample;
 detector power uses the modeled Lambertian angular approximation. The
 progress table prints each completed mesh level as the study runs.
 
-.. GENERATED FROM PYTHON SOURCE LINES 100-125
+.. GENERATED FROM PYTHON SOURCE LINES 100-119
 
 .. code-block:: Python
 
@@ -164,6 +164,37 @@ progress table prints each completed mesh level as the study runs.
 
     result = study.run()
 
+
+
+
+
+.. rst-class:: sphx-glr-script-out
+
+ .. code-block:: none
+
+    Detector mesh convergence at 650 nm
+             Mesh      Nodes   Time (s)  Source err        near µW    Δ power   Area err         far µW    Δ power   Area err
+    -------------------------------------------------------------------------------------------------------------------------
+           0.8 mm        479       0.04      0.93%          6.284          —     2.18%         0.9677          —     6.79%
+      fluence: Negative nodal fluence.
+           0.4 mm      2,086       0.17      0.80%          5.149     22.05%     1.98%         0.8497     13.88%     1.39%
+           0.3 mm      4,265       0.38      1.07%          4.791      7.47%     1.72%         0.9222      7.86%     0.31%
+           0.2 mm     12,462       1.45      0.76%          4.319     10.93%     1.66%         0.9363      1.50%     1.62%
+          0.15 mm     27,861       6.22      0.31%          4.317      0.03%     0.03%         0.9669      3.16%     0.03%
+           0.1 mm     87,318      72.14      0.36%          4.398      1.83%     0.11%         0.9851      1.86%     0.38%
+    Converged: True
+    Consecutive passing refinements at the fine end: 2 of 2 required.
+    Tolerances: power 5.00% relative + 0 µW absolute; footprint area 5.00% relative.
+    Recommended mesh: 0.1 mm target resolution.
+    Total time: 80.41 s
+
+
+
+
+.. GENERATED FROM PYTHON SOURCE LINES 120-126
+
+.. code-block:: Python
+
     convergence_figure = result.plot(
         power_unit="uW",
         area_unit="mm^2",
@@ -178,30 +209,10 @@ progress table prints each completed mesh level as the study runs.
    <iframe src="../../_static/gallery/mesh_convergence-1.html" title="Detector refinement at 650 nm — recommended 0.1 mm" width="100%" height="600" loading="lazy" style="border:0;"></iframe>
 
 
-.. rst-class:: sphx-glr-script-out
-
- .. code-block:: none
-
-    Detector mesh convergence at 650 nm
-             Mesh      Nodes   Time (s)  Source err        near µW    Δ power   Area err         far µW    Δ power   Area err
-    -------------------------------------------------------------------------------------------------------------------------
-           0.8 mm        479       0.07      0.93%          6.284          —     2.18%         0.9677          —     6.79%
-      fluence: Negative nodal fluence.
-           0.4 mm      2,086       0.25      0.80%          5.149     22.05%     1.98%         0.8497     13.88%     1.39%
-           0.3 mm      4,265       0.55      1.07%          4.791      7.47%     1.72%         0.9222      7.86%     0.31%
-           0.2 mm     12,462       2.48      0.76%          4.319     10.93%     1.66%         0.9363      1.50%     1.62%
-          0.15 mm     27,861      10.25      0.31%          4.317      0.03%     0.03%         0.9669      3.16%     0.03%
-           0.1 mm     87,318     120.82      0.36%          4.398      1.83%     0.11%         0.9851      1.86%     0.38%
-    Converged: True
-    Consecutive passing refinements at the fine end: 2 of 2 required.
-    Tolerances: power 5.00% relative + 0 µW absolute; footprint area 5.00% relative.
-    Recommended mesh: 0.1 mm target resolution.
-    Total time: 134.42 s
 
 
 
-
-.. GENERATED FROM PYTHON SOURCE LINES 126-134
+.. GENERATED FROM PYTHON SOURCE LINES 127-135
 
 Inspect the finest solution
 ---------------------------
@@ -212,7 +223,7 @@ Transparent layer surfaces show construction geometry, not a material map.
 A convergence result at this wavelength and baseline does not establish
 convergence for other wavelengths or tissue properties, or P1 accuracy.
 
-.. GENERATED FROM PYTHON SOURCE LINES 134-155
+.. GENERATED FROM PYTHON SOURCE LINES 135-148
 
 .. code-block:: Python
 
@@ -228,6 +239,17 @@ convergence for other wavelengths or tissue properties, or P1 accuracy.
         thickness=2.5 * ureg.mm,
         material=background,
     )
+
+
+
+
+
+
+
+
+.. GENERATED FROM PYTHON SOURCE LINES 149-157
+
+.. code-block:: Python
 
     gallery_system_figure = finest.fluence.plot(
         view="volume",
@@ -248,13 +270,13 @@ convergence for other wavelengths or tissue properties, or P1 accuracy.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 156-159
+.. GENERATED FROM PYTHON SOURCE LINES 158-161
 
 Show the figures when running locally
 -------------------------------------
 Sphinx-Gallery embeds both figures without opening browser windows.
 
-.. GENERATED FROM PYTHON SOURCE LINES 159-163
+.. GENERATED FROM PYTHON SOURCE LINES 161-165
 
 .. code-block:: Python
 
@@ -272,7 +294,7 @@ Sphinx-Gallery embeds both figures without opening browser windows.
 
 .. rst-class:: sphx-glr-timing
 
-   **Total running time of the script:** (2 minutes 19.785 seconds)
+   **Total running time of the script:** (1 minutes 23.246 seconds)
 
 
 .. _sphx_glr_download_gallery_inverse_problems_mesh_convergence.py:
@@ -292,10 +314,3 @@ Sphinx-Gallery embeds both figures without opening browser windows.
     .. container:: sphx-glr-download sphx-glr-download-zip
 
       :download:`Download zipped: mesh_convergence.zip <mesh_convergence.zip>`
-
-
-.. only:: html
-
- .. rst-class:: sphx-glr-signature
-
-    `Gallery generated by Sphinx-Gallery <https://sphinx-gallery.github.io>`_

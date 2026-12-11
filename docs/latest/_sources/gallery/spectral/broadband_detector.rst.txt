@@ -50,7 +50,7 @@ The source grid also controls wavelength quadrature. Include enough samples
 to resolve emission, material, and responsivity features; refine this grid
 independently of the spatial mesh when checking convergence.
 
-.. GENERATED FROM PYTHON SOURCE LINES 21-55
+.. GENERATED FROM PYTHON SOURCE LINES 21-50
 
 .. code-block:: Python
 
@@ -59,12 +59,7 @@ independently of the spatial mesh when checking convergence.
     wavelengths = np.linspace(750, 900, 31) * unit.nm
     center_wavelength = 820 * unit.nm
     bandwidth = 25 * unit.nm
-    spectrum = (
-        5
-        * np.exp(-0.5 * ((wavelengths - center_wavelength) / bandwidth) ** 2)
-        * unit.uW
-        / unit.nm
-    )
+    spectrum = 5 * np.exp(-0.5 * ((wavelengths - center_wavelength) / bandwidth) ** 2) * unit.uW / unit.nm
 
     source_spectrum = MomentRT.SourceSpectrum(
         wavelengths=wavelengths,
@@ -95,7 +90,7 @@ independently of the spatial mesh when checking convergence.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 56-62
+.. GENERATED FROM PYTHON SOURCE LINES 51-57
 
 Attach the spectrum and responsivity to the existing physical classes
 ---------------------------------------------------------------------
@@ -104,7 +99,7 @@ Detector responsivity describes a linear A/W conversion after aperture and
 Lambertian angular collection. It does not add Fresnel entry losses, lenses,
 saturation, dark current, or electronic gain.
 
-.. GENERATED FROM PYTHON SOURCE LINES 62-101
+.. GENERATED FROM PYTHON SOURCE LINES 57-96
 
 .. code-block:: Python
 
@@ -154,7 +149,7 @@ saturation, dark current, or electronic gain.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 102-107
+.. GENERATED FROM PYTHON SOURCE LINES 97-102
 
 Inspect optical power and electrical current
 --------------------------------------------
@@ -162,7 +157,7 @@ Optical power is the wavelength integral of collected W/nm. Photocurrent
 integrates spectral power times responsivity. Both use trapezoidal
 quadrature on the stated grid, over its endpoints without extrapolation.
 
-.. GENERATED FROM PYTHON SOURCE LINES 107-136
+.. GENERATED FROM PYTHON SOURCE LINES 102-110
 
 .. code-block:: Python
 
@@ -173,6 +168,28 @@ quadrature on the stated grid, over its endpoints without extrapolation.
     print(f"Geometry preparations: {result.diagnostics['geometry_preparations']}")
     print(f"Sampled detector area: {measurement.sampled_area.to('mm^2'):~P}")
     print(f"Geometric detector area: {measurement.geometric_area.to('mm^2'):~P}")
+
+
+
+
+
+.. rst-class:: sphx-glr-script-out
+
+ .. code-block:: none
+
+    Incoming optical power: 312.2816362777524 µW
+    Collected optical power: 11.638661057773822 µW
+    Photocurrent: 5.897252415371464 µA
+    Geometry preparations: 1
+    Sampled detector area: 1.518538481375306 mm²
+    Geometric detector area: 1.5393804002589984 mm²
+
+
+
+
+.. GENERATED FROM PYTHON SOURCE LINES 111-132
+
+.. code-block:: Python
 
     figure, axes = plt.subplots(1, 3, figsize=(13, 4), constrained_layout=True)
     axes[0].plot(
@@ -204,21 +221,10 @@ quadrature on the stated grid, over its endpoints without extrapolation.
    :class: sphx-glr-single-img
 
 
-.. rst-class:: sphx-glr-script-out
-
- .. code-block:: none
-
-    Incoming optical power: 312.2816362777524 µW
-    Collected optical power: 11.638661057773824 µW
-    Photocurrent: 5.897252415371465 µA
-    Geometry preparations: 1
-    Sampled detector area: 1.518538481375306 mm²
-    Geometric detector area: 1.5393804002589984 mm²
 
 
 
-
-.. GENERATED FROM PYTHON SOURCE LINES 137-144
+.. GENERATED FROM PYTHON SOURCE LINES 133-140
 
 Preserve the monochromatic reference data
 -----------------------------------------
@@ -228,7 +234,7 @@ are not wavelength densities. Source and aperture sampled areas remain
 available in every reference result. Check these along with spatial and
 wavelength convergence before interpreting a sensor prediction.
 
-.. GENERATED FROM PYTHON SOURCE LINES 144-152
+.. GENERATED FROM PYTHON SOURCE LINES 140-146
 
 .. code-block:: Python
 
@@ -236,9 +242,7 @@ wavelength convergence before interpreting a sensor prediction.
     reference = result.reference_results.results[len(wavelengths) // 2]
     print(f"Reference excitation: {result.reference_optical_power:~P}")
     print(f"Sampled source area: {reference.source_sampled_area.to('mm^2'):~P}")
-    print(
-        f"Sampled detector area: {reference.detectors['sensor'].sampled_area.to('mm^2'):~P}"
-    )
+    print(f"Sampled detector area: {reference.detectors['sensor'].sampled_area.to('mm^2'):~P}")
 
 
 
@@ -255,7 +259,7 @@ wavelength convergence before interpreting a sensor prediction.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 153-158
+.. GENERATED FROM PYTHON SOURCE LINES 147-152
 
 Inspect the input spectra and refine wavelength integration
 -----------------------------------------------------------
@@ -263,27 +267,13 @@ These composable figures preserve units. The convergence study retains the
 original measured source knots and includes material and responsivity knots
 by default. Inspect its actual grids and failures before using a recommendation.
 
-.. GENERATED FROM PYTHON SOURCE LINES 158-175
+.. GENERATED FROM PYTHON SOURCE LINES 152-155
 
 .. code-block:: Python
 
 
     source_figure = source.spectrum.plot(show=False)
-    responsivity_figure = detector.responsivity.plot(show=False)
-    study = simulation.spectral_convergence(
-        wavelength_grids=[
-            np.linspace(750, 900, count) * unit.nm for count in (31, 61, 121)
-        ],
-        power_rtol=0.01,
-        photocurrent_rtol=0.01,
-        required_consecutive=2,
-    )
-    convergence_figure = study.plot(show=False)
-    print(study.summary())
-    recommended = study.recommended_wavelengths
-    print(
-        f"Recommended wavelength samples: {None if recommended is None else len(recommended)}"
-    )
+
 
 
 
@@ -291,13 +281,71 @@ by default. Inspect its actual grids and failures before using a recommendation.
 
    <iframe src="../../_static/gallery/broadband_detector-1.html" title="Source emission spectrum" width="100%" height="600" loading="lazy" style="border:0;"></iframe>
 
+
+
+
+
+.. GENERATED FROM PYTHON SOURCE LINES 156-158
+
+.. code-block:: Python
+
+    responsivity_figure = detector.responsivity.plot(show=False)
+
+
+
+
 .. raw:: html
 
    <iframe src="../../_static/gallery/broadband_detector-2.html" title="Detector spectral responsivity" width="100%" height="600" loading="lazy" style="border:0;"></iframe>
 
+
+
+
+
+.. GENERATED FROM PYTHON SOURCE LINES 159-166
+
+.. code-block:: Python
+
+    study = simulation.spectral_convergence(
+        wavelength_grids=[np.linspace(750, 900, count) * unit.nm for count in (31, 61, 121)],
+        power_rtol=0.01,
+        photocurrent_rtol=0.01,
+        required_consecutive=2,
+    )
+
+
+
+
+
+
+
+
+.. GENERATED FROM PYTHON SOURCE LINES 167-169
+
+.. code-block:: Python
+
+    convergence_figure = study.plot(show=False)
+
+
+
+
 .. raw:: html
 
    <iframe src="../../_static/gallery/broadband_detector-3.html" title="Wavelength integration convergence" width="100%" height="600" loading="lazy" style="border:0;"></iframe>
+
+
+
+
+
+.. GENERATED FROM PYTHON SOURCE LINES 170-173
+
+.. code-block:: Python
+
+    print(study.summary())
+    recommended = study.recommended_wavelengths
+    print(f"Recommended wavelength samples: {None if recommended is None else len(recommended)}")
+
+
 
 
 .. rst-class:: sphx-glr-script-out
@@ -305,7 +353,7 @@ by default. Inspect its actual grids and failures before using a recommendation.
  .. code-block:: none
 
     Level 0: 31 wavelengths; meets tolerances: False; errors: {'fluence': 'Negative nodal fluence in a reference solve.'}
-      sensor: collected power 1.1638661057773824×10⁻⁵ W; relative change nan; photocurrent 5.897252415371465×10⁻⁶ A; relative change nan
+      sensor: collected power 1.1638661057773823×10⁻⁵ W; relative change nan; photocurrent 5.897252415371464×10⁻⁶ A; relative change nan
     Level 1: 61 wavelengths; meets tolerances: False; errors: {'fluence': 'Negative nodal fluence in a reference solve.'}
       sensor: collected power 1.1638688668153448×10⁻⁵ W; relative change 2.37e-06; photocurrent 5.896978713011571×10⁻⁶ A; relative change 4.64e-05
     Level 2: 121 wavelengths; meets tolerances: False; errors: {'fluence': 'Negative nodal fluence in a reference solve.'}
@@ -319,7 +367,7 @@ by default. Inspect its actual grids and failures before using a recommendation.
 
 .. rst-class:: sphx-glr-timing
 
-   **Total running time of the script:** (0 minutes 3.052 seconds)
+   **Total running time of the script:** (0 minutes 1.563 seconds)
 
 
 .. _sphx_glr_download_gallery_spectral_broadband_detector.py:
@@ -339,10 +387,3 @@ by default. Inspect its actual grids and failures before using a recommendation.
     .. container:: sphx-glr-download sphx-glr-download-zip
 
       :download:`Download zipped: broadband_detector.zip <broadband_detector.zip>`
-
-
-.. only:: html
-
- .. rst-class:: sphx-glr-signature
-
-    `Gallery generated by Sphinx-Gallery <https://sphinx-gallery.github.io>`_

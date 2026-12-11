@@ -23,12 +23,7 @@ unit = MomentRT.ureg
 wavelengths = np.linspace(750, 900, 31) * unit.nm
 center_wavelength = 820 * unit.nm
 bandwidth = 25 * unit.nm
-spectrum = (
-    5
-    * np.exp(-0.5 * ((wavelengths - center_wavelength) / bandwidth) ** 2)
-    * unit.uW
-    / unit.nm
-)
+spectrum = 5 * np.exp(-0.5 * ((wavelengths - center_wavelength) / bandwidth) ** 2) * unit.uW / unit.nm
 
 source_spectrum = MomentRT.SourceSpectrum(
     wavelengths=wavelengths,
@@ -112,6 +107,7 @@ print(f"Geometry preparations: {result.diagnostics['geometry_preparations']}")
 print(f"Sampled detector area: {measurement.sampled_area.to('mm^2'):~P}")
 print(f"Geometric detector area: {measurement.geometric_area.to('mm^2'):~P}")
 
+# %%
 figure, axes = plt.subplots(1, 3, figsize=(13, 4), constrained_layout=True)
 axes[0].plot(
     wavelengths.to("nm").magnitude,
@@ -145,9 +141,7 @@ figure.suptitle("Broadband source and linear detector response")
 reference = result.reference_results.results[len(wavelengths) // 2]
 print(f"Reference excitation: {result.reference_optical_power:~P}")
 print(f"Sampled source area: {reference.source_sampled_area.to('mm^2'):~P}")
-print(
-    f"Sampled detector area: {reference.detectors['sensor'].sampled_area.to('mm^2'):~P}"
-)
+print(f"Sampled detector area: {reference.detectors['sensor'].sampled_area.to('mm^2'):~P}")
 
 # %%
 # Inspect the input spectra and refine wavelength integration
@@ -157,18 +151,22 @@ print(
 # by default. Inspect its actual grids and failures before using a recommendation.
 
 source_figure = source.spectrum.plot(show=False)
+
+# %%
 responsivity_figure = detector.responsivity.plot(show=False)
+
+# %%
 study = simulation.spectral_convergence(
-    wavelength_grids=[
-        np.linspace(750, 900, count) * unit.nm for count in (31, 61, 121)
-    ],
+    wavelength_grids=[np.linspace(750, 900, count) * unit.nm for count in (31, 61, 121)],
     power_rtol=0.01,
     photocurrent_rtol=0.01,
     required_consecutive=2,
 )
+
+# %%
 convergence_figure = study.plot(show=False)
+
+# %%
 print(study.summary())
 recommended = study.recommended_wavelengths
-print(
-    f"Recommended wavelength samples: {None if recommended is None else len(recommended)}"
-)
+print(f"Recommended wavelength samples: {None if recommended is None else len(recommended)}")

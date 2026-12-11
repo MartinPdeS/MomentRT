@@ -24,11 +24,7 @@ import numpy as np
 # The target sizes produce a small enough study for a documentation build while
 # still showing how the six-field P3 system begins to cost more than P1/SP3.
 
-repository_root = next(
-    parent
-    for parent in (Path.cwd().resolve(), *Path.cwd().resolve().parents)
-    if (parent / "tools" / "benchmark_scaling.py").is_file()
-)
+repository_root = next(parent for parent in (Path.cwd().resolve(), *Path.cwd().resolve().parents) if (parent / "tools" / "benchmark_scaling.py").is_file())
 benchmark_script = repository_root / "tools" / "benchmark_scaling.py"
 target_resolutions_mm = (2.0, 1.0, 0.75)
 
@@ -49,17 +45,8 @@ solver_names = ("p1", "sp3", "p3")
 colors = {"p1": "#0072B2", "sp3": "#D55E00", "p3": "#009E73"}
 
 for case in cases:
-    memory_mib = (
-        "unavailable"
-        if case["peak_process_rss_bytes"] is None
-        else f"{case['peak_process_rss_bytes'] / 2**20:.1f} MiB"
-    )
-    print(
-        f"{case['solver'].upper():>3} | "
-        f"{case['tetrahedra']:>6} tetrahedra | "
-        f"solve {case['solve_seconds']:.4f} s | "
-        f"peak process RSS {memory_mib}"
-    )
+    memory_mib = "unavailable" if case["peak_process_rss_bytes"] is None else f"{case['peak_process_rss_bytes'] / 2**20:.1f} MiB"
+    print(f"{case['solver'].upper():>3} | {case['tetrahedra']:>6} tetrahedra | solve {case['solve_seconds']:.4f} s | peak process RSS {memory_mib}")
 
 # %%
 # Compare solve time and peak memory
@@ -121,12 +108,7 @@ figure.tight_layout()
 # and total memory; a lower memory estimate alone is not enough.
 
 finest_tetrahedra = max(case["tetrahedra"] for case in cases)
-finest_cases = {
-    case["solver"]: case for case in cases if case["tetrahedra"] == finest_tetrahedra
-}
+finest_cases = {case["solver"]: case for case in cases if case["tetrahedra"] == finest_tetrahedra}
 p1_time = finest_cases["p1"]["solve_seconds"]
 p3_time = finest_cases["p3"]["solve_seconds"]
-print(
-    f"At {finest_tetrahedra:,} tetrahedra, P3 took "
-    f"{p3_time / p1_time:.1f}× the P1 solve time in this run."
-)
+print(f"At {finest_tetrahedra:,} tetrahedra, P3 took {p3_time / p1_time:.1f}× the P1 solve time in this run.")

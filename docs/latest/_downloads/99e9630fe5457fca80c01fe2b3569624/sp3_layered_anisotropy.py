@@ -109,8 +109,10 @@ print(report.summary())
 if not report.valid:
     raise ValueError("Fix the reported configuration errors before solving.")
 
+# %%
 system_figure = simulation.plot_system(show=show_figures)
 
+# %%
 result = simulation.run()
 
 print(f"Dermis anisotropy: {dermis.anisotropy:.2f}")

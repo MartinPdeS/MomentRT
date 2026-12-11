@@ -6,7 +6,7 @@
 
 Computation times
 =================
-**11:16.408** total execution time for 35 files **from all galleries**:
+**07:09.551** total execution time for 36 files **from all galleries**:
 
 .. container::
 
@@ -33,107 +33,110 @@ Computation times
      - Time
      - Mem (MB)
    * - :ref:`sphx_glr_gallery_inverse_problems_epidermis_change.py` (``../examples/inverse_problems/epidermis_change.py``)
-     - 03:53.597
+     - 02:21.566
      - 0.0
    * - :ref:`sphx_glr_gallery_inverse_problems_mesh_convergence.py` (``../examples/inverse_problems/mesh_convergence.py``)
-     - 02:19.785
+     - 01:23.246
      - 0.0
    * - :ref:`sphx_glr_gallery_parameter_studies_skin_dermis_thickness.py` (``../examples/parameter_studies/skin_dermis_thickness.py``)
-     - 01:55.953
+     - 01:20.657
      - 0.0
    * - :ref:`sphx_glr_gallery_parameter_studies_skin_fiber_separation.py` (``../examples/parameter_studies/skin_fiber_separation.py``)
-     - 01:26.205
+     - 00:58.094
      - 0.0
    * - :ref:`sphx_glr_gallery_parameter_studies_skin_layer_sensitivity.py` (``../examples/parameter_studies/skin_layer_sensitivity.py``)
-     - 01:06.457
+     - 00:44.781
      - 0.0
    * - :ref:`sphx_glr_gallery_parameter_studies_solver_scaling.py` (``../examples/parameter_studies/solver_scaling.py``)
-     - 00:12.385
+     - 00:08.375
      - 0.0
    * - :ref:`sphx_glr_gallery_spectral_broadband_detector.py` (``../examples/spectral/broadband_detector.py``)
-     - 00:03.052
-     - 0.0
-   * - :ref:`sphx_glr_gallery_transport_models_compare_p3.py` (``../examples/transport_models/compare_p3.py``)
-     - 00:02.237
+     - 00:01.563
      - 0.0
    * - :ref:`sphx_glr_gallery_getting_started_infinite_diffusion.py` (``../examples/getting_started/infinite_diffusion.py``)
-     - 00:01.744
+     - 00:01.109
+     - 0.0
+   * - :ref:`sphx_glr_gallery_transport_models_compare_p3.py` (``../examples/transport_models/compare_p3.py``)
+     - 00:01.090
      - 0.0
    * - :ref:`sphx_glr_gallery_sources_and_detectors_seven_fiber_skin.py` (``../examples/sources_and_detectors/seven_fiber_skin.py``)
-     - 00:01.486
+     - 00:00.874
      - 0.0
    * - :ref:`sphx_glr_gallery_getting_started_skin_contact.py` (``../examples/getting_started/skin_contact.py``)
-     - 00:01.413
+     - 00:00.804
      - 0.0
    * - :ref:`sphx_glr_gallery_getting_started_surface_diffusion.py` (``../examples/getting_started/surface_diffusion.py``)
-     - 00:01.315
+     - 00:00.767
      - 0.0
    * - :ref:`sphx_glr_gallery_validation_nirfasterff_comparison.py` (``../examples/validation/nirfasterff_comparison.py``)
-     - 00:01.283
+     - 00:00.747
      - 0.0
    * - :ref:`sphx_glr_gallery_getting_started_structured_sample.py` (``../examples/getting_started/structured_sample.py``)
-     - 00:01.189
+     - 00:00.645
      - 0.0
-   * - :ref:`sphx_glr_gallery_transport_models_transient_p1.py` (``../examples/transport_models/transient_p1.py``)
-     - 00:01.128
+   * - :ref:`sphx_glr_gallery_inverse_problems_adjoint_sensitivity.py` (``../examples/inverse_problems/adjoint_sensitivity.py``)
+     - 00:00.636
      - 0.0
    * - :ref:`sphx_glr_gallery_sources_and_detectors_detector_convergence.py` (``../examples/sources_and_detectors/detector_convergence.py``)
-     - 00:01.070
+     - 00:00.624
+     - 0.0
+   * - :ref:`sphx_glr_gallery_transport_models_transient_p1.py` (``../examples/transport_models/transient_p1.py``)
+     - 00:00.547
      - 0.0
    * - :ref:`sphx_glr_gallery_spectral_sp3_spectral_anisotropy.py` (``../examples/spectral/sp3_spectral_anisotropy.py``)
-     - 00:00.945
+     - 00:00.547
      - 0.0
    * - :ref:`sphx_glr_gallery_sources_and_detectors_uniform_surface_source.py` (``../examples/sources_and_detectors/uniform_surface_source.py``)
-     - 00:00.613
+     - 00:00.320
      - 0.0
    * - :ref:`sphx_glr_gallery_validation_mesh_refinement.py` (``../examples/validation/mesh_refinement.py``)
-     - 00:00.556
-     - 0.0
-   * - :ref:`sphx_glr_gallery_validation_sensor_validation_cases.py` (``../examples/validation/sensor_validation_cases.py``)
-     - 00:00.496
-     - 0.0
-   * - :ref:`sphx_glr_gallery_spectral_spectral_detectors.py` (``../examples/spectral/spectral_detectors.py``)
-     - 00:00.445
+     - 00:00.303
      - 0.0
    * - :ref:`sphx_glr_gallery_samples_and_meshes_tetrahedral_local.py` (``../examples/samples_and_meshes/tetrahedral_local.py``)
-     - 00:00.434
+     - 00:00.286
+     - 0.0
+   * - :ref:`sphx_glr_gallery_spectral_spectral_detectors.py` (``../examples/spectral/spectral_detectors.py``)
+     - 00:00.267
+     - 0.0
+   * - :ref:`sphx_glr_gallery_validation_sensor_validation_cases.py` (``../examples/validation/sensor_validation_cases.py``)
+     - 00:00.239
      - 0.0
    * - :ref:`sphx_glr_gallery_parameter_studies_reflectance_sweep.py` (``../examples/parameter_studies/reflectance_sweep.py``)
-     - 00:00.411
+     - 00:00.226
      - 0.0
    * - :ref:`sphx_glr_gallery_transport_models_sp3_layered_anisotropy.py` (``../examples/transport_models/sp3_layered_anisotropy.py``)
-     - 00:00.392
-     - 0.0
-   * - :ref:`sphx_glr_gallery_transport_models_compare_sp3.py` (``../examples/transport_models/compare_sp3.py``)
-     - 00:00.249
-     - 0.0
-   * - :ref:`sphx_glr_gallery_spectral_source_spectra.py` (``../examples/spectral/source_spectra.py``)
-     - 00:00.245
+     - 00:00.224
      - 0.0
    * - :ref:`sphx_glr_gallery_sources_and_detectors_surface_detector.py` (``../examples/sources_and_detectors/surface_detector.py``)
-     - 00:00.240
-     - 0.0
-   * - :ref:`sphx_glr_gallery_validation_planar_slab_references.py` (``../examples/validation/planar_slab_references.py``)
-     - 00:00.233
-     - 0.0
-   * - :ref:`sphx_glr_gallery_parameter_studies_absorption_sweep.py` (``../examples/parameter_studies/absorption_sweep.py``)
-     - 00:00.221
-     - 0.0
-   * - :ref:`sphx_glr_gallery_inverse_problems_objective_landscape.py` (``../examples/inverse_problems/objective_landscape.py``)
-     - 00:00.211
+     - 00:00.149
      - 0.0
    * - :ref:`sphx_glr_gallery_transport_models_phase_functions.py` (``../examples/transport_models/phase_functions.py``)
-     - 00:00.201
-     - 0.0
-   * - :ref:`sphx_glr_gallery_samples_and_meshes_sample_models.py` (``../examples/samples_and_meshes/sample_models.py``)
      - 00:00.136
      - 0.0
+   * - :ref:`sphx_glr_gallery_transport_models_compare_sp3.py` (``../examples/transport_models/compare_sp3.py``)
+     - 00:00.132
+     - 0.0
+   * - :ref:`sphx_glr_gallery_validation_planar_slab_references.py` (``../examples/validation/planar_slab_references.py``)
+     - 00:00.132
+     - 0.0
+   * - :ref:`sphx_glr_gallery_parameter_studies_absorption_sweep.py` (``../examples/parameter_studies/absorption_sweep.py``)
+     - 00:00.116
+     - 0.0
+   * - :ref:`sphx_glr_gallery_spectral_source_spectra.py` (``../examples/spectral/source_spectra.py``)
+     - 00:00.108
+     - 0.0
+   * - :ref:`sphx_glr_gallery_inverse_problems_objective_landscape.py` (``../examples/inverse_problems/objective_landscape.py``)
+     - 00:00.107
+     - 0.0
+   * - :ref:`sphx_glr_gallery_samples_and_meshes_sample_models.py` (``../examples/samples_and_meshes/sample_models.py``)
+     - 00:00.083
+     - 0.0
    * - :ref:`sphx_glr_gallery_samples_and_meshes_tetrahedral_global.py` (``../examples/samples_and_meshes/tetrahedral_global.py``)
-     - 00:00.034
+     - 00:00.023
      - 0.0
    * - :ref:`sphx_glr_gallery_samples_and_meshes_cartesian_resolution.py` (``../examples/samples_and_meshes/cartesian_resolution.py``)
-     - 00:00.025
+     - 00:00.015
      - 0.0
    * - :ref:`sphx_glr_gallery_samples_and_meshes_cartesian_shape.py` (``../examples/samples_and_meshes/cartesian_shape.py``)
-     - 00:00.024
+     - 00:00.015
      - 0.0

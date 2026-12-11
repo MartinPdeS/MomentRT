@@ -1,19 +1,19 @@
 <!DOCTYPE html>
 
 
-<html lang="en" data-content_root="../../" data-theme="dark">
+<html lang="en" data-content_root="../../" data-theme="auto">
 
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
-    <title>Compare full P3 with SP3 and P1 &#8212; MomentRT 0.13.0 documentation</title>
+    <title>Compare full P3 with SP3 and P1 &#8212; MomentRT 0.14.0 documentation</title>
   
   
   
   <script data-cfasync="false">
-    document.documentElement.dataset.mode = localStorage.getItem("mode") || "dark";
-    document.documentElement.dataset.theme = localStorage.getItem("theme") || "dark";
+    document.documentElement.dataset.mode = localStorage.getItem("mode") || "auto";
+    document.documentElement.dataset.theme = localStorage.getItem("theme") || "auto";
   </script>
   <!--
     this give us a css class that will be invisible only if js is disabled
@@ -26,8 +26,8 @@
   </noscript>
   
   <!-- Loaded before other Sphinx assets -->
-  <link href="../../_static/styles/theme.css?digest=75c7c72ae941e8b558d8" rel="stylesheet" />
-<link href="../../_static/styles/pydata-sphinx-theme.css?digest=75c7c72ae941e8b558d8" rel="stylesheet" />
+  <link href="../../_static/styles/theme.css?digest=635c5482e65e7b04ff08" rel="stylesheet" />
+<link href="../../_static/styles/pydata-sphinx-theme.css?digest=635c5482e65e7b04ff08" rel="stylesheet" />
 
     <link rel="stylesheet" type="text/css" href="../../_static/pygments.css?v=03e43079" />
     <link rel="stylesheet" type="text/css" href="../../_static/sg_gallery.css?v=c83e6b79" />
@@ -36,25 +36,26 @@
     <link rel="stylesheet" type="text/css" href="../../_static/sg_gallery-rendered-html.css?v=1277b6f3" />
     <link rel="stylesheet" type="text/css" href="../../_static/sphinx-design.min.css?v=6a604523" />
     <link rel="stylesheet" type="text/css" href="../../_static/default.css" />
-    <link rel="stylesheet" type="text/css" href="../../_static/martinpdes_layout.css?v=a8cc01cd" />
+    <link rel="stylesheet" type="text/css" href="../../_static/martinpdes_layout.css?v=1eea56c3" />
+    <link rel="stylesheet" type="text/css" href="../../_static/martinpdes_brand.css?v=51269e3d" />
     <link rel="stylesheet" type="text/css" href="../../_static/layout.css?v=1307682e" />
   
   <!-- So that users can add custom icons -->
-  <script defer src="../../_static/scripts/fontawesome.js?digest=75c7c72ae941e8b558d8"></script>
+  <script defer src="../../_static/scripts/fontawesome.js?digest=635c5482e65e7b04ff08"></script>
   <!-- Pre-loaded scripts that we'll load fully later -->
-  <link rel="preload" as="script" href="../../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
-<link rel="preload" as="script" href="../../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
+  <link rel="preload" as="script" href="../../_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08" />
+<link rel="preload" as="script" href="../../_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08" />
 
-    <script src="../../_static/documentation_options.js?v=d304bea3"></script>
+    <script src="../../_static/documentation_options.js?v=361a893e"></script>
     <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../_static/sg-tags.js?v=d80f6fa4"></script>
     <script data-sd-tabs-storage-prefix="sphinx-design-tab-id-" src="../../_static/design-tabs.js?v=fcb327ea"></script>
     <script>DOCUMENTATION_OPTIONS.pagename = 'gallery/transport_models/compare_p3';</script>
     <script>
-        DOCUMENTATION_OPTIONS.theme_version = '0.24.0';
+        DOCUMENTATION_OPTIONS.theme_version = '0.25.0';
         DOCUMENTATION_OPTIONS.theme_switcher_json_url = 'https://raw.githubusercontent.com/MartinPdeS/MomentRT/documentation_page/version_switcher.json';
-        DOCUMENTATION_OPTIONS.theme_switcher_version_match = '0.13.0';
+        DOCUMENTATION_OPTIONS.theme_switcher_version_match = '0.14.0';
         DOCUMENTATION_OPTIONS.show_version_warning_banner =
             true;
         </script>
@@ -67,7 +68,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.13.0" />
+  <meta name="docsearch:version" content="0.14.0" />
   
     
     <script src="../../_static/searchtools.js"></script>
@@ -75,10 +76,33 @@
     <script src="../../searchindex.js"></script>
   
   </head>
-  <body data-default-mode="dark">
+  
+    
+    <body data-default-mode="auto"
+          data-mpd-layout="docs"
+          >
+  
+
+  
   
   
   <div id="pst-skip-link" class="skip-link d-print-none"><a href="#main-content">Skip to main content</a></div>
+
+  
+    <div class="mpd-masthead d-print-none">
+      <div class="mpd-masthead-inner bd-page-width">
+        <span class="mpd-byline">
+          <span class="mpd-mark" aria-hidden="true"></span>
+          <span>Martin Poinsinet de Sivry-Houle</span>
+        </span>
+        
+          <a class="mpd-projects-link" href="https://github.com/MartinPdeS?tab=repositories">
+            Projects <span aria-hidden="true">↗</span>
+          </a>
+        
+      </div>
+    </div>
+  
 
   
   <div id="pst-scroll-pixel-helper"></div>
@@ -136,9 +160,11 @@
   
     
     
+      
     
-    <img src="../../_static/logo-dark.svg" class="logo__image only-dark" alt="MomentRT deterministic light transport"/>
-    <img src="../../_static/logo-light.svg" class="logo__image only-light pst-js-only" alt="MomentRT deterministic light transport"/>
+    
+    <img src="../../_static/logo-light.svg" class="logo__image only-light" alt="MomentRT deterministic light transport"/>
+    <img src="../../_static/logo-dark.svg" class="logo__image only-dark pst-js-only" alt="MomentRT deterministic light transport"/>
   
   
 </a></div>
@@ -454,9 +480,17 @@
 </button></div>
         <div class="sidebar-primary-item">
 
-<nav class="bd-docs-nav bd-links"
-     aria-label="Section Navigation">
-  <p class="bd-links__title" role="heading" aria-level="1">Section Navigation</p>
+
+  
+
+
+
+<nav class="bd-docs-nav bd-links" aria-label="Section Navigation">
+  <p class="bd-links__title">
+    
+    <a href="../index.html">Examples</a>
+    
+  </p>
   <div class="bd-toc-item navbar-nav"><ul class="current nav bd-sidenav">
 <li class="toctree-l1 has-children"><a class="reference internal" href="../getting_started/index.html">Getting started</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
 <li class="toctree-l2"><a class="reference internal" href="../getting_started/infinite_diffusion.html">Infinite-medium diffusion</a></li>
@@ -512,13 +546,14 @@
 </ul>
 </details></li>
 <li class="toctree-l1 has-children"><a class="reference internal" href="../inverse_problems/index.html">Inverse problems</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l2"><a class="reference internal" href="../inverse_problems/adjoint_sensitivity.html">Which depths affect a contact detector?</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../inverse_problems/epidermis_change.html">Recover an epidermis change</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../inverse_problems/mesh_convergence.html">Check detector mesh convergence</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../inverse_problems/objective_landscape.html">Explore a synthetic objective landscape</a></li>
 </ul>
 </details></li>
-</ul>
-</div>
+</ul></div>
+  
 </nav></div>
     </div>
   
@@ -580,6 +615,8 @@
 <div id="searchbox"></div>
                 <article class="bd-article">
                   
+  
+  
   <div class="sphx-glr-download-link-note admonition note">
 <p class="admonition-title">Note</p>
 <p><a class="reference internal" href="#sphx-glr-download-gallery-transport-models-compare-p3-py"><span class="std std-ref">Go to the end</span></a>
@@ -709,11 +746,7 @@ model optical interference, fiber modes, or Fresnel entry losses.</p>
 </span>        <span class="n">results</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><a class="sphx-glr-backref-module-MomentRT sphx-glr-backref-type-py-class sphx-glr-backref-instance reference internal" href="../../python_api.html#MomentRT.results.SimulationResult" title="MomentRT.SimulationResult"><span class="n">result</span></a><span class="p">)</span><span class="w">
 </span><span class="w">
 </span>        <span class="k">if</span> <span class="n">name</span> <span class="o">==</span> <span class="s2">&quot;</span><span class="s2">P1</span><span class="s2">&quot;</span><span class="p">:</span><span class="w">
-</span>            <span class="nb">print</span><span class="p">(</span><span class="w">
-</span>                <span class="sa">f</span><span class="s2">&quot;</span><span class="s2">Fiber </span><span class="si">{</span><span class="n">fiber_number</span><span class="si">}</span><span class="s2"> source area: sampled </span><span class="s2">&quot;</span><span class="w">
-</span>                <span class="sa">f</span><span class="s2">&quot;</span><span class="si">{</span><a class="sphx-glr-backref-module-MomentRT sphx-glr-backref-type-py-property reference internal" href="../../python_api.html#MomentRT.results.SimulationResult.source_sampled_area" title="MomentRT.SimulationResult.source_sampled_area"><span class="n">result</span><span class="o">.</span><span class="n">source_sampled_area</span><span class="o">.</span><span class="n">to</span></a><span class="p">(</span><span class="s1">'</span><span class="s1">mm^2</span><span class="s1">'</span><span class="p">)</span><span class="si">:</span><span class="s2">~P</span><span class="si">}</span><span class="s2">, </span><span class="s2">&quot;</span><span class="w">
-</span>                <span class="sa">f</span><span class="s2">&quot;</span><span class="s2">geometric </span><span class="si">{</span><a class="sphx-glr-backref-module-MomentRT sphx-glr-backref-type-py-property reference internal" href="../../python_api.html#MomentRT.results.SimulationResult.source_geometric_area" title="MomentRT.SimulationResult.source_geometric_area"><span class="n">result</span><span class="o">.</span><span class="n">source_geometric_area</span><span class="o">.</span><span class="n">to</span></a><span class="p">(</span><span class="s1">'</span><span class="s1">mm^2</span><span class="s1">'</span><span class="p">)</span><span class="si">:</span><span class="s2">~P</span><span class="si">}</span><span class="s2">&quot;</span><span class="w">
-</span>            <span class="p">)</span><span class="w">
+</span>            <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;</span><span class="s2">Fiber </span><span class="si">{</span><span class="n">fiber_number</span><span class="si">}</span><span class="s2"> source area: sampled </span><span class="si">{</span><a class="sphx-glr-backref-module-MomentRT sphx-glr-backref-type-py-property reference internal" href="../../python_api.html#MomentRT.results.SimulationResult.source_sampled_area" title="MomentRT.SimulationResult.source_sampled_area"><span class="n">result</span><span class="o">.</span><span class="n">source_sampled_area</span><span class="o">.</span><span class="n">to</span></a><span class="p">(</span><span class="s1">'</span><span class="s1">mm^2</span><span class="s1">'</span><span class="p">)</span><span class="si">:</span><span class="s2">~P</span><span class="si">}</span><span class="s2">, geometric </span><span class="si">{</span><a class="sphx-glr-backref-module-MomentRT sphx-glr-backref-type-py-property reference internal" href="../../python_api.html#MomentRT.results.SimulationResult.source_geometric_area" title="MomentRT.SimulationResult.source_geometric_area"><span class="n">result</span><span class="o">.</span><span class="n">source_geometric_area</span><span class="o">.</span><span class="n">to</span></a><span class="p">(</span><span class="s1">'</span><span class="s1">mm^2</span><span class="s1">'</span><span class="p">)</span><span class="si">:</span><span class="s2">~P</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span><span class="w">
 </span><span class="w">
 </span>    <span class="n">combined_values</span> <span class="o">=</span> <span class="nb">sum</span><span class="p">(</span><a class="sphx-glr-backref-module-MomentRT sphx-glr-backref-type-py-class sphx-glr-backref-instance reference internal" href="../../python_api.html#MomentRT.results.SimulationResult" title="MomentRT.SimulationResult"><span class="n">result</span></a><span class="o">.</span><span class="n">fluence</span><span class="o">.</span><span class="n">values</span> <span class="k">for</span> <a class="sphx-glr-backref-module-MomentRT sphx-glr-backref-type-py-class sphx-glr-backref-instance reference internal" href="../../python_api.html#MomentRT.results.SimulationResult" title="MomentRT.SimulationResult"><span class="n">result</span></a> <span class="ow">in</span> <span class="n">results</span><span class="p">)</span><span class="w">
 </span><span class="w">
@@ -734,13 +767,9 @@ model optical interference, fiber modes, or Fresnel entry losses.</p>
 </span><span class="w">
 </span>    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;</span><span class="si">{</span><span class="n">name</span><span class="si">}</span><span class="s2"> energy residual: </span><span class="si">{</span><span class="n">residual_power</span><span class="si">:</span><span class="s2">~P</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span><span class="w">
 </span><span class="w">
-</span>    <span class="nb">print</span><span class="p">(</span><span class="w">
-</span>        <span class="sa">f</span><span class="s2">&quot;</span><span class="si">{</span><span class="n">name</span><span class="si">}</span><span class="s2"> sampled detector area: </span><span class="si">{</span><span class="n">results</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">detectors</span><span class="p">[</span><span class="s1">'</span><span class="s1">contact</span><span class="s1">'</span><span class="p">]</span><span class="o">.</span><span class="n">sampled_area</span><span class="o">.</span><span class="n">to</span><span class="p">(</span><span class="s1">'</span><span class="s1">mm^2</span><span class="s1">'</span><span class="p">)</span><span class="si">:</span><span class="s2">~P</span><span class="si">}</span><span class="s2">&quot;</span><span class="w">
-</span>    <span class="p">)</span><span class="w">
+</span>    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;</span><span class="si">{</span><span class="n">name</span><span class="si">}</span><span class="s2"> sampled detector area: </span><span class="si">{</span><span class="n">results</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">detectors</span><span class="p">[</span><span class="s1">'</span><span class="s1">contact</span><span class="s1">'</span><span class="p">]</span><span class="o">.</span><span class="n">sampled_area</span><span class="o">.</span><span class="n">to</span><span class="p">(</span><span class="s1">'</span><span class="s1">mm^2</span><span class="s1">'</span><span class="p">)</span><span class="si">:</span><span class="s2">~P</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span><span class="w">
 </span><span class="w">
-</span>    <span class="nb">print</span><span class="p">(</span><span class="w">
-</span>        <span class="sa">f</span><span class="s2">&quot;</span><span class="si">{</span><span class="n">name</span><span class="si">}</span><span class="s2"> geometric detector area: </span><span class="si">{</span><span class="n">results</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">detectors</span><span class="p">[</span><span class="s1">'</span><span class="s1">contact</span><span class="s1">'</span><span class="p">]</span><span class="o">.</span><span class="n">geometric_area</span><span class="o">.</span><span class="n">to</span><span class="p">(</span><span class="s1">'</span><span class="s1">mm^2</span><span class="s1">'</span><span class="p">)</span><span class="si">:</span><span class="s2">~P</span><span class="si">}</span><span class="s2">&quot;</span><span class="w">
-</span>    <span class="p">)</span><span class="w">
+</span>    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;</span><span class="si">{</span><span class="n">name</span><span class="si">}</span><span class="s2"> geometric detector area: </span><span class="si">{</span><span class="n">results</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">detectors</span><span class="p">[</span><span class="s1">'</span><span class="s1">contact</span><span class="s1">'</span><span class="p">]</span><span class="o">.</span><span class="n">geometric_area</span><span class="o">.</span><span class="n">to</span><span class="p">(</span><span class="s1">'</span><span class="s1">mm^2</span><span class="s1">'</span><span class="p">)</span><span class="si">:</span><span class="s2">~P</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span><span class="w">
 </span></pre></div></div>
 <div class="sphx-glr-script-out highlight-none notranslate"><div class="highlight"><pre><span></span>Fiber 1 source area: sampled 1.8333333333333333 mm², geometric 2.0106192982974678 mm²
 Fiber 2 source area: sampled 2.1666666666666665 mm², geometric 2.0106192982974678 mm²
@@ -749,18 +778,18 @@ Fiber 4 source area: sampled 1.8333333333333333 mm², geometric 2.01061929829746
 Fiber 5 source area: sampled 2.1666666666666665 mm², geometric 2.0106192982974678 mm²
 Fiber 6 source area: sampled 2.0 mm², geometric 2.0106192982974678 mm²
 P1 collected power: 0.06642209718791982 mW
-P1 minimum fluence: -1.3068580830308083 W/m²
+P1 minimum fluence: -1.3068580830308076 W/m²
 P1 energy residual: -1.3552527156068805e-18 W
 P1 sampled detector area: 1.6666666666666665 mm²
 P1 geometric detector area: 2.0106192982974678 mm²
 SP3 collected power: 0.06471650491678295 mW
-SP3 minimum fluence: -1.0599514053421157 W/m²
-SP3 energy residual: -8.944667923005412e-19 W
+SP3 minimum fluence: -1.059951405342116 W/m²
+SP3 energy residual: -8.673617379884035e-19 W
 SP3 sampled detector area: 1.6666666666666665 mm²
 SP3 geometric detector area: 2.0106192982974678 mm²
-P3 collected power: 0.05794231277494402 mW
-P3 minimum fluence: -1.6575186027265618 W/m²
-P3 energy residual: 1.2739375526704677×10⁻¹⁸ W
+P3 collected power: 0.05794231277494397 mW
+P3 minimum fluence: -1.6575186027265512 W/m²
+P3 energy residual: 7.318364664277155×10⁻¹⁹ W
 P3 sampled detector area: 1.6666666666666665 mm²
 P3 geometric detector area: 2.0106192982974678 mm²
 </pre></div>
@@ -773,8 +802,8 @@ approximation. Refine the mesh and compare against an independent transport
 reference before interpreting the result for a particular sensor. The
 gallery preview is captured from this same combined P3 volume.</p>
 <div class="highlight-Python notranslate"><div class="highlight"><pre><span class="n">overlays</span> <span class="o">=</span> <span class="p">[</span><span class="o">*</span><span class="n">sources</span><span class="p">,</span> <a class="sphx-glr-backref-module-MomentRT sphx-glr-backref-type-py-class sphx-glr-backref-instance reference internal" href="../../python_api.html#MomentRT.detector.SurfaceDetector" title="MomentRT.SurfaceDetector"><span class="n">detector</span></a><span class="p">]</span><span class="w">
-</span><span class="w">
-</span><span class="n">fluence_figure</span> <span class="o">=</span> <span class="n">combined_fields</span><span class="p">[</span><span class="s2">&quot;</span><span class="s2">P3</span><span class="s2">&quot;</span><span class="p">]</span><span class="o">.</span><span class="n">plot</span><span class="p">(</span><span class="w">
+</span></pre></div></div>
+<div class="highlight-Python notranslate"><div class="highlight"><pre><span class="n">fluence_figure</span> <span class="o">=</span> <span class="n">combined_fields</span><span class="p">[</span><span class="s2">&quot;</span><span class="s2">P3</span><span class="s2">&quot;</span><span class="p">]</span><span class="o">.</span><span class="n">plot</span><span class="p">(</span><span class="w">
 </span>    <span class="n">view</span><span class="o">=</span><span class="s2">&quot;</span><span class="s2">volume</span><span class="s2">&quot;</span><span class="p">,</span><span class="w">
 </span>    <span class="n">scale</span><span class="o">=</span><span class="s2">&quot;</span><span class="s2">linear</span><span class="s2">&quot;</span><span class="p">,</span><span class="w">
 </span>    <span class="n">overlays</span><span class="o">=</span><span class="n">overlays</span><span class="p">,</span><span class="w">
@@ -787,7 +816,7 @@ gallery preview is captured from this same combined P3 volume.</p>
 <p>This view shows the configured geometry and instrument footprints.</p>
 <div class="highlight-Python notranslate"><div class="highlight"><pre><span class="n">gallery_system_figure</span> <span class="o">=</span> <a class="sphx-glr-backref-module-MomentRT sphx-glr-backref-type-py-method reference internal" href="../../python_api.html#MomentRT.medium.StructuredMedium.plot" title="MomentRT.StructuredMedium.plot"><span class="n">sample</span><span class="o">.</span><span class="n">plot</span></a><span class="p">(</span><span class="n">overlays</span><span class="o">=</span><span class="n">overlays</span><span class="p">,</span> <span class="n">show</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span><span class="w">
 </span></pre></div></div>
-<iframe src="../../_static/gallery/compare_p3-2.html" title="Sample geometry" width="100%" height="600" loading="lazy" style="border:0;"></iframe><p class="sphx-glr-timing"><strong>Total running time of the script:</strong> (0 minutes 2.237 seconds)</p>
+<iframe src="../../_static/gallery/compare_p3-2.html" title="Sample geometry" width="100%" height="600" loading="lazy" style="border:0;"></iframe><p class="sphx-glr-timing"><strong>Total running time of the script:</strong> (0 minutes 1.090 seconds)</p>
 <div class="sphx-glr-footer sphx-glr-footer-example docutils container" id="sphx-glr-download-gallery-transport-models-compare-p3-py">
 <div class="sphx-glr-download sphx-glr-download-jupyter docutils container">
 <p><a class="reference download internal" download="" href="../../_downloads/645c0b5230b979d7ed9e3e12730aad62/compare_p3.ipynb"><code class="xref download docutils literal notranslate"><span class="pre">Download</span> <span class="pre">Jupyter</span> <span class="pre">notebook:</span> <span class="pre">compare_p3.ipynb</span></code></a></p>
@@ -799,9 +828,9 @@ gallery preview is captured from this same combined P3 volume.</p>
 <p><a class="reference download internal" download="" href="../../_downloads/fb892d093d4385bec5ed3999da67d711/compare_p3.zip"><code class="xref download docutils literal notranslate"><span class="pre">Download</span> <span class="pre">zipped:</span> <span class="pre">compare_p3.zip</span></code></a></p>
 </div>
 </div>
-<p class="sphx-glr-signature"><a class="reference external" href="https://sphinx-gallery.github.io">Gallery generated by Sphinx-Gallery</a></p>
 </section>
 </section>
+
 
 
                 </article>
@@ -833,31 +862,6 @@ gallery preview is captured from this same combined P3 volume.</p>
 </ul>
   </nav></div>
 
-  <div class="sidebar-secondary-item">
-
-  
-  <div class="tocsection editthispage">
-    <a href="https://github.com/MartinPdeS/MomentRT/edit/v0.13.0/docs/source/gallery/transport_models/compare_p3.rst">
-      <i class="fa-solid fa-pencil"></i>
-      
-      
-        
-          Edit on GitHub
-        
-      
-    </a>
-  </div>
-</div>
-
-  <div class="sidebar-secondary-item">
-
-  <div class="tocsection sourcelink">
-    <a href="../../_sources/gallery/transport_models/compare_p3.rst.txt">
-      <i class="fa-solid fa-file-lines"></i> Show Source
-    </a>
-  </div>
-</div>
-
 </div></div>
               
             
@@ -871,13 +875,14 @@ gallery preview is captured from this same combined P3 volume.</p>
   </div>
   
   <!-- Scripts loaded after <body> so the DOM is not blocked -->
-  <script defer src="../../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8"></script>
-<script defer src="../../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8"></script>
+  <script defer src="../../_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08"></script>
+<script defer src="../../_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08"></script>
 
   <footer class="bd-footer">
 <div class="bd-footer__inner bd-page-width">
   
-    <div class="footer-items__start">
+  
+    <div class="footer-items__center">
       
         <div class="footer-item">
 
@@ -890,7 +895,6 @@ gallery preview is captured from this same combined P3 volume.</p>
 </div>
       
     </div>
-  
   
   
 </div>

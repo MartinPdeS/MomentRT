@@ -138,10 +138,7 @@ if not report.valid:
 
 result = simulation.run()
 
-print(
-    f"Combined sampled source area: {result.source_sampled_area.to('mm^2'):~P}; "
-    f"geometric area: {result.source_geometric_area.to('mm^2'):~P}"
-)
+print(f"Combined sampled source area: {result.source_sampled_area.to('mm^2'):~P}; geometric area: {result.source_geometric_area.to('mm^2'):~P}")
 
 collected_power = result.detector_power["collection"]
 
@@ -166,6 +163,7 @@ print(f"Collection geometric area: {detector_result.geometric_area.to('mm^2'):~P
 
 overlays = [*sources, detector, *sample.structures]
 
+# %%
 gallery_system_figure = result.fluence.plot(
     view="volume",
     scale="linear",

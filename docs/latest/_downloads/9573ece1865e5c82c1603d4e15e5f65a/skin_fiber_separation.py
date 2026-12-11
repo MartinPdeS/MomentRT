@@ -98,9 +98,7 @@ source_area_ratios = np.empty(3)
 
 detector_area_ratios = np.empty((3, len(detectors)))
 
-for level, (bulk_resolution, contact_resolution) in enumerate(
-    zip(mesh_resolutions_mm, contact_resolutions_mm)
-):
+for level, (bulk_resolution, contact_resolution) in enumerate(zip(mesh_resolutions_mm, contact_resolutions_mm)):
     mesh = MomentRT.TetrahedralMesh.from_sample(
         sample=baseline_sample,
         resolution=bulk_resolution * ureg.mm,
@@ -142,31 +140,15 @@ for level, (bulk_resolution, contact_resolution) in enumerate(
 
         result = simulation.run()
 
-        collected_power_uw[level, case] = [
-            result.detector_power[name].to("uW").magnitude for name in detectors
-        ]
+        collected_power_uw[level, case] = [result.detector_power[name].to("uW").magnitude for name in detectors]
 
-        source_area_ratios[level] = (
-            (result.source_sampled_area / result.source_geometric_area).to("").magnitude
-        )
+        source_area_ratios[level] = (result.source_sampled_area / result.source_geometric_area).to("").magnitude
 
-        detector_area_ratios[level] = [
-            (measurement.sampled_area / measurement.geometric_area).to("").magnitude
-            for measurement in result.detectors.values()
-        ]
+        detector_area_ratios[level] = [(measurement.sampled_area / measurement.geometric_area).to("").magnitude for measurement in result.detectors.values()]
 
-        residual_fraction = (
-            (result.energy_balance["residual_power"] / source.optical_power)
-            .to("")
-            .magnitude
-        )
+        residual_fraction = (result.energy_balance["residual_power"] / source.optical_power).to("").magnitude
 
-        print(
-            f"Mesh {level + 1}, dermal absorption {dermis.material.absorption:~P}: "
-            f"{len(mesh.tetrahedra)} tetrahedra, "
-            f"energy residual / input = {residual_fraction:.2e}, "
-            f"minimum fluence = {result.fluence.values.min().to('W/m^2'):~P}"
-        )
+        print(f"Mesh {level + 1}, dermal absorption {dermis.material.absorption:~P}: {len(mesh.tetrahedra)} tetrahedra, energy residual / input = {residual_fraction:.2e}, minimum fluence = {result.fluence.values.min().to('W/m^2'):~P}")
 
 # %%
 # Inspect numerical sensitivity before interpreting the curves
@@ -186,19 +168,12 @@ for level in range(3):
         np.max(np.abs(detector_area_ratios[level] - 1)),
     )
 
-    print(
-        f"Mesh {level + 1}: maximum source/aperture area error = {maximum_area_error:.2%}"
-    )
+    print(f"Mesh {level + 1}: maximum source/aperture area error = {maximum_area_error:.2%}")
 
     if level:
-        relative_change = np.max(
-            np.abs(collected_power_uw[level] - collected_power_uw[level - 1])
-            / collected_power_uw[level]
-        )
+        relative_change = np.max(np.abs(collected_power_uw[level] - collected_power_uw[level - 1]) / collected_power_uw[level])
 
-        print(
-            f"Mesh {level + 1}: maximum collected-power change = {relative_change:.2%}"
-        )
+        print(f"Mesh {level + 1}: maximum collected-power change = {relative_change:.2%}")
 
 # %%
 # Plot the distance response and absorption contrast

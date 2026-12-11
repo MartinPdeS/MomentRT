@@ -6,6 +6,8 @@ The compatibility and deprecation policy is in [CONTRIBUTING.rst](CONTRIBUTING.r
 
 ## [Unreleased]
 
+## [0.14.0] - 2026-12-12
+
 ### Added
 
 - Steady-state P1 results can reuse the forward factorization to compute
@@ -153,7 +155,8 @@ The compatibility and deprecation policy is in [CONTRIBUTING.rst](CONTRIBUTING.r
 - An initial layered-sensor Monte Carlo comparison and published reference
   report. Its reference data are superseded by the correction under Unreleased.
 
-[Unreleased]: https://github.com/MartinPdeS/MomentRT/compare/v0.13.1...HEAD
+[Unreleased]: https://github.com/MartinPdeS/MomentRT/compare/v0.14.0...HEAD
+[0.14.0]: https://github.com/MartinPdeS/MomentRT/releases/tag/v0.14.0
 [0.13.1]: https://github.com/MartinPdeS/MomentRT/releases/tag/v0.13.1
 [0.13.0]: https://github.com/MartinPdeS/MomentRT/releases/tag/v0.13.0
 [0.12.2]: https://github.com/MartinPdeS/MomentRT/releases/tag/v0.12.2

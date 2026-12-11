@@ -6,7 +6,7 @@ from collections.abc import Mapping
 from typing import Any
 import numpy as np
 import TypedUnit
-from numpy.typing import ArrayLike
+from numpy.typing import ArrayLike, NDArray
 from pint import Quantity
 from scipy import integrate
 import MomentRT
@@ -591,30 +591,8 @@ class SurfaceDetector:
                 )
             )
 
-    def measure(self, *, result: MomentRT.results.SimulationResult) -> MomentRT.results.DetectorResult:
-        """Integrate the solved escaping field over the sampled disk aperture.
-
-        Parameters
-        ----------
-        result : SimulationResult
-            Finite-sample solution with escaping-irradiance boundary fields.
-
-        Returns
-        -------
-        DetectorResult
-            Collected power, sampled and exact areas, angular fraction, and
-            minimum sampled irradiance. Quadrature area is not renormalized.
-
-        Raises
-        ------
-        ValueError
-            If boundary data are missing or the aperture does not fit on its face.
-        DetectorResolutionError
-            If no quadrature point samples the aperture; refine the mesh.
-        NegativeDetectorPowerError
-            If the integrated accepted power is negative beyond cancellation roundoff.
-        """
-
+    def _sample_power(self, *, result: MomentRT.results.SimulationResult) -> tuple[NDArray[np.bool_], Quantity, Quantity, float]:
+        """Return the aperture mask, sampled area, accepted power and angular fraction."""
         if self.face not in result.boundary_fields:
             raise ValueError("SurfaceDetector requires finite-sample boundary fields from Diffusion, SP3, or P3.")
 
@@ -652,6 +630,35 @@ class SurfaceDetector:
             if -power > tolerance:
                 raise NegativeDetectorPowerError(detector=self, power=power, sampled_area=sampled_area)
             power = 0 * power.units
+
+        return selected, sampled_area, power, fraction
+
+    def measure(self, *, result: MomentRT.results.SimulationResult) -> MomentRT.results.DetectorResult:
+        """Integrate the solved escaping field over the sampled disk aperture.
+
+        Parameters
+        ----------
+        result : SimulationResult
+            Finite-sample solution with escaping-irradiance boundary fields.
+
+        Returns
+        -------
+        DetectorResult
+            Collected power, sampled and exact areas, angular fraction, and
+            minimum sampled irradiance. Quadrature area is not renormalized.
+
+        Raises
+        ------
+        ValueError
+            If boundary data are missing or the aperture does not fit on its face.
+        DetectorResolutionError
+            If no quadrature point samples the aperture; refine the mesh.
+        NegativeDetectorPowerError
+            If the integrated accepted power is negative beyond cancellation roundoff.
+        """
+
+        selected, sampled_area, power, fraction = self._sample_power(result=result)
+        field = result.boundary_fields[self.face]
 
         photocurrent = None if self.responsivity is None else power * self.responsivity.at(wavelength=field.wavelength)
 

@@ -243,3 +243,42 @@ convergence study is supplied. Pass a separately computed detector study using
 ``result.summary(convergence=study)`` to include its outcome; the caller must
 check that the study applies to that result. Area agreement and a converged
 mesh do not establish transport-model accuracy.
+
+Detector sensitivity on a fixed mesh
+-------------------------------------
+
+Use the :doc:`adjoint example <gallery/inverse_problems/adjoint_sensitivity>`
+to estimate how changes in absorption or reduced scattering affect collected
+optical power. Set ``retain_adjoint=True`` on the steady-state P1 solver before
+running the simulation. Each monochromatic result then retains its own LU
+factors and finite-element data. Leave this option off to save memory when
+running large sweeps.
+
+.. code-block:: python
+
+   sensitivity = result.sensitivity(detector=detector)
+   depth = sensitivity.positions[:, 2] - sample.origin[2]
+   top = depth < 1 * ureg.mm
+   change = sensitivity.absorption[top].sum() * (0.001 / ureg.mm)
+
+For the discrete system :math:`Au=b`, the measured power is
+:math:`P=c^T u + P_0`. The vector :math:`c` uses the same face quadrature,
+aperture, Robin leakage and angular acceptance as the forward measurement.
+The incident contribution :math:`P_0` stays fixed. One transpose solve
+:math:`A^T\lambda=c` gives both derivatives via
+
+.. math::
+
+   \frac{\partial P}{\partial \theta_e}
+   = -\lambda_e^T \frac{\partial A_e}{\partial \theta_e} u_e .
+
+Here :math:`e` denotes one tetrahedron. Both coefficients change the
+diffusion length by :math:`\partial D / \partial \theta_e = -3D^2`.
+Absorption also changes the consistent mass term. Each signed derivative
+has units of W m and already includes element volume. Divide by the element
+volume to compare sensitivity densities on meshes with unequal cell sizes.
+
+The prediction is local to the solved coefficients. Keep the mesh, source,
+interfaces, boundary conditions and detector fixed. A small adjoint residual
+checks the linear solve only. Check mesh convergence and the suitability of
+P1 for your experiment separately.

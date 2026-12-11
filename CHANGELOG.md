@@ -6,6 +6,19 @@ The compatibility and deprecation policy is in [CONTRIBUTING.rst](CONTRIBUTING.r
 
 ## [Unreleased]
 
+### Added
+
+- Steady-state P1 results can reuse the forward factorization to compute
+  elementwise detector-power derivatives for absorption and reduced scattering.
+  The new gallery example checks a layer prediction against a forward solve.
+- A sparse ordering benchmark compares time, fill, memory and solution accuracy
+  across P1, SP3 and P3 systems.
+
+### Changed
+
+- P3 requests the MMD_AT_PLUS_A ordering from SuperLU to reduce factorization
+  fill on the benchmark meshes.
+
 ## [0.13.1] - 2026-12-10
 
 ## [0.13.0] - 2026-12-03

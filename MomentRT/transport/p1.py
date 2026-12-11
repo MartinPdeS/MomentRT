@@ -3,8 +3,10 @@
 from __future__ import annotations
 import copy
 from collections.abc import Mapping
+from dataclasses import dataclass
 import numpy as np
 import TypedUnit
+from numpy.typing import NDArray
 from pint import Quantity
 from scipy import sparse
 from scipy.sparse import linalg as sparse_linalg
@@ -56,6 +58,9 @@ class P1:
     boundaries : mapping of str to RobinBoundary or ReflectingBoundary
         Conditions for exactly all six sample faces. Reflecting faces cannot
         carry illumination.
+    retain_adjoint : bool, optional
+        Keep the sparse LU factors and FEM data for detector sensitivities.
+        Default is False. Each retained wavelength needs its own factors.
 
     Notes
     -----
@@ -81,6 +86,7 @@ class P1:
             MomentRT.boundary.Face,
             MomentRT.boundary.RobinBoundary | MomentRT.boundary.ReflectingBoundary,
         ],
+        retain_adjoint: bool = False,
     ) -> None:
         """Initialize the Diffusion configuration.
 
@@ -89,6 +95,9 @@ class P1:
         boundaries : mapping of str to RobinBoundary or ReflectingBoundary
             Conditions for exactly all six sample faces. Reflecting faces cannot
             carry illumination.
+        retain_adjoint : bool, optional
+            Keep the sparse LU factors and FEM data for detector sensitivities.
+            Default is False. Each retained wavelength needs its own factors.
         """
 
         if set(boundaries) != set(MomentRT.boundary.FACES):
@@ -104,6 +113,8 @@ class P1:
             raise TypeError("Each face requires RobinBoundary or ReflectingBoundary.")
 
         self.boundaries = dict(boundaries)
+
+        self.retain_adjoint = retain_adjoint
 
     def _prepare(
         self,
@@ -135,6 +146,7 @@ class P1:
             source=source,
             mesh=mesh,
             boundaries=self.boundaries,
+            retain_adjoint=self.retain_adjoint,
         )
 
     def solve(
@@ -190,6 +202,7 @@ class _PreparedDiffusion:
             MomentRT.boundary.Face,
             MomentRT.boundary.RobinBoundary | MomentRT.boundary.ReflectingBoundary,
         ],
+        retain_adjoint: bool = False,
     ) -> None:
         """Initialize the _PreparedDiffusion configuration.
 
@@ -205,6 +218,9 @@ class _PreparedDiffusion:
         boundaries : mapping of str to RobinBoundary or ReflectingBoundary
             Conditions for exactly all six sample faces. Reflecting faces cannot
             carry illumination.
+        retain_adjoint : bool, optional
+            Keep the sparse LU factors and FEM data for detector sensitivities.
+            Default is False. Each retained wavelength needs its own factors.
         """
 
         if not isinstance(medium, MomentRT.medium.StructuredMedium):
@@ -227,6 +243,8 @@ class _PreparedDiffusion:
             shape=(),
             positive=True,
         )
+
+        self.retain_adjoint = retain_adjoint
 
         self.medium = copy.deepcopy(medium)
 
@@ -410,7 +428,9 @@ class _PreparedDiffusion:
 
         load = self.unit_load * power
 
-        values = sparse_linalg.spsolve(matrix, load)
+        factors = sparse_linalg.splu(matrix.tocsc()) if self.retain_adjoint else None
+
+        values = factors.solve(load) if factors is not None else sparse_linalg.spsolve(matrix, load)
 
         if not np.all(np.isfinite(values)):
             raise RuntimeError("The diffusion solve returned nonfinite fluence.")
@@ -485,7 +505,7 @@ class _PreparedDiffusion:
             escaping_watts=escaping,
         )
 
-        return MomentRT.results.SimulationResult(
+        result = MomentRT.results.SimulationResult(
             fluence=fluence,
             flux=flux,
             energy_balance=energy_balance,
@@ -499,4 +519,71 @@ class _PreparedDiffusion:
                 "preparation_reused": reused,
             },
             boundary_fields=boundary_fields,
+        )
+
+        if factors is not None:
+            result._adjoint = _P1Adjoint(
+                factors=factors,
+                matrix=matrix,
+                geometry=geometry,
+                values=values,
+                diffusion=coefficient,
+                leakage={face: condition.leakage_coefficient for face, condition in self.boundaries.items()},
+            )
+
+        return result
+
+
+@dataclass(kw_only=True)
+class _P1Adjoint:
+    """Retain one fixed monochromatic forward system in SI units."""
+
+    factors: sparse_linalg.SuperLU
+    matrix: sparse.csr_matrix
+    geometry: MomentRT.fem.FiniteElementGeometry
+    values: NDArray[np.float64]
+    diffusion: NDArray[np.float64]
+    leakage: dict[MomentRT.boundary.Face, float]
+
+    def sensitivity(
+        self,
+        *,
+        result: MomentRT.results.SimulationResult,
+        detector: MomentRT.detector.SurfaceDetector,
+    ) -> MomentRT.results.DetectorSensitivity:
+        """Differentiate the sampled aperture power at fixed source and boundaries."""
+        selected, _, _, fraction = detector._sample_power(result=result)
+        geometry = self.geometry
+        face = detector.face
+        _, barycentric, weights = geometry.quadrature[face]
+
+        # The incident term in escaping irradiance is constant in both parameters.
+        local = (weights * selected) @ barycentric * (self.leakage[face] * fraction)
+        load = np.zeros_like(self.values)
+        np.add.at(load, geometry.faces[face].ravel(), local.ravel())
+
+        adjoint = self.factors.solve(load, trans="T")
+        residual = np.linalg.norm(self.matrix.T @ adjoint - load)
+        if np.any(load):
+            residual /= np.linalg.norm(load)
+        if not np.isfinite(residual) or residual > 1e-8:
+            raise RuntimeError(f"P1 adjoint residual is too large: {residual:g}.")
+
+        forward = self.values[geometry.tetrahedra]
+        dual = adjoint[geometry.tetrahedra]
+        forward_gradient = np.einsum("ti,tij->tj", forward, geometry.gradients)
+        dual_gradient = np.einsum("ti,tij->tj", dual, geometry.gradients)
+
+        # Both coefficients change D by -3 D². Only absorption changes the
+        # consistent tetrahedral mass term, V (I + 11ᵀ) / 20.
+        scattering = 3 * self.diffusion**2 * geometry.volumes * np.einsum("ti,ti->t", forward_gradient, dual_gradient)
+        mass = geometry.volumes * (np.einsum("ti,ti->t", forward, dual) + forward.sum(axis=1) * dual.sum(axis=1)) / 20
+
+        units = MomentRT.units.ureg
+        return MomentRT.results.DetectorSensitivity(
+            positions=geometry.centers * units.m,
+            volumes=geometry.volumes * units.m**3,
+            absorption=(scattering - mass) * units.W * units.m,
+            reduced_scattering=scattering * units.W * units.m,
+            linear_relative_residual=float(residual),
         )

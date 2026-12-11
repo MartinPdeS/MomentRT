@@ -65,6 +65,7 @@ TetrahedralMesh = MomentRT.mesh.TetrahedralMesh
 MeshConvergence = MomentRT.convergence.MeshConvergence
 DetectorConvergenceResult = MomentRT.results.DetectorConvergenceResult
 DetectorResult = MomentRT.results.DetectorResult
+DetectorSensitivity = MomentRT.results.DetectorSensitivity
 SimulationResult = MomentRT.results.SimulationResult
 SpectralSimulationResult = MomentRT.results.SpectralSimulationResult
 SampleSection = MomentRT.sections.SampleSection
@@ -141,6 +142,7 @@ __all__ = [
     "SampleSection",
     "ScalarField",
     "Simulation",
+    "DetectorSensitivity",
     "SimulationResult",
     "ureg",
     "__version__",

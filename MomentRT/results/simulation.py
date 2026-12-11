@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 from collections.abc import Mapping
+from dataclasses import dataclass
 from typing import cast
 from pint import Quantity
 import MomentRT
@@ -43,6 +44,37 @@ def _energy_accounting(
     by_face: dict[str, Quantity] = {face: value * watt for face, value in escaping_watts.items()}
 
     return balance, by_face
+
+
+@dataclass(kw_only=True)
+class DetectorSensitivity:
+    """
+    Signed derivatives of collected optical power on a fixed P1 mesh.
+
+    Parameters
+    ----------
+    positions : pint.Quantity
+        Tetrahedron centroids in metres, shape (T, 3), in flux field order.
+    volumes : pint.Quantity
+        Element volumes in cubic metres, shape (T,).
+    absorption : pint.Quantity
+        Power derivatives with respect to element absorption, shape (T,), in W m.
+    reduced_scattering : pint.Quantity
+        Power derivatives with respect to element reduced scattering, shape (T,), in W m.
+    linear_relative_residual : float
+        Relative adjoint residual, or absolute residual for a zero detector load.
+
+    Notes
+    -----
+    Each derivative already includes the element volume. Sum over a region
+    for a uniform coefficient change there. Divide by volumes for a density.
+    """
+
+    positions: Quantity
+    volumes: Quantity
+    absorption: Quantity
+    reduced_scattering: Quantity
+    linear_relative_residual: float
 
 
 class SimulationResult:
@@ -144,6 +176,34 @@ class SimulationResult:
         self.boundary_fields = dict(boundary_fields or {})
 
         self.detectors = dict(detectors or {})
+
+        self._adjoint: MomentRT.transport.p1._P1Adjoint | None = None
+
+    def sensitivity(self, *, detector: MomentRT.detector.SurfaceDetector) -> DetectorSensitivity:
+        """
+        Compute both elementwise power derivatives with one transpose solve.
+
+        Parameters
+        ----------
+        detector : SurfaceDetector
+            Finite aperture and Lambertian acceptance for the power measurement.
+
+        Returns
+        -------
+        DetectorSensitivity
+            Signed absorption and reduced-scattering derivatives in W m.
+            Source, mesh, boundary conditions and detector geometry stay fixed.
+
+        Raises
+        ------
+        ValueError
+            If the result lacks a retained steady-state P1 factorization or
+            the aperture measurement is invalid.
+        """
+        if self._adjoint is None:
+            raise ValueError("Detector sensitivities require P1(retain_adjoint=True).")
+
+        return self._adjoint.sensitivity(result=self, detector=detector)
 
     @property
     def source_sampled_area(self) -> Quantity | None:

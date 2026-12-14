@@ -7,7 +7,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
-    <title>Inverse problems &#8212; MomentRT 0.14.0 documentation</title>
+    <title>Inverse problems &#8212; MomentRT 0.14.1 documentation</title>
   
   
   
@@ -35,9 +35,8 @@
     <link rel="stylesheet" type="text/css" href="../../_static/sg_gallery-dataframe.css?v=2082cf3c" />
     <link rel="stylesheet" type="text/css" href="../../_static/sg_gallery-rendered-html.css?v=1277b6f3" />
     <link rel="stylesheet" type="text/css" href="../../_static/sphinx-design.min.css?v=6a604523" />
-    <link rel="stylesheet" type="text/css" href="../../_static/default.css" />
-    <link rel="stylesheet" type="text/css" href="../../_static/martinpdes_layout.css?v=1eea56c3" />
-    <link rel="stylesheet" type="text/css" href="../../_static/martinpdes_brand.css?v=51269e3d" />
+    <link rel="stylesheet" type="text/css" href="../../_static/martinpdes_layout.css?v=d37d3476" />
+    <link rel="stylesheet" type="text/css" href="../../_static/martinpdes_brand.css?v=0a4cfd6e" />
     <link rel="stylesheet" type="text/css" href="../../_static/layout.css?v=1307682e" />
   
   <!-- So that users can add custom icons -->
@@ -46,7 +45,7 @@
   <link rel="preload" as="script" href="../../_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08" />
 <link rel="preload" as="script" href="../../_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08" />
 
-    <script src="../../_static/documentation_options.js?v=361a893e"></script>
+    <script src="../../_static/documentation_options.js?v=9f5afd58"></script>
     <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../_static/sg-tags.js?v=d80f6fa4"></script>
@@ -55,20 +54,21 @@
     <script>
         DOCUMENTATION_OPTIONS.theme_version = '0.25.0';
         DOCUMENTATION_OPTIONS.theme_switcher_json_url = 'https://raw.githubusercontent.com/MartinPdeS/MomentRT/documentation_page/version_switcher.json';
-        DOCUMENTATION_OPTIONS.theme_switcher_version_match = '0.14.0';
+        DOCUMENTATION_OPTIONS.theme_switcher_version_match = '0.14.1';
         DOCUMENTATION_OPTIONS.show_version_warning_banner =
             true;
         </script>
     <script>DOCUMENTATION_OPTIONS.search_as_you_type = false;</script>
-    <link rel="icon" href="../../_static/favicon.ico"/>
+    <script src="../../_static/martinpdes_ui.js?v=30bbec54"></script>
+    <link rel="icon" href="../../_static/radiance.svg"/>
     <link rel="index" title="Index" href="../../genindex.html" />
     <link rel="search" title="Search" href="../../search.html" />
-    <link rel="next" title="Which depths affect a contact detector?" href="adjoint_sensitivity.html" />
+    <link rel="next" title="Map the sensitivity banana in three-layer skin" href="adjoint_banana.html" />
     <link rel="prev" title="Compare sensor-validation cases" href="../validation/sensor_validation_cases.html" />
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.14.0" />
+  <meta name="docsearch:version" content="0.14.1" />
   
     
     <script src="../../_static/searchtools.js"></script>
@@ -85,10 +85,10 @@
 
   
   
-  
   <div id="pst-skip-link" class="skip-link d-print-none"><a href="#main-content">Skip to main content</a></div>
 
   
+    
     <div class="mpd-masthead d-print-none">
       <div class="mpd-masthead-inner bd-page-width">
         <span class="mpd-byline">
@@ -96,9 +96,9 @@
           <span>Martin Poinsinet de Sivry-Houle</span>
         </span>
         
-          <a class="mpd-projects-link" href="https://github.com/MartinPdeS?tab=repositories">
-            Projects <span aria-hidden="true">↗</span>
-          </a>
+          <details class="mpd-projects"><summary>Projects</summary><nav>
+            <a href="https://martinpdes.github.io/PyMieSim/">PyMieSim</a><a href="https://martinpdes.github.io/DeepPeak/">DeepPeak</a><a href="https://martinpdes.github.io/TypedUnit/">TypedUnit</a>
+          </nav></details>
         
       </div>
     </div>
@@ -163,8 +163,8 @@
       
     
     
-    <img src="../../_static/logo-light.svg" class="logo__image only-light" alt="MomentRT deterministic light transport"/>
-    <img src="../../_static/logo-dark.svg" class="logo__image only-dark pst-js-only" alt="MomentRT deterministic light transport"/>
+    <img src="../../_static/radiance-light-logo.svg" class="logo__image only-light" alt="MomentRT deterministic light transport"/>
+    <img src="../../_static/radiance-dark-logo.svg" class="logo__image only-dark pst-js-only" alt="MomentRT deterministic light transport"/>
   
   
 </a></div>
@@ -324,6 +324,8 @@
 
     </header>
   
+  
+
 
   <div class="bd-container">
     <div class="bd-container__inner bd-page-width">
@@ -542,7 +544,9 @@
 </ul>
 </details></li>
 <li class="toctree-l1 current active has-children"><a aria-current="page" class="current reference internal" href="#">Inverse problems</a><details open="open"><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l2"><a class="reference internal" href="adjoint_banana.html">Map the sensitivity banana in three-layer skin</a></li>
 <li class="toctree-l2"><a class="reference internal" href="adjoint_sensitivity.html">Which depths affect a contact detector?</a></li>
+<li class="toctree-l2"><a class="reference internal" href="adjoint_spacing.html">How does detector spacing change layer sensitivity?</a></li>
 <li class="toctree-l2"><a class="reference internal" href="epidermis_change.html">Recover an epidermis change</a></li>
 <li class="toctree-l2"><a class="reference internal" href="mesh_convergence.html">Check detector mesh convergence</a></li>
 <li class="toctree-l2"><a class="reference internal" href="objective_landscape.html">Explore a synthetic objective landscape</a></li>
@@ -610,12 +614,19 @@
                   
   
   
+  
   <section id="inverse-problems">
 <h1>Inverse problems<a class="headerlink" href="#inverse-problems" title="Link to this heading">#</a></h1>
 <p>Explore synthetic inverse calculations and their numerical and model limitations.</p>
-<div id='sg-tag-list' class='sphx-glr-tag-list'></div><div class="sphx-glr-thumbnails"><div class="sphx-glr-thumbcontainer" tooltip="Use one P1 adjoint solve to predict how a thin absorbing layer changes the collected optical power. Compare that prediction with a second forward run. The coefficients describe an illustrative scattering slab."><img alt="" src="../../_images/sphx_glr_adjoint_sensitivity_thumb.png" />
+<div id='sg-tag-list' class='sphx-glr-tag-list'></div><div class="sphx-glr-thumbnails"><div class="sphx-glr-thumbcontainer" tooltip="Where would a small increase in absorption most reduce the detected power? A source and detector 6 mm apart produce a curved sensitivity band at 850 nm. This is a derivative of a steady-state P1 prediction, not a photon trajectory. The Shimojo preset uses illustrative ex vivo optical properties."><img alt="" src="../../_images/sphx_glr_adjoint_banana_thumb.png" />
+<p><a class="reference internal" href="adjoint_banana.html"><span class="doc">Map the sensitivity banana in three-layer skin</span></a></p>
+  <div class="sphx-glr-thumbnail-title">Map the sensitivity banana in three-layer skin</div>
+</div><div class="sphx-glr-thumbcontainer" tooltip="Use one P1 adjoint solve to predict how a thin absorbing layer changes the collected optical power. Compare that prediction with a second forward run. The coefficients describe an illustrative scattering slab."><img alt="" src="../../_images/sphx_glr_adjoint_sensitivity_thumb.png" />
 <p><a class="reference internal" href="adjoint_sensitivity.html"><span class="doc">Which depths affect a contact detector?</span></a></p>
   <div class="sphx-glr-thumbnail-title">Which depths affect a contact detector?</div>
+</div><div class="sphx-glr-thumbcontainer" tooltip="Compare three contact detectors on the same 850 nm three-layer skin model. One steady-state P1 forward solve and three adjoints give nine layer derivatives. Two additional forward solves check all three dermal derivatives. The optical properties are illustrative ex vivo values."><img alt="" src="../../_images/sphx_glr_adjoint_spacing_thumb.png" />
+<p><a class="reference internal" href="adjoint_spacing.html"><span class="doc">How does detector spacing change layer sensitivity?</span></a></p>
+  <div class="sphx-glr-thumbnail-title">How does detector spacing change layer sensitivity?</div>
 </div><div class="sphx-glr-thumbcontainer" tooltip="Fit a change in the epidermis preset&#x27;s melanin fraction to noiseless, simulated multispectral detector powers. The same P1 model generates and fits the data, so this example checks the workflow under ideal assumptions; it does not establish recovery accuracy for real skin or a particular instrument."><img alt="" src="../../_images/sphx_glr_epidermis_change_thumb.png" />
 <p><a class="reference internal" href="epidermis_change.html"><span class="doc">Recover an epidermis change</span></a></p>
   <div class="sphx-glr-thumbnail-title">Recover an epidermis change</div>
@@ -630,6 +641,7 @@
 </section>
 
 
+  
 
                 </article>
               

@@ -7,7 +7,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
-    <title>Recover an epidermis change &#8212; MomentRT 0.14.0 documentation</title>
+    <title>Recover an epidermis change &#8212; MomentRT 0.14.1 documentation</title>
   
   
   
@@ -35,9 +35,8 @@
     <link rel="stylesheet" type="text/css" href="../../_static/sg_gallery-dataframe.css?v=2082cf3c" />
     <link rel="stylesheet" type="text/css" href="../../_static/sg_gallery-rendered-html.css?v=1277b6f3" />
     <link rel="stylesheet" type="text/css" href="../../_static/sphinx-design.min.css?v=6a604523" />
-    <link rel="stylesheet" type="text/css" href="../../_static/default.css" />
-    <link rel="stylesheet" type="text/css" href="../../_static/martinpdes_layout.css?v=1eea56c3" />
-    <link rel="stylesheet" type="text/css" href="../../_static/martinpdes_brand.css?v=51269e3d" />
+    <link rel="stylesheet" type="text/css" href="../../_static/martinpdes_layout.css?v=d37d3476" />
+    <link rel="stylesheet" type="text/css" href="../../_static/martinpdes_brand.css?v=0a4cfd6e" />
     <link rel="stylesheet" type="text/css" href="../../_static/layout.css?v=1307682e" />
   
   <!-- So that users can add custom icons -->
@@ -46,7 +45,7 @@
   <link rel="preload" as="script" href="../../_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08" />
 <link rel="preload" as="script" href="../../_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08" />
 
-    <script src="../../_static/documentation_options.js?v=361a893e"></script>
+    <script src="../../_static/documentation_options.js?v=9f5afd58"></script>
     <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../_static/sg-tags.js?v=d80f6fa4"></script>
@@ -55,20 +54,21 @@
     <script>
         DOCUMENTATION_OPTIONS.theme_version = '0.25.0';
         DOCUMENTATION_OPTIONS.theme_switcher_json_url = 'https://raw.githubusercontent.com/MartinPdeS/MomentRT/documentation_page/version_switcher.json';
-        DOCUMENTATION_OPTIONS.theme_switcher_version_match = '0.14.0';
+        DOCUMENTATION_OPTIONS.theme_switcher_version_match = '0.14.1';
         DOCUMENTATION_OPTIONS.show_version_warning_banner =
             true;
         </script>
     <script>DOCUMENTATION_OPTIONS.search_as_you_type = false;</script>
-    <link rel="icon" href="../../_static/favicon.ico"/>
+    <script src="../../_static/martinpdes_ui.js?v=30bbec54"></script>
+    <link rel="icon" href="../../_static/radiance.svg"/>
     <link rel="index" title="Index" href="../../genindex.html" />
     <link rel="search" title="Search" href="../../search.html" />
     <link rel="next" title="Check detector mesh convergence" href="mesh_convergence.html" />
-    <link rel="prev" title="Which depths affect a contact detector?" href="adjoint_sensitivity.html" />
+    <link rel="prev" title="How does detector spacing change layer sensitivity?" href="adjoint_spacing.html" />
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.14.0" />
+  <meta name="docsearch:version" content="0.14.1" />
   
     
     <script src="../../_static/searchtools.js"></script>
@@ -85,10 +85,10 @@
 
   
   
-  
   <div id="pst-skip-link" class="skip-link d-print-none"><a href="#main-content">Skip to main content</a></div>
 
   
+    
     <div class="mpd-masthead d-print-none">
       <div class="mpd-masthead-inner bd-page-width">
         <span class="mpd-byline">
@@ -96,9 +96,9 @@
           <span>Martin Poinsinet de Sivry-Houle</span>
         </span>
         
-          <a class="mpd-projects-link" href="https://github.com/MartinPdeS?tab=repositories">
-            Projects <span aria-hidden="true">↗</span>
-          </a>
+          <details class="mpd-projects"><summary>Projects</summary><nav>
+            <a href="https://martinpdes.github.io/PyMieSim/">PyMieSim</a><a href="https://martinpdes.github.io/DeepPeak/">DeepPeak</a><a href="https://martinpdes.github.io/TypedUnit/">TypedUnit</a>
+          </nav></details>
         
       </div>
     </div>
@@ -163,8 +163,8 @@
       
     
     
-    <img src="../../_static/logo-light.svg" class="logo__image only-light" alt="MomentRT deterministic light transport"/>
-    <img src="../../_static/logo-dark.svg" class="logo__image only-dark pst-js-only" alt="MomentRT deterministic light transport"/>
+    <img src="../../_static/radiance-light-logo.svg" class="logo__image only-light" alt="MomentRT deterministic light transport"/>
+    <img src="../../_static/radiance-dark-logo.svg" class="logo__image only-dark pst-js-only" alt="MomentRT deterministic light transport"/>
   
   
 </a></div>
@@ -328,6 +328,8 @@
 
     </header>
   
+  
+
 
   <div class="bd-container">
     <div class="bd-container__inner bd-page-width">
@@ -546,7 +548,9 @@
 </ul>
 </details></li>
 <li class="toctree-l1 current active has-children"><a class="reference internal" href="index.html">Inverse problems</a><details open="open"><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul class="current">
+<li class="toctree-l2"><a class="reference internal" href="adjoint_banana.html">Map the sensitivity banana in three-layer skin</a></li>
 <li class="toctree-l2"><a class="reference internal" href="adjoint_sensitivity.html">Which depths affect a contact detector?</a></li>
+<li class="toctree-l2"><a class="reference internal" href="adjoint_spacing.html">How does detector spacing change layer sensitivity?</a></li>
 <li class="toctree-l2 current active"><a aria-current="page" class="current reference internal" href="#">Recover an epidermis change</a></li>
 <li class="toctree-l2"><a class="reference internal" href="mesh_convergence.html">Check detector mesh convergence</a></li>
 <li class="toctree-l2"><a class="reference internal" href="objective_landscape.html">Explore a synthetic objective landscape</a></li>
@@ -615,6 +619,7 @@
 <div id="searchbox"></div>
                 <article class="bd-article">
                   
+  
   
   
   <div class="sphx-glr-download-link-note admonition note">
@@ -784,17 +789,17 @@ establish P1 model accuracy.</p>
 <div class="sphx-glr-script-out highlight-none notranslate"><div class="highlight"><pre><span></span>Detector mesh convergence at 650.0 nm
          Mesh      Nodes   Time (s)  Source err        near µW    Δ power   Area err         far µW    Δ power   Area err
 -------------------------------------------------------------------------------------------------------------------------
-       0.8 mm        479       0.04      0.93%          6.284          —     2.18%         0.9677          —     6.79%
+       0.8 mm        479       0.06      0.93%          6.284          —     2.18%         0.9677          —     6.79%
   fluence: Negative nodal fluence.
-       0.4 mm      2,086       0.16      0.80%          5.149     22.05%     1.98%         0.8497     13.88%     1.39%
-       0.2 mm     12,462       1.38      0.76%          4.319     19.22%     1.66%         0.9363      9.24%     1.62%
-      0.15 mm     27,861       6.16      0.31%          4.317      0.03%     0.03%         0.9669      3.16%     0.03%
-       0.1 mm     87,318      71.31      0.36%          4.398      1.83%     0.11%         0.9851      1.86%     0.38%
+       0.4 mm      2,086       0.24      0.80%          5.149     22.05%     1.98%         0.8497     13.88%     1.39%
+       0.2 mm     12,462       2.36      0.76%          4.319     19.22%     1.66%         0.9363      9.24%     1.62%
+      0.15 mm     27,861       9.95      0.31%          4.317      0.03%     0.03%         0.9669      3.16%     0.03%
+       0.1 mm     87,318     117.90      0.36%          4.398      1.83%     0.11%         0.9851      1.86%     0.38%
 Converged: True
 Consecutive passing refinements at the fine end: 2 of 2 required.
 Tolerances: power 5.00% relative + 0 µW absolute; footprint area 5.00% relative.
 Recommended mesh: 0.1 mm target resolution.
-Total time: 79.07 s
+Total time: 130.53 s
 </pre></div>
 </div>
 <div class="highlight-Python notranslate"><div class="highlight"><pre><span class="n">convergence_figure</span> <span class="o">=</span> <a class="sphx-glr-backref-module-MomentRT sphx-glr-backref-type-py-method reference internal" href="../../python_api.html#MomentRT.results.DetectorConvergenceResult.plot" title="MomentRT.DetectorConvergenceResult.plot"><span class="n">convergence_result</span><span class="o">.</span><span class="n">plot</span></a><span class="p">(</span><span class="w">
@@ -950,7 +955,7 @@ only useful outside the documentation build.</p>
 </span>    <span class="n">gallery_system_figure</span><span class="o">.</span><span class="n">show</span><span class="p">(</span><span class="p">)</span><span class="w">
 </span>    <span class="n">plt</span><span class="o">.</span><span class="n">show</span><span class="p">(</span><span class="p">)</span><span class="w">
 </span></pre></div></div>
-<p class="sphx-glr-timing"><strong>Total running time of the script:</strong> (2 minutes 21.566 seconds)</p>
+<p class="sphx-glr-timing"><strong>Total running time of the script:</strong> (3 minutes 53.855 seconds)</p>
 <div class="sphx-glr-footer sphx-glr-footer-example docutils container" id="sphx-glr-download-gallery-inverse-problems-epidermis-change-py">
 <div class="sphx-glr-download sphx-glr-download-jupyter docutils container">
 <p><a class="reference download internal" download="" href="../../_downloads/d7c5742ce55ef4eb7650949fb8c48732/epidermis_change.ipynb"><code class="xref download docutils literal notranslate"><span class="pre">Download</span> <span class="pre">Jupyter</span> <span class="pre">notebook:</span> <span class="pre">epidermis_change.ipynb</span></code></a></p>
@@ -966,6 +971,7 @@ only useful outside the documentation build.</p>
 </section>
 
 
+  
 
                 </article>
               

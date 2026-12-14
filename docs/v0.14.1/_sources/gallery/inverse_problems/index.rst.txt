@@ -1,0 +1,138 @@
+:orphan:
+
+Inverse problems
+================
+
+Explore synthetic inverse calculations and their numerical and model limitations.
+
+
+.. raw:: html
+
+  <div id='sg-tag-list' class='sphx-glr-tag-list'></div>
+
+
+.. raw:: html
+
+    <div class="sphx-glr-thumbnails">
+
+.. thumbnail-parent-div-open
+
+.. raw:: html
+
+    <div class="sphx-glr-thumbcontainer" tooltip="Where would a small increase in absorption most reduce the detected power? A source and detector 6 mm apart produce a curved sensitivity band at 850 nm. This is a derivative of a steady-state P1 prediction, not a photon trajectory. The Shimojo preset uses illustrative ex vivo optical properties.">
+
+.. only:: html
+
+  .. image:: /gallery/inverse_problems/images/thumb/sphx_glr_adjoint_banana_thumb.png
+    :alt:
+
+  :doc:`/gallery/inverse_problems/adjoint_banana`
+
+.. raw:: html
+
+      <div class="sphx-glr-thumbnail-title">Map the sensitivity banana in three-layer skin</div>
+    </div>
+
+
+.. raw:: html
+
+    <div class="sphx-glr-thumbcontainer" tooltip="Use one P1 adjoint solve to predict how a thin absorbing layer changes the collected optical power. Compare that prediction with a second forward run. The coefficients describe an illustrative scattering slab.">
+
+.. only:: html
+
+  .. image:: /gallery/inverse_problems/images/thumb/sphx_glr_adjoint_sensitivity_thumb.png
+    :alt:
+
+  :doc:`/gallery/inverse_problems/adjoint_sensitivity`
+
+.. raw:: html
+
+      <div class="sphx-glr-thumbnail-title">Which depths affect a contact detector?</div>
+    </div>
+
+
+.. raw:: html
+
+    <div class="sphx-glr-thumbcontainer" tooltip="Compare three contact detectors on the same 850 nm three-layer skin model. One steady-state P1 forward solve and three adjoints give nine layer derivatives. Two additional forward solves check all three dermal derivatives. The optical properties are illustrative ex vivo values.">
+
+.. only:: html
+
+  .. image:: /gallery/inverse_problems/images/thumb/sphx_glr_adjoint_spacing_thumb.png
+    :alt:
+
+  :doc:`/gallery/inverse_problems/adjoint_spacing`
+
+.. raw:: html
+
+      <div class="sphx-glr-thumbnail-title">How does detector spacing change layer sensitivity?</div>
+    </div>
+
+
+.. raw:: html
+
+    <div class="sphx-glr-thumbcontainer" tooltip="Fit a change in the epidermis preset&#x27;s melanin fraction to noiseless, simulated multispectral detector powers. The same P1 model generates and fits the data, so this example checks the workflow under ideal assumptions; it does not establish recovery accuracy for real skin or a particular instrument.">
+
+.. only:: html
+
+  .. image:: /gallery/inverse_problems/images/thumb/sphx_glr_epidermis_change_thumb.png
+    :alt:
+
+  :doc:`/gallery/inverse_problems/epidermis_change`
+
+.. raw:: html
+
+      <div class="sphx-glr-thumbnail-title">Recover an epidermis change</div>
+    </div>
+
+
+.. raw:: html
+
+    <div class="sphx-glr-thumbcontainer" tooltip="Study how refining a tetrahedral mesh changes detector powers for a layered sample at one wavelength. This is a numerical check to perform before an inverse fit; it does not establish the accuracy of the P1 model for skin.">
+
+.. only:: html
+
+  .. image:: /gallery/inverse_problems/images/thumb/sphx_glr_mesh_convergence_thumb.png
+    :alt:
+
+  :doc:`/gallery/inverse_problems/mesh_convergence`
+
+.. raw:: html
+
+      <div class="sphx-glr-thumbnail-title">Check detector mesh convergence</div>
+    </div>
+
+
+.. raw:: html
+
+    <div class="sphx-glr-thumbcontainer" tooltip="Compare candidate absorption coefficients with noiseless fluence values from an infinite-medium P1 calculation. The true and candidate data use the same model; this illustrates an objective function, not recovery accuracy for a real sensor. All values are illustrative.">
+
+.. only:: html
+
+  .. image:: /gallery/inverse_problems/images/thumb/sphx_glr_objective_landscape_thumb.png
+    :alt:
+
+  :doc:`/gallery/inverse_problems/objective_landscape`
+
+.. raw:: html
+
+      <div class="sphx-glr-thumbnail-title">Explore a synthetic objective landscape</div>
+    </div>
+
+
+.. thumbnail-parent-div-close
+
+.. raw:: html
+
+    </div>
+
+
+.. toctree::
+   :hidden:
+
+   /gallery/inverse_problems/adjoint_banana
+   /gallery/inverse_problems/adjoint_sensitivity
+   /gallery/inverse_problems/adjoint_spacing
+   /gallery/inverse_problems/epidermis_change
+   /gallery/inverse_problems/mesh_convergence
+   /gallery/inverse_problems/objective_landscape
+

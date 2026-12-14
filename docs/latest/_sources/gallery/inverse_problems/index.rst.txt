@@ -19,6 +19,23 @@ Explore synthetic inverse calculations and their numerical and model limitations
 
 .. raw:: html
 
+    <div class="sphx-glr-thumbcontainer" tooltip="Where would a small increase in absorption most reduce the detected power? A source and detector 6 mm apart produce a curved sensitivity band at 850 nm. This is a derivative of a steady-state P1 prediction, not a photon trajectory. The Shimojo preset uses illustrative ex vivo optical properties.">
+
+.. only:: html
+
+  .. image:: /gallery/inverse_problems/images/thumb/sphx_glr_adjoint_banana_thumb.png
+    :alt:
+
+  :doc:`/gallery/inverse_problems/adjoint_banana`
+
+.. raw:: html
+
+      <div class="sphx-glr-thumbnail-title">Map the sensitivity banana in three-layer skin</div>
+    </div>
+
+
+.. raw:: html
+
     <div class="sphx-glr-thumbcontainer" tooltip="Use one P1 adjoint solve to predict how a thin absorbing layer changes the collected optical power. Compare that prediction with a second forward run. The coefficients describe an illustrative scattering slab.">
 
 .. only:: html
@@ -31,6 +48,23 @@ Explore synthetic inverse calculations and their numerical and model limitations
 .. raw:: html
 
       <div class="sphx-glr-thumbnail-title">Which depths affect a contact detector?</div>
+    </div>
+
+
+.. raw:: html
+
+    <div class="sphx-glr-thumbcontainer" tooltip="Compare three contact detectors on the same 850 nm three-layer skin model. One steady-state P1 forward solve and three adjoints give nine layer derivatives. Two additional forward solves check all three dermal derivatives. The optical properties are illustrative ex vivo values.">
+
+.. only:: html
+
+  .. image:: /gallery/inverse_problems/images/thumb/sphx_glr_adjoint_spacing_thumb.png
+    :alt:
+
+  :doc:`/gallery/inverse_problems/adjoint_spacing`
+
+.. raw:: html
+
+      <div class="sphx-glr-thumbnail-title">How does detector spacing change layer sensitivity?</div>
     </div>
 
 
@@ -95,7 +129,9 @@ Explore synthetic inverse calculations and their numerical and model limitations
 .. toctree::
    :hidden:
 
+   /gallery/inverse_problems/adjoint_banana
    /gallery/inverse_problems/adjoint_sensitivity
+   /gallery/inverse_problems/adjoint_spacing
    /gallery/inverse_problems/epidermis_change
    /gallery/inverse_problems/mesh_convergence
    /gallery/inverse_problems/objective_landscape

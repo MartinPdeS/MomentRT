@@ -7,7 +7,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
-    <title>Public API reference &#8212; MomentRT 0.14.0 documentation</title>
+    <title>Public API reference &#8212; MomentRT 0.14.1 documentation</title>
   
   
   
@@ -35,9 +35,8 @@
     <link rel="stylesheet" type="text/css" href="_static/sg_gallery-dataframe.css?v=2082cf3c" />
     <link rel="stylesheet" type="text/css" href="_static/sg_gallery-rendered-html.css?v=1277b6f3" />
     <link rel="stylesheet" type="text/css" href="_static/sphinx-design.min.css?v=6a604523" />
-    <link rel="stylesheet" type="text/css" href="_static/default.css" />
-    <link rel="stylesheet" type="text/css" href="_static/martinpdes_layout.css?v=1eea56c3" />
-    <link rel="stylesheet" type="text/css" href="_static/martinpdes_brand.css?v=51269e3d" />
+    <link rel="stylesheet" type="text/css" href="_static/martinpdes_layout.css?v=d37d3476" />
+    <link rel="stylesheet" type="text/css" href="_static/martinpdes_brand.css?v=0a4cfd6e" />
     <link rel="stylesheet" type="text/css" href="_static/layout.css?v=1307682e" />
   
   <!-- So that users can add custom icons -->
@@ -46,7 +45,7 @@
   <link rel="preload" as="script" href="_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08" />
 <link rel="preload" as="script" href="_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08" />
 
-    <script src="_static/documentation_options.js?v=361a893e"></script>
+    <script src="_static/documentation_options.js?v=9f5afd58"></script>
     <script src="_static/doctools.js?v=fd6eb6e6"></script>
     <script src="_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="_static/sg-tags.js?v=d80f6fa4"></script>
@@ -55,12 +54,13 @@
     <script>
         DOCUMENTATION_OPTIONS.theme_version = '0.25.0';
         DOCUMENTATION_OPTIONS.theme_switcher_json_url = 'https://raw.githubusercontent.com/MartinPdeS/MomentRT/documentation_page/version_switcher.json';
-        DOCUMENTATION_OPTIONS.theme_switcher_version_match = '0.14.0';
+        DOCUMENTATION_OPTIONS.theme_switcher_version_match = '0.14.1';
         DOCUMENTATION_OPTIONS.show_version_warning_banner =
             true;
         </script>
     <script>DOCUMENTATION_OPTIONS.search_as_you_type = false;</script>
-    <link rel="icon" href="_static/favicon.ico"/>
+    <script src="_static/martinpdes_ui.js?v=30bbec54"></script>
+    <link rel="icon" href="_static/radiance.svg"/>
     <link rel="index" title="Index" href="genindex.html" />
     <link rel="search" title="Search" href="search.html" />
     <link rel="next" title="Python class reference" href="python_api.html" />
@@ -68,7 +68,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.14.0" />
+  <meta name="docsearch:version" content="0.14.1" />
   
     
     <script src="_static/searchtools.js"></script>
@@ -85,10 +85,10 @@
 
   
   
-  
   <div id="pst-skip-link" class="skip-link d-print-none"><a href="#main-content">Skip to main content</a></div>
 
   
+    
     <div class="mpd-masthead d-print-none">
       <div class="mpd-masthead-inner bd-page-width">
         <span class="mpd-byline">
@@ -96,9 +96,9 @@
           <span>Martin Poinsinet de Sivry-Houle</span>
         </span>
         
-          <a class="mpd-projects-link" href="https://github.com/MartinPdeS?tab=repositories">
-            Projects <span aria-hidden="true">↗</span>
-          </a>
+          <details class="mpd-projects"><summary>Projects</summary><nav>
+            <a href="https://martinpdes.github.io/PyMieSim/">PyMieSim</a><a href="https://martinpdes.github.io/DeepPeak/">DeepPeak</a><a href="https://martinpdes.github.io/TypedUnit/">TypedUnit</a>
+          </nav></details>
         
       </div>
     </div>
@@ -163,8 +163,8 @@
       
     
     
-    <img src="_static/logo-light.svg" class="logo__image only-light" alt="MomentRT deterministic light transport"/>
-    <img src="_static/logo-dark.svg" class="logo__image only-dark pst-js-only" alt="MomentRT deterministic light transport"/>
+    <img src="_static/radiance-light-logo.svg" class="logo__image only-light" alt="MomentRT deterministic light transport"/>
+    <img src="_static/radiance-dark-logo.svg" class="logo__image only-dark pst-js-only" alt="MomentRT deterministic light transport"/>
   
   
 </a></div>
@@ -328,6 +328,8 @@
 
     </header>
   
+  
+
 
   <div class="bd-container">
     <div class="bd-container__inner bd-page-width">
@@ -578,6 +580,7 @@
 <div id="searchbox"></div>
                 <article class="bd-article">
                   
+  
   
   
   <section class="reference-page" id="public-api-reference">
@@ -843,6 +846,7 @@ See <a class="reference internal" href="spectral.html"><span class="doc">Wavelen
 </section>
 
 
+  
 
                 </article>
               

@@ -7,7 +7,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
-    <title>Python class reference &#8212; MomentRT 0.14.0 documentation</title>
+    <title>Python class reference &#8212; MomentRT 0.14.1 documentation</title>
   
   
   
@@ -35,9 +35,8 @@
     <link rel="stylesheet" type="text/css" href="_static/sg_gallery-dataframe.css?v=2082cf3c" />
     <link rel="stylesheet" type="text/css" href="_static/sg_gallery-rendered-html.css?v=1277b6f3" />
     <link rel="stylesheet" type="text/css" href="_static/sphinx-design.min.css?v=6a604523" />
-    <link rel="stylesheet" type="text/css" href="_static/default.css" />
-    <link rel="stylesheet" type="text/css" href="_static/martinpdes_layout.css?v=1eea56c3" />
-    <link rel="stylesheet" type="text/css" href="_static/martinpdes_brand.css?v=51269e3d" />
+    <link rel="stylesheet" type="text/css" href="_static/martinpdes_layout.css?v=d37d3476" />
+    <link rel="stylesheet" type="text/css" href="_static/martinpdes_brand.css?v=0a4cfd6e" />
     <link rel="stylesheet" type="text/css" href="_static/layout.css?v=1307682e" />
   
   <!-- So that users can add custom icons -->
@@ -46,7 +45,7 @@
   <link rel="preload" as="script" href="_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08" />
 <link rel="preload" as="script" href="_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08" />
 
-    <script src="_static/documentation_options.js?v=361a893e"></script>
+    <script src="_static/documentation_options.js?v=9f5afd58"></script>
     <script src="_static/doctools.js?v=fd6eb6e6"></script>
     <script src="_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="_static/sg-tags.js?v=d80f6fa4"></script>
@@ -55,12 +54,13 @@
     <script>
         DOCUMENTATION_OPTIONS.theme_version = '0.25.0';
         DOCUMENTATION_OPTIONS.theme_switcher_json_url = 'https://raw.githubusercontent.com/MartinPdeS/MomentRT/documentation_page/version_switcher.json';
-        DOCUMENTATION_OPTIONS.theme_switcher_version_match = '0.14.0';
+        DOCUMENTATION_OPTIONS.theme_switcher_version_match = '0.14.1';
         DOCUMENTATION_OPTIONS.show_version_warning_banner =
             true;
         </script>
     <script>DOCUMENTATION_OPTIONS.search_as_you_type = false;</script>
-    <link rel="icon" href="_static/favicon.ico"/>
+    <script src="_static/martinpdes_ui.js?v=30bbec54"></script>
+    <link rel="icon" href="_static/radiance.svg"/>
     <link rel="index" title="Index" href="genindex.html" />
     <link rel="search" title="Search" href="search.html" />
     <link rel="next" title="Scattering phase functions" href="phase_functions.html" />
@@ -68,7 +68,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.14.0" />
+  <meta name="docsearch:version" content="0.14.1" />
   
     
     <script src="_static/searchtools.js"></script>
@@ -85,10 +85,10 @@
 
   
   
-  
   <div id="pst-skip-link" class="skip-link d-print-none"><a href="#main-content">Skip to main content</a></div>
 
   
+    
     <div class="mpd-masthead d-print-none">
       <div class="mpd-masthead-inner bd-page-width">
         <span class="mpd-byline">
@@ -96,9 +96,9 @@
           <span>Martin Poinsinet de Sivry-Houle</span>
         </span>
         
-          <a class="mpd-projects-link" href="https://github.com/MartinPdeS?tab=repositories">
-            Projects <span aria-hidden="true">↗</span>
-          </a>
+          <details class="mpd-projects"><summary>Projects</summary><nav>
+            <a href="https://martinpdes.github.io/PyMieSim/">PyMieSim</a><a href="https://martinpdes.github.io/DeepPeak/">DeepPeak</a><a href="https://martinpdes.github.io/TypedUnit/">TypedUnit</a>
+          </nav></details>
         
       </div>
     </div>
@@ -163,8 +163,8 @@
       
     
     
-    <img src="_static/logo-light.svg" class="logo__image only-light" alt="MomentRT deterministic light transport"/>
-    <img src="_static/logo-dark.svg" class="logo__image only-dark pst-js-only" alt="MomentRT deterministic light transport"/>
+    <img src="_static/radiance-light-logo.svg" class="logo__image only-light" alt="MomentRT deterministic light transport"/>
+    <img src="_static/radiance-dark-logo.svg" class="logo__image only-dark pst-js-only" alt="MomentRT deterministic light transport"/>
   
   
 </a></div>
@@ -328,6 +328,8 @@
 
     </header>
   
+  
+
 
   <div class="bd-container">
     <div class="bd-container__inner bd-page-width">
@@ -667,6 +669,7 @@
                   
   
   
+  
   <section class="reference-page" id="python-class-reference">
 <h1>Python class reference<a class="headerlink" href="#python-class-reference" title="Link to this heading">#</a></h1>
 <p>All dimensional arguments require quantities from <code class="docutils literal notranslate"><span class="pre">MomentRT.ureg</span></code>.
@@ -730,8 +733,10 @@ azimuth-dependent scattering are outside this scalar model.</p>
 <dd class="field-odd"><p>numpy.ndarray</p>
 </dd>
 </dl>
+<p class="mpd-used-by"><strong>Examples  </strong><a class="reference internal" href="gallery/transport_models/phase_functions.html">Compare scattering phase functions</a></p>
 </dd></dl>
 
+<p class="mpd-used-by"><strong>Examples  </strong><a class="reference internal" href="gallery/getting_started/infinite_diffusion.html">Infinite-medium diffusion</a> · <a class="reference internal" href="gallery/getting_started/structured_sample.html">A heterogeneous layered sample</a> · <a class="reference internal" href="gallery/getting_started/surface_diffusion.html">Surface illumination and FEM diffusion</a> · <a class="reference internal" href="gallery/inverse_problems/adjoint_sensitivity.html">Which depths affect a contact detector?</a> · <a class="reference internal" href="gallery/inverse_problems/epidermis_change.html">Recover an epidermis change</a> · <a class="reference internal" href="gallery/inverse_problems/mesh_convergence.html">Check detector mesh convergence</a> · <a class="reference internal" href="gallery/inverse_problems/objective_landscape.html">Explore a synthetic objective landscape</a> · <a class="reference internal" href="gallery/parameter_studies/absorption_sweep.html">How absorption changes fluence</a> · <a class="reference internal" href="gallery/parameter_studies/reflectance_sweep.html">Changing the diffuse boundary reflectance</a> · <a class="reference internal" href="gallery/samples_and_meshes/cartesian_resolution.html">Create a Cartesian mesh from physical resolution</a> · <a class="reference internal" href="gallery/samples_and_meshes/cartesian_shape.html">Create a Cartesian mesh from node counts</a> · <a class="reference internal" href="gallery/samples_and_meshes/tetrahedral_global.html">Create a uniform tetrahedral mesh</a> · <a class="reference internal" href="gallery/samples_and_meshes/tetrahedral_local.html">Refine a tetrahedral mesh near layers and contacts</a> · <a class="reference internal" href="gallery/sources_and_detectors/detector_convergence.html">Choose a mesh for detector collection</a> · <a class="reference internal" href="gallery/sources_and_detectors/surface_detector.html">Collect light with finite apertures</a> · <a class="reference internal" href="gallery/sources_and_detectors/uniform_surface_source.html">Uniform illumination on a sample face</a> · <a class="reference internal" href="gallery/spectral/broadband_detector.html">Integrate a source spectrum and detector response</a> · <a class="reference internal" href="gallery/spectral/source_spectra.html">Build analytical source spectra</a> · <a class="reference internal" href="gallery/spectral/sp3_spectral_anisotropy.html">Sweep wavelength-dependent scattering anisotropy</a> · <a class="reference internal" href="gallery/spectral/spectral_detectors.html">Sweep wavelengths with a fixed sensor geometry</a> · <a class="reference internal" href="gallery/transport_models/compare_p3.html">Compare full P3 with SP3 and P1</a> · <a class="reference internal" href="gallery/transport_models/compare_sp3.html">Compare P1 and SP3 transport</a> · <a class="reference internal" href="gallery/transport_models/phase_functions.html">Compare scattering phase functions</a> · <a class="reference internal" href="gallery/transport_models/sp3_layered_anisotropy.html">Use different anisotropies in a layered sample</a> · <a class="reference internal" href="gallery/transport_models/transient_p1.html">Follow a diffuse pulse through layered tissue</a> · <a class="reference internal" href="gallery/validation/mesh_refinement.html">Check finite-element mesh refinement</a> · <a class="reference internal" href="gallery/validation/planar_slab_references.html">Compare P1 and SP3 with independent planar slab references</a></p>
 </dd></dl>
 
 <dl class="py class">
@@ -790,6 +795,7 @@ for SpectralMaterial. This phase-function object contains no extra value.</p>
 </dl>
 </dd></dl>
 
+<p class="mpd-used-by"><strong>Examples  </strong><a class="reference internal" href="gallery/getting_started/infinite_diffusion.html">Infinite-medium diffusion</a> · <a class="reference internal" href="gallery/getting_started/structured_sample.html">A heterogeneous layered sample</a> · <a class="reference internal" href="gallery/getting_started/surface_diffusion.html">Surface illumination and FEM diffusion</a> · <a class="reference internal" href="gallery/parameter_studies/absorption_sweep.html">How absorption changes fluence</a> · <a class="reference internal" href="gallery/parameter_studies/reflectance_sweep.html">Changing the diffuse boundary reflectance</a> · <a class="reference internal" href="gallery/parameter_studies/skin_dermis_thickness.html">How dermis thickness changes a two-fiber scan</a> · <a class="reference internal" href="gallery/parameter_studies/skin_fiber_separation.html">Two-fiber reflectance and dermal absorption</a> · <a class="reference internal" href="gallery/parameter_studies/skin_layer_sensitivity.html">Which skin layer changes the fiber signal?</a> · <a class="reference internal" href="gallery/samples_and_meshes/cartesian_resolution.html">Create a Cartesian mesh from physical resolution</a> · <a class="reference internal" href="gallery/samples_and_meshes/cartesian_shape.html">Create a Cartesian mesh from node counts</a> · <a class="reference internal" href="gallery/samples_and_meshes/tetrahedral_global.html">Create a uniform tetrahedral mesh</a> · <a class="reference internal" href="gallery/samples_and_meshes/tetrahedral_local.html">Refine a tetrahedral mesh near layers and contacts</a> · <a class="reference internal" href="gallery/sources_and_detectors/detector_convergence.html">Choose a mesh for detector collection</a> · <a class="reference internal" href="gallery/sources_and_detectors/surface_detector.html">Collect light with finite apertures</a> · <a class="reference internal" href="gallery/sources_and_detectors/uniform_surface_source.html">Uniform illumination on a sample face</a> · <a class="reference internal" href="gallery/spectral/broadband_detector.html">Integrate a source spectrum and detector response</a> · <a class="reference internal" href="gallery/spectral/sp3_spectral_anisotropy.html">Sweep wavelength-dependent scattering anisotropy</a> · <a class="reference internal" href="gallery/spectral/spectral_detectors.html">Sweep wavelengths with a fixed sensor geometry</a> · <a class="reference internal" href="gallery/transport_models/compare_p3.html">Compare full P3 with SP3 and P1</a> · <a class="reference internal" href="gallery/transport_models/compare_sp3.html">Compare P1 and SP3 transport</a> · <a class="reference internal" href="gallery/transport_models/sp3_layered_anisotropy.html">Use different anisotropies in a layered sample</a> · <a class="reference internal" href="gallery/validation/mesh_refinement.html">Check finite-element mesh refinement</a> · <a class="reference internal" href="gallery/validation/planar_slab_references.html">Compare P1 and SP3 with independent planar slab references</a></p>
 </dd></dl>
 
 <dl class="py class">
@@ -846,6 +852,7 @@ for SpectralMaterial. This phase-function object contains no extra value.</p>
 </dl>
 </dd></dl>
 
+<p class="mpd-used-by"><strong>Examples  </strong><a class="reference internal" href="gallery/inverse_problems/adjoint_sensitivity.html">Which depths affect a contact detector?</a> · <a class="reference internal" href="gallery/inverse_problems/epidermis_change.html">Recover an epidermis change</a> · <a class="reference internal" href="gallery/inverse_problems/mesh_convergence.html">Check detector mesh convergence</a> · <a class="reference internal" href="gallery/inverse_problems/objective_landscape.html">Explore a synthetic objective landscape</a> · <a class="reference internal" href="gallery/spectral/source_spectra.html">Build analytical source spectra</a> · <a class="reference internal" href="gallery/transport_models/phase_functions.html">Compare scattering phase functions</a> · <a class="reference internal" href="gallery/transport_models/transient_p1.html">Follow a diffuse pulse through layered tissue</a></p>
 </dd></dl>
 
 <dl class="py class">
@@ -900,8 +907,10 @@ for SpectralMaterial. This phase-function object contains no extra value.</p>
 <dd class="field-odd"><p>numpy.ndarray</p>
 </dd>
 </dl>
+<p class="mpd-used-by"><strong>Examples  </strong><a class="reference internal" href="gallery/transport_models/phase_functions.html">Compare scattering phase functions</a></p>
 </dd></dl>
 
+<p class="mpd-used-by"><strong>Examples  </strong><a class="reference internal" href="gallery/transport_models/phase_functions.html">Compare scattering phase functions</a></p>
 </dd></dl>
 
 <dl class="py class">
@@ -1053,6 +1062,7 @@ reduced_scattering)). No wavelength dependence is inferred.</p>
 </dl>
 </dd></dl>
 
+<p class="mpd-used-by"><strong>Examples  </strong><a class="reference internal" href="gallery/getting_started/infinite_diffusion.html">Infinite-medium diffusion</a> · <a class="reference internal" href="gallery/getting_started/structured_sample.html">A heterogeneous layered sample</a> · <a class="reference internal" href="gallery/getting_started/surface_diffusion.html">Surface illumination and FEM diffusion</a> · <a class="reference internal" href="gallery/inverse_problems/adjoint_sensitivity.html">Which depths affect a contact detector?</a> · <a class="reference internal" href="gallery/inverse_problems/epidermis_change.html">Recover an epidermis change</a> · <a class="reference internal" href="gallery/inverse_problems/mesh_convergence.html">Check detector mesh convergence</a> · <a class="reference internal" href="gallery/inverse_problems/objective_landscape.html">Explore a synthetic objective landscape</a> · <a class="reference internal" href="gallery/parameter_studies/absorption_sweep.html">How absorption changes fluence</a> · <a class="reference internal" href="gallery/parameter_studies/reflectance_sweep.html">Changing the diffuse boundary reflectance</a> · <a class="reference internal" href="gallery/parameter_studies/skin_dermis_thickness.html">How dermis thickness changes a two-fiber scan</a> · <a class="reference internal" href="gallery/parameter_studies/skin_fiber_separation.html">Two-fiber reflectance and dermal absorption</a> · <a class="reference internal" href="gallery/parameter_studies/skin_layer_sensitivity.html">Which skin layer changes the fiber signal?</a> · <a class="reference internal" href="gallery/samples_and_meshes/cartesian_resolution.html">Create a Cartesian mesh from physical resolution</a> · <a class="reference internal" href="gallery/samples_and_meshes/cartesian_shape.html">Create a Cartesian mesh from node counts</a> · <a class="reference internal" href="gallery/samples_and_meshes/sample_models.html">Build samples with named models</a> · <a class="reference internal" href="gallery/samples_and_meshes/tetrahedral_global.html">Create a uniform tetrahedral mesh</a> · <a class="reference internal" href="gallery/samples_and_meshes/tetrahedral_local.html">Refine a tetrahedral mesh near layers and contacts</a> · <a class="reference internal" href="gallery/sources_and_detectors/detector_convergence.html">Choose a mesh for detector collection</a> · <a class="reference internal" href="gallery/sources_and_detectors/surface_detector.html">Collect light with finite apertures</a> · <a class="reference internal" href="gallery/sources_and_detectors/uniform_surface_source.html">Uniform illumination on a sample face</a> · <a class="reference internal" href="gallery/spectral/source_spectra.html">Build analytical source spectra</a> · <a class="reference internal" href="gallery/spectral/sp3_spectral_anisotropy.html">Sweep wavelength-dependent scattering anisotropy</a> · <a class="reference internal" href="gallery/transport_models/compare_p3.html">Compare full P3 with SP3 and P1</a> · <a class="reference internal" href="gallery/transport_models/compare_sp3.html">Compare P1 and SP3 transport</a> · <a class="reference internal" href="gallery/transport_models/phase_functions.html">Compare scattering phase functions</a> · <a class="reference internal" href="gallery/transport_models/sp3_layered_anisotropy.html">Use different anisotropies in a layered sample</a> · <a class="reference internal" href="gallery/transport_models/transient_p1.html">Follow a diffuse pulse through layered tissue</a> · <a class="reference internal" href="gallery/validation/mesh_refinement.html">Check finite-element mesh refinement</a> · <a class="reference internal" href="gallery/validation/planar_slab_references.html">Compare P1 and SP3 with independent planar slab references</a></p>
 </dd></dl>
 
 <dl class="py class">
@@ -1118,8 +1128,10 @@ SP3/P3 calculations, unused by P1.</p></td>
 <dd class="field-even"><p><strong>ValueError</strong> – If wavelength is nonpositive, nonscalar, or outside the tabulated range.</p>
 </dd>
 </dl>
+<p class="mpd-used-by"><strong>Examples  </strong><a class="reference internal" href="gallery/spectral/sp3_spectral_anisotropy.html">Sweep wavelength-dependent scattering anisotropy</a></p>
 </dd></dl>
 
+<p class="mpd-used-by"><strong>Examples  </strong><a class="reference internal" href="gallery/inverse_problems/epidermis_change.html">Recover an epidermis change</a> · <a class="reference internal" href="gallery/spectral/broadband_detector.html">Integrate a source spectrum and detector response</a> · <a class="reference internal" href="gallery/spectral/sp3_spectral_anisotropy.html">Sweep wavelength-dependent scattering anisotropy</a> · <a class="reference internal" href="gallery/spectral/spectral_detectors.html">Sweep wavelengths with a fixed sensor geometry</a></p>
 </dd></dl>
 
 <section id="premade-materials">
@@ -1165,6 +1177,7 @@ phase moments.</p>
 2013, 978289. doi:10.1155/2013/978289.
 Jacques, S. L. (2013), Physics in Medicine &amp; Biology, 58, R37–R61.
 doi:10.1088/0031-9155/58/11/R37.</p>
+<p class="mpd-used-by"><strong>Examples  </strong><a class="reference internal" href="gallery/inverse_problems/epidermis_change.html">Recover an epidermis change</a> · <a class="reference internal" href="gallery/inverse_problems/mesh_convergence.html">Check detector mesh convergence</a> · <a class="reference internal" href="gallery/samples_and_meshes/sample_models.html">Build samples with named models</a></p>
 </dd></dl>
 
 <dl class="py class">
@@ -1208,6 +1221,7 @@ oxygenation, and patient-specific variation.</p>
 doi:10.1088/0031-9155/58/11/R37.
 Hale, G. M. and Querry, M. R. (1973), Applied Optics, 12(3), 555–563.
 doi:10.1364/AO.12.000555.</p>
+<p class="mpd-used-by"><strong>Examples  </strong><a class="reference internal" href="gallery/samples_and_meshes/sample_models.html">Build samples with named models</a></p>
 </dd></dl>
 
 <dl class="py class">
@@ -1374,6 +1388,7 @@ Default is True.</p></td>
 </dl>
 </dd></dl>
 
+<p class="mpd-used-by"><strong>Examples  </strong><a class="reference internal" href="gallery/getting_started/infinite_diffusion.html">Infinite-medium diffusion</a> · <a class="reference internal" href="gallery/inverse_problems/objective_landscape.html">Explore a synthetic objective landscape</a> · <a class="reference internal" href="gallery/parameter_studies/absorption_sweep.html">How absorption changes fluence</a> · <a class="reference internal" href="gallery/spectral/source_spectra.html">Build analytical source spectra</a></p>
 </dd></dl>
 
 <dl class="py class">
@@ -1417,6 +1432,7 @@ This geometry is independent of the numerical discretization.</p>
 <dd class="field-even"><p>tuple of <a class="reference internal" href="#MomentRT.geometry.Box" title="MomentRT.geometry.Box">Box</a>, <a class="reference internal" href="#MomentRT.geometry.Sphere" title="MomentRT.geometry.Sphere">Sphere</a>, or <a class="reference internal" href="#MomentRT.geometry.Layer" title="MomentRT.geometry.Layer">Layer</a></p>
 </dd>
 </dl>
+<p class="mpd-used-by"><strong>Examples  </strong><a class="reference internal" href="gallery/inverse_problems/adjoint_spacing.html">How does detector spacing change layer sensitivity?</a> · <a class="reference internal" href="gallery/inverse_problems/epidermis_change.html">Recover an epidermis change</a> · <a class="reference internal" href="gallery/inverse_problems/mesh_convergence.html">Check detector mesh convergence</a> · <a class="reference internal" href="gallery/parameter_studies/skin_dermis_thickness.html">How dermis thickness changes a two-fiber scan</a> · <a class="reference internal" href="gallery/parameter_studies/skin_fiber_separation.html">Two-fiber reflectance and dermal absorption</a> · <a class="reference internal" href="gallery/parameter_studies/skin_layer_sensitivity.html">Which skin layer changes the fiber signal?</a> · <a class="reference internal" href="gallery/samples_and_meshes/sample_models.html">Build samples with named models</a> · <a class="reference internal" href="gallery/sources_and_detectors/seven_fiber_skin.html">Seven-fiber bundle on a three-layer skin sample</a></p>
 </dd></dl>
 
 <dl class="py method">
@@ -1431,6 +1447,7 @@ This geometry is independent of the numerical discretization.</p>
 <dd class="field-even"><p>None</p>
 </dd>
 </dl>
+<p class="mpd-used-by"><strong>Examples  </strong><a class="reference internal" href="gallery/getting_started/structured_sample.html">A heterogeneous layered sample</a> · <a class="reference internal" href="gallery/getting_started/surface_diffusion.html">Surface illumination and FEM diffusion</a> · <a class="reference internal" href="gallery/inverse_problems/adjoint_sensitivity.html">Which depths affect a contact detector?</a> · <a class="reference internal" href="gallery/inverse_problems/epidermis_change.html">Recover an epidermis change</a> · <a class="reference internal" href="gallery/inverse_problems/mesh_convergence.html">Check detector mesh convergence</a> · <a class="reference internal" href="gallery/parameter_studies/reflectance_sweep.html">Changing the diffuse boundary reflectance</a> · <a class="reference internal" href="gallery/parameter_studies/skin_layer_sensitivity.html">Which skin layer changes the fiber signal?</a> · <a class="reference internal" href="gallery/samples_and_meshes/cartesian_resolution.html">Create a Cartesian mesh from physical resolution</a> · <a class="reference internal" href="gallery/samples_and_meshes/cartesian_shape.html">Create a Cartesian mesh from node counts</a> · <a class="reference internal" href="gallery/samples_and_meshes/tetrahedral_global.html">Create a uniform tetrahedral mesh</a> · <a class="reference internal" href="gallery/samples_and_meshes/tetrahedral_local.html">Refine a tetrahedral mesh near layers and contacts</a> · <a class="reference internal" href="gallery/sources_and_detectors/detector_convergence.html">Choose a mesh for detector collection</a> · <a class="reference internal" href="gallery/sources_and_detectors/surface_detector.html">Collect light with finite apertures</a> · <a class="reference internal" href="gallery/sources_and_detectors/uniform_surface_source.html">Uniform illumination on a sample face</a> · <a class="reference internal" href="gallery/spectral/broadband_detector.html">Integrate a source spectrum and detector response</a> · <a class="reference internal" href="gallery/spectral/sp3_spectral_anisotropy.html">Sweep wavelength-dependent scattering anisotropy</a> · <a class="reference internal" href="gallery/spectral/spectral_detectors.html">Sweep wavelengths with a fixed sensor geometry</a> · <a class="reference internal" href="gallery/transport_models/compare_p3.html">Compare full P3 with SP3 and P1</a> · <a class="reference internal" href="gallery/transport_models/compare_sp3.html">Compare P1 and SP3 transport</a> · <a class="reference internal" href="gallery/transport_models/phase_functions.html">Compare scattering phase functions</a> · <a class="reference internal" href="gallery/transport_models/sp3_layered_anisotropy.html">Use different anisotropies in a layered sample</a> · <a class="reference internal" href="gallery/transport_models/transient_p1.html">Follow a diffuse pulse through layered tissue</a> · <a class="reference internal" href="gallery/validation/mesh_refinement.html">Check finite-element mesh refinement</a> · <a class="reference internal" href="gallery/validation/planar_slab_references.html">Compare P1 and SP3 with independent planar slab references</a></p>
 </dd></dl>
 
 <dl class="py method">
@@ -1464,6 +1481,7 @@ before any mutation.</p>
 <dd class="field-even"><p>None</p>
 </dd>
 </dl>
+<p class="mpd-used-by"><strong>Examples  </strong><a class="reference internal" href="gallery/getting_started/structured_sample.html">A heterogeneous layered sample</a></p>
 </dd></dl>
 
 <dl class="py method">
@@ -1578,6 +1596,7 @@ Default is True.</p></td>
 <dd class="field-odd"><p>plotly.graph_objects.Figure</p>
 </dd>
 </dl>
+<p class="mpd-used-by"><strong>Examples  </strong><a class="reference internal" href="gallery/getting_started/structured_sample.html">A heterogeneous layered sample</a> · <a class="reference internal" href="gallery/sources_and_detectors/seven_fiber_skin.html">Seven-fiber bundle on a three-layer skin sample</a> · <a class="reference internal" href="gallery/transport_models/compare_p3.html">Compare full P3 with SP3 and P1</a> · <a class="reference internal" href="gallery/transport_models/phase_functions.html">Compare scattering phase functions</a></p>
 </dd></dl>
 
 <dl class="py method">
@@ -1622,6 +1641,7 @@ which raises an error if the layer extends outside.</p></td>
 <dd class="field-even"><p>None</p>
 </dd>
 </dl>
+<p class="mpd-used-by"><strong>Examples  </strong><a class="reference internal" href="gallery/getting_started/structured_sample.html">A heterogeneous layered sample</a> · <a class="reference internal" href="gallery/getting_started/surface_diffusion.html">Surface illumination and FEM diffusion</a> · <a class="reference internal" href="gallery/inverse_problems/adjoint_sensitivity.html">Which depths affect a contact detector?</a> · <a class="reference internal" href="gallery/inverse_problems/epidermis_change.html">Recover an epidermis change</a> · <a class="reference internal" href="gallery/inverse_problems/mesh_convergence.html">Check detector mesh convergence</a> · <a class="reference internal" href="gallery/samples_and_meshes/tetrahedral_local.html">Refine a tetrahedral mesh near layers and contacts</a> · <a class="reference internal" href="gallery/spectral/sp3_spectral_anisotropy.html">Sweep wavelength-dependent scattering anisotropy</a> · <a class="reference internal" href="gallery/spectral/spectral_detectors.html">Sweep wavelengths with a fixed sensor geometry</a> · <a class="reference internal" href="gallery/transport_models/compare_p3.html">Compare full P3 with SP3 and P1</a> · <a class="reference internal" href="gallery/transport_models/sp3_layered_anisotropy.html">Use different anisotropies in a layered sample</a> · <a class="reference internal" href="gallery/transport_models/transient_p1.html">Follow a diffuse pulse through layered tissue</a></p>
 </dd></dl>
 
 <dl class="py method">
@@ -1728,8 +1748,10 @@ Default is True.</p></td>
 <dd class="field-odd"><p>plotly.graph_objects.Figure</p>
 </dd>
 </dl>
+<p class="mpd-used-by"><strong>Examples  </strong><a class="reference internal" href="gallery/getting_started/structured_sample.html">A heterogeneous layered sample</a></p>
 </dd></dl>
 
+<p class="mpd-used-by"><strong>Examples  </strong><a class="reference internal" href="gallery/getting_started/skin_contact.html">Simulate a contact sensor on layered skin</a> · <a class="reference internal" href="gallery/getting_started/structured_sample.html">A heterogeneous layered sample</a> · <a class="reference internal" href="gallery/getting_started/surface_diffusion.html">Surface illumination and FEM diffusion</a> · <a class="reference internal" href="gallery/inverse_problems/adjoint_banana.html">Map the sensitivity banana in three-layer skin</a> · <a class="reference internal" href="gallery/inverse_problems/adjoint_sensitivity.html">Which depths affect a contact detector?</a> · <a class="reference internal" href="gallery/inverse_problems/adjoint_spacing.html">How does detector spacing change layer sensitivity?</a> · <a class="reference internal" href="gallery/inverse_problems/epidermis_change.html">Recover an epidermis change</a> · <a class="reference internal" href="gallery/inverse_problems/mesh_convergence.html">Check detector mesh convergence</a> · <a class="reference internal" href="gallery/parameter_studies/reflectance_sweep.html">Changing the diffuse boundary reflectance</a> · <a class="reference internal" href="gallery/parameter_studies/skin_dermis_thickness.html">How dermis thickness changes a two-fiber scan</a> · <a class="reference internal" href="gallery/parameter_studies/skin_fiber_separation.html">Two-fiber reflectance and dermal absorption</a> · <a class="reference internal" href="gallery/parameter_studies/skin_layer_sensitivity.html">Which skin layer changes the fiber signal?</a> · <a class="reference internal" href="gallery/samples_and_meshes/cartesian_resolution.html">Create a Cartesian mesh from physical resolution</a> · <a class="reference internal" href="gallery/samples_and_meshes/cartesian_shape.html">Create a Cartesian mesh from node counts</a> · <a class="reference internal" href="gallery/samples_and_meshes/sample_models.html">Build samples with named models</a> · <a class="reference internal" href="gallery/samples_and_meshes/tetrahedral_global.html">Create a uniform tetrahedral mesh</a> · <a class="reference internal" href="gallery/samples_and_meshes/tetrahedral_local.html">Refine a tetrahedral mesh near layers and contacts</a> · <a class="reference internal" href="gallery/sources_and_detectors/detector_convergence.html">Choose a mesh for detector collection</a> · <a class="reference internal" href="gallery/sources_and_detectors/seven_fiber_skin.html">Seven-fiber bundle on a three-layer skin sample</a> · <a class="reference internal" href="gallery/sources_and_detectors/surface_detector.html">Collect light with finite apertures</a> · <a class="reference internal" href="gallery/sources_and_detectors/uniform_surface_source.html">Uniform illumination on a sample face</a> · <a class="reference internal" href="gallery/spectral/broadband_detector.html">Integrate a source spectrum and detector response</a> · <a class="reference internal" href="gallery/spectral/sp3_spectral_anisotropy.html">Sweep wavelength-dependent scattering anisotropy</a> · <a class="reference internal" href="gallery/spectral/spectral_detectors.html">Sweep wavelengths with a fixed sensor geometry</a> · <a class="reference internal" href="gallery/transport_models/compare_p3.html">Compare full P3 with SP3 and P1</a> · <a class="reference internal" href="gallery/transport_models/compare_sp3.html">Compare P1 and SP3 transport</a> · <a class="reference internal" href="gallery/transport_models/phase_functions.html">Compare scattering phase functions</a> · <a class="reference internal" href="gallery/transport_models/sp3_layered_anisotropy.html">Use different anisotropies in a layered sample</a> · <a class="reference internal" href="gallery/transport_models/transient_p1.html">Follow a diffuse pulse through layered tissue</a> · <a class="reference internal" href="gallery/validation/mesh_refinement.html">Check finite-element mesh refinement</a> · <a class="reference internal" href="gallery/validation/planar_slab_references.html">Compare P1 and SP3 with independent planar slab references</a></p>
 </dd></dl>
 
 <dl class="py class">
@@ -1780,6 +1802,7 @@ Default is True.</p></td>
 </dl>
 </dd></dl>
 
+<p class="mpd-used-by"><strong>Examples  </strong><a class="reference internal" href="gallery/getting_started/structured_sample.html">A heterogeneous layered sample</a></p>
 </dd></dl>
 
 <dl class="py class">
@@ -1830,6 +1853,7 @@ Default is True.</p></td>
 </dl>
 </dd></dl>
 
+<p class="mpd-used-by"><strong>Examples  </strong><a class="reference internal" href="gallery/getting_started/structured_sample.html">A heterogeneous layered sample</a></p>
 </dd></dl>
 
 <dl class="py class">
@@ -1882,6 +1906,7 @@ occupies depth &lt;= z &lt;= depth + thickness; later regions win at interfaces.
 </dl>
 </dd></dl>
 
+<p class="mpd-used-by"><strong>Examples  </strong><a class="reference internal" href="gallery/inverse_problems/adjoint_spacing.html">How does detector spacing change layer sensitivity?</a> · <a class="reference internal" href="gallery/inverse_problems/epidermis_change.html">Recover an epidermis change</a> · <a class="reference internal" href="gallery/inverse_problems/mesh_convergence.html">Check detector mesh convergence</a> · <a class="reference internal" href="gallery/parameter_studies/skin_fiber_separation.html">Two-fiber reflectance and dermal absorption</a> · <a class="reference internal" href="gallery/parameter_studies/skin_layer_sensitivity.html">Which skin layer changes the fiber signal?</a></p>
 </dd></dl>
 
 <dl class="py class">
@@ -2028,6 +2053,7 @@ diffuse power already coupled into the sample.</p></td>
 <dd class="field-even"><p>pint.Quantity</p>
 </dd>
 </dl>
+<p class="mpd-used-by"><strong>Examples  </strong><a class="reference internal" href="gallery/spectral/source_spectra.html">Build analytical source spectra</a></p>
 </dd></dl>
 
 <dl class="py method">
@@ -2085,8 +2111,10 @@ the piecewise linear source and its total optical power.</p>
 <dd class="field-odd"><p>plotly.graph_objects.Figure</p>
 </dd>
 </dl>
+<p class="mpd-used-by"><strong>Examples  </strong><a class="reference internal" href="gallery/spectral/broadband_detector.html">Integrate a source spectrum and detector response</a></p>
 </dd></dl>
 
+<p class="mpd-used-by"><strong>Examples  </strong><a class="reference internal" href="gallery/spectral/broadband_detector.html">Integrate a source spectrum and detector response</a> · <a class="reference internal" href="gallery/spectral/source_spectra.html">Build analytical source spectra</a></p>
 </dd></dl>
 
 <dl class="py class">
@@ -2168,8 +2196,10 @@ It describes a linear detector without saturation or electronics gain.</p></td>
 <dd class="field-odd"><p>plotly.graph_objects.Figure</p>
 </dd>
 </dl>
+<p class="mpd-used-by"><strong>Examples  </strong><a class="reference internal" href="gallery/spectral/broadband_detector.html">Integrate a source spectrum and detector response</a></p>
 </dd></dl>
 
+<p class="mpd-used-by"><strong>Examples  </strong><a class="reference internal" href="gallery/spectral/broadband_detector.html">Integrate a source spectrum and detector response</a></p>
 </dd></dl>
 
 <dl class="py class">
@@ -2213,6 +2243,7 @@ optical_power. Default is None.</p></td>
 <p class="rubric">Notes</p>
 <p>Use with InfiniteDiffusion. The point-source singularity is not
 regularized, and the Cartesian mesh is an observation window.</p>
+<p class="mpd-used-by"><strong>Examples  </strong><a class="reference internal" href="gallery/getting_started/infinite_diffusion.html">Infinite-medium diffusion</a> · <a class="reference internal" href="gallery/inverse_problems/objective_landscape.html">Explore a synthetic objective landscape</a> · <a class="reference internal" href="gallery/parameter_studies/absorption_sweep.html">How absorption changes fluence</a> · <a class="reference internal" href="gallery/spectral/source_spectra.html">Build analytical source spectra</a></p>
 </dd></dl>
 
 <dl class="py class">
@@ -2260,6 +2291,7 @@ optical_power. Default is None.</p></td>
 <p>Power is incoming diffuse power already coupled into the sample.
 Collimated propagation and specular Fresnel entry losses are not modeled.
 The solver applies the Robin source factor separately.</p>
+<p class="mpd-used-by"><strong>Examples  </strong><a class="reference internal" href="gallery/getting_started/structured_sample.html">A heterogeneous layered sample</a> · <a class="reference internal" href="gallery/getting_started/surface_diffusion.html">Surface illumination and FEM diffusion</a> · <a class="reference internal" href="gallery/inverse_problems/epidermis_change.html">Recover an epidermis change</a> · <a class="reference internal" href="gallery/inverse_problems/mesh_convergence.html">Check detector mesh convergence</a> · <a class="reference internal" href="gallery/parameter_studies/reflectance_sweep.html">Changing the diffuse boundary reflectance</a> · <a class="reference internal" href="gallery/samples_and_meshes/sample_models.html">Build samples with named models</a> · <a class="reference internal" href="gallery/sources_and_detectors/detector_convergence.html">Choose a mesh for detector collection</a> · <a class="reference internal" href="gallery/sources_and_detectors/surface_detector.html">Collect light with finite apertures</a> · <a class="reference internal" href="gallery/sources_and_detectors/uniform_surface_source.html">Uniform illumination on a sample face</a> · <a class="reference internal" href="gallery/spectral/sp3_spectral_anisotropy.html">Sweep wavelength-dependent scattering anisotropy</a> · <a class="reference internal" href="gallery/spectral/spectral_detectors.html">Sweep wavelengths with a fixed sensor geometry</a> · <a class="reference internal" href="gallery/transport_models/compare_sp3.html">Compare P1 and SP3 transport</a> · <a class="reference internal" href="gallery/validation/mesh_refinement.html">Check finite-element mesh refinement</a> · <a class="reference internal" href="gallery/validation/planar_slab_references.html">Compare P1 and SP3 with independent planar slab references</a></p>
 </dd></dl>
 
 <dl class="py class">
@@ -2367,8 +2399,10 @@ optical_power. Default is None.</p></td>
 <dd class="field-odd"><p><a class="reference internal" href="#MomentRT.source.SurfaceSource" title="MomentRT.source.SurfaceSource">SurfaceSource</a></p>
 </dd>
 </dl>
+<p class="mpd-used-by"><strong>Examples  </strong><a class="reference internal" href="gallery/getting_started/skin_contact.html">Simulate a contact sensor on layered skin</a> · <a class="reference internal" href="gallery/inverse_problems/adjoint_banana.html">Map the sensitivity banana in three-layer skin</a> · <a class="reference internal" href="gallery/inverse_problems/adjoint_sensitivity.html">Which depths affect a contact detector?</a> · <a class="reference internal" href="gallery/inverse_problems/adjoint_spacing.html">How does detector spacing change layer sensitivity?</a> · <a class="reference internal" href="gallery/parameter_studies/skin_dermis_thickness.html">How dermis thickness changes a two-fiber scan</a> · <a class="reference internal" href="gallery/parameter_studies/skin_fiber_separation.html">Two-fiber reflectance and dermal absorption</a> · <a class="reference internal" href="gallery/parameter_studies/skin_layer_sensitivity.html">Which skin layer changes the fiber signal?</a> · <a class="reference internal" href="gallery/samples_and_meshes/tetrahedral_local.html">Refine a tetrahedral mesh near layers and contacts</a> · <a class="reference internal" href="gallery/sources_and_detectors/seven_fiber_skin.html">Seven-fiber bundle on a three-layer skin sample</a> · <a class="reference internal" href="gallery/spectral/broadband_detector.html">Integrate a source spectrum and detector response</a> · <a class="reference internal" href="gallery/transport_models/compare_p3.html">Compare full P3 with SP3 and P1</a> · <a class="reference internal" href="gallery/transport_models/phase_functions.html">Compare scattering phase functions</a> · <a class="reference internal" href="gallery/transport_models/sp3_layered_anisotropy.html">Use different anisotropies in a layered sample</a> · <a class="reference internal" href="gallery/transport_models/transient_p1.html">Follow a diffuse pulse through layered tissue</a></p>
 </dd></dl>
 
+<p class="mpd-used-by"><strong>Examples  </strong><a class="reference internal" href="gallery/getting_started/skin_contact.html">Simulate a contact sensor on layered skin</a> · <a class="reference internal" href="gallery/getting_started/surface_diffusion.html">Surface illumination and FEM diffusion</a> · <a class="reference internal" href="gallery/inverse_problems/adjoint_banana.html">Map the sensitivity banana in three-layer skin</a> · <a class="reference internal" href="gallery/inverse_problems/adjoint_sensitivity.html">Which depths affect a contact detector?</a> · <a class="reference internal" href="gallery/inverse_problems/adjoint_spacing.html">How does detector spacing change layer sensitivity?</a> · <a class="reference internal" href="gallery/inverse_problems/epidermis_change.html">Recover an epidermis change</a> · <a class="reference internal" href="gallery/inverse_problems/mesh_convergence.html">Check detector mesh convergence</a> · <a class="reference internal" href="gallery/parameter_studies/reflectance_sweep.html">Changing the diffuse boundary reflectance</a> · <a class="reference internal" href="gallery/parameter_studies/skin_dermis_thickness.html">How dermis thickness changes a two-fiber scan</a> · <a class="reference internal" href="gallery/parameter_studies/skin_fiber_separation.html">Two-fiber reflectance and dermal absorption</a> · <a class="reference internal" href="gallery/parameter_studies/skin_layer_sensitivity.html">Which skin layer changes the fiber signal?</a> · <a class="reference internal" href="gallery/samples_and_meshes/sample_models.html">Build samples with named models</a> · <a class="reference internal" href="gallery/samples_and_meshes/tetrahedral_local.html">Refine a tetrahedral mesh near layers and contacts</a> · <a class="reference internal" href="gallery/sources_and_detectors/detector_convergence.html">Choose a mesh for detector collection</a> · <a class="reference internal" href="gallery/sources_and_detectors/seven_fiber_skin.html">Seven-fiber bundle on a three-layer skin sample</a> · <a class="reference internal" href="gallery/sources_and_detectors/surface_detector.html">Collect light with finite apertures</a> · <a class="reference internal" href="gallery/spectral/broadband_detector.html">Integrate a source spectrum and detector response</a> · <a class="reference internal" href="gallery/spectral/sp3_spectral_anisotropy.html">Sweep wavelength-dependent scattering anisotropy</a> · <a class="reference internal" href="gallery/spectral/spectral_detectors.html">Sweep wavelengths with a fixed sensor geometry</a> · <a class="reference internal" href="gallery/transport_models/compare_p3.html">Compare full P3 with SP3 and P1</a> · <a class="reference internal" href="gallery/transport_models/compare_sp3.html">Compare P1 and SP3 transport</a> · <a class="reference internal" href="gallery/transport_models/phase_functions.html">Compare scattering phase functions</a> · <a class="reference internal" href="gallery/transport_models/sp3_layered_anisotropy.html">Use different anisotropies in a layered sample</a> · <a class="reference internal" href="gallery/transport_models/transient_p1.html">Follow a diffuse pulse through layered tissue</a></p>
 </dd></dl>
 
 <dl class="py class">
@@ -2486,6 +2520,7 @@ power without photocurrent. Default is None.</p></td>
 <dd class="field-odd"><p><a class="reference internal" href="#MomentRT.detector.SurfaceDetector" title="MomentRT.detector.SurfaceDetector">SurfaceDetector</a></p>
 </dd>
 </dl>
+<p class="mpd-used-by"><strong>Examples  </strong><a class="reference internal" href="gallery/getting_started/skin_contact.html">Simulate a contact sensor on layered skin</a> · <a class="reference internal" href="gallery/parameter_studies/skin_dermis_thickness.html">How dermis thickness changes a two-fiber scan</a> · <a class="reference internal" href="gallery/parameter_studies/skin_fiber_separation.html">Two-fiber reflectance and dermal absorption</a> · <a class="reference internal" href="gallery/parameter_studies/skin_layer_sensitivity.html">Which skin layer changes the fiber signal?</a> · <a class="reference internal" href="gallery/samples_and_meshes/tetrahedral_local.html">Refine a tetrahedral mesh near layers and contacts</a> · <a class="reference internal" href="gallery/sources_and_detectors/seven_fiber_skin.html">Seven-fiber bundle on a three-layer skin sample</a> · <a class="reference internal" href="gallery/spectral/broadband_detector.html">Integrate a source spectrum and detector response</a> · <a class="reference internal" href="gallery/transport_models/compare_p3.html">Compare full P3 with SP3 and P1</a> · <a class="reference internal" href="gallery/transport_models/phase_functions.html">Compare scattering phase functions</a> · <a class="reference internal" href="gallery/transport_models/sp3_layered_anisotropy.html">Use different anisotropies in a layered sample</a></p>
 </dd></dl>
 
 <dl class="py method">
@@ -2538,6 +2573,7 @@ power without photocurrent. Default is None.</p></td>
 <p class="rubric">Notes</p>
 <p>This ideal contact measurement accepts the entire outward hemisphere.
 It does not model external optics or change the transport boundary.</p>
+<p class="mpd-used-by"><strong>Examples  </strong><a class="reference internal" href="gallery/inverse_problems/adjoint_banana.html">Map the sensitivity banana in three-layer skin</a> · <a class="reference internal" href="gallery/inverse_problems/adjoint_sensitivity.html">Which depths affect a contact detector?</a> · <a class="reference internal" href="gallery/inverse_problems/adjoint_spacing.html">How does detector spacing change layer sensitivity?</a> · <a class="reference internal" href="gallery/transport_models/transient_p1.html">Follow a diffuse pulse through layered tissue</a></p>
 </dd></dl>
 
 <dl class="py property">
@@ -2577,8 +2613,10 @@ minimum sampled irradiance. Quadrature area is not renormalized.</p>
 </ul>
 </dd>
 </dl>
+<p class="mpd-used-by"><strong>Examples  </strong><a class="reference internal" href="gallery/transport_models/transient_p1.html">Follow a diffuse pulse through layered tissue</a></p>
 </dd></dl>
 
+<p class="mpd-used-by"><strong>Examples  </strong><a class="reference internal" href="gallery/getting_started/skin_contact.html">Simulate a contact sensor on layered skin</a> · <a class="reference internal" href="gallery/inverse_problems/adjoint_banana.html">Map the sensitivity banana in three-layer skin</a> · <a class="reference internal" href="gallery/inverse_problems/adjoint_sensitivity.html">Which depths affect a contact detector?</a> · <a class="reference internal" href="gallery/inverse_problems/adjoint_spacing.html">How does detector spacing change layer sensitivity?</a> · <a class="reference internal" href="gallery/inverse_problems/epidermis_change.html">Recover an epidermis change</a> · <a class="reference internal" href="gallery/inverse_problems/mesh_convergence.html">Check detector mesh convergence</a> · <a class="reference internal" href="gallery/samples_and_meshes/tetrahedral_local.html">Refine a tetrahedral mesh near layers and contacts</a> · <a class="reference internal" href="gallery/sources_and_detectors/detector_convergence.html">Choose a mesh for detector collection</a> · <a class="reference internal" href="gallery/sources_and_detectors/seven_fiber_skin.html">Seven-fiber bundle on a three-layer skin sample</a> · <a class="reference internal" href="gallery/sources_and_detectors/surface_detector.html">Collect light with finite apertures</a> · <a class="reference internal" href="gallery/spectral/broadband_detector.html">Integrate a source spectrum and detector response</a> · <a class="reference internal" href="gallery/spectral/sp3_spectral_anisotropy.html">Sweep wavelength-dependent scattering anisotropy</a> · <a class="reference internal" href="gallery/spectral/spectral_detectors.html">Sweep wavelengths with a fixed sensor geometry</a> · <a class="reference internal" href="gallery/transport_models/compare_p3.html">Compare full P3 with SP3 and P1</a> · <a class="reference internal" href="gallery/transport_models/compare_sp3.html">Compare P1 and SP3 transport</a> · <a class="reference internal" href="gallery/transport_models/phase_functions.html">Compare scattering phase functions</a> · <a class="reference internal" href="gallery/transport_models/sp3_layered_anisotropy.html">Use different anisotropies in a layered sample</a> · <a class="reference internal" href="gallery/transport_models/transient_p1.html">Follow a diffuse pulse through layered tissue</a></p>
 </dd></dl>
 
 <dl class="py class">
@@ -2609,6 +2647,7 @@ This is not the normal-incidence Fresnel reflectance.</p>
 <dd class="field-even"><p>float</p>
 </dd>
 </dl>
+<p class="mpd-used-by"><strong>Examples  </strong><a class="reference internal" href="gallery/validation/planar_slab_references.html">Compare P1 and SP3 with independent planar slab references</a></p>
 </dd></dl>
 
 <dl class="py property">
@@ -2625,6 +2664,7 @@ This is not the normal-incidence Fresnel reflectance.</p>
 </dl>
 </dd></dl>
 
+<p class="mpd-used-by"><strong>Examples  </strong><a class="reference internal" href="gallery/getting_started/skin_contact.html">Simulate a contact sensor on layered skin</a> · <a class="reference internal" href="gallery/getting_started/structured_sample.html">A heterogeneous layered sample</a> · <a class="reference internal" href="gallery/getting_started/surface_diffusion.html">Surface illumination and FEM diffusion</a> · <a class="reference internal" href="gallery/inverse_problems/adjoint_banana.html">Map the sensitivity banana in three-layer skin</a> · <a class="reference internal" href="gallery/inverse_problems/adjoint_sensitivity.html">Which depths affect a contact detector?</a> · <a class="reference internal" href="gallery/inverse_problems/adjoint_spacing.html">How does detector spacing change layer sensitivity?</a> · <a class="reference internal" href="gallery/inverse_problems/epidermis_change.html">Recover an epidermis change</a> · <a class="reference internal" href="gallery/inverse_problems/mesh_convergence.html">Check detector mesh convergence</a> · <a class="reference internal" href="gallery/parameter_studies/reflectance_sweep.html">Changing the diffuse boundary reflectance</a> · <a class="reference internal" href="gallery/parameter_studies/skin_dermis_thickness.html">How dermis thickness changes a two-fiber scan</a> · <a class="reference internal" href="gallery/parameter_studies/skin_fiber_separation.html">Two-fiber reflectance and dermal absorption</a> · <a class="reference internal" href="gallery/parameter_studies/skin_layer_sensitivity.html">Which skin layer changes the fiber signal?</a> · <a class="reference internal" href="gallery/samples_and_meshes/sample_models.html">Build samples with named models</a> · <a class="reference internal" href="gallery/sources_and_detectors/detector_convergence.html">Choose a mesh for detector collection</a> · <a class="reference internal" href="gallery/sources_and_detectors/seven_fiber_skin.html">Seven-fiber bundle on a three-layer skin sample</a> · <a class="reference internal" href="gallery/sources_and_detectors/surface_detector.html">Collect light with finite apertures</a> · <a class="reference internal" href="gallery/sources_and_detectors/uniform_surface_source.html">Uniform illumination on a sample face</a> · <a class="reference internal" href="gallery/spectral/broadband_detector.html">Integrate a source spectrum and detector response</a> · <a class="reference internal" href="gallery/spectral/sp3_spectral_anisotropy.html">Sweep wavelength-dependent scattering anisotropy</a> · <a class="reference internal" href="gallery/spectral/spectral_detectors.html">Sweep wavelengths with a fixed sensor geometry</a> · <a class="reference internal" href="gallery/transport_models/compare_p3.html">Compare full P3 with SP3 and P1</a> · <a class="reference internal" href="gallery/transport_models/compare_sp3.html">Compare P1 and SP3 transport</a> · <a class="reference internal" href="gallery/transport_models/phase_functions.html">Compare scattering phase functions</a> · <a class="reference internal" href="gallery/transport_models/sp3_layered_anisotropy.html">Use different anisotropies in a layered sample</a> · <a class="reference internal" href="gallery/transport_models/transient_p1.html">Follow a diffuse pulse through layered tissue</a> · <a class="reference internal" href="gallery/validation/mesh_refinement.html">Check finite-element mesh refinement</a> · <a class="reference internal" href="gallery/validation/planar_slab_references.html">Compare P1 and SP3 with independent planar slab references</a></p>
 </dd></dl>
 
 <dl class="py class">
@@ -2637,6 +2677,7 @@ This is not the normal-incidence Fresnel reflectance.</p>
 <span class="sig-name descname"><span class="pre">leakage_coefficient</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">0.0</span></span><a class="headerlink" href="#MomentRT.boundary.ReflectingBoundary.leakage_coefficient" title="Link to this definition">#</a></dt>
 <dd></dd></dl>
 
+<p class="mpd-used-by"><strong>Examples  </strong><a class="reference internal" href="gallery/validation/planar_slab_references.html">Compare P1 and SP3 with independent planar slab references</a></p>
 </dd></dl>
 
 <dl class="py class">
@@ -2664,6 +2705,7 @@ This is not the normal-incidence Fresnel reflectance.</p>
 <dd class="field-odd"><p><a class="reference internal" href="#MomentRT.boundary.Boundaries" title="MomentRT.boundary.Boundaries">Boundaries</a></p>
 </dd>
 </dl>
+<p class="mpd-used-by"><strong>Examples  </strong><a class="reference internal" href="gallery/getting_started/skin_contact.html">Simulate a contact sensor on layered skin</a> · <a class="reference internal" href="gallery/getting_started/structured_sample.html">A heterogeneous layered sample</a> · <a class="reference internal" href="gallery/getting_started/surface_diffusion.html">Surface illumination and FEM diffusion</a> · <a class="reference internal" href="gallery/inverse_problems/adjoint_banana.html">Map the sensitivity banana in three-layer skin</a> · <a class="reference internal" href="gallery/inverse_problems/adjoint_sensitivity.html">Which depths affect a contact detector?</a> · <a class="reference internal" href="gallery/inverse_problems/adjoint_spacing.html">How does detector spacing change layer sensitivity?</a> · <a class="reference internal" href="gallery/parameter_studies/reflectance_sweep.html">Changing the diffuse boundary reflectance</a> · <a class="reference internal" href="gallery/parameter_studies/skin_dermis_thickness.html">How dermis thickness changes a two-fiber scan</a> · <a class="reference internal" href="gallery/parameter_studies/skin_fiber_separation.html">Two-fiber reflectance and dermal absorption</a> · <a class="reference internal" href="gallery/parameter_studies/skin_layer_sensitivity.html">Which skin layer changes the fiber signal?</a> · <a class="reference internal" href="gallery/samples_and_meshes/sample_models.html">Build samples with named models</a> · <a class="reference internal" href="gallery/sources_and_detectors/seven_fiber_skin.html">Seven-fiber bundle on a three-layer skin sample</a> · <a class="reference internal" href="gallery/sources_and_detectors/uniform_surface_source.html">Uniform illumination on a sample face</a> · <a class="reference internal" href="gallery/spectral/broadband_detector.html">Integrate a source spectrum and detector response</a> · <a class="reference internal" href="gallery/transport_models/compare_p3.html">Compare full P3 with SP3 and P1</a> · <a class="reference internal" href="gallery/transport_models/phase_functions.html">Compare scattering phase functions</a> · <a class="reference internal" href="gallery/transport_models/sp3_layered_anisotropy.html">Use different anisotropies in a layered sample</a> · <a class="reference internal" href="gallery/transport_models/transient_p1.html">Follow a diffuse pulse through layered tissue</a> · <a class="reference internal" href="gallery/validation/mesh_refinement.html">Check finite-element mesh refinement</a></p>
 </dd></dl>
 
 <dl class="py method">
@@ -2683,6 +2725,7 @@ This is not the normal-incidence Fresnel reflectance.</p>
 </dl>
 </dd></dl>
 
+<p class="mpd-used-by"><strong>Examples  </strong><a class="reference internal" href="gallery/inverse_problems/adjoint_banana.html">Map the sensitivity banana in three-layer skin</a> · <a class="reference internal" href="gallery/inverse_problems/adjoint_sensitivity.html">Which depths affect a contact detector?</a> · <a class="reference internal" href="gallery/inverse_problems/adjoint_spacing.html">How does detector spacing change layer sensitivity?</a> · <a class="reference internal" href="gallery/sources_and_detectors/seven_fiber_skin.html">Seven-fiber bundle on a three-layer skin sample</a> · <a class="reference internal" href="gallery/transport_models/compare_p3.html">Compare full P3 with SP3 and P1</a> · <a class="reference internal" href="gallery/transport_models/phase_functions.html">Compare scattering phase functions</a> · <a class="reference internal" href="gallery/transport_models/sp3_layered_anisotropy.html">Use different anisotropies in a layered sample</a></p>
 </dd></dl>
 
 </section>
@@ -2784,6 +2827,7 @@ Actual node separations are available through spacing.</p>
 <dd class="field-even"><p>pint.Quantity or None</p>
 </dd>
 </dl>
+<p class="mpd-used-by"><strong>Examples  </strong><a class="reference internal" href="gallery/samples_and_meshes/cartesian_resolution.html">Create a Cartesian mesh from physical resolution</a></p>
 </dd></dl>
 
 <dl class="py method">
@@ -2833,6 +2877,7 @@ Actual node separations are available through spacing.</p>
 <dd class="field-odd"><p>plotly.graph_objects.Figure</p>
 </dd>
 </dl>
+<p class="mpd-used-by"><strong>Examples  </strong><a class="reference internal" href="gallery/samples_and_meshes/cartesian_resolution.html">Create a Cartesian mesh from physical resolution</a> · <a class="reference internal" href="gallery/samples_and_meshes/cartesian_shape.html">Create a Cartesian mesh from node counts</a></p>
 </dd></dl>
 
 <dl class="py property">
@@ -2847,6 +2892,7 @@ Actual node separations are available through spacing.</p>
 <dd class="field-even"><p>pint.Quantity</p>
 </dd>
 </dl>
+<p class="mpd-used-by"><strong>Examples  </strong><a class="reference internal" href="gallery/parameter_studies/absorption_sweep.html">How absorption changes fluence</a> · <a class="reference internal" href="gallery/validation/planar_slab_references.html">Compare P1 and SP3 with independent planar slab references</a></p>
 </dd></dl>
 
 <dl class="py method">
@@ -2887,8 +2933,10 @@ Supply exactly one of resolution and shape.</p></td>
 <dd class="field-odd"><p><a class="reference internal" href="#MomentRT.mesh.CartesianMesh" title="MomentRT.mesh.CartesianMesh">CartesianMesh</a></p>
 </dd>
 </dl>
+<p class="mpd-used-by"><strong>Examples  </strong><a class="reference internal" href="gallery/inverse_problems/adjoint_banana.html">Map the sensitivity banana in three-layer skin</a> · <a class="reference internal" href="gallery/inverse_problems/adjoint_sensitivity.html">Which depths affect a contact detector?</a> · <a class="reference internal" href="gallery/inverse_problems/adjoint_spacing.html">How does detector spacing change layer sensitivity?</a> · <a class="reference internal" href="gallery/parameter_studies/reflectance_sweep.html">Changing the diffuse boundary reflectance</a> · <a class="reference internal" href="gallery/samples_and_meshes/cartesian_resolution.html">Create a Cartesian mesh from physical resolution</a> · <a class="reference internal" href="gallery/samples_and_meshes/cartesian_shape.html">Create a Cartesian mesh from node counts</a> · <a class="reference internal" href="gallery/samples_and_meshes/sample_models.html">Build samples with named models</a> · <a class="reference internal" href="gallery/sources_and_detectors/detector_convergence.html">Choose a mesh for detector collection</a> · <a class="reference internal" href="gallery/sources_and_detectors/surface_detector.html">Collect light with finite apertures</a> · <a class="reference internal" href="gallery/spectral/sp3_spectral_anisotropy.html">Sweep wavelength-dependent scattering anisotropy</a> · <a class="reference internal" href="gallery/spectral/spectral_detectors.html">Sweep wavelengths with a fixed sensor geometry</a> · <a class="reference internal" href="gallery/transport_models/compare_p3.html">Compare full P3 with SP3 and P1</a> · <a class="reference internal" href="gallery/transport_models/compare_sp3.html">Compare P1 and SP3 transport</a> · <a class="reference internal" href="gallery/transport_models/phase_functions.html">Compare scattering phase functions</a> · <a class="reference internal" href="gallery/transport_models/sp3_layered_anisotropy.html">Use different anisotropies in a layered sample</a> · <a class="reference internal" href="gallery/validation/mesh_refinement.html">Check finite-element mesh refinement</a> · <a class="reference internal" href="gallery/validation/planar_slab_references.html">Compare P1 and SP3 with independent planar slab references</a></p>
 </dd></dl>
 
+<p class="mpd-used-by"><strong>Examples  </strong><a class="reference internal" href="gallery/getting_started/infinite_diffusion.html">Infinite-medium diffusion</a> · <a class="reference internal" href="gallery/getting_started/surface_diffusion.html">Surface illumination and FEM diffusion</a> · <a class="reference internal" href="gallery/inverse_problems/adjoint_banana.html">Map the sensitivity banana in three-layer skin</a> · <a class="reference internal" href="gallery/inverse_problems/adjoint_sensitivity.html">Which depths affect a contact detector?</a> · <a class="reference internal" href="gallery/inverse_problems/adjoint_spacing.html">How does detector spacing change layer sensitivity?</a> · <a class="reference internal" href="gallery/inverse_problems/objective_landscape.html">Explore a synthetic objective landscape</a> · <a class="reference internal" href="gallery/parameter_studies/absorption_sweep.html">How absorption changes fluence</a> · <a class="reference internal" href="gallery/parameter_studies/reflectance_sweep.html">Changing the diffuse boundary reflectance</a> · <a class="reference internal" href="gallery/samples_and_meshes/cartesian_resolution.html">Create a Cartesian mesh from physical resolution</a> · <a class="reference internal" href="gallery/samples_and_meshes/cartesian_shape.html">Create a Cartesian mesh from node counts</a> · <a class="reference internal" href="gallery/samples_and_meshes/sample_models.html">Build samples with named models</a> · <a class="reference internal" href="gallery/sources_and_detectors/detector_convergence.html">Choose a mesh for detector collection</a> · <a class="reference internal" href="gallery/sources_and_detectors/surface_detector.html">Collect light with finite apertures</a> · <a class="reference internal" href="gallery/sources_and_detectors/uniform_surface_source.html">Uniform illumination on a sample face</a> · <a class="reference internal" href="gallery/spectral/source_spectra.html">Build analytical source spectra</a> · <a class="reference internal" href="gallery/spectral/sp3_spectral_anisotropy.html">Sweep wavelength-dependent scattering anisotropy</a> · <a class="reference internal" href="gallery/spectral/spectral_detectors.html">Sweep wavelengths with a fixed sensor geometry</a> · <a class="reference internal" href="gallery/transport_models/compare_p3.html">Compare full P3 with SP3 and P1</a> · <a class="reference internal" href="gallery/transport_models/compare_sp3.html">Compare P1 and SP3 transport</a> · <a class="reference internal" href="gallery/transport_models/phase_functions.html">Compare scattering phase functions</a> · <a class="reference internal" href="gallery/transport_models/sp3_layered_anisotropy.html">Use different anisotropies in a layered sample</a> · <a class="reference internal" href="gallery/validation/mesh_refinement.html">Check finite-element mesh refinement</a> · <a class="reference internal" href="gallery/validation/planar_slab_references.html">Compare P1 and SP3 with independent planar slab references</a></p>
 </dd></dl>
 
 <dl class="py class">
@@ -2932,6 +2980,7 @@ rectangle without cavities, duplicate cells, or nonmanifold faces.</p></td>
 <dd class="field-even"><p>pint.Quantity</p>
 </dd>
 </dl>
+<p class="mpd-used-by"><strong>Examples  </strong><a class="reference internal" href="gallery/samples_and_meshes/tetrahedral_global.html">Create a uniform tetrahedral mesh</a> · <a class="reference internal" href="gallery/samples_and_meshes/tetrahedral_local.html">Refine a tetrahedral mesh near layers and contacts</a></p>
 </dd></dl>
 
 <dl class="py property">
@@ -2974,6 +3023,7 @@ rectangle without cavities, duplicate cells, or nonmanifold faces.</p></td>
 <dd class="field-even"><p>ndarray of int</p>
 </dd>
 </dl>
+<p class="mpd-used-by"><strong>Examples  </strong><a class="reference internal" href="gallery/getting_started/skin_contact.html">Simulate a contact sensor on layered skin</a> · <a class="reference internal" href="gallery/parameter_studies/skin_dermis_thickness.html">How dermis thickness changes a two-fiber scan</a> · <a class="reference internal" href="gallery/parameter_studies/skin_fiber_separation.html">Two-fiber reflectance and dermal absorption</a> · <a class="reference internal" href="gallery/parameter_studies/skin_layer_sensitivity.html">Which skin layer changes the fiber signal?</a> · <a class="reference internal" href="gallery/samples_and_meshes/tetrahedral_global.html">Create a uniform tetrahedral mesh</a> · <a class="reference internal" href="gallery/samples_and_meshes/tetrahedral_local.html">Refine a tetrahedral mesh near layers and contacts</a></p>
 </dd></dl>
 
 <dl class="py property">
@@ -3079,6 +3129,7 @@ material assignment retains the sample’s insertion precedence.</p>
 <dd class="field-odd"><p><a class="reference internal" href="#MomentRT.mesh.TetrahedralMesh" title="MomentRT.mesh.TetrahedralMesh">TetrahedralMesh</a></p>
 </dd>
 </dl>
+<p class="mpd-used-by"><strong>Examples  </strong><a class="reference internal" href="gallery/getting_started/skin_contact.html">Simulate a contact sensor on layered skin</a> · <a class="reference internal" href="gallery/getting_started/structured_sample.html">A heterogeneous layered sample</a> · <a class="reference internal" href="gallery/getting_started/surface_diffusion.html">Surface illumination and FEM diffusion</a> · <a class="reference internal" href="gallery/inverse_problems/epidermis_change.html">Recover an epidermis change</a> · <a class="reference internal" href="gallery/inverse_problems/mesh_convergence.html">Check detector mesh convergence</a> · <a class="reference internal" href="gallery/parameter_studies/skin_dermis_thickness.html">How dermis thickness changes a two-fiber scan</a> · <a class="reference internal" href="gallery/parameter_studies/skin_fiber_separation.html">Two-fiber reflectance and dermal absorption</a> · <a class="reference internal" href="gallery/parameter_studies/skin_layer_sensitivity.html">Which skin layer changes the fiber signal?</a> · <a class="reference internal" href="gallery/samples_and_meshes/tetrahedral_global.html">Create a uniform tetrahedral mesh</a> · <a class="reference internal" href="gallery/samples_and_meshes/tetrahedral_local.html">Refine a tetrahedral mesh near layers and contacts</a> · <a class="reference internal" href="gallery/sources_and_detectors/seven_fiber_skin.html">Seven-fiber bundle on a three-layer skin sample</a> · <a class="reference internal" href="gallery/sources_and_detectors/uniform_surface_source.html">Uniform illumination on a sample face</a> · <a class="reference internal" href="gallery/spectral/broadband_detector.html">Integrate a source spectrum and detector response</a> · <a class="reference internal" href="gallery/transport_models/transient_p1.html">Follow a diffuse pulse through layered tissue</a></p>
 </dd></dl>
 
 <dl class="py method">
@@ -3110,6 +3161,7 @@ overridden by other regions. Generation succeeds before mutation.</p>
 <dd class="field-even"><p>None</p>
 </dd>
 </dl>
+<p class="mpd-used-by"><strong>Examples  </strong><a class="reference internal" href="gallery/parameter_studies/skin_dermis_thickness.html">How dermis thickness changes a two-fiber scan</a> · <a class="reference internal" href="gallery/parameter_studies/skin_fiber_separation.html">Two-fiber reflectance and dermal absorption</a> · <a class="reference internal" href="gallery/parameter_studies/skin_layer_sensitivity.html">Which skin layer changes the fiber signal?</a> · <a class="reference internal" href="gallery/samples_and_meshes/tetrahedral_local.html">Refine a tetrahedral mesh near layers and contacts</a> · <a class="reference internal" href="gallery/sources_and_detectors/seven_fiber_skin.html">Seven-fiber bundle on a three-layer skin sample</a></p>
 </dd></dl>
 
 <dl class="py method">
@@ -3146,6 +3198,7 @@ Geometry is snapshotted; contacts must fit on their sample face.</p></td>
 <dd class="field-even"><p>None</p>
 </dd>
 </dl>
+<p class="mpd-used-by"><strong>Examples  </strong><a class="reference internal" href="gallery/getting_started/skin_contact.html">Simulate a contact sensor on layered skin</a> · <a class="reference internal" href="gallery/parameter_studies/skin_dermis_thickness.html">How dermis thickness changes a two-fiber scan</a> · <a class="reference internal" href="gallery/parameter_studies/skin_fiber_separation.html">Two-fiber reflectance and dermal absorption</a> · <a class="reference internal" href="gallery/parameter_studies/skin_layer_sensitivity.html">Which skin layer changes the fiber signal?</a> · <a class="reference internal" href="gallery/samples_and_meshes/tetrahedral_local.html">Refine a tetrahedral mesh near layers and contacts</a> · <a class="reference internal" href="gallery/sources_and_detectors/seven_fiber_skin.html">Seven-fiber bundle on a three-layer skin sample</a> · <a class="reference internal" href="gallery/spectral/broadband_detector.html">Integrate a source spectrum and detector response</a> · <a class="reference internal" href="gallery/transport_models/transient_p1.html">Follow a diffuse pulse through layered tissue</a></p>
 </dd></dl>
 
 <dl class="py method">
@@ -3182,8 +3235,10 @@ The title reports when only a subset is displayed.</p></td>
 <dd class="field-odd"><p>plotly.graph_objects.Figure</p>
 </dd>
 </dl>
+<p class="mpd-used-by"><strong>Examples  </strong><a class="reference internal" href="gallery/getting_started/skin_contact.html">Simulate a contact sensor on layered skin</a> · <a class="reference internal" href="gallery/samples_and_meshes/tetrahedral_global.html">Create a uniform tetrahedral mesh</a> · <a class="reference internal" href="gallery/samples_and_meshes/tetrahedral_local.html">Refine a tetrahedral mesh near layers and contacts</a></p>
 </dd></dl>
 
+<p class="mpd-used-by"><strong>Examples  </strong><a class="reference internal" href="gallery/getting_started/skin_contact.html">Simulate a contact sensor on layered skin</a> · <a class="reference internal" href="gallery/getting_started/structured_sample.html">A heterogeneous layered sample</a> · <a class="reference internal" href="gallery/getting_started/surface_diffusion.html">Surface illumination and FEM diffusion</a> · <a class="reference internal" href="gallery/inverse_problems/epidermis_change.html">Recover an epidermis change</a> · <a class="reference internal" href="gallery/inverse_problems/mesh_convergence.html">Check detector mesh convergence</a> · <a class="reference internal" href="gallery/parameter_studies/skin_dermis_thickness.html">How dermis thickness changes a two-fiber scan</a> · <a class="reference internal" href="gallery/parameter_studies/skin_fiber_separation.html">Two-fiber reflectance and dermal absorption</a> · <a class="reference internal" href="gallery/parameter_studies/skin_layer_sensitivity.html">Which skin layer changes the fiber signal?</a> · <a class="reference internal" href="gallery/samples_and_meshes/tetrahedral_global.html">Create a uniform tetrahedral mesh</a> · <a class="reference internal" href="gallery/samples_and_meshes/tetrahedral_local.html">Refine a tetrahedral mesh near layers and contacts</a> · <a class="reference internal" href="gallery/sources_and_detectors/seven_fiber_skin.html">Seven-fiber bundle on a three-layer skin sample</a> · <a class="reference internal" href="gallery/sources_and_detectors/uniform_surface_source.html">Uniform illumination on a sample face</a> · <a class="reference internal" href="gallery/spectral/broadband_detector.html">Integrate a source spectrum and detector response</a> · <a class="reference internal" href="gallery/transport_models/transient_p1.html">Follow a diffuse pulse through layered tissue</a></p>
 </dd></dl>
 
 <dl class="py class">
@@ -3243,6 +3298,7 @@ is applied. The observation window does not truncate the medium.</p>
 </dl>
 </dd></dl>
 
+<p class="mpd-used-by"><strong>Examples  </strong><a class="reference internal" href="gallery/getting_started/infinite_diffusion.html">Infinite-medium diffusion</a> · <a class="reference internal" href="gallery/inverse_problems/objective_landscape.html">Explore a synthetic objective landscape</a> · <a class="reference internal" href="gallery/parameter_studies/absorption_sweep.html">How absorption changes fluence</a> · <a class="reference internal" href="gallery/spectral/source_spectra.html">Build analytical source spectra</a></p>
 </dd></dl>
 
 <dl class="py class">
@@ -3330,6 +3386,7 @@ jumps, or a source does not fit on an illuminated Robin face.</p></li>
 </dl>
 </dd></dl>
 
+<p class="mpd-used-by"><strong>Examples  </strong><a class="reference internal" href="gallery/getting_started/skin_contact.html">Simulate a contact sensor on layered skin</a> · <a class="reference internal" href="gallery/getting_started/structured_sample.html">A heterogeneous layered sample</a> · <a class="reference internal" href="gallery/getting_started/surface_diffusion.html">Surface illumination and FEM diffusion</a> · <a class="reference internal" href="gallery/inverse_problems/adjoint_banana.html">Map the sensitivity banana in three-layer skin</a> · <a class="reference internal" href="gallery/inverse_problems/adjoint_sensitivity.html">Which depths affect a contact detector?</a> · <a class="reference internal" href="gallery/inverse_problems/adjoint_spacing.html">How does detector spacing change layer sensitivity?</a> · <a class="reference internal" href="gallery/inverse_problems/epidermis_change.html">Recover an epidermis change</a> · <a class="reference internal" href="gallery/inverse_problems/mesh_convergence.html">Check detector mesh convergence</a> · <a class="reference internal" href="gallery/parameter_studies/reflectance_sweep.html">Changing the diffuse boundary reflectance</a> · <a class="reference internal" href="gallery/parameter_studies/skin_dermis_thickness.html">How dermis thickness changes a two-fiber scan</a> · <a class="reference internal" href="gallery/parameter_studies/skin_fiber_separation.html">Two-fiber reflectance and dermal absorption</a> · <a class="reference internal" href="gallery/parameter_studies/skin_layer_sensitivity.html">Which skin layer changes the fiber signal?</a> · <a class="reference internal" href="gallery/samples_and_meshes/sample_models.html">Build samples with named models</a> · <a class="reference internal" href="gallery/sources_and_detectors/detector_convergence.html">Choose a mesh for detector collection</a> · <a class="reference internal" href="gallery/sources_and_detectors/surface_detector.html">Collect light with finite apertures</a> · <a class="reference internal" href="gallery/sources_and_detectors/uniform_surface_source.html">Uniform illumination on a sample face</a> · <a class="reference internal" href="gallery/spectral/broadband_detector.html">Integrate a source spectrum and detector response</a> · <a class="reference internal" href="gallery/spectral/spectral_detectors.html">Sweep wavelengths with a fixed sensor geometry</a> · <a class="reference internal" href="gallery/transport_models/compare_p3.html">Compare full P3 with SP3 and P1</a> · <a class="reference internal" href="gallery/transport_models/compare_sp3.html">Compare P1 and SP3 transport</a> · <a class="reference internal" href="gallery/validation/mesh_refinement.html">Check finite-element mesh refinement</a> · <a class="reference internal" href="gallery/validation/planar_slab_references.html">Compare P1 and SP3 with independent planar slab references</a></p>
 </dd></dl>
 
 <dl class="py class">
@@ -3416,6 +3473,7 @@ interval energy diagnostics. Detector signals are added by Simulation.</p>
 </dl>
 </dd></dl>
 
+<p class="mpd-used-by"><strong>Examples  </strong><a class="reference internal" href="gallery/transport_models/transient_p1.html">Follow a diffuse pulse through layered tissue</a></p>
 </dd></dl>
 
 <dl class="py class">
@@ -3489,6 +3547,7 @@ Aperture integration uses the existing Lambertian angular model.</p>
 </dl>
 </dd></dl>
 
+<p class="mpd-used-by"><strong>Examples  </strong><a class="reference internal" href="gallery/transport_models/transient_p1.html">Follow a diffuse pulse through layered tissue</a></p>
 </dd></dl>
 
 <dl class="py class">
@@ -3553,6 +3612,7 @@ balance, and composite fields in <code class="docutils literal notranslate"><spa
 </dl>
 </dd></dl>
 
+<p class="mpd-used-by"><strong>Examples  </strong><a class="reference internal" href="gallery/sources_and_detectors/seven_fiber_skin.html">Seven-fiber bundle on a three-layer skin sample</a> · <a class="reference internal" href="gallery/spectral/sp3_spectral_anisotropy.html">Sweep wavelength-dependent scattering anisotropy</a> · <a class="reference internal" href="gallery/transport_models/compare_p3.html">Compare full P3 with SP3 and P1</a> · <a class="reference internal" href="gallery/transport_models/compare_sp3.html">Compare P1 and SP3 transport</a> · <a class="reference internal" href="gallery/transport_models/phase_functions.html">Compare scattering phase functions</a> · <a class="reference internal" href="gallery/transport_models/sp3_layered_anisotropy.html">Use different anisotropies in a layered sample</a> · <a class="reference internal" href="gallery/validation/planar_slab_references.html">Compare P1 and SP3 with independent planar slab references</a></p>
 </dd></dl>
 
 <dl class="py class">
@@ -3613,6 +3673,7 @@ named nodal even-moment coefficients.</p>
 </dl>
 </dd></dl>
 
+<p class="mpd-used-by"><strong>Examples  </strong><a class="reference internal" href="gallery/transport_models/compare_p3.html">Compare full P3 with SP3 and P1</a></p>
 </dd></dl>
 
 <dl class="py class">
@@ -3716,6 +3777,7 @@ transport or establish mesh convergence.</p>
 <dd class="field-odd"><p><a class="reference internal" href="#MomentRT.validation.ValidationReport" title="MomentRT.validation.ValidationReport">ValidationReport</a></p>
 </dd>
 </dl>
+<p class="mpd-used-by"><strong>Examples  </strong><a class="reference internal" href="gallery/sources_and_detectors/seven_fiber_skin.html">Seven-fiber bundle on a three-layer skin sample</a> · <a class="reference internal" href="gallery/transport_models/compare_p3.html">Compare full P3 with SP3 and P1</a> · <a class="reference internal" href="gallery/transport_models/sp3_layered_anisotropy.html">Use different anisotropies in a layered sample</a> · <a class="reference internal" href="gallery/validation/planar_slab_references.html">Compare P1 and SP3 with independent planar slab references</a></p>
 </dd></dl>
 
 <dl class="py method">
@@ -3733,6 +3795,7 @@ endpoints; refine that grid to assess spectral quadrature error.</p>
 <dd class="field-even"><p><a class="reference internal" href="#MomentRT.results.SimulationResult" title="MomentRT.results.SimulationResult">SimulationResult</a>, <a class="reference internal" href="#MomentRT.results.BroadbandSimulationResult" title="MomentRT.results.BroadbandSimulationResult">BroadbandSimulationResult</a>, or <a class="reference internal" href="#MomentRT.results.TransientResult" title="MomentRT.results.TransientResult">TransientResult</a></p>
 </dd>
 </dl>
+<p class="mpd-used-by"><strong>Examples  </strong><a class="reference internal" href="gallery/getting_started/infinite_diffusion.html">Infinite-medium diffusion</a> · <a class="reference internal" href="gallery/getting_started/skin_contact.html">Simulate a contact sensor on layered skin</a> · <a class="reference internal" href="gallery/getting_started/structured_sample.html">A heterogeneous layered sample</a> · <a class="reference internal" href="gallery/getting_started/surface_diffusion.html">Surface illumination and FEM diffusion</a> · <a class="reference internal" href="gallery/inverse_problems/adjoint_sensitivity.html">Which depths affect a contact detector?</a> · <a class="reference internal" href="gallery/parameter_studies/absorption_sweep.html">How absorption changes fluence</a> · <a class="reference internal" href="gallery/parameter_studies/reflectance_sweep.html">Changing the diffuse boundary reflectance</a> · <a class="reference internal" href="gallery/parameter_studies/skin_dermis_thickness.html">How dermis thickness changes a two-fiber scan</a> · <a class="reference internal" href="gallery/parameter_studies/skin_fiber_separation.html">Two-fiber reflectance and dermal absorption</a> · <a class="reference internal" href="gallery/parameter_studies/skin_layer_sensitivity.html">Which skin layer changes the fiber signal?</a> · <a class="reference internal" href="gallery/samples_and_meshes/sample_models.html">Build samples with named models</a> · <a class="reference internal" href="gallery/sources_and_detectors/seven_fiber_skin.html">Seven-fiber bundle on a three-layer skin sample</a> · <a class="reference internal" href="gallery/sources_and_detectors/surface_detector.html">Collect light with finite apertures</a> · <a class="reference internal" href="gallery/sources_and_detectors/uniform_surface_source.html">Uniform illumination on a sample face</a> · <a class="reference internal" href="gallery/spectral/broadband_detector.html">Integrate a source spectrum and detector response</a> · <a class="reference internal" href="gallery/spectral/source_spectra.html">Build analytical source spectra</a> · <a class="reference internal" href="gallery/transport_models/compare_p3.html">Compare full P3 with SP3 and P1</a> · <a class="reference internal" href="gallery/transport_models/compare_sp3.html">Compare P1 and SP3 transport</a> · <a class="reference internal" href="gallery/transport_models/phase_functions.html">Compare scattering phase functions</a> · <a class="reference internal" href="gallery/transport_models/sp3_layered_anisotropy.html">Use different anisotropies in a layered sample</a> · <a class="reference internal" href="gallery/transport_models/transient_p1.html">Follow a diffuse pulse through layered tissue</a> · <a class="reference internal" href="gallery/validation/mesh_refinement.html">Check finite-element mesh refinement</a> · <a class="reference internal" href="gallery/validation/nirfasterff_comparison.html">Compare steady P1 with published NIRFASTerFF reference solutions</a> · <a class="reference internal" href="gallery/validation/planar_slab_references.html">Compare P1 and SP3 with independent planar slab references</a></p>
 </dd></dl>
 
 <dl class="py method">
@@ -3776,6 +3839,7 @@ geometry but rebuild the wavelength-dependent operator and factorization.</p>
 integral. Finite sweeps reuse geometry, material labels, source footprint,
 and boundary quadrature once per call. Each wavelength gets a new bulk
 operator and sparse factorization.</p>
+<p class="mpd-used-by"><strong>Examples  </strong><a class="reference internal" href="gallery/inverse_problems/epidermis_change.html">Recover an epidermis change</a> · <a class="reference internal" href="gallery/spectral/sp3_spectral_anisotropy.html">Sweep wavelength-dependent scattering anisotropy</a> · <a class="reference internal" href="gallery/spectral/spectral_detectors.html">Sweep wavelengths with a fixed sensor geometry</a></p>
 </dd></dl>
 
 <dl class="py method">
@@ -3839,6 +3903,7 @@ only when the final refinement sequence meets all requested criteria.</p>
 <dd class="field-odd"><p><a class="reference internal" href="#MomentRT.results.DetectorConvergenceResult" title="MomentRT.results.DetectorConvergenceResult">DetectorConvergenceResult</a></p>
 </dd>
 </dl>
+<p class="mpd-used-by"><strong>Examples  </strong><a class="reference internal" href="gallery/sources_and_detectors/detector_convergence.html">Choose a mesh for detector collection</a></p>
 </dd></dl>
 
 <dl class="py method">
@@ -3958,6 +4023,7 @@ grid is recommended only after a stable final refinement sequence.</p>
 <p class="rubric">Notes</p>
 <p>Geometry, source data, and detector response remain fixed. This checks
 wavelength integration; assess spatial mesh and model accuracy separately.</p>
+<p class="mpd-used-by"><strong>Examples  </strong><a class="reference internal" href="gallery/spectral/broadband_detector.html">Integrate a source spectrum and detector response</a></p>
 </dd></dl>
 
 <dl class="py method">
@@ -3997,8 +4063,10 @@ Default is True.</p></td>
 <dd class="field-odd"><p>plotly.graph_objects.Figure</p>
 </dd>
 </dl>
+<p class="mpd-used-by"><strong>Examples  </strong><a class="reference internal" href="gallery/getting_started/infinite_diffusion.html">Infinite-medium diffusion</a> · <a class="reference internal" href="gallery/getting_started/skin_contact.html">Simulate a contact sensor on layered skin</a> · <a class="reference internal" href="gallery/getting_started/structured_sample.html">A heterogeneous layered sample</a> · <a class="reference internal" href="gallery/getting_started/surface_diffusion.html">Surface illumination and FEM diffusion</a> · <a class="reference internal" href="gallery/parameter_studies/absorption_sweep.html">How absorption changes fluence</a> · <a class="reference internal" href="gallery/parameter_studies/reflectance_sweep.html">Changing the diffuse boundary reflectance</a> · <a class="reference internal" href="gallery/sources_and_detectors/detector_convergence.html">Choose a mesh for detector collection</a> · <a class="reference internal" href="gallery/sources_and_detectors/surface_detector.html">Collect light with finite apertures</a> · <a class="reference internal" href="gallery/sources_and_detectors/uniform_surface_source.html">Uniform illumination on a sample face</a> · <a class="reference internal" href="gallery/spectral/sp3_spectral_anisotropy.html">Sweep wavelength-dependent scattering anisotropy</a> · <a class="reference internal" href="gallery/spectral/spectral_detectors.html">Sweep wavelengths with a fixed sensor geometry</a> · <a class="reference internal" href="gallery/transport_models/compare_sp3.html">Compare P1 and SP3 transport</a> · <a class="reference internal" href="gallery/transport_models/sp3_layered_anisotropy.html">Use different anisotropies in a layered sample</a> · <a class="reference internal" href="gallery/validation/mesh_refinement.html">Check finite-element mesh refinement</a></p>
 </dd></dl>
 
+<p class="mpd-used-by"><strong>Examples  </strong><a class="reference internal" href="gallery/getting_started/infinite_diffusion.html">Infinite-medium diffusion</a> · <a class="reference internal" href="gallery/getting_started/skin_contact.html">Simulate a contact sensor on layered skin</a> · <a class="reference internal" href="gallery/getting_started/structured_sample.html">A heterogeneous layered sample</a> · <a class="reference internal" href="gallery/getting_started/surface_diffusion.html">Surface illumination and FEM diffusion</a> · <a class="reference internal" href="gallery/inverse_problems/adjoint_banana.html">Map the sensitivity banana in three-layer skin</a> · <a class="reference internal" href="gallery/inverse_problems/adjoint_sensitivity.html">Which depths affect a contact detector?</a> · <a class="reference internal" href="gallery/inverse_problems/adjoint_spacing.html">How does detector spacing change layer sensitivity?</a> · <a class="reference internal" href="gallery/inverse_problems/epidermis_change.html">Recover an epidermis change</a> · <a class="reference internal" href="gallery/inverse_problems/mesh_convergence.html">Check detector mesh convergence</a> · <a class="reference internal" href="gallery/inverse_problems/objective_landscape.html">Explore a synthetic objective landscape</a> · <a class="reference internal" href="gallery/parameter_studies/absorption_sweep.html">How absorption changes fluence</a> · <a class="reference internal" href="gallery/parameter_studies/reflectance_sweep.html">Changing the diffuse boundary reflectance</a> · <a class="reference internal" href="gallery/parameter_studies/skin_dermis_thickness.html">How dermis thickness changes a two-fiber scan</a> · <a class="reference internal" href="gallery/parameter_studies/skin_fiber_separation.html">Two-fiber reflectance and dermal absorption</a> · <a class="reference internal" href="gallery/parameter_studies/skin_layer_sensitivity.html">Which skin layer changes the fiber signal?</a> · <a class="reference internal" href="gallery/samples_and_meshes/sample_models.html">Build samples with named models</a> · <a class="reference internal" href="gallery/sources_and_detectors/detector_convergence.html">Choose a mesh for detector collection</a> · <a class="reference internal" href="gallery/sources_and_detectors/seven_fiber_skin.html">Seven-fiber bundle on a three-layer skin sample</a> · <a class="reference internal" href="gallery/sources_and_detectors/surface_detector.html">Collect light with finite apertures</a> · <a class="reference internal" href="gallery/sources_and_detectors/uniform_surface_source.html">Uniform illumination on a sample face</a> · <a class="reference internal" href="gallery/spectral/broadband_detector.html">Integrate a source spectrum and detector response</a> · <a class="reference internal" href="gallery/spectral/source_spectra.html">Build analytical source spectra</a> · <a class="reference internal" href="gallery/spectral/sp3_spectral_anisotropy.html">Sweep wavelength-dependent scattering anisotropy</a> · <a class="reference internal" href="gallery/spectral/spectral_detectors.html">Sweep wavelengths with a fixed sensor geometry</a> · <a class="reference internal" href="gallery/transport_models/compare_p3.html">Compare full P3 with SP3 and P1</a> · <a class="reference internal" href="gallery/transport_models/compare_sp3.html">Compare P1 and SP3 transport</a> · <a class="reference internal" href="gallery/transport_models/phase_functions.html">Compare scattering phase functions</a> · <a class="reference internal" href="gallery/transport_models/sp3_layered_anisotropy.html">Use different anisotropies in a layered sample</a> · <a class="reference internal" href="gallery/transport_models/transient_p1.html">Follow a diffuse pulse through layered tissue</a> · <a class="reference internal" href="gallery/validation/mesh_refinement.html">Check finite-element mesh refinement</a> · <a class="reference internal" href="gallery/validation/nirfasterff_comparison.html">Compare steady P1 with published NIRFASTerFF reference solutions</a> · <a class="reference internal" href="gallery/validation/planar_slab_references.html">Compare P1 and SP3 with independent planar slab references</a></p>
 </dd></dl>
 
 <dl class="py class">
@@ -4050,6 +4118,7 @@ accuracy. This report is a snapshot and never caches a prepared operator.</p>
 <dd class="field-even"><p>bool</p>
 </dd>
 </dl>
+<p class="mpd-used-by"><strong>Examples  </strong><a class="reference internal" href="gallery/sources_and_detectors/seven_fiber_skin.html">Seven-fiber bundle on a three-layer skin sample</a> · <a class="reference internal" href="gallery/transport_models/compare_p3.html">Compare full P3 with SP3 and P1</a> · <a class="reference internal" href="gallery/transport_models/sp3_layered_anisotropy.html">Use different anisotropies in a layered sample</a></p>
 </dd></dl>
 
 <dl class="py method">
@@ -4064,8 +4133,10 @@ accuracy. This report is a snapshot and never caches a prepared operator.</p>
 <dd class="field-even"><p>str</p>
 </dd>
 </dl>
+<p class="mpd-used-by"><strong>Examples  </strong><a class="reference internal" href="gallery/sources_and_detectors/seven_fiber_skin.html">Seven-fiber bundle on a three-layer skin sample</a> · <a class="reference internal" href="gallery/transport_models/compare_p3.html">Compare full P3 with SP3 and P1</a> · <a class="reference internal" href="gallery/transport_models/sp3_layered_anisotropy.html">Use different anisotropies in a layered sample</a> · <a class="reference internal" href="gallery/validation/planar_slab_references.html">Compare P1 and SP3 with independent planar slab references</a></p>
 </dd></dl>
 
+<p class="mpd-used-by"><strong>Examples  </strong><a class="reference internal" href="gallery/sources_and_detectors/seven_fiber_skin.html">Seven-fiber bundle on a three-layer skin sample</a> · <a class="reference internal" href="gallery/transport_models/compare_p3.html">Compare full P3 with SP3 and P1</a> · <a class="reference internal" href="gallery/transport_models/sp3_layered_anisotropy.html">Use different anisotropies in a layered sample</a> · <a class="reference internal" href="gallery/validation/planar_slab_references.html">Compare P1 and SP3 with independent planar slab references</a></p>
 </dd></dl>
 
 </section>
@@ -4123,6 +4194,7 @@ source field and unsmoothed element flux are unchanged.</p>
 <dd class="field-odd"><p><a class="reference internal" href="#MomentRT.fields.ScalarField" title="MomentRT.fields.ScalarField">ScalarField</a></p>
 </dd>
 </dl>
+<p class="mpd-used-by"><strong>Examples  </strong><a class="reference internal" href="gallery/getting_started/surface_diffusion.html">Surface illumination and FEM diffusion</a> · <a class="reference internal" href="gallery/sources_and_detectors/uniform_surface_source.html">Uniform illumination on a sample face</a></p>
 </dd></dl>
 
 <dl class="py method">
@@ -4195,8 +4267,10 @@ Default is True.</p></td>
 Full-face source and layer overlays require physical sample bounds
 saved by the finite solver; an infinite observation window is not a
 physical sample.</p>
+<p class="mpd-used-by"><strong>Examples  </strong><a class="reference internal" href="gallery/getting_started/infinite_diffusion.html">Infinite-medium diffusion</a> · <a class="reference internal" href="gallery/getting_started/skin_contact.html">Simulate a contact sensor on layered skin</a> · <a class="reference internal" href="gallery/getting_started/structured_sample.html">A heterogeneous layered sample</a> · <a class="reference internal" href="gallery/getting_started/surface_diffusion.html">Surface illumination and FEM diffusion</a> · <a class="reference internal" href="gallery/inverse_problems/adjoint_banana.html">Map the sensitivity banana in three-layer skin</a> · <a class="reference internal" href="gallery/inverse_problems/adjoint_sensitivity.html">Which depths affect a contact detector?</a> · <a class="reference internal" href="gallery/inverse_problems/mesh_convergence.html">Check detector mesh convergence</a> · <a class="reference internal" href="gallery/inverse_problems/objective_landscape.html">Explore a synthetic objective landscape</a> · <a class="reference internal" href="gallery/parameter_studies/absorption_sweep.html">How absorption changes fluence</a> · <a class="reference internal" href="gallery/parameter_studies/skin_dermis_thickness.html">How dermis thickness changes a two-fiber scan</a> · <a class="reference internal" href="gallery/parameter_studies/skin_fiber_separation.html">Two-fiber reflectance and dermal absorption</a> · <a class="reference internal" href="gallery/parameter_studies/skin_layer_sensitivity.html">Which skin layer changes the fiber signal?</a> · <a class="reference internal" href="gallery/samples_and_meshes/sample_models.html">Build samples with named models</a> · <a class="reference internal" href="gallery/sources_and_detectors/detector_convergence.html">Choose a mesh for detector collection</a> · <a class="reference internal" href="gallery/sources_and_detectors/seven_fiber_skin.html">Seven-fiber bundle on a three-layer skin sample</a> · <a class="reference internal" href="gallery/sources_and_detectors/surface_detector.html">Collect light with finite apertures</a> · <a class="reference internal" href="gallery/sources_and_detectors/uniform_surface_source.html">Uniform illumination on a sample face</a> · <a class="reference internal" href="gallery/spectral/source_spectra.html">Build analytical source spectra</a> · <a class="reference internal" href="gallery/transport_models/compare_sp3.html">Compare P1 and SP3 transport</a> · <a class="reference internal" href="gallery/transport_models/sp3_layered_anisotropy.html">Use different anisotropies in a layered sample</a> · <a class="reference internal" href="gallery/transport_models/transient_p1.html">Follow a diffuse pulse through layered tissue</a></p>
 </dd></dl>
 
+<p class="mpd-used-by"><strong>Examples  </strong><a class="reference internal" href="gallery/getting_started/surface_diffusion.html">Surface illumination and FEM diffusion</a> · <a class="reference internal" href="gallery/sources_and_detectors/uniform_surface_source.html">Uniform illumination on a sample face</a> · <a class="reference internal" href="gallery/transport_models/compare_p3.html">Compare full P3 with SP3 and P1</a></p>
 </dd></dl>
 
 <dl class="py class">
@@ -4264,6 +4338,7 @@ Default is True.</p></td>
 <dd class="field-odd"><p>plotly.graph_objects.Figure</p>
 </dd>
 </dl>
+<p class="mpd-used-by"><strong>Examples  </strong><a class="reference internal" href="gallery/getting_started/surface_diffusion.html">Surface illumination and FEM diffusion</a></p>
 </dd></dl>
 
 </dd></dl>
@@ -4408,6 +4483,7 @@ Source, mesh, boundary conditions and detector geometry stay fixed.</p>
 the aperture measurement is invalid.</p>
 </dd>
 </dl>
+<p class="mpd-used-by"><strong>Examples  </strong><a class="reference internal" href="gallery/inverse_problems/adjoint_banana.html">Map the sensitivity banana in three-layer skin</a> · <a class="reference internal" href="gallery/inverse_problems/adjoint_sensitivity.html">Which depths affect a contact detector?</a></p>
 </dd></dl>
 
 <dl class="py property">
@@ -4422,6 +4498,7 @@ the aperture measurement is invalid.</p>
 <dd class="field-even"><p>pint.Quantity or None</p>
 </dd>
 </dl>
+<p class="mpd-used-by"><strong>Examples  </strong><a class="reference internal" href="gallery/getting_started/skin_contact.html">Simulate a contact sensor on layered skin</a> · <a class="reference internal" href="gallery/parameter_studies/skin_dermis_thickness.html">How dermis thickness changes a two-fiber scan</a> · <a class="reference internal" href="gallery/parameter_studies/skin_fiber_separation.html">Two-fiber reflectance and dermal absorption</a> · <a class="reference internal" href="gallery/parameter_studies/skin_layer_sensitivity.html">Which skin layer changes the fiber signal?</a> · <a class="reference internal" href="gallery/samples_and_meshes/sample_models.html">Build samples with named models</a> · <a class="reference internal" href="gallery/sources_and_detectors/seven_fiber_skin.html">Seven-fiber bundle on a three-layer skin sample</a> · <a class="reference internal" href="gallery/spectral/broadband_detector.html">Integrate a source spectrum and detector response</a> · <a class="reference internal" href="gallery/transport_models/compare_p3.html">Compare full P3 with SP3 and P1</a></p>
 </dd></dl>
 
 <dl class="py property">
@@ -4436,6 +4513,7 @@ the aperture measurement is invalid.</p>
 <dd class="field-even"><p>pint.Quantity or None</p>
 </dd>
 </dl>
+<p class="mpd-used-by"><strong>Examples  </strong><a class="reference internal" href="gallery/getting_started/skin_contact.html">Simulate a contact sensor on layered skin</a> · <a class="reference internal" href="gallery/parameter_studies/skin_dermis_thickness.html">How dermis thickness changes a two-fiber scan</a> · <a class="reference internal" href="gallery/parameter_studies/skin_fiber_separation.html">Two-fiber reflectance and dermal absorption</a> · <a class="reference internal" href="gallery/parameter_studies/skin_layer_sensitivity.html">Which skin layer changes the fiber signal?</a> · <a class="reference internal" href="gallery/samples_and_meshes/sample_models.html">Build samples with named models</a> · <a class="reference internal" href="gallery/sources_and_detectors/seven_fiber_skin.html">Seven-fiber bundle on a three-layer skin sample</a> · <a class="reference internal" href="gallery/transport_models/compare_p3.html">Compare full P3 with SP3 and P1</a></p>
 </dd></dl>
 
 <dl class="py property">
@@ -4483,6 +4561,7 @@ Default is None.</p>
 <dd class="field-odd"><p>str</p>
 </dd>
 </dl>
+<p class="mpd-used-by"><strong>Examples  </strong><a class="reference internal" href="gallery/transport_models/sp3_layered_anisotropy.html">Use different anisotropies in a layered sample</a></p>
 </dd></dl>
 
 <dl class="py property">
@@ -4497,8 +4576,10 @@ Default is None.</p>
 <dd class="field-even"><p>dict of str to pint.Quantity</p>
 </dd>
 </dl>
+<p class="mpd-used-by"><strong>Examples  </strong><a class="reference internal" href="gallery/parameter_studies/skin_dermis_thickness.html">How dermis thickness changes a two-fiber scan</a> · <a class="reference internal" href="gallery/parameter_studies/skin_fiber_separation.html">Two-fiber reflectance and dermal absorption</a> · <a class="reference internal" href="gallery/parameter_studies/skin_layer_sensitivity.html">Which skin layer changes the fiber signal?</a> · <a class="reference internal" href="gallery/sources_and_detectors/seven_fiber_skin.html">Seven-fiber bundle on a three-layer skin sample</a> · <a class="reference internal" href="gallery/transport_models/compare_p3.html">Compare full P3 with SP3 and P1</a> · <a class="reference internal" href="gallery/transport_models/compare_sp3.html">Compare P1 and SP3 transport</a> · <a class="reference internal" href="gallery/transport_models/phase_functions.html">Compare scattering phase functions</a></p>
 </dd></dl>
 
+<p class="mpd-used-by"><strong>Examples  </strong><a class="reference internal" href="gallery/getting_started/infinite_diffusion.html">Infinite-medium diffusion</a> · <a class="reference internal" href="gallery/getting_started/skin_contact.html">Simulate a contact sensor on layered skin</a> · <a class="reference internal" href="gallery/getting_started/structured_sample.html">A heterogeneous layered sample</a> · <a class="reference internal" href="gallery/getting_started/surface_diffusion.html">Surface illumination and FEM diffusion</a> · <a class="reference internal" href="gallery/inverse_problems/adjoint_banana.html">Map the sensitivity banana in three-layer skin</a> · <a class="reference internal" href="gallery/inverse_problems/adjoint_sensitivity.html">Which depths affect a contact detector?</a> · <a class="reference internal" href="gallery/inverse_problems/adjoint_spacing.html">How does detector spacing change layer sensitivity?</a> · <a class="reference internal" href="gallery/inverse_problems/mesh_convergence.html">Check detector mesh convergence</a> · <a class="reference internal" href="gallery/inverse_problems/objective_landscape.html">Explore a synthetic objective landscape</a> · <a class="reference internal" href="gallery/parameter_studies/absorption_sweep.html">How absorption changes fluence</a> · <a class="reference internal" href="gallery/parameter_studies/reflectance_sweep.html">Changing the diffuse boundary reflectance</a> · <a class="reference internal" href="gallery/parameter_studies/skin_dermis_thickness.html">How dermis thickness changes a two-fiber scan</a> · <a class="reference internal" href="gallery/parameter_studies/skin_fiber_separation.html">Two-fiber reflectance and dermal absorption</a> · <a class="reference internal" href="gallery/parameter_studies/skin_layer_sensitivity.html">Which skin layer changes the fiber signal?</a> · <a class="reference internal" href="gallery/samples_and_meshes/sample_models.html">Build samples with named models</a> · <a class="reference internal" href="gallery/sources_and_detectors/detector_convergence.html">Choose a mesh for detector collection</a> · <a class="reference internal" href="gallery/sources_and_detectors/seven_fiber_skin.html">Seven-fiber bundle on a three-layer skin sample</a> · <a class="reference internal" href="gallery/sources_and_detectors/surface_detector.html">Collect light with finite apertures</a> · <a class="reference internal" href="gallery/sources_and_detectors/uniform_surface_source.html">Uniform illumination on a sample face</a> · <a class="reference internal" href="gallery/spectral/broadband_detector.html">Integrate a source spectrum and detector response</a> · <a class="reference internal" href="gallery/spectral/source_spectra.html">Build analytical source spectra</a> · <a class="reference internal" href="gallery/transport_models/compare_p3.html">Compare full P3 with SP3 and P1</a> · <a class="reference internal" href="gallery/transport_models/compare_sp3.html">Compare P1 and SP3 transport</a> · <a class="reference internal" href="gallery/transport_models/phase_functions.html">Compare scattering phase functions</a> · <a class="reference internal" href="gallery/transport_models/sp3_layered_anisotropy.html">Use different anisotropies in a layered sample</a> · <a class="reference internal" href="gallery/transport_models/transient_p1.html">Follow a diffuse pulse through layered tissue</a> · <a class="reference internal" href="gallery/validation/mesh_refinement.html">Check finite-element mesh refinement</a> · <a class="reference internal" href="gallery/validation/nirfasterff_comparison.html">Compare steady P1 with published NIRFASTerFF reference solutions</a> · <a class="reference internal" href="gallery/validation/planar_slab_references.html">Compare P1 and SP3 with independent planar slab references</a></p>
 </dd></dl>
 
 <dl class="py class">
@@ -4563,6 +4644,7 @@ for a uniform coefficient change there. Divide by volumes for a density.</p>
 <span class="sig-name descname"><span class="pre">linear_relative_residual</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">float</span></span><a class="headerlink" href="#MomentRT.results.DetectorSensitivity.linear_relative_residual" title="Link to this definition">#</a></dt>
 <dd></dd></dl>
 
+<p class="mpd-used-by"><strong>Examples  </strong><a class="reference internal" href="gallery/inverse_problems/adjoint_banana.html">Map the sensitivity banana in three-layer skin</a> · <a class="reference internal" href="gallery/inverse_problems/adjoint_sensitivity.html">Which depths affect a contact detector?</a> · <a class="reference internal" href="gallery/inverse_problems/adjoint_spacing.html">How does detector spacing change layer sensitivity?</a></p>
 </dd></dl>
 
 <dl class="py class">
@@ -4611,6 +4693,7 @@ Default is None.</p></td>
 </div>
 </dd>
 </dl>
+<p class="mpd-used-by"><strong>Examples  </strong><a class="reference internal" href="gallery/getting_started/skin_contact.html">Simulate a contact sensor on layered skin</a> · <a class="reference internal" href="gallery/sources_and_detectors/seven_fiber_skin.html">Seven-fiber bundle on a three-layer skin sample</a> · <a class="reference internal" href="gallery/sources_and_detectors/surface_detector.html">Collect light with finite apertures</a> · <a class="reference internal" href="gallery/transport_models/transient_p1.html">Follow a diffuse pulse through layered tissue</a></p>
 </dd></dl>
 
 <dl class="py class">
@@ -4684,8 +4767,10 @@ assessment. Unresolved levels and negative outputs are retained.</p>
 <dd class="field-even"><p><a class="reference internal" href="#MomentRT.results.DetectorConvergenceResult" title="MomentRT.results.DetectorConvergenceResult">DetectorConvergenceResult</a></p>
 </dd>
 </dl>
+<p class="mpd-used-by"><strong>Examples  </strong><a class="reference internal" href="gallery/inverse_problems/epidermis_change.html">Recover an epidermis change</a> · <a class="reference internal" href="gallery/inverse_problems/mesh_convergence.html">Check detector mesh convergence</a></p>
 </dd></dl>
 
+<p class="mpd-used-by"><strong>Examples  </strong><a class="reference internal" href="gallery/inverse_problems/epidermis_change.html">Recover an epidermis change</a> · <a class="reference internal" href="gallery/inverse_problems/mesh_convergence.html">Check detector mesh convergence</a></p>
 </dd></dl>
 
 <dl class="py class">
@@ -4808,6 +4893,7 @@ checks is not proof of accuracy of the P1 approximation.</p>
 <dd class="field-even"><p>tuple of int or None</p>
 </dd>
 </dl>
+<p class="mpd-used-by"><strong>Examples  </strong><a class="reference internal" href="gallery/sources_and_detectors/detector_convergence.html">Choose a mesh for detector collection</a></p>
 </dd></dl>
 
 <dl class="py property">
@@ -4836,6 +4922,7 @@ checks is not proof of accuracy of the P1 approximation.</p>
 <dd class="field-even"><p>list of dict</p>
 </dd>
 </dl>
+<p class="mpd-used-by"><strong>Examples  </strong><a class="reference internal" href="gallery/sources_and_detectors/detector_convergence.html">Choose a mesh for detector collection</a></p>
 </dd></dl>
 
 <dl class="py method">
@@ -4909,8 +4996,10 @@ Default is True.</p></td>
 <dd class="field-odd"><p>plotly.graph_objects.Figure</p>
 </dd>
 </dl>
+<p class="mpd-used-by"><strong>Examples  </strong><a class="reference internal" href="gallery/inverse_problems/epidermis_change.html">Recover an epidermis change</a> · <a class="reference internal" href="gallery/inverse_problems/mesh_convergence.html">Check detector mesh convergence</a> · <a class="reference internal" href="gallery/sources_and_detectors/detector_convergence.html">Choose a mesh for detector collection</a></p>
 </dd></dl>
 
+<p class="mpd-used-by"><strong>Examples  </strong><a class="reference internal" href="gallery/inverse_problems/epidermis_change.html">Recover an epidermis change</a> · <a class="reference internal" href="gallery/inverse_problems/mesh_convergence.html">Check detector mesh convergence</a> · <a class="reference internal" href="gallery/sources_and_detectors/detector_convergence.html">Choose a mesh for detector collection</a></p>
 </dd></dl>
 
 <dl class="py class">
@@ -4979,6 +5068,7 @@ are independent solves, not a broadband integral.</p>
 <dd class="field-even"><p>dict of str to pint.Quantity</p>
 </dd>
 </dl>
+<p class="mpd-used-by"><strong>Examples  </strong><a class="reference internal" href="gallery/inverse_problems/epidermis_change.html">Recover an epidermis change</a> · <a class="reference internal" href="gallery/spectral/sp3_spectral_anisotropy.html">Sweep wavelength-dependent scattering anisotropy</a> · <a class="reference internal" href="gallery/spectral/spectral_detectors.html">Sweep wavelengths with a fixed sensor geometry</a></p>
 </dd></dl>
 
 <dl class="py method">
@@ -5017,8 +5107,10 @@ Default is True.</p></td>
 <dd class="field-odd"><p>plotly.graph_objects.Figure</p>
 </dd>
 </dl>
+<p class="mpd-used-by"><strong>Examples  </strong><a class="reference internal" href="gallery/spectral/sp3_spectral_anisotropy.html">Sweep wavelength-dependent scattering anisotropy</a> · <a class="reference internal" href="gallery/spectral/spectral_detectors.html">Sweep wavelengths with a fixed sensor geometry</a></p>
 </dd></dl>
 
+<p class="mpd-used-by"><strong>Examples  </strong><a class="reference internal" href="gallery/inverse_problems/epidermis_change.html">Recover an epidermis change</a> · <a class="reference internal" href="gallery/spectral/sp3_spectral_anisotropy.html">Sweep wavelength-dependent scattering anisotropy</a> · <a class="reference internal" href="gallery/spectral/spectral_detectors.html">Sweep wavelengths with a fixed sensor geometry</a></p>
 </dd></dl>
 
 <dl class="py class">
@@ -5064,6 +5156,7 @@ reference_optical_power. Their fields retain those reference units.</p></td>
 </dl>
 </dd></dl>
 
+<p class="mpd-used-by"><strong>Examples  </strong><a class="reference internal" href="gallery/spectral/broadband_detector.html">Integrate a source spectrum and detector response</a> · <a class="reference internal" href="gallery/spectral/source_spectra.html">Build analytical source spectra</a></p>
 </dd></dl>
 
 <dl class="py class">
@@ -5110,6 +5203,7 @@ Supplies the sampled and geometric areas. Default is None.</p></td>
 </ul>
 </dd>
 </dl>
+<p class="mpd-used-by"><strong>Examples  </strong><a class="reference internal" href="gallery/spectral/broadband_detector.html">Integrate a source spectrum and detector response</a></p>
 </dd></dl>
 
 <dl class="py class">
@@ -5203,6 +5297,7 @@ These criteria concern wavelength integration, not spatial or model accuracy.</p
 <dd class="field-even"><p>pint.Quantity or None</p>
 </dd>
 </dl>
+<p class="mpd-used-by"><strong>Examples  </strong><a class="reference internal" href="gallery/spectral/broadband_detector.html">Integrate a source spectrum and detector response</a></p>
 </dd></dl>
 
 <dl class="py property">
@@ -5231,6 +5326,7 @@ These criteria concern wavelength integration, not spatial or model accuracy.</p
 <dd class="field-even"><p>str</p>
 </dd>
 </dl>
+<p class="mpd-used-by"><strong>Examples  </strong><a class="reference internal" href="gallery/spectral/broadband_detector.html">Integrate a source spectrum and detector response</a></p>
 </dd></dl>
 
 <dl class="py method">
@@ -5266,14 +5362,17 @@ These criteria concern wavelength integration, not spatial or model accuracy.</p
 <dd class="field-odd"><p>plotly.graph_objects.Figure</p>
 </dd>
 </dl>
+<p class="mpd-used-by"><strong>Examples  </strong><a class="reference internal" href="gallery/spectral/broadband_detector.html">Integrate a source spectrum and detector response</a></p>
 </dd></dl>
 
+<p class="mpd-used-by"><strong>Examples  </strong><a class="reference internal" href="gallery/spectral/broadband_detector.html">Integrate a source spectrum and detector response</a></p>
 </dd></dl>
 
 </section>
 </section>
 
 
+  
 
                 </article>
               

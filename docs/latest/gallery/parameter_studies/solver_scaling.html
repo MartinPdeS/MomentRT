@@ -7,7 +7,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
-    <title>Benchmark P1, SP3, and P3 solver scaling &#8212; MomentRT 0.14.0 documentation</title>
+    <title>Benchmark P1, SP3, and P3 solver scaling &#8212; MomentRT 0.14.1 documentation</title>
   
   
   
@@ -35,9 +35,8 @@
     <link rel="stylesheet" type="text/css" href="../../_static/sg_gallery-dataframe.css?v=2082cf3c" />
     <link rel="stylesheet" type="text/css" href="../../_static/sg_gallery-rendered-html.css?v=1277b6f3" />
     <link rel="stylesheet" type="text/css" href="../../_static/sphinx-design.min.css?v=6a604523" />
-    <link rel="stylesheet" type="text/css" href="../../_static/default.css" />
-    <link rel="stylesheet" type="text/css" href="../../_static/martinpdes_layout.css?v=1eea56c3" />
-    <link rel="stylesheet" type="text/css" href="../../_static/martinpdes_brand.css?v=51269e3d" />
+    <link rel="stylesheet" type="text/css" href="../../_static/martinpdes_layout.css?v=d37d3476" />
+    <link rel="stylesheet" type="text/css" href="../../_static/martinpdes_brand.css?v=0a4cfd6e" />
     <link rel="stylesheet" type="text/css" href="../../_static/layout.css?v=1307682e" />
   
   <!-- So that users can add custom icons -->
@@ -46,7 +45,7 @@
   <link rel="preload" as="script" href="../../_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08" />
 <link rel="preload" as="script" href="../../_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08" />
 
-    <script src="../../_static/documentation_options.js?v=361a893e"></script>
+    <script src="../../_static/documentation_options.js?v=9f5afd58"></script>
     <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../_static/sg-tags.js?v=d80f6fa4"></script>
@@ -55,12 +54,13 @@
     <script>
         DOCUMENTATION_OPTIONS.theme_version = '0.25.0';
         DOCUMENTATION_OPTIONS.theme_switcher_json_url = 'https://raw.githubusercontent.com/MartinPdeS/MomentRT/documentation_page/version_switcher.json';
-        DOCUMENTATION_OPTIONS.theme_switcher_version_match = '0.14.0';
+        DOCUMENTATION_OPTIONS.theme_switcher_version_match = '0.14.1';
         DOCUMENTATION_OPTIONS.show_version_warning_banner =
             true;
         </script>
     <script>DOCUMENTATION_OPTIONS.search_as_you_type = false;</script>
-    <link rel="icon" href="../../_static/favicon.ico"/>
+    <script src="../../_static/martinpdes_ui.js?v=30bbec54"></script>
+    <link rel="icon" href="../../_static/radiance.svg"/>
     <link rel="index" title="Index" href="../../genindex.html" />
     <link rel="search" title="Search" href="../../search.html" />
     <link rel="next" title="Validation" href="../validation/index.html" />
@@ -68,7 +68,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.14.0" />
+  <meta name="docsearch:version" content="0.14.1" />
   
     
     <script src="../../_static/searchtools.js"></script>
@@ -85,10 +85,10 @@
 
   
   
-  
   <div id="pst-skip-link" class="skip-link d-print-none"><a href="#main-content">Skip to main content</a></div>
 
   
+    
     <div class="mpd-masthead d-print-none">
       <div class="mpd-masthead-inner bd-page-width">
         <span class="mpd-byline">
@@ -96,9 +96,9 @@
           <span>Martin Poinsinet de Sivry-Houle</span>
         </span>
         
-          <a class="mpd-projects-link" href="https://github.com/MartinPdeS?tab=repositories">
-            Projects <span aria-hidden="true">↗</span>
-          </a>
+          <details class="mpd-projects"><summary>Projects</summary><nav>
+            <a href="https://martinpdes.github.io/PyMieSim/">PyMieSim</a><a href="https://martinpdes.github.io/DeepPeak/">DeepPeak</a><a href="https://martinpdes.github.io/TypedUnit/">TypedUnit</a>
+          </nav></details>
         
       </div>
     </div>
@@ -163,8 +163,8 @@
       
     
     
-    <img src="../../_static/logo-light.svg" class="logo__image only-light" alt="MomentRT deterministic light transport"/>
-    <img src="../../_static/logo-dark.svg" class="logo__image only-dark pst-js-only" alt="MomentRT deterministic light transport"/>
+    <img src="../../_static/radiance-light-logo.svg" class="logo__image only-light" alt="MomentRT deterministic light transport"/>
+    <img src="../../_static/radiance-dark-logo.svg" class="logo__image only-dark pst-js-only" alt="MomentRT deterministic light transport"/>
   
   
 </a></div>
@@ -328,6 +328,8 @@
 
     </header>
   
+  
+
 
   <div class="bd-container">
     <div class="bd-container__inner bd-page-width">
@@ -546,7 +548,9 @@
 </ul>
 </details></li>
 <li class="toctree-l1 has-children"><a class="reference internal" href="../inverse_problems/index.html">Inverse problems</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l2"><a class="reference internal" href="../inverse_problems/adjoint_banana.html">Map the sensitivity banana in three-layer skin</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../inverse_problems/adjoint_sensitivity.html">Which depths affect a contact detector?</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../inverse_problems/adjoint_spacing.html">How does detector spacing change layer sensitivity?</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../inverse_problems/epidermis_change.html">Recover an epidermis change</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../inverse_problems/mesh_convergence.html">Check detector mesh convergence</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../inverse_problems/objective_landscape.html">Explore a synthetic objective landscape</a></li>
@@ -617,6 +621,7 @@
                   
   
   
+  
   <div class="sphx-glr-download-link-note admonition note">
 <p class="admonition-title">Note</p>
 <p><a class="reference internal" href="#sphx-glr-download-gallery-parameter-studies-solver-scaling-py"><span class="std std-ref">Go to the end</span></a>
@@ -666,15 +671,15 @@ still showing how the six-field P3 system begins to cost more than P1/SP3.</p>
 </span>    <span class="n">memory_mib</span> <span class="o">=</span> <span class="s2">&quot;</span><span class="s2">unavailable</span><span class="s2">&quot;</span> <span class="k">if</span> <span class="n">case</span><span class="p">[</span><span class="s2">&quot;</span><span class="s2">peak_process_rss_bytes</span><span class="s2">&quot;</span><span class="p">]</span> <span class="ow">is</span> <span class="kc">None</span> <span class="k">else</span> <span class="sa">f</span><span class="s2">&quot;</span><span class="si">{</span><span class="n">case</span><span class="p">[</span><span class="s1">'</span><span class="s1">peak_process_rss_bytes</span><span class="s1">'</span><span class="p">]</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="mi">2</span><span class="o">*</span><span class="o">*</span><span class="mi">20</span><span class="si">:</span><span class="s2">.1f</span><span class="si">}</span><span class="s2"> MiB</span><span class="s2">&quot;</span><span class="w">
 </span>    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;</span><span class="si">{</span><span class="n">case</span><span class="p">[</span><span class="s1">'</span><span class="s1">solver</span><span class="s1">'</span><span class="p">]</span><span class="o">.</span><span class="n">upper</span><span class="p">(</span><span class="p">)</span><span class="si">:</span><span class="s2">&gt;3</span><span class="si">}</span><span class="s2"> | </span><span class="si">{</span><span class="n">case</span><span class="p">[</span><span class="s1">'</span><span class="s1">tetrahedra</span><span class="s1">'</span><span class="p">]</span><span class="si">:</span><span class="s2">&gt;6</span><span class="si">}</span><span class="s2"> tetrahedra | solve </span><span class="si">{</span><span class="n">case</span><span class="p">[</span><span class="s1">'</span><span class="s1">solve_seconds</span><span class="s1">'</span><span class="p">]</span><span class="si">:</span><span class="s2">.4f</span><span class="si">}</span><span class="s2"> s | peak process RSS </span><span class="si">{</span><span class="n">memory_mib</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span><span class="w">
 </span></pre></div></div>
-<div class="sphx-glr-script-out highlight-none notranslate"><div class="highlight"><pre><span></span> P1 |    166 tetrahedra | solve 0.0064 s | peak process RSS 214.2 MiB
- P1 |    812 tetrahedra | solve 0.0086 s | peak process RSS 215.7 MiB
- P1 |   1767 tetrahedra | solve 0.0126 s | peak process RSS 217.2 MiB
-SP3 |    166 tetrahedra | solve 0.0070 s | peak process RSS 214.7 MiB
-SP3 |    812 tetrahedra | solve 0.0114 s | peak process RSS 216.9 MiB
-SP3 |   1767 tetrahedra | solve 0.0178 s | peak process RSS 219.2 MiB
- P3 |    166 tetrahedra | solve 0.0297 s | peak process RSS 216.3 MiB
- P3 |    812 tetrahedra | solve 0.0682 s | peak process RSS 224.3 MiB
- P3 |   1767 tetrahedra | solve 0.1220 s | peak process RSS 236.7 MiB
+<div class="sphx-glr-script-out highlight-none notranslate"><div class="highlight"><pre><span></span> P1 |    166 tetrahedra | solve 0.0119 s | peak process RSS 213.9 MiB
+ P1 |    812 tetrahedra | solve 0.0163 s | peak process RSS 215.6 MiB
+ P1 |   1767 tetrahedra | solve 0.0163 s | peak process RSS 216.7 MiB
+SP3 |    166 tetrahedra | solve 0.0136 s | peak process RSS 214.7 MiB
+SP3 |    812 tetrahedra | solve 0.0213 s | peak process RSS 216.7 MiB
+SP3 |   1767 tetrahedra | solve 0.0228 s | peak process RSS 218.9 MiB
+ P3 |    166 tetrahedra | solve 0.0579 s | peak process RSS 216.3 MiB
+ P3 |    812 tetrahedra | solve 0.1079 s | peak process RSS 224.5 MiB
+ P3 |   1767 tetrahedra | solve 0.1842 s | peak process RSS 235.7 MiB
 </pre></div>
 </div>
 </section>
@@ -740,10 +745,10 @@ and total memory; a lower memory estimate alone is not enough.</p>
 </span><span class="n">p3_time</span> <span class="o">=</span> <span class="n">finest_cases</span><span class="p">[</span><span class="s2">&quot;</span><span class="s2">p3</span><span class="s2">&quot;</span><span class="p">]</span><span class="p">[</span><span class="s2">&quot;</span><span class="s2">solve_seconds</span><span class="s2">&quot;</span><span class="p">]</span><span class="w">
 </span><span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;</span><span class="s2">At </span><span class="si">{</span><span class="n">finest_tetrahedra</span><span class="si">:</span><span class="s2">,</span><span class="si">}</span><span class="s2"> tetrahedra, P3 took </span><span class="si">{</span><span class="n">p3_time</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="n">p1_time</span><span class="si">:</span><span class="s2">.1f</span><span class="si">}</span><span class="s2">× the P1 solve time in this run.</span><span class="s2">&quot;</span><span class="p">)</span><span class="w">
 </span></pre></div></div>
-<div class="sphx-glr-script-out highlight-none notranslate"><div class="highlight"><pre><span></span>At 1,767 tetrahedra, P3 took 9.6× the P1 solve time in this run.
+<div class="sphx-glr-script-out highlight-none notranslate"><div class="highlight"><pre><span></span>At 1,767 tetrahedra, P3 took 11.3× the P1 solve time in this run.
 </pre></div>
 </div>
-<p class="sphx-glr-timing"><strong>Total running time of the script:</strong> (0 minutes 8.375 seconds)</p>
+<p class="sphx-glr-timing"><strong>Total running time of the script:</strong> (0 minutes 12.358 seconds)</p>
 <div class="sphx-glr-footer sphx-glr-footer-example docutils container" id="sphx-glr-download-gallery-parameter-studies-solver-scaling-py">
 <div class="sphx-glr-download sphx-glr-download-jupyter docutils container">
 <p><a class="reference download internal" download="" href="../../_downloads/6652754aef1265b177acf996f2314495/solver_scaling.ipynb"><code class="xref download docutils literal notranslate"><span class="pre">Download</span> <span class="pre">Jupyter</span> <span class="pre">notebook:</span> <span class="pre">solver_scaling.ipynb</span></code></a></p>
@@ -759,6 +764,7 @@ and total memory; a lower memory estimate alone is not enough.</p>
 </section>
 
 
+  
 
                 </article>
               

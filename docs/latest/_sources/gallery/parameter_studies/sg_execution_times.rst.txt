@@ -6,7 +6,7 @@
 
 Computation times
 =================
-**02:47.623** total execution time for 6 files **from gallery/parameter_studies**:
+**04:19.799** total execution time for 6 files **from gallery/parameter_studies**:
 
 .. container::
 
@@ -33,20 +33,20 @@ Computation times
      - Time
      - Mem (MB)
    * - :ref:`sphx_glr_gallery_parameter_studies_skin_dermis_thickness.py` (``skin_dermis_thickness.py``)
-     - 01:09.846
+     - 01:44.647
      - 0.0
    * - :ref:`sphx_glr_gallery_parameter_studies_skin_fiber_separation.py` (``skin_fiber_separation.py``)
-     - 00:51.215
+     - 01:21.676
      - 0.0
    * - :ref:`sphx_glr_gallery_parameter_studies_skin_layer_sensitivity.py` (``skin_layer_sensitivity.py``)
-     - 00:38.758
+     - 01:02.367
      - 0.0
    * - :ref:`sphx_glr_gallery_parameter_studies_solver_scaling.py` (``solver_scaling.py``)
-     - 00:07.481
+     - 00:10.584
      - 0.0
    * - :ref:`sphx_glr_gallery_parameter_studies_reflectance_sweep.py` (``reflectance_sweep.py``)
-     - 00:00.213
+     - 00:00.356
      - 0.0
    * - :ref:`sphx_glr_gallery_parameter_studies_absorption_sweep.py` (``absorption_sweep.py``)
-     - 00:00.110
+     - 00:00.169
      - 0.0

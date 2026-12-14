@@ -6,7 +6,7 @@
 
 Computation times
 =================
-**04:13.113** total execution time for 6 files **from gallery/inverse_problems**:
+**07:10.163** total execution time for 6 files **from gallery/inverse_problems**:
 
 .. container::
 
@@ -33,20 +33,20 @@ Computation times
      - Time
      - Mem (MB)
    * - :ref:`sphx_glr_gallery_inverse_problems_epidermis_change.py` (``epidermis_change.py``)
-     - 02:11.511
+     - 03:44.464
      - 0.0
    * - :ref:`sphx_glr_gallery_inverse_problems_mesh_convergence.py` (``mesh_convergence.py``)
-     - 01:17.168
+     - 02:09.251
      - 0.0
    * - :ref:`sphx_glr_gallery_inverse_problems_adjoint_spacing.py` (``adjoint_spacing.py``)
-     - 00:32.766
+     - 00:56.304
      - 0.0
    * - :ref:`sphx_glr_gallery_inverse_problems_adjoint_banana.py` (``adjoint_banana.py``)
-     - 00:10.957
+     - 00:18.925
      - 0.0
    * - :ref:`sphx_glr_gallery_inverse_problems_adjoint_sensitivity.py` (``adjoint_sensitivity.py``)
-     - 00:00.610
+     - 00:01.055
      - 0.0
    * - :ref:`sphx_glr_gallery_inverse_problems_objective_landscape.py` (``objective_landscape.py``)
-     - 00:00.102
+     - 00:00.164
      - 0.0

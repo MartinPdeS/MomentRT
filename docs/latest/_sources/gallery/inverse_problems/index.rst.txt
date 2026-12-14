@@ -53,7 +53,7 @@ Explore synthetic inverse calculations and their numerical and model limitations
 
 .. raw:: html
 
-    <div class="sphx-glr-thumbcontainer" tooltip="Compare three contact detectors on the same 850 nm three-layer skin model. One steady-state P1 forward solve and three adjoints give nine layer derivatives. Two additional forward solves check all three dermal derivatives. The optical properties are illustrative ex vivo values.">
+    <div class="sphx-glr-thumbcontainer" tooltip="Compare three contact detectors on the same 850 nm three-layer skin model. One steady-state P1 forward solve and three adjoints give nine layer derivatives. Two additional forward solves check all three dermal derivatives. Compare the banana-shaped absorption sensitivity with the detector adjoint in 3D. The optical properties are illustrative ex vivo values.">
 
 .. only:: html
 

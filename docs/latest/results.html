@@ -7,7 +7,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
-    <title>Results and visualization &#8212; MomentRT 0.14.1 documentation</title>
+    <title>Results and visualization &#8212; MomentRT 0.15.0 documentation</title>
   
   
   
@@ -45,7 +45,7 @@
   <link rel="preload" as="script" href="_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08" />
 <link rel="preload" as="script" href="_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08" />
 
-    <script src="_static/documentation_options.js?v=9f5afd58"></script>
+    <script src="_static/documentation_options.js?v=52d5597a"></script>
     <script src="_static/doctools.js?v=fd6eb6e6"></script>
     <script src="_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="_static/sg-tags.js?v=d80f6fa4"></script>
@@ -55,7 +55,7 @@
     <script>
         DOCUMENTATION_OPTIONS.theme_version = '0.25.0';
         DOCUMENTATION_OPTIONS.theme_switcher_json_url = 'https://raw.githubusercontent.com/MartinPdeS/MomentRT/documentation_page/version_switcher.json';
-        DOCUMENTATION_OPTIONS.theme_switcher_version_match = '0.14.1';
+        DOCUMENTATION_OPTIONS.theme_switcher_version_match = '0.15.0';
         DOCUMENTATION_OPTIONS.show_version_warning_banner =
             true;
         </script>
@@ -69,7 +69,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.14.1" />
+  <meta name="docsearch:version" content="0.15.0" />
   
     
     <script src="_static/searchtools.js"></script>
@@ -821,6 +821,55 @@ markers trace the depth of peak sensitivity within a central strip.
 The <a class="reference internal" href="gallery/inverse_problems/adjoint_spacing.html"><span class="doc">detector spacing example</span></a>
 instead sums derivatives over whole layers and checks the dermal response
 against two additional forward solves.</p>
+<section id="compare-named-detectors-and-layers">
+<h3>Compare named detectors and layers<a class="headerlink" href="#compare-named-detectors-and-layers" title="Link to this heading">#</a></h3>
+<p>Pass a dictionary of detectors to the simulation and use
+<code class="docutils literal notranslate"><span class="pre">rt.P1(retain_adjoint=True)</span></code>. For one detector, use
+<code class="docutils literal notranslate"><span class="pre">result.sensitivity(detector=&quot;6</span> <span class="pre">mm&quot;)</span></code> with its configured name.
+For all detectors, build a study once and reuse it.</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">study</span> <span class="o">=</span> <span class="n">result</span><span class="o">.</span><span class="n">sensitivities</span><span class="p">()</span>
+<span class="n">losses</span> <span class="o">=</span> <span class="n">study</span><span class="o">.</span><span class="n">region_sensitivities</span><span class="p">()</span><span class="o">.</span><span class="n">to</span><span class="p">(</span><span class="s2">"mm"</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="nb">tuple</span><span class="p">(</span><span class="n">study</span><span class="o">.</span><span class="n">detectors</span><span class="p">),</span> <span class="n">study</span><span class="o">.</span><span class="n">region_names</span><span class="p">,</span> <span class="n">losses</span><span class="p">)</span>
+<span class="n">study</span><span class="o">.</span><span class="n">plot_regions</span><span class="p">()</span>
+<span class="n">study</span><span class="o">.</span><span class="n">plot_banana</span><span class="p">()</span>
+<span class="n">study</span><span class="o">.</span><span class="n">plot_adjoint</span><span class="p">()</span>
+</pre></div>
+</div>
+<p>Each row corresponds to one detector in measurement order. Each column
+gives the fractional power loss per unit absorption increase in one region.
+For example, multiply the Dermis column in mm by a small absorption increase
+in inverse mm to predict the fractional loss at each detector. Use
+<code class="docutils literal notranslate"><span class="pre">parameter=&quot;reduced_scattering&quot;</span></code> for the corresponding scattering response.
+Both quantities require positive collected power. The solver assigns each
+element to a single region, including background where present.</p>
+<p>Regional sums work on both mesh types. On a Cartesian mesh,
+<code class="docutils literal notranslate"><span class="pre">study.sensitivities[&quot;6</span> <span class="pre">mm&quot;].absorption_density()</span></code> gives the signed cell
+density defined above. The two 3D views use a common scale across detectors
+within each view. Select a detector and click layer names to toggle the
+interfaces. Use <code class="docutils literal notranslate"><span class="pre">layers=False</span></code> to omit them. The logarithmic adjoint view
+requires positive values throughout the field.</p>
+<p>Each detector costs one transpose solve and stores its own fields.
+Plotting reuses those fields. You can release the forward result and its
+factorization after creating the study.</p>
+</section>
+<section id="inspect-the-detector-adjoint">
+<h3>Inspect the detector adjoint<a class="headerlink" href="#inspect-the-detector-adjoint" title="Link to this heading">#</a></h3>
+<p>With <code class="docutils literal notranslate"><span class="pre">retain_adjoint=True</span></code>, the same transpose solve also returns
+<code class="docutils literal notranslate"><span class="pre">sensitivity.adjoint</span></code>, a dimensionless scalar field at the forward mesh nodes.</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">sensitivity</span> <span class="o">=</span> <span class="n">result</span><span class="o">.</span><span class="n">sensitivity</span><span class="p">(</span><span class="n">detector</span><span class="o">=</span><span class="n">detector</span><span class="p">)</span>
+<span class="n">figure</span> <span class="o">=</span> <span class="n">sensitivity</span><span class="o">.</span><span class="n">adjoint</span><span class="o">.</span><span class="n">plot</span><span class="p">(</span>
+    <span class="n">view</span><span class="o">=</span><span class="s2">"volume"</span><span class="p">,</span>
+    <span class="n">overlays</span><span class="o">=</span><span class="p">[</span><span class="n">detector</span><span class="p">],</span>
+    <span class="n">show</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span>
+<span class="p">)</span>
+</pre></div>
+</div>
+<p>For a change in the nodal power load at fixed detector and direct incident
+term, <span class="math notranslate nohighlight">\(\Delta P = \lambda^T \Delta b\)</span>. The adjoint shows which
+nodal sources contribute most to the detector. The absorption sensitivity
+also depends on the forward field. Compare all three adjoints in the
+<a class="reference internal" href="gallery/inverse_problems/adjoint_spacing.html"><span class="doc">detector spacing example</span></a>.</p>
+</section>
 </section>
 </section>
 
@@ -856,7 +905,11 @@ against two additional forward solves.</p>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#finite-field-view">Finite-field view</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#energy-and-solver-diagnostics">Energy and solver diagnostics</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#interpreting-a-result-summary">Interpreting a result summary</a></li>
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#detector-sensitivity-on-a-fixed-mesh">Detector sensitivity on a fixed mesh</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#detector-sensitivity-on-a-fixed-mesh">Detector sensitivity on a fixed mesh</a><ul class="pst-show_toc_level nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#compare-named-detectors-and-layers">Compare named detectors and layers</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#inspect-the-detector-adjoint">Inspect the detector adjoint</a></li>
+</ul>
+</li>
 </ul>
   </nav></div>
 

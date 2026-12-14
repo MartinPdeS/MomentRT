@@ -7,7 +7,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
-    <title>How does detector spacing change layer sensitivity? &#8212; MomentRT 0.14.1 documentation</title>
+    <title>How does detector spacing change layer sensitivity? &#8212; MomentRT 0.15.0 documentation</title>
   
   
   
@@ -45,7 +45,7 @@
   <link rel="preload" as="script" href="../../_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08" />
 <link rel="preload" as="script" href="../../_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08" />
 
-    <script src="../../_static/documentation_options.js?v=9f5afd58"></script>
+    <script src="../../_static/documentation_options.js?v=52d5597a"></script>
     <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../_static/sg-tags.js?v=d80f6fa4"></script>
@@ -54,7 +54,7 @@
     <script>
         DOCUMENTATION_OPTIONS.theme_version = '0.25.0';
         DOCUMENTATION_OPTIONS.theme_switcher_json_url = 'https://raw.githubusercontent.com/MartinPdeS/MomentRT/documentation_page/version_switcher.json';
-        DOCUMENTATION_OPTIONS.theme_switcher_version_match = '0.14.1';
+        DOCUMENTATION_OPTIONS.theme_switcher_version_match = '0.15.0';
         DOCUMENTATION_OPTIONS.show_version_warning_banner =
             true;
         </script>
@@ -68,7 +68,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.14.1" />
+  <meta name="docsearch:version" content="0.15.0" />
   
     
     <script src="../../_static/searchtools.js"></script>
@@ -632,10 +632,10 @@ to download the full example code.</p>
 <p>Compare three contact detectors on the same 850 nm three-layer skin model.
 One steady-state P1 forward solve and three adjoints give nine layer
 derivatives. Two additional forward solves check all three dermal derivatives.
-The optical properties are illustrative ex vivo values.</p>
+Compare the banana-shaped absorption sensitivity with the detector adjoint
+in 3D. The optical properties are illustrative ex vivo values.</p>
 <div class="highlight-Python notranslate"><div class="highlight"><pre><span class="kn">from</span><span class="w"> </span><span class="nn">__future__</span><span class="w"> </span><span class="kn">import</span> <span class="n">annotations</span><span class="w">
 </span><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span><span class="w">
-</span><span class="kn">from</span><span class="w"> </span><span class="nn">plotly</span><span class="w"> </span><span class="kn">import</span> <span class="n">graph_objects</span> <span class="k">as</span> <span class="n">go</span><span class="w">
 </span><span class="kn">import</span><span class="w"> </span><span class="nn">MomentRT</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">rt</span><span class="w">
 </span><span class="kn">from</span><span class="w"> </span><span class="nn">MomentRT</span><span class="nn">.</span><span class="nn">models</span><span class="nn">.</span><span class="nn">skin</span><span class="w"> </span><span class="kn">import</span> <span class="n">ShimojoThreeLayer850nm</span><span class="w">
 </span><span class="w">
@@ -696,47 +696,48 @@ volume. Dividing by each detector’s baseline power gives a logarithmic
 derivative in mm. Multiplying by a small absorption increase in inverse mm
 estimates the fractional loss. Larger fractional losses can accompany
 much smaller absolute signals.</p>
-<div class="highlight-Python notranslate"><div class="highlight"><pre><span class="n">edges</span> <span class="o">=</span> <span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="mf">0.2</span><span class="p">,</span> <span class="mf">1.7</span><span class="p">,</span> <span class="mi">4</span><span class="p">]</span><span class="w">
-</span><span class="n">responses</span> <span class="o">=</span> <span class="p">[</span><span class="p">]</span><span class="w">
-</span><span class="k">for</span> <span class="n">name</span><span class="p">,</span> <a class="sphx-glr-backref-module-MomentRT sphx-glr-backref-type-py-class sphx-glr-backref-instance reference internal" href="../../python_api.html#MomentRT.detector.SurfaceDetector" title="MomentRT.SurfaceDetector"><span class="n">detector</span></a> <span class="ow">in</span> <span class="n">detectors</span><span class="o">.</span><span class="n">items</span><span class="p">(</span><span class="p">)</span><span class="p">:</span><span class="w">
-</span>    <a class="sphx-glr-backref-module-MomentRT sphx-glr-backref-type-py-class sphx-glr-backref-instance reference internal" href="../../python_api.html#MomentRT.results.DetectorSensitivity" title="MomentRT.DetectorSensitivity"><span class="n">sensitivity</span></a> <span class="o">=</span> <span class="n">result</span><span class="o">.</span><span class="n">sensitivity</span><span class="p">(</span><a class="sphx-glr-backref-module-MomentRT sphx-glr-backref-type-py-class sphx-glr-backref-instance reference internal" href="../../python_api.html#MomentRT.detector.SurfaceDetector" title="MomentRT.SurfaceDetector"><span class="n">detector</span></a><span class="o">=</span><a class="sphx-glr-backref-module-MomentRT sphx-glr-backref-type-py-class sphx-glr-backref-instance reference internal" href="../../python_api.html#MomentRT.detector.SurfaceDetector" title="MomentRT.SurfaceDetector"><span class="n">detector</span></a><span class="p">)</span><span class="w">
-</span>    <span class="n">power</span> <span class="o">=</span> <span class="n">result</span><span class="o">.</span><span class="n">detectors</span><span class="p">[</span><span class="n">name</span><span class="p">]</span><span class="o">.</span><span class="n">collected_power</span><span class="w">
-</span>    <span class="n">layer_loss</span><span class="p">,</span> <span class="n">_</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">histogram</span><span class="p">(</span><span class="w">
-</span>        <a class="sphx-glr-backref-module-MomentRT sphx-glr-backref-type-py-class sphx-glr-backref-instance reference internal" href="../../python_api.html#MomentRT.results.DetectorSensitivity" title="MomentRT.DetectorSensitivity"><span class="n">sensitivity</span></a><span class="o">.</span><span class="n">positions</span><span class="p">[</span><span class="p">:</span><span class="p">,</span> <span class="mi">2</span><span class="p">]</span><span class="o">.</span><span class="n">to</span><span class="p">(</span><span class="s2">&quot;</span><span class="s2">mm</span><span class="s2">&quot;</span><span class="p">)</span><span class="o">.</span><span class="n">magnitude</span><span class="p">,</span><span class="w">
-</span>        <span class="n">bins</span><span class="o">=</span><span class="n">edges</span><span class="p">,</span><span class="w">
-</span>        <span class="n">weights</span><span class="o">=</span><span class="p">(</span><span class="o">-</span><a class="sphx-glr-backref-module-MomentRT sphx-glr-backref-type-py-class sphx-glr-backref-instance reference internal" href="../../python_api.html#MomentRT.results.DetectorSensitivity" title="MomentRT.DetectorSensitivity"><span class="n">sensitivity</span></a><span class="o">.</span><span class="n">absorption</span> <span class="o">/</span> <span class="n">power</span><span class="p">)</span><span class="o">.</span><span class="n">to</span><span class="p">(</span><span class="s2">&quot;</span><span class="s2">mm</span><span class="s2">&quot;</span><span class="p">)</span><span class="o">.</span><span class="n">magnitude</span><span class="p">,</span><span class="w">
-</span>    <span class="p">)</span><span class="w">
-</span>    <span class="n">responses</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">layer_loss</span><span class="p">)</span><span class="w">
-</span>    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;</span><span class="si">{</span><span class="n">name</span><span class="si">}</span><span class="s2"> spacing, collected power = </span><span class="si">{</span><span class="n">power</span><span class="o">.</span><span class="n">to</span><span class="p">(</span><span class="s1">'</span><span class="s1">nW</span><span class="s1">'</span><span class="p">)</span><span class="si">:</span><span class="s2">.3f~P</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span><span class="w">
+<div class="highlight-Python notranslate"><div class="highlight"><pre><a class="sphx-glr-backref-module-MomentRT sphx-glr-backref-type-py-class sphx-glr-backref-instance reference internal" href="../../python_api.html#MomentRT.results.SensitivityStudy" title="MomentRT.SensitivityStudy"><span class="n">study</span></a> <span class="o">=</span> <span class="n">result</span><span class="o">.</span><span class="n">sensitivities</span><span class="p">(</span><span class="p">)</span><span class="w">
+</span><span class="n">responses</span> <span class="o">=</span> <a class="sphx-glr-backref-module-MomentRT sphx-glr-backref-type-py-method reference internal" href="../../python_api.html#MomentRT.results.SensitivityStudy.region_sensitivities" title="MomentRT.SensitivityStudy.region_sensitivities"><span class="n">study</span><span class="o">.</span><span class="n">region_sensitivities</span></a><span class="p">(</span><span class="p">)</span><span class="o">.</span><span class="n">to</span><span class="p">(</span><span class="s2">&quot;</span><span class="s2">mm</span><span class="s2">&quot;</span><span class="p">)</span><span class="w">
+</span><span class="k">for</span> <span class="n">name</span><span class="p">,</span> <a class="sphx-glr-backref-module-MomentRT sphx-glr-backref-type-py-class sphx-glr-backref-instance reference internal" href="../../python_api.html#MomentRT.results.DetectorResult" title="MomentRT.DetectorResult"><span class="n">measurement</span></a> <span class="ow">in</span> <span class="n">result</span><span class="o">.</span><span class="n">detectors</span><span class="o">.</span><span class="n">items</span><span class="p">(</span><span class="p">)</span><span class="p">:</span><span class="w">
+</span>    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;</span><span class="si">{</span><span class="n">name</span><span class="si">}</span><span class="s2"> spacing, collected power = </span><span class="si">{</span><a class="sphx-glr-backref-module-MomentRT sphx-glr-backref-type-py-class sphx-glr-backref-instance reference internal" href="../../python_api.html#MomentRT.results.DetectorResult" title="MomentRT.DetectorResult"><span class="n">measurement</span></a><span class="o">.</span><span class="n">collected_power</span><span class="o">.</span><span class="n">to</span><span class="p">(</span><span class="s1">'</span><span class="s1">nW</span><span class="s1">'</span><span class="p">)</span><span class="si">:</span><span class="s2">.3f~P</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span><span class="w">
 </span><span class="w">
-</span><span class="n">comparison</span> <span class="o">=</span> <span class="n">go</span><span class="o">.</span><span class="n">Figure</span><span class="p">(</span><span class="p">)</span><span class="w">
-</span><span class="k">for</span> <span class="n">label</span><span class="p">,</span> <span class="n">values</span><span class="p">,</span> <span class="n">color</span> <span class="ow">in</span> <span class="nb">zip</span><span class="p">(</span><span class="w">
-</span>    <span class="p">(</span><span class="s2">&quot;</span><span class="s2">Epidermis</span><span class="s2">&quot;</span><span class="p">,</span> <span class="s2">&quot;</span><span class="s2">Dermis</span><span class="s2">&quot;</span><span class="p">,</span> <span class="s2">&quot;</span><span class="s2">Hypodermis</span><span class="s2">&quot;</span><span class="p">)</span><span class="p">,</span><span class="w">
-</span>    <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">(</span><span class="n">responses</span><span class="p">)</span><span class="o">.</span><span class="n">T</span><span class="p">,</span><span class="w">
-</span>    <span class="p">(</span><span class="s2">&quot;</span><span class="s2">#e69b35</span><span class="s2">&quot;</span><span class="p">,</span> <span class="s2">&quot;</span><span class="s2">#087f83</span><span class="s2">&quot;</span><span class="p">,</span> <span class="s2">&quot;</span><span class="s2">#6154ab</span><span class="s2">&quot;</span><span class="p">)</span><span class="p">,</span><span class="w">
-</span><span class="p">)</span><span class="p">:</span><span class="w">
-</span>    <span class="n">comparison</span><span class="o">.</span><span class="n">add_bar</span><span class="p">(</span><span class="w">
-</span>        <span class="n">name</span><span class="o">=</span><span class="n">label</span><span class="p">,</span><span class="w">
-</span>        <span class="n">x</span><span class="o">=</span><span class="nb">list</span><span class="p">(</span><span class="n">detectors</span><span class="p">)</span><span class="p">,</span><span class="w">
-</span>        <span class="n">y</span><span class="o">=</span><span class="n">values</span><span class="p">,</span><span class="w">
-</span>        <span class="n">marker_color</span><span class="o">=</span><span class="n">color</span><span class="p">,</span><span class="w">
-</span>        <span class="n">hovertemplate</span><span class="o">=</span><span class="s2">&quot;</span><span class="s2">%</span><span class="si">{x}</span><span class="s2"> spacing · </span><span class="s2">%</span><span class="si">{y:.3f}</span><span class="s2"> mm&lt;extra&gt;</span><span class="s2">%</span><span class="si">{fullData.name}</span><span class="s2">&lt;/extra&gt;</span><span class="s2">&quot;</span><span class="p">,</span><span class="w">
-</span>    <span class="p">)</span><span class="w">
-</span><span class="n">comparison</span><span class="o">.</span><span class="n">update_layout</span><span class="p">(</span><span class="w">
-</span>    <span class="n">title</span><span class="o">=</span><span class="s2">&quot;</span><span class="s2">Layer sensitivity at 850 nm</span><span class="s2">&quot;</span><span class="p">,</span><span class="w">
-</span>    <span class="n">xaxis_title</span><span class="o">=</span><span class="s2">&quot;</span><span class="s2">Source–detector spacing</span><span class="s2">&quot;</span><span class="p">,</span><span class="w">
-</span>    <span class="n">yaxis_title</span><span class="o">=</span><span class="s2">&quot;</span><span class="s2">Absorption sensitivity  −∂ ln P / ∂μₐ  (mm)</span><span class="s2">&quot;</span><span class="p">,</span><span class="w">
-</span>    <span class="n">barmode</span><span class="o">=</span><span class="s2">&quot;</span><span class="s2">group</span><span class="s2">&quot;</span><span class="p">,</span><span class="w">
-</span>    <span class="n">template</span><span class="o">=</span><span class="s2">&quot;</span><span class="s2">plotly_white</span><span class="s2">&quot;</span><span class="p">,</span><span class="w">
-</span>    <span class="n">legend</span><span class="o">=</span><span class="nb">dict</span><span class="p">(</span><span class="n">orientation</span><span class="o">=</span><span class="s2">&quot;</span><span class="s2">h</span><span class="s2">&quot;</span><span class="p">,</span> <span class="n">y</span><span class="o">=</span><span class="o">-</span><span class="mf">0.2</span><span class="p">)</span><span class="p">,</span><span class="w">
-</span><span class="p">)</span><span class="w">
+</span><span class="n">comparison</span> <span class="o">=</span> <a class="sphx-glr-backref-module-MomentRT sphx-glr-backref-type-py-method reference internal" href="../../python_api.html#MomentRT.results.SensitivityStudy.plot_regions" title="MomentRT.SensitivityStudy.plot_regions"><span class="n">study</span><span class="o">.</span><span class="n">plot_regions</span></a><span class="p">(</span><span class="n">show</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span><span class="w">
 </span></pre></div></div>
-<iframe src="../../_static/gallery/adjoint_spacing-2.html" title="Layer sensitivity at 850 nm" width="100%" height="600" loading="lazy" style="border:0;"></iframe><div class="sphx-glr-script-out highlight-none notranslate"><div class="highlight"><pre><span></span>2 mm spacing, collected power = 3697.224 nW
+<iframe src="../../_static/gallery/adjoint_spacing-2.html" title="Regional absorption sensitivity" width="100%" height="600" loading="lazy" style="border:0;"></iframe><div class="sphx-glr-script-out highlight-none notranslate"><div class="highlight"><pre><span></span>2 mm spacing, collected power = 3697.224 nW
 4 mm spacing, collected power = 252.298 nW
 6 mm spacing, collected power = 31.730 nW
 </pre></div>
 </div>
 </section>
+<section id="see-the-absorption-sensitivity-banana-in-3d">
+<h2>See the absorption sensitivity banana in 3D<a class="headerlink" href="#see-the-absorption-sensitivity-banana-in-3d" title="Link to this heading">#</a></h2>
+<p>Each cell holds the negative derivative of log detector power with respect
+to absorption, divided by cell volume. The signed sums above use every cell.
+Here only positive levels from 0.26 to 1.06 mm⁻² are drawn to expose the
+curved band. Rotate the view to see its width. The dots mark the maximum
+at each lateral position in the same central strip as <a class="reference internal" href="adjoint_banana.html"><span class="doc">Map the sensitivity banana in three-layer skin</span></a>.
+This is a sensitivity distribution, not a path followed by a photon.</p>
+<p>Click a skin layer in the second legend row to hide or restore it in
+either 3D view. Changing spacing preserves the selected layers. Hiding
+a layer changes only the display, never the material in the solve.</p>
+<div class="highlight-Python notranslate"><div class="highlight"><pre><span class="n">banana</span> <span class="o">=</span> <a class="sphx-glr-backref-module-MomentRT sphx-glr-backref-type-py-method reference internal" href="../../python_api.html#MomentRT.results.SensitivityStudy.plot_banana" title="MomentRT.SensitivityStudy.plot_banana"><span class="n">study</span><span class="o">.</span><span class="n">plot_banana</span></a><span class="p">(</span><span class="w">
+</span>    <span class="n">levels</span><span class="o">=</span><span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">(</span><span class="p">[</span><span class="mf">0.26</span><span class="p">,</span> <span class="mf">1.06</span><span class="p">]</span><span class="p">)</span> <span class="o">/</span> <span class="n">ureg</span><span class="o">.</span><span class="n">mm</span><span class="o">*</span><span class="o">*</span><span class="mi">2</span><span class="p">,</span><span class="w">
+</span>    <span class="n">show</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span><span class="w">
+</span><span class="p">)</span><span class="w">
+</span></pre></div></div>
+<iframe src="../../_static/gallery/adjoint_spacing-3.html" title="Absorption sensitivity · 850 nm" width="100%" height="600" loading="lazy" style="border:0;"></iframe></section>
+<section id="explore-the-detector-adjoint-in-3d">
+<h2>Explore the detector adjoint in 3D<a class="headerlink" href="#explore-the-detector-adjoint-in-3d" title="Link to this heading">#</a></h2>
+<p>Select a spacing and rotate the volume. The dimensionless adjoint solves
+the transposed system with the detector as its load. It gives the change
+in collected power per unit of added nodal source power, with the direct
+incident term fixed. It peaks near the selected detector. The red source
+marks the spacing reference and does not drive the adjoint.</p>
+<p>All detectors share the same logarithmic scale. Hover to inspect
+dimensionless values. Switching detectors reuses the computed fields.</p>
+<div class="highlight-Python notranslate"><div class="highlight"><pre><span class="n">adjoint_view</span> <span class="o">=</span> <a class="sphx-glr-backref-module-MomentRT sphx-glr-backref-type-py-method reference internal" href="../../python_api.html#MomentRT.results.SensitivityStudy.plot_adjoint" title="MomentRT.SensitivityStudy.plot_adjoint"><span class="n">study</span><span class="o">.</span><span class="n">plot_adjoint</span></a><span class="p">(</span><span class="n">show</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span><span class="w">
+</span></pre></div></div>
+<iframe src="../../_static/gallery/adjoint_spacing-4.html" title="Detector adjoint · 850 nm" width="100%" height="600" loading="lazy" style="border:0;"></iframe></section>
 <section id="check-the-dermis-with-central-differences">
 <h2>Check the dermis with central differences<a class="headerlink" href="#check-the-dermis-with-central-differences" title="Link to this heading">#</a></h2>
 <p>Change only dermal absorption on a fresh copy of the preset for each sign.
@@ -761,20 +762,13 @@ This checks the discrete derivatives, not mesh convergence or P1 accuracy.</p>
 </span>        <a class="sphx-glr-backref-module-MomentRT sphx-glr-backref-type-py-class sphx-glr-backref-instance reference internal" href="../../python_api.html#MomentRT.source.SurfaceSource" title="MomentRT.SurfaceSource"><span class="n">source</span></a><span class="o">=</span><a class="sphx-glr-backref-module-MomentRT sphx-glr-backref-type-py-class sphx-glr-backref-instance reference internal" href="../../python_api.html#MomentRT.source.SurfaceSource" title="MomentRT.SurfaceSource"><span class="n">source</span></a><span class="p">,</span><span class="w">
 </span>        <span class="n">detectors</span><span class="o">=</span><span class="n">detectors</span><span class="p">,</span><span class="w">
 </span>    <span class="p">)</span><span class="o">.</span><span class="n">run</span><span class="p">(</span><span class="p">)</span><span class="w">
-</span>    <span class="n">perturbed_powers</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="w">
-</span>        <span class="p">[</span><span class="w">
-</span>            <a class="sphx-glr-backref-module-MomentRT sphx-glr-backref-type-py-class sphx-glr-backref-instance reference internal" href="../../python_api.html#MomentRT.results.SimulationResult" title="MomentRT.SimulationResult"><span class="n">perturbed</span></a><span class="o">.</span><span class="n">detectors</span><span class="p">[</span><span class="n">name</span><span class="p">]</span><span class="o">.</span><span class="n">collected_power</span><span class="o">.</span><span class="n">to</span><span class="p">(</span><span class="s2">&quot;</span><span class="s2">nW</span><span class="s2">&quot;</span><span class="p">)</span><span class="o">.</span><span class="n">magnitude</span><span class="w">
-</span>            <span class="k">for</span> <span class="n">name</span> <span class="ow">in</span> <span class="n">detectors</span><span class="w">
-</span>        <span class="p">]</span><span class="w">
-</span>    <span class="p">)</span><span class="w">
+</span>    <span class="n">perturbed_powers</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="p">[</span><a class="sphx-glr-backref-module-MomentRT sphx-glr-backref-type-py-class sphx-glr-backref-instance reference internal" href="../../python_api.html#MomentRT.results.SimulationResult" title="MomentRT.SimulationResult"><span class="n">perturbed</span></a><span class="o">.</span><span class="n">detectors</span><span class="p">[</span><span class="n">name</span><span class="p">]</span><span class="o">.</span><span class="n">collected_power</span><span class="o">.</span><span class="n">to</span><span class="p">(</span><span class="s2">&quot;</span><span class="s2">nW</span><span class="s2">&quot;</span><span class="p">)</span><span class="o">.</span><span class="n">magnitude</span> <span class="k">for</span> <span class="n">name</span> <span class="ow">in</span> <span class="n">detectors</span><span class="p">]</span><span class="p">)</span><span class="w">
 </span><span class="w">
 </span><span class="n">lower</span><span class="p">,</span> <span class="n">upper</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">(</span><span class="n">perturbed_powers</span><span class="p">)</span><span class="w">
 </span><span class="n">reference</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">log</span><span class="p">(</span><span class="n">lower</span> <span class="o">/</span> <span class="n">upper</span><span class="p">)</span> <span class="o">/</span> <span class="p">(</span><span class="mi">2</span> <span class="o">*</span> <span class="n">step</span><span class="o">.</span><span class="n">to</span><span class="p">(</span><span class="s2">&quot;</span><span class="s2">1/mm</span><span class="s2">&quot;</span><span class="p">)</span><span class="o">.</span><span class="n">magnitude</span><span class="p">)</span><span class="w">
-</span><span class="n">predicted</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">(</span><span class="n">responses</span><span class="p">)</span><span class="p">[</span><span class="p">:</span><span class="p">,</span> <span class="mi">1</span><span class="p">]</span><span class="w">
+</span><span class="n">predicted</span> <span class="o">=</span> <span class="n">responses</span><span class="p">[</span><span class="p">:</span><span class="p">,</span> <a class="sphx-glr-backref-module-MomentRT sphx-glr-backref-type-py-property reference internal" href="../../python_api.html#MomentRT.results.SensitivityStudy.region_names" title="MomentRT.SensitivityStudy.region_names"><span class="n">study</span><span class="o">.</span><span class="n">region_names</span><span class="o">.</span><span class="n">index</span></a><span class="p">(</span><span class="s2">&quot;</span><span class="s2">Dermis</span><span class="s2">&quot;</span><span class="p">)</span><span class="p">]</span><span class="o">.</span><span class="n">magnitude</span><span class="w">
 </span><span class="k">for</span> <span class="n">name</span><span class="p">,</span> <span class="n">estimate</span><span class="p">,</span> <span class="n">check</span> <span class="ow">in</span> <span class="nb">zip</span><span class="p">(</span><span class="n">detectors</span><span class="p">,</span> <span class="n">predicted</span><span class="p">,</span> <span class="n">reference</span><span class="p">)</span><span class="p">:</span><span class="w">
-</span>    <span class="nb">print</span><span class="p">(</span><span class="w">
-</span>        <span class="sa">f</span><span class="s2">&quot;</span><span class="si">{</span><span class="n">name</span><span class="si">}</span><span class="s2"> dermis · adjoint </span><span class="si">{</span><span class="n">estimate</span><span class="si">:</span><span class="s2">.6f</span><span class="si">}</span><span class="s2"> mm, central difference </span><span class="si">{</span><span class="n">check</span><span class="si">:</span><span class="s2">.6f</span><span class="si">}</span><span class="s2"> mm</span><span class="s2">&quot;</span><span class="w">
-</span>    <span class="p">)</span><span class="w">
+</span>    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;</span><span class="si">{</span><span class="n">name</span><span class="si">}</span><span class="s2"> dermis · adjoint </span><span class="si">{</span><span class="n">estimate</span><span class="si">:</span><span class="s2">.6f</span><span class="si">}</span><span class="s2"> mm, central difference </span><span class="si">{</span><span class="n">check</span><span class="si">:</span><span class="s2">.6f</span><span class="si">}</span><span class="s2"> mm</span><span class="s2">&quot;</span><span class="p">)</span><span class="w">
 </span><span class="n">np</span><span class="o">.</span><span class="n">testing</span><span class="o">.</span><span class="n">assert_allclose</span><span class="p">(</span><span class="n">predicted</span><span class="p">,</span> <span class="n">reference</span><span class="p">,</span> <span class="n">rtol</span><span class="o">=</span><span class="mf">1e-3</span><span class="p">)</span><span class="w">
 </span></pre></div></div>
 <div class="sphx-glr-script-out highlight-none notranslate"><div class="highlight"><pre><span></span>2 mm dermis · adjoint 4.474233 mm, central difference 4.474233 mm
@@ -782,7 +776,7 @@ This checks the discrete derivatives, not mesh convergence or P1 accuracy.</p>
 6 mm dermis · adjoint 12.877642 mm, central difference 12.877642 mm
 </pre></div>
 </div>
-<p class="sphx-glr-timing"><strong>Total running time of the script:</strong> (0 minutes 58.483 seconds)</p>
+<p class="sphx-glr-timing"><strong>Total running time of the script:</strong> (0 minutes 32.766 seconds)</p>
 <div class="sphx-glr-footer sphx-glr-footer-example docutils container" id="sphx-glr-download-gallery-inverse-problems-adjoint-spacing-py">
 <div class="sphx-glr-download sphx-glr-download-jupyter docutils container">
 <p><a class="reference download internal" download="" href="../../_downloads/db5f05957cc9a34c373c62b74a35c2d4/adjoint_spacing.ipynb"><code class="xref download docutils literal notranslate"><span class="pre">Download</span> <span class="pre">Jupyter</span> <span class="pre">notebook:</span> <span class="pre">adjoint_spacing.ipynb</span></code></a></p>
@@ -824,6 +818,8 @@ This checks the discrete derivatives, not mesh convergence or P1 accuracy.</p>
     <ul class="pst-show_toc_level nav section-nav flex-column">
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#share-the-forward-field">Share the forward field</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#compare-fractional-power-changes">Compare fractional power changes</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#see-the-absorption-sensitivity-banana-in-3d">See the absorption sensitivity banana in 3D</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#explore-the-detector-adjoint-in-3d">Explore the detector adjoint in 3D</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#check-the-dermis-with-central-differences">Check the dermis with central differences</a></li>
 </ul>
   </nav></div>

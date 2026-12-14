@@ -6,7 +6,7 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>MomentRT.results.simulation &#8212; MomentRT 0.14.1 documentation</title>
+    <title>MomentRT.results.simulation &#8212; MomentRT 0.15.0 documentation</title>
   
   
   
@@ -44,7 +44,7 @@
   <link rel="preload" as="script" href="../../../_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08" />
 <link rel="preload" as="script" href="../../../_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08" />
 
-    <script src="../../../_static/documentation_options.js?v=9f5afd58"></script>
+    <script src="../../../_static/documentation_options.js?v=52d5597a"></script>
     <script src="../../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../../_static/sg-tags.js?v=d80f6fa4"></script>
@@ -53,7 +53,7 @@
     <script>
         DOCUMENTATION_OPTIONS.theme_version = '0.25.0';
         DOCUMENTATION_OPTIONS.theme_switcher_json_url = 'https://raw.githubusercontent.com/MartinPdeS/MomentRT/documentation_page/version_switcher.json';
-        DOCUMENTATION_OPTIONS.theme_switcher_version_match = '0.14.1';
+        DOCUMENTATION_OPTIONS.theme_switcher_version_match = '0.15.0';
         DOCUMENTATION_OPTIONS.show_version_warning_banner =
             true;
         </script>
@@ -65,7 +65,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.14.1" />
+  <meta name="docsearch:version" content="0.15.0" />
   
     
     <script src="../../../_static/searchtools.js"></script>
@@ -529,9 +529,11 @@
 <span></span><span class="sd">"""Simulation result containers."""</span>
 
 <span class="kn">from</span><span class="w"> </span><span class="nn">__future__</span><span class="w"> </span><span class="kn">import</span> <span class="n">annotations</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">copy</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">collections.abc</span><span class="w"> </span><span class="kn">import</span> <span class="n">Mapping</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">dataclasses</span><span class="w"> </span><span class="kn">import</span> <span class="n">dataclass</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">cast</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">Literal</span><span class="p">,</span> <span class="n">cast</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">pint</span><span class="w"> </span><span class="kn">import</span> <span class="n">Quantity</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">MomentRT</span>
 
@@ -593,6 +595,13 @@
 <span class="sd">        Power derivatives with respect to element reduced scattering, shape (T,), in W m.</span>
 <span class="sd">    linear_relative_residual : float</span>
 <span class="sd">        Relative adjoint residual, or absolute residual for a zero detector load.</span>
+<span class="sd">    adjoint : ScalarField or None, optional</span>
+<span class="sd">        Dimensionless detector importance at the forward mesh nodes. P1</span>
+<span class="sd">        supplies this field with shape mesh.shape. Defaults to None for</span>
+<span class="sd">        manually constructed sensitivities.</span>
+<span class="sd">    collected_power : pint.Quantity or None, optional</span>
+<span class="sd">        Baseline power in W from the same aperture quadrature. Required for</span>
+<span class="sd">        fractional sensitivities. Defaults to None for manual construction.</span>
 
 <span class="sd">    Notes</span>
 <span class="sd">    -----</span>
@@ -604,7 +613,82 @@
     <span class="n">volumes</span><span class="p">:</span> <span class="n">Quantity</span>
     <span class="n">absorption</span><span class="p">:</span> <span class="n">Quantity</span>
     <span class="n">reduced_scattering</span><span class="p">:</span> <span class="n">Quantity</span>
-    <span class="n">linear_relative_residual</span><span class="p">:</span> <span class="nb">float</span></div>
+    <span class="n">linear_relative_residual</span><span class="p">:</span> <span class="nb">float</span>
+    <span class="n">adjoint</span><span class="p">:</span> <span class="n">MomentRT</span><span class="o">.</span><span class="n">fields</span><span class="o">.</span><span class="n">ScalarField</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span>
+    <span class="n">collected_power</span><span class="p">:</span> <span class="n">Quantity</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span>
+
+    <span class="nd">@property</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">relative_absorption</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Quantity</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""</span>
+<span class="sd">        Return signed contributions to fractional power loss per absorption increase.</span>
+
+<span class="sd">        Returns</span>
+<span class="sd">        -------</span>
+<span class="sd">        pint.Quantity</span>
+<span class="sd">            Negative absorption derivative divided by positive baseline</span>
+<span class="sd">            power, shape (T,), in metres. Element volume is included.</span>
+
+<span class="sd">        Raises</span>
+<span class="sd">        ------</span>
+<span class="sd">        ValueError</span>
+<span class="sd">            If the measured power is missing, nonfinite or nonpositive.</span>
+<span class="sd">        """</span>
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_relative_loss</span><span class="p">(</span><span class="n">parameter</span><span class="o">=</span><span class="s2">"absorption"</span><span class="p">)</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">_relative_loss</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">parameter</span><span class="p">:</span> <span class="n">Literal</span><span class="p">[</span><span class="s2">"absorption"</span><span class="p">,</span> <span class="s2">"reduced_scattering"</span><span class="p">])</span> <span class="o">-&gt;</span> <span class="n">Quantity</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""Normalize an integrated coefficient derivative by the measured power."""</span>
+        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">collected_power</span> <span class="ow">is</span> <span class="kc">None</span> <span class="ow">or</span> <span class="ow">not</span> <span class="n">np</span><span class="o">.</span><span class="n">isfinite</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">collected_power</span><span class="o">.</span><span class="n">magnitude</span><span class="p">)</span> <span class="ow">or</span> <span class="bp">self</span><span class="o">.</span><span class="n">collected_power</span><span class="o">.</span><span class="n">magnitude</span> <span class="o">&lt;=</span> <span class="mi">0</span><span class="p">:</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"Relative sensitivity requires positive finite collected power."</span><span class="p">)</span>
+
+        <span class="n">derivative</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">absorption</span> <span class="k">if</span> <span class="n">parameter</span> <span class="o">==</span> <span class="s2">"absorption"</span> <span class="k">else</span> <span class="bp">self</span><span class="o">.</span><span class="n">reduced_scattering</span>
+        <span class="k">return</span> <span class="p">(</span><span class="o">-</span><span class="n">derivative</span> <span class="o">/</span> <span class="bp">self</span><span class="o">.</span><span class="n">collected_power</span><span class="p">)</span><span class="o">.</span><span class="n">to</span><span class="p">(</span><span class="s2">"m"</span><span class="p">)</span>
+
+<div class="viewcode-block" id="DetectorSensitivity.absorption_density">
+<a class="viewcode-back" href="../../../python_api.html#MomentRT.results.DetectorSensitivity.absorption_density">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">absorption_density</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Quantity</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""</span>
+<span class="sd">        Average fractional absorption sensitivity over Cartesian cells.</span>
+
+<span class="sd">        Returns</span>
+<span class="sd">        -------</span>
+<span class="sd">        pint.Quantity</span>
+<span class="sd">            Signed density in inverse square metres, shape (nx-1, ny-1, nz-1).</span>
+<span class="sd">            Multiply by cell volume and absorption change to predict the</span>
+<span class="sd">            first-order fractional loss contributed by a cell.</span>
+
+<span class="sd">        Raises</span>
+<span class="sd">        ------</span>
+<span class="sd">        ValueError</span>
+<span class="sd">            If the adjoint has no Cartesian mesh or the power is invalid.</span>
+<span class="sd">        """</span>
+        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">adjoint</span> <span class="ow">is</span> <span class="kc">None</span> <span class="ow">or</span> <span class="ow">not</span> <span class="nb">isinstance</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">adjoint</span><span class="o">.</span><span class="n">mesh</span><span class="p">,</span> <span class="n">MomentRT</span><span class="o">.</span><span class="n">mesh</span><span class="o">.</span><span class="n">CartesianMesh</span><span class="p">):</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"Cell averaging requires a Cartesian adjoint mesh."</span><span class="p">)</span>
+
+        <span class="n">mesh</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">adjoint</span><span class="o">.</span><span class="n">mesh</span>
+        <span class="n">axes</span> <span class="o">=</span> <span class="p">[</span>
+            <span class="n">start</span> <span class="o">+</span> <span class="n">step</span> <span class="o">*</span> <span class="n">np</span><span class="o">.</span><span class="n">arange</span><span class="p">(</span><span class="n">count</span><span class="p">)</span>
+            <span class="k">for</span> <span class="n">start</span><span class="p">,</span> <span class="n">step</span><span class="p">,</span> <span class="n">count</span> <span class="ow">in</span> <span class="nb">zip</span><span class="p">(</span>
+                <span class="n">mesh</span><span class="o">.</span><span class="n">origin</span><span class="o">.</span><span class="n">to</span><span class="p">(</span><span class="s2">"m"</span><span class="p">)</span><span class="o">.</span><span class="n">magnitude</span><span class="p">,</span>
+                <span class="n">mesh</span><span class="o">.</span><span class="n">spacing</span><span class="o">.</span><span class="n">to</span><span class="p">(</span><span class="s2">"m"</span><span class="p">)</span><span class="o">.</span><span class="n">magnitude</span><span class="p">,</span>
+                <span class="n">mesh</span><span class="o">.</span><span class="n">shape</span><span class="p">,</span>
+            <span class="p">)</span>
+        <span class="p">]</span>
+        <span class="n">positions</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">positions</span><span class="o">.</span><span class="n">to</span><span class="p">(</span><span class="s2">"m"</span><span class="p">)</span><span class="o">.</span><span class="n">magnitude</span>
+        <span class="n">volumes</span><span class="p">,</span> <span class="n">_</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">histogramdd</span><span class="p">(</span>
+            <span class="n">positions</span><span class="p">,</span>
+            <span class="n">bins</span><span class="o">=</span><span class="n">axes</span><span class="p">,</span>
+            <span class="n">weights</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">volumes</span><span class="o">.</span><span class="n">to</span><span class="p">(</span><span class="s2">"m**3"</span><span class="p">)</span><span class="o">.</span><span class="n">magnitude</span><span class="p">,</span>
+        <span class="p">)</span>
+        <span class="n">contributions</span><span class="p">,</span> <span class="n">_</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">histogramdd</span><span class="p">(</span>
+            <span class="n">positions</span><span class="p">,</span>
+            <span class="n">bins</span><span class="o">=</span><span class="n">axes</span><span class="p">,</span>
+            <span class="n">weights</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">relative_absorption</span><span class="o">.</span><span class="n">magnitude</span><span class="p">,</span>
+        <span class="p">)</span>
+        <span class="k">if</span> <span class="n">np</span><span class="o">.</span><span class="n">any</span><span class="p">(</span><span class="n">volumes</span> <span class="o">&lt;=</span> <span class="mi">0</span><span class="p">):</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"Every Cartesian cell must contain positive element volume."</span><span class="p">)</span>
+
+        <span class="k">return</span> <span class="n">contributions</span> <span class="o">/</span> <span class="n">volumes</span> <span class="o">/</span> <span class="n">MomentRT</span><span class="o">.</span><span class="n">units</span><span class="o">.</span><span class="n">ureg</span><span class="o">.</span><span class="n">meter</span><span class="o">**</span><span class="mi">2</span></div>
+</div>
 
 
 
@@ -714,19 +798,19 @@
 
 <div class="viewcode-block" id="SimulationResult.sensitivity">
 <a class="viewcode-back" href="../../../python_api.html#MomentRT.results.SimulationResult.sensitivity">[docs]</a>
-    <span class="k">def</span><span class="w"> </span><span class="nf">sensitivity</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">detector</span><span class="p">:</span> <span class="n">MomentRT</span><span class="o">.</span><span class="n">detector</span><span class="o">.</span><span class="n">SurfaceDetector</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">DetectorSensitivity</span><span class="p">:</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">sensitivity</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">detector</span><span class="p">:</span> <span class="n">MomentRT</span><span class="o">.</span><span class="n">detector</span><span class="o">.</span><span class="n">SurfaceDetector</span> <span class="o">|</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">DetectorSensitivity</span><span class="p">:</span>
 <span class="w">        </span><span class="sd">"""</span>
 <span class="sd">        Compute both elementwise power derivatives with one transpose solve.</span>
 
 <span class="sd">        Parameters</span>
 <span class="sd">        ----------</span>
-<span class="sd">        detector : SurfaceDetector</span>
-<span class="sd">            Finite aperture and Lambertian acceptance for the power measurement.</span>
+<span class="sd">        detector : SurfaceDetector or str</span>
+<span class="sd">            Explicit aperture or the name of a detector measured in this result.</span>
 
 <span class="sd">        Returns</span>
 <span class="sd">        -------</span>
 <span class="sd">        DetectorSensitivity</span>
-<span class="sd">            Signed absorption and reduced-scattering derivatives in W m.</span>
+<span class="sd">            Dimensionless nodal adjoint and signed element derivatives in W m.</span>
 <span class="sd">            Source, mesh, boundary conditions and detector geometry stay fixed.</span>
 
 <span class="sd">        Raises</span>
@@ -738,7 +822,43 @@
         <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">_adjoint</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
             <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"Detector sensitivities require P1(retain_adjoint=True)."</span><span class="p">)</span>
 
+        <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">detector</span><span class="p">,</span> <span class="nb">str</span><span class="p">):</span>
+            <span class="k">if</span> <span class="n">detector</span> <span class="ow">not</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">detectors</span><span class="p">:</span>
+                <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Unknown detector </span><span class="si">{</span><span class="n">detector</span><span class="si">!r}</span><span class="s2">."</span><span class="p">)</span>
+            <span class="n">detector</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">detectors</span><span class="p">[</span><span class="n">detector</span><span class="p">]</span><span class="o">.</span><span class="n">detector</span>
+
         <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_adjoint</span><span class="o">.</span><span class="n">sensitivity</span><span class="p">(</span><span class="n">result</span><span class="o">=</span><span class="bp">self</span><span class="p">,</span> <span class="n">detector</span><span class="o">=</span><span class="n">detector</span><span class="p">)</span></div>
+
+
+<div class="viewcode-block" id="SimulationResult.sensitivities">
+<a class="viewcode-back" href="../../../python_api.html#MomentRT.results.SimulationResult.sensitivities">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">sensitivities</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">MomentRT</span><span class="o">.</span><span class="n">results</span><span class="o">.</span><span class="n">SensitivityStudy</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""</span>
+<span class="sd">        Compute one adjoint per named detector using the retained P1 factors.</span>
+
+<span class="sd">        Returns</span>
+<span class="sd">        -------</span>
+<span class="sd">        SensitivityStudy</span>
+<span class="sd">            Element derivatives, nodal adjoints and geometry for all</span>
+<span class="sd">            measured detectors in their original order.</span>
+
+<span class="sd">        Raises</span>
+<span class="sd">        ------</span>
+<span class="sd">        ValueError</span>
+<span class="sd">            If no detectors were measured or P1 factors were not retained.</span>
+<span class="sd">        """</span>
+        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">_adjoint</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"Detector sensitivities require P1(retain_adjoint=True)."</span><span class="p">)</span>
+        <span class="k">if</span> <span class="ow">not</span> <span class="bp">self</span><span class="o">.</span><span class="n">detectors</span><span class="p">:</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"Configure at least one named detector before running the simulation."</span><span class="p">)</span>
+
+        <span class="k">return</span> <span class="n">MomentRT</span><span class="o">.</span><span class="n">results</span><span class="o">.</span><span class="n">SensitivityStudy</span><span class="p">(</span>
+            <span class="n">sensitivities</span><span class="o">=</span><span class="p">{</span><span class="n">name</span><span class="p">:</span> <span class="bp">self</span><span class="o">.</span><span class="n">sensitivity</span><span class="p">(</span><span class="n">detector</span><span class="o">=</span><span class="n">name</span><span class="p">)</span> <span class="k">for</span> <span class="n">name</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">detectors</span><span class="p">},</span>
+            <span class="n">detectors</span><span class="o">=</span><span class="p">{</span><span class="n">name</span><span class="p">:</span> <span class="n">copy</span><span class="o">.</span><span class="n">deepcopy</span><span class="p">(</span><span class="n">item</span><span class="o">.</span><span class="n">detector</span><span class="p">)</span> <span class="k">for</span> <span class="n">name</span><span class="p">,</span> <span class="n">item</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">detectors</span><span class="o">.</span><span class="n">items</span><span class="p">()},</span>
+            <span class="n">medium</span><span class="o">=</span><span class="n">copy</span><span class="o">.</span><span class="n">deepcopy</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_adjoint</span><span class="o">.</span><span class="n">medium</span><span class="p">),</span>
+            <span class="n">source</span><span class="o">=</span><span class="n">copy</span><span class="o">.</span><span class="n">deepcopy</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_adjoint</span><span class="o">.</span><span class="n">source</span><span class="p">),</span>
+            <span class="n">labels</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">_adjoint</span><span class="o">.</span><span class="n">labels</span><span class="o">.</span><span class="n">copy</span><span class="p">(),</span>
+        <span class="p">)</span></div>
 
 
     <span class="nd">@property</span>

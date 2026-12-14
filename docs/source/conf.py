@@ -10,6 +10,12 @@ docs_source = Path(__file__).resolve().parent
 sys.path.insert(0, str(docs_source))
 os.environ["MOMENTRT_SPHINX_GALLERY"] = "1"
 
+featured = {
+    "gallery/getting_started/skin_contact": {"title": "Model a skin contact sensor", "tags": ["skin", "tissue"]},
+    "gallery/transport_models/compare_p3": {"title": "Compare P1, SP3 and P3"},
+    "gallery/inverse_problems/adjoint_sensitivity": {"title": "Map detector sensitivity", "tags": ["adjoint"]},
+    "gallery/transport_models/transient_p1": {"title": "Follow a light pulse", "tags": ["transient"]},
+}
 globals().update(
     configure(
         project=package_name,
@@ -17,15 +23,28 @@ globals().update(
         version="auto",
         author="Martin Poinsinet de Sivry-Houle",
         repository=f"MartinPdeS/{package_name}",
-        logo="../images/logo-light.svg",
-        favicon="../images/favicon.ico",
+        logo="../images/radiance-light-logo.svg",
+        favicon="../images/radiance.svg",
         html_theme_options={
             "logo": {
-                "image_light": "../images/logo-light.svg",
-                "image_dark": "../images/logo-dark.svg",
+                "image_light": "../images/radiance-light-logo.svg",
+                "image_dark": "../images/radiance-dark-logo.svg",
             },
         },
         prefer_installed_package=True,
+        docs_root=docs_source,
+        profile="scientific-gallery",
+        projects={"PyMieSim": "https://martinpdes.github.io/PyMieSim/", "DeepPeak": "https://martinpdes.github.io/DeepPeak/", "TypedUnit": "https://martinpdes.github.io/TypedUnit/"},
+        homepage={
+            "eyebrow": "Python documentation",
+            "description": "Simulate light transport in scattering media with diffusion and spherical harmonic models.",
+            "links": {"Get started": "getting_started", "Explore examples": "gallery/index"},
+            "install": "pip install MomentRT",
+            "image": "_static/light-volume.svg",
+            "image_alt": "Nested contours show how the P1 fluence rate decreases with distance from an 850 nm source in layered skin. The simulated detector collects 12.46 µW from a 1 mW source.",
+            "featured": list(featured),
+        },
+        gallery={"index": "gallery/index", "card_width": 238, "examples": featured},
         gallery_sections=[
             "getting_started",
             "samples_and_meshes",
@@ -36,9 +55,7 @@ globals().update(
             "validation",
             "inverse_problems",
         ],
-        gallery_default_thumb=str(
-            docs_source / "_static" / "images" / "sample-geometry.png"
-        ),
+        gallery_default_thumb=str(docs_source / "_static" / "images" / "sample-geometry.png"),
         gallery_options={
             "image_scrapers": ("matplotlib", "gallery_config.plotly_scraper"),
             "abort_on_example_error": True,

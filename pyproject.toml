@@ -57,7 +57,7 @@ keywords = [
 [project.optional-dependencies]
 release = ["martinpdes-maintenance"]
 testing = ["martinpdes-maintenance[testing]"]
-documentation = ["MartinPdeS-docs"]
+documentation = ["MartinPdeS-docs>=0.11.0"]
 dev = ["martinpdes-maintenance[quality]"]
 
 [project.urls]

@@ -6,6 +6,10 @@ The compatibility and deprecation policy is in [CONTRIBUTING.rst](CONTRIBUTING.r
 
 ## [Unreleased]
 
+### Changed
+
+- The documentation homepage now shows a simulated 850 nm light field in layered skin, the Radiance logo and featured examples. The searchable gallery uses compact cards with figures from each example.
+
 ## [0.14.0] - 2026-12-12
 
 ### Added

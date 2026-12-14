@@ -6,6 +6,8 @@ The compatibility and deprecation policy is in [CONTRIBUTING.rst](CONTRIBUTING.r
 
 ## [Unreleased]
 
+## [0.15.1] - 2026-12-14
+
 - The README and documentation now share the same light and dark SVG logos.
 
 ## [0.15.0] - 2026-12-14
@@ -175,7 +177,8 @@ The compatibility and deprecation policy is in [CONTRIBUTING.rst](CONTRIBUTING.r
 - An initial layered-sensor Monte Carlo comparison and published reference
   report. Its reference data are superseded by the correction under Unreleased.
 
-[Unreleased]: https://github.com/MartinPdeS/MomentRT/compare/v0.15.0...HEAD
+[Unreleased]: https://github.com/MartinPdeS/MomentRT/compare/v0.15.1...HEAD
+[0.15.1]: https://github.com/MartinPdeS/MomentRT/releases/tag/v0.15.1
 [0.15.0]: https://github.com/MartinPdeS/MomentRT/releases/tag/v0.15.0
 [0.14.1]: https://github.com/MartinPdeS/MomentRT/releases/tag/v0.14.1
 [0.14.0]: https://github.com/MartinPdeS/MomentRT/releases/tag/v0.14.0

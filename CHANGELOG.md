@@ -6,6 +6,8 @@ The compatibility and deprecation policy is in [CONTRIBUTING.rst](CONTRIBUTING.r
 
 ## [Unreleased]
 
+## [0.15.0] - 2026-12-14
+
 ### Added
 
 - `SimulationResult.sensitivities()` builds a reusable `SensitivityStudy` for named detectors on a steady-state P1 solution with `retain_adjoint=True`. Compare fractional absorption and reduced-scattering responses by material region.
@@ -171,7 +173,8 @@ The compatibility and deprecation policy is in [CONTRIBUTING.rst](CONTRIBUTING.r
 - An initial layered-sensor Monte Carlo comparison and published reference
   report. Its reference data are superseded by the correction under Unreleased.
 
-[Unreleased]: https://github.com/MartinPdeS/MomentRT/compare/v0.14.1...HEAD
+[Unreleased]: https://github.com/MartinPdeS/MomentRT/compare/v0.15.0...HEAD
+[0.15.0]: https://github.com/MartinPdeS/MomentRT/releases/tag/v0.15.0
 [0.14.1]: https://github.com/MartinPdeS/MomentRT/releases/tag/v0.14.1
 [0.14.0]: https://github.com/MartinPdeS/MomentRT/releases/tag/v0.14.0
 [0.13.1]: https://github.com/MartinPdeS/MomentRT/releases/tag/v0.13.1

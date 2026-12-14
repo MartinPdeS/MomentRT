@@ -282,3 +282,19 @@ The prediction is local to the solved coefficients. Keep the mesh, source,
 interfaces, boundary conditions and detector fixed. A small adjoint residual
 checks the linear solve only. Check mesh convergence and the suitability of
 P1 for your experiment separately.
+
+For a spatial map, the :doc:`three-layer sensitivity banana
+<gallery/inverse_problems/adjoint_banana>` groups elements into bins.
+For a bin of volume :math:`V` and baseline power :math:`P`, it plots
+
+.. math::
+
+   K = -\frac{1}{P V} \sum_{e \in \mathrm{bin}}
+       \frac{\partial P}{\partial \mu_{a,e}} .
+
+A uniform absorption increase :math:`\Delta\mu_a` in the bin gives a
+first-order fractional power loss :math:`K V \Delta\mu_a`. The white
+markers trace the depth of peak sensitivity within a central strip.
+The :doc:`detector spacing example <gallery/inverse_problems/adjoint_spacing>`
+instead sums derivatives over whole layers and checks the dermal response
+against two additional forward solves.

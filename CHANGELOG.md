@@ -6,6 +6,10 @@ The compatibility and deprecation policy is in [CONTRIBUTING.rst](CONTRIBUTING.r
 
 ## [Unreleased]
 
+### Added
+
+- Two steady-state P1 adjoint examples map absorption sensitivity in three-layer skin and compare detector spacings of 2, 4 and 6 mm. Central differences check the dermal derivatives.
+
 ### Changed
 
 - The documentation homepage now shows a simulated 850 nm light field in layered skin, the Radiance logo and featured examples. The searchable gallery uses compact cards with figures from each example.

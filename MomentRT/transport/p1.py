@@ -523,6 +523,9 @@ class _PreparedDiffusion:
 
         if factors is not None:
             result._adjoint = _P1Adjoint(
+                source=self.source,
+                medium=self.medium,
+                labels=self.labels,
                 factors=factors,
                 matrix=matrix,
                 geometry=geometry,
@@ -538,6 +541,9 @@ class _PreparedDiffusion:
 class _P1Adjoint:
     """Retain one fixed monochromatic forward system in SI units."""
 
+    source: MomentRT.source.UniformSurfaceSource
+    medium: MomentRT.medium.StructuredMedium
+    labels: NDArray[np.int64]
     factors: sparse_linalg.SuperLU
     matrix: sparse.csr_matrix
     geometry: MomentRT.fem.FiniteElementGeometry
@@ -552,7 +558,7 @@ class _P1Adjoint:
         detector: MomentRT.detector.SurfaceDetector,
     ) -> MomentRT.results.DetectorSensitivity:
         """Differentiate the sampled aperture power at fixed source and boundaries."""
-        selected, _, _, fraction = detector._sample_power(result=result)
+        selected, _, power, fraction = detector._sample_power(result=result)
         geometry = self.geometry
         face = detector.face
         _, barycentric, weights = geometry.quadrature[face]
@@ -581,9 +587,16 @@ class _P1Adjoint:
 
         units = MomentRT.units.ureg
         return MomentRT.results.DetectorSensitivity(
+            collected_power=power,
             positions=geometry.centers * units.m,
             volumes=geometry.volumes * units.m**3,
             absorption=(scattering - mass) * units.W * units.m,
             reduced_scattering=scattering * units.W * units.m,
             linear_relative_residual=float(residual),
+            adjoint=MomentRT.fields.ScalarField(
+                mesh=result.fluence.mesh,
+                values=adjoint.reshape(result.fluence.mesh.shape) * units.dimensionless,
+                name="Detector importance",
+                metadata=result.fluence.metadata,
+            ),
         )

@@ -8,6 +8,7 @@ from typing import Any, Literal, cast
 import numpy as np
 import plotly.graph_objects as go
 from numpy.typing import NDArray
+from pint import Quantity
 from plotly.colors import qualitative  # noqa: F401
 from plotly.graph_objects import Figure, Mesh3d  # noqa: F401
 from plotly.subplots import make_subplots  # noqa: F401
@@ -913,4 +914,293 @@ def plot_section(
     if show:
         figure.show()
 
+    return figure
+
+
+def plot_sensitivity_regions(
+    *,
+    study: MomentRT.results.SensitivityStudy,
+    parameter: Literal["absorption", "reduced_scattering"],
+    show: bool,
+) -> Figure:
+    """Compare integrated fractional losses in sample regions."""
+    values = study.region_sensitivities(parameter=parameter).to("mm").magnitude
+    figure = go.Figure()
+    for name, row in zip(study.region_names, values.T):
+        figure.add_bar(
+            name=escape(name),
+            x=[escape(key) for key in study.detectors],
+            y=row,
+            hovertemplate="%{x} · %{y:.3f} mm<extra>%{fullData.name}</extra>",
+        )
+    coefficient = "μₐ" if parameter == "absorption" else "μₛ′"
+    figure.update_layout(
+        title=f"Regional {parameter.replace('_', ' ')} sensitivity",
+        xaxis_title="Detector",
+        xaxis_type="category",
+        yaxis_title=f"−∂ ln P / ∂{coefficient} (mm)",
+        barmode="group",
+        template="plotly_white",
+        colorway=["#e69b35", "#087f83", "#6154ab", *qualitative.Plotly],
+        legend=dict(orientation="h", y=-0.2),
+    )
+    if show:
+        figure.show()
+    return figure
+
+
+def _add_sensitivity_layers(*, figure: Figure, medium: MomentRT.medium.StructuredMedium) -> None:
+    """Group each layer with its interface, independently of detector selection."""
+    colors = ("#b97929", "#b94c6d", "#168a94")
+    for index, layer in enumerate(medium.structures):
+        if not isinstance(layer, MomentRT.geometry.Layer):
+            continue
+        color = colors[index % len(colors)]
+        top = layer.depth.to("mm").magnitude
+        bottom = (layer.depth + layer.thickness).to("mm").magnitude
+        group = f"layer-{index}"
+        layer._add_to_figure(
+            figure=figure,
+            context=dict(
+                sample_origin=medium.origin,
+                sample_size=medium.size,
+                length_unit="mm",
+                name=escape(layer.name),
+                overlay_color=color,
+            ),
+        )
+        surface = figure.data[-1]
+        surface.update(
+            legend="legend2",
+            legendgroup=group,
+            opacity=0.075,
+            showlegend=False,
+            hoverinfo="skip",
+            hovertemplate=None,
+        )
+        left, right = min(surface.x), max(surface.x)
+        front, back = min(surface.y), max(surface.y)
+        figure.add_scatter3d(
+            x=[left, right, right, left, left],
+            y=[front, front, back, back, front],
+            z=[top] * 5,
+            line=dict(color=color, width=3),
+            mode="lines",
+            legend="legend2",
+            legendgroup=group,
+            name=f"{escape(layer.name)} · {top:g}–{bottom:g} mm",
+            showlegend=True,
+            hoverinfo="skip",
+        )
+
+
+def _add_sensitivity_ridge(
+    *,
+    figure: Figure,
+    source: MomentRT.source.UniformSurfaceSource,
+    detector: MomentRT.detector.SurfaceDetector,
+    centers: list[NDArray[np.float64]],
+    density: NDArray[np.float64],
+) -> None:
+    """Trace the peak of the nearest central y strip for x-aligned top contacts."""
+    if not isinstance(source, MomentRT.source.SurfaceSource) or source.face != "z_min" or detector.face != "z_min":
+        return
+    sx, sy, _ = source.position.to("mm").magnitude
+    dx, dy, _ = detector.position.to("mm").magnitude
+    if not np.isclose(sy, dy, rtol=0, atol=1e-10):
+        return
+    x, y, depth = centers
+    between = (x > min(sx, dx)) & (x < max(sx, dx))
+    if not np.any(between):
+        return
+    distances = np.abs(y - sy)
+    strip = np.isclose(distances, distances.min(), rtol=0, atol=1e-10)
+    section = density[:, strip, :].mean(axis=1)
+    ridge = depth[section[between].argmax(axis=1)]
+    figure.add_scatter3d(
+        x=x[between],
+        y=np.full_like(ridge, sy),
+        z=ridge,
+        mode="lines+markers",
+        name="Peak depth",
+        line=dict(color="#11253f", width=5),
+        marker=dict(color="white", size=3, line=dict(color="#11253f", width=1)),
+        hovertemplate="x = %{x:.2f} mm<br>z = %{z:.2f} mm<extra></extra>",
+        showlegend=True,
+    )
+
+
+def plot_sensitivity_volume(
+    *,
+    study: MomentRT.results.SensitivityStudy,
+    view: Literal["absorption", "adjoint"],
+    levels: Quantity | None,
+    layers: bool,
+    show: bool,
+) -> Figure:
+    """Render a shared-scale detector selector with independent layer controls."""
+    first = next(iter(study.sensitivities.values())).adjoint
+    if first is None or not isinstance(first.mesh, MomentRT.mesh.CartesianMesh):
+        raise ValueError("The 3D detector comparison requires a Cartesian mesh.")
+    mesh = first.mesh
+    figure = make_figure(length_unit="mm")
+    owners: list[str] = []
+    volume_indices = []
+    if view == "absorption":
+        if min(mesh.shape) < 3:
+            raise ValueError("The isosurface view requires at least two cells on each axis.")
+        densities = {name: item.absorption_density().to("1/mm**2").magnitude for name, item in study.sensitivities.items()}
+        if levels is None:
+            positive = np.concatenate([data[data > 0] for data in densities.values()])
+            if not positive.size:
+                raise ValueError("No positive absorption sensitivity to display.")
+            low, high = np.percentile(positive, [90, 99])
+            if low == high:
+                low *= 0.5
+        else:
+            if not isinstance(levels, MomentRT.units.ureg.Quantity) or np.shape(levels.magnitude) != (2,):
+                raise ValueError("Provide two isosurface levels with inverse-area units.")
+            low, high = levels.to("1/mm**2").magnitude
+            if not 0 < low < high or not np.isfinite(high):
+                raise ValueError("Isosurface levels must be finite, positive and increasing.")
+        centers = [
+            start + step * (np.arange(count - 1) + 0.5)
+            for start, step, count in zip(
+                mesh.origin.to("mm").magnitude,
+                mesh.spacing.to("mm").magnitude,
+                mesh.shape,
+            )
+        ]
+        x, y, z = (axis.ravel() for axis in np.meshgrid(*centers, indexing="ij"))
+        title = "Absorption sensitivity"
+        eye = dict(x=0.35, y=-1.85, z=0.52)
+    else:
+        title = "Detector adjoint"
+        eye = dict(x=0.71, y=-1.84, z=1.04)
+        fields = [item.adjoint.values.magnitude for item in study.sensitivities.values() if item.adjoint is not None]
+        minimum = min(data.min() for data in fields)
+        if minimum <= 0:
+            raise ValueError("Logarithmic adjoint comparison requires positive fields. Plot the individual field on a linear scale.")
+        low = np.floor(np.log10(minimum))
+        high = max(low + 1, np.ceil(np.log10(max(data.max() for data in fields))))
+        ticks = np.linspace(low, high, 6)
+
+    for name, detector in study.detectors.items():
+        if view == "absorption":
+            density = densities[name]
+            figure.add_isosurface(
+                x=x,
+                y=y,
+                z=z,
+                value=density.ravel(),
+                isomin=low,
+                isomax=high,
+                surface_count=11,
+                opacity=0.22,
+                caps=dict(x_show=False, y_show=False, z_show=False),
+                colorscale=[
+                    [0, "#6144b8"],
+                    [0.25, "#ed4669"],
+                    [0.6, "#ff862f"],
+                    [1, "#ffda53"],
+                ],
+                cmin=low,
+                cmax=high,
+                colorbar=dict(title="Sensitivity<br>(mm⁻²)", thickness=15, len=0.75),
+                hovertemplate="Sensitivity %{value:.3f} mm⁻²<extra></extra>",
+                showlegend=False,
+            )
+            _add_sensitivity_ridge(
+                figure=figure,
+                source=study.source,
+                detector=detector,
+                centers=centers,
+                density=density,
+            )
+        else:
+            field = study.sensitivities[name].adjoint
+            assert field is not None
+            volume = field.plot(
+                view="volume",
+                scale="log",
+                opacity=0.25,
+                isosurface_count=12,
+                show=False,
+            )
+            volume_indices.append(len(figure.data))
+            trace = volume.data[0]
+            trace.update(
+                isomin=low,
+                isomax=high,
+                cmin=low,
+                cmax=high,
+                colorscale="Plasma",
+                colorbar=dict(
+                    title="Importance<br>(dimensionless)",
+                    tickvals=ticks,
+                    ticktext=[f"{10**tick:.2g}" for tick in ticks],
+                    thickness=15,
+                    len=0.8,
+                ),
+            )
+            figure.add_trace(trace)
+            figure.update_layout(sliders=volume.layout.sliders)
+
+        _add_overlays(
+            figure=figure,
+            overlays=[study.source, detector],
+            context=dict(
+                length_unit="mm",
+                sample_origin=study.medium.origin,
+                sample_size=study.medium.size,
+            ),
+        )
+        owners.extend([name] * (len(figure.data) - len(owners)))
+
+    for slider in figure.layout.sliders:
+        for step in slider.steps:
+            step.args = [step.args[0], volume_indices]
+
+    for trace, owner in zip(figure.data, owners):
+        trace.visible = owner == owners[-1]
+    if layers:
+        _add_sensitivity_layers(figure=figure, medium=study.medium)
+
+    # Target only detector traces, preserving layer visibility and camera.
+    buttons = [
+        dict(
+            label=escape(name),
+            method="restyle",
+            args=[
+                {"visible": [item == name for item in owners]},
+                list(range(len(owners))),
+            ],
+        )
+        for name in study.detectors
+    ]
+    wavelength = first.metadata.get("wavelength")
+    if isinstance(wavelength, Quantity):
+        title += f" · {wavelength.to('nm').magnitude:g} nm"
+    figure.update_layout(
+        title=dict(text=title, x=0.03, y=0.98, yanchor="top"),
+        scene_camera_eye=eye,
+        scene_zaxis_autorange="reversed",
+        scene_uirevision="detector",
+        margin=dict(t=116, b=20, l=12, r=10),
+        legend=dict(orientation="h", x=0.02, y=1.13),
+        legend2=dict(orientation="h", x=0.02, y=1.02, yanchor="top", groupclick="togglegroup"),
+        updatemenus=[
+            dict(
+                type="buttons" if len(buttons) <= 3 else "dropdown",
+                direction="right" if len(buttons) <= 3 else "down",
+                x=0.98,
+                xanchor="right",
+                y=1.13,
+                active=len(buttons) - 1,
+                buttons=buttons,
+            )
+        ],
+    )
+    if show:
+        figure.show()
     return figure

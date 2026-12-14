@@ -189,6 +189,10 @@ Fields and results
    :members:
    :member-order: bysource
 
+.. autoclass:: MomentRT.results.SensitivityStudy
+   :members:
+   :member-order: bysource
+
 .. autoclass:: MomentRT.results.DetectorResult
    :members:
    :member-order: bysource

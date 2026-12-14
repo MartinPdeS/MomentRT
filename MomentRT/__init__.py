@@ -66,6 +66,7 @@ MeshConvergence = MomentRT.convergence.MeshConvergence
 DetectorConvergenceResult = MomentRT.results.DetectorConvergenceResult
 DetectorResult = MomentRT.results.DetectorResult
 DetectorSensitivity = MomentRT.results.DetectorSensitivity
+SensitivityStudy = MomentRT.results.SensitivityStudy
 SimulationResult = MomentRT.results.SimulationResult
 SpectralSimulationResult = MomentRT.results.SpectralSimulationResult
 SampleSection = MomentRT.sections.SampleSection
@@ -143,6 +144,7 @@ __all__ = [
     "ScalarField",
     "Simulation",
     "DetectorSensitivity",
+    "SensitivityStudy",
     "SimulationResult",
     "ureg",
     "__version__",

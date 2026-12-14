@@ -6,6 +6,12 @@ The compatibility and deprecation policy is in [CONTRIBUTING.rst](CONTRIBUTING.r
 
 ## [Unreleased]
 
+### Added
+
+- `SimulationResult.sensitivities()` builds a reusable `SensitivityStudy` for named detectors on a steady-state P1 solution with `retain_adjoint=True`. Compare fractional absorption and reduced-scattering responses by material region.
+- Select a detector by name with `result.sensitivity(detector=...)`, inspect its nodal adjoint and compute cell-averaged absorption sensitivity on Cartesian meshes.
+- Explore the sensitivity banana and detector adjoint in interactive 3D views with independent layer controls. The updated skin example checks regional derivatives against forward perturbations.
+
 ## [0.14.1] - 2026-12-14
 
 ### Added

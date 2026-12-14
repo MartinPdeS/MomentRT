@@ -57,7 +57,7 @@ result = rt.Simulation(
     detectors={"contact": detector},
 ).run()
 power = result.detectors["contact"].collected_power
-sensitivity = result.sensitivity(detector=detector)
+sensitivity = result.sensitivity(detector="contact")
 print(f"Collected power = {power.to('nW'):.3f~P}")
 print(f"Adjoint residual = {sensitivity.linear_relative_residual:.2e}")
 gallery_system_figure = result.fluence.plot(
@@ -80,28 +80,9 @@ gallery_system_figure = result.fluence.plot(
 # Average the two central rows of cells across y. All bin faces coincide
 # with grid planes, so no tetrahedra straddle the averaging boundaries.
 
-x, y, z = sensitivity.positions.to("mm").magnitude.T
-loss = (-sensitivity.absorption / power).to("mm").magnitude
-element_volumes = sensitivity.volumes.to("mm**3").magnitude
-strip = np.abs(y) < 0.25
-edges = (np.linspace(0, 4, 41), np.linspace(-5, 5, 51))
-totals, depth_edges, lateral_edges = np.histogram2d(
-    z[strip],
-    x[strip],
-    bins=edges,
-    weights=loss[strip],
-)
-volumes, _, _ = np.histogram2d(
-    z[strip],
-    x[strip],
-    bins=edges,
-    weights=element_volumes[strip],
-)
-density = totals / volumes
-lateral = (lateral_edges[:-1] + lateral_edges[1:]) / 2
-depth = (depth_edges[:-1] + depth_edges[1:]) / 2
-np.testing.assert_allclose(volumes, 0.2 * 0.50 * 0.1)
-np.testing.assert_allclose((density * volumes).sum(), loss[strip].sum())
+cells = sensitivity.absorption_density().to("1/mm**2")
+lateral, transverse, depth = [start + (np.arange(count - 1) + 0.5) * step for start, count, step in zip(mesh.origin.to("mm").magnitude, mesh.shape, mesh.spacing.to("mm").magnitude)]
+density = cells.magnitude[:, np.abs(transverse) < 0.25, :].mean(axis=1).T
 
 # %%
 # Trace the most sensitive depth between the contacts
@@ -142,9 +123,7 @@ banana.add_heatmap(
     hovertemplate="x = %{x:.2f} mm<br>Depth = %{y:.2f} mm<br>Sensitivity = %{z:.5f} mm⁻²<extra></extra>",
 )
 for boundary in (0.2, 1.7):
-    banana.add_hline(
-        y=boundary, line_color="rgba(255,255,255,0.65)", line_dash="dot", line_width=1.5
-    )
+    banana.add_hline(y=boundary, line_color="rgba(255,255,255,0.65)", line_dash="dot", line_width=1.5)
 for layer, center in (("Epidermis", 0.1), ("Dermis", 0.95), ("Hypodermis", 2.85)):
     banana.add_annotation(
         x=-4.92,

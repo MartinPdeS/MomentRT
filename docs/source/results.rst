@@ -298,3 +298,60 @@ markers trace the depth of peak sensitivity within a central strip.
 The :doc:`detector spacing example <gallery/inverse_problems/adjoint_spacing>`
 instead sums derivatives over whole layers and checks the dermal response
 against two additional forward solves.
+
+Compare named detectors and layers
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+Pass a dictionary of detectors to the simulation and use
+``rt.P1(retain_adjoint=True)``. For one detector, use
+``result.sensitivity(detector="6 mm")`` with its configured name.
+For all detectors, build a study once and reuse it.
+
+.. code-block:: python
+
+   study = result.sensitivities()
+   losses = study.region_sensitivities().to("mm")
+   print(tuple(study.detectors), study.region_names, losses)
+   study.plot_regions()
+   study.plot_banana()
+   study.plot_adjoint()
+
+Each row corresponds to one detector in measurement order. Each column
+gives the fractional power loss per unit absorption increase in one region.
+For example, multiply the Dermis column in mm by a small absorption increase
+in inverse mm to predict the fractional loss at each detector. Use
+``parameter="reduced_scattering"`` for the corresponding scattering response.
+Both quantities require positive collected power. The solver assigns each
+element to a single region, including background where present.
+
+Regional sums work on both mesh types. On a Cartesian mesh,
+``study.sensitivities["6 mm"].absorption_density()`` gives the signed cell
+density defined above. The two 3D views use a common scale across detectors
+within each view. Select a detector and click layer names to toggle the
+interfaces. Use ``layers=False`` to omit them. The logarithmic adjoint view
+requires positive values throughout the field.
+
+Each detector costs one transpose solve and stores its own fields.
+Plotting reuses those fields. You can release the forward result and its
+factorization after creating the study.
+
+Inspect the detector adjoint
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+With ``retain_adjoint=True``, the same transpose solve also returns
+``sensitivity.adjoint``, a dimensionless scalar field at the forward mesh nodes.
+
+.. code-block:: python
+
+   sensitivity = result.sensitivity(detector=detector)
+   figure = sensitivity.adjoint.plot(
+       view="volume",
+       overlays=[detector],
+       show=False,
+   )
+
+For a change in the nodal power load at fixed detector and direct incident
+term, :math:`\Delta P = \lambda^T \Delta b`. The adjoint shows which
+nodal sources contribute most to the detector. The absorption sensitivity
+also depends on the forward field. Compare all three adjoints in the
+:doc:`detector spacing example <gallery/inverse_problems/adjoint_spacing>`.

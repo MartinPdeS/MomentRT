@@ -1,6 +1,7 @@
 """Check discrete detector sensitivities against independent forward perturbations."""
 
 from __future__ import annotations
+from dataclasses import replace
 from unittest.mock import patch
 import numpy as np
 import pytest
@@ -121,3 +122,93 @@ def test_retention_and_unresolved_aperture() -> None:
     detector.radius = 1 * ureg.nm
     with pytest.raises(rt.DetectorResolutionError):
         retained.sensitivity(detector=detector)
+
+
+@pytest.mark.parametrize("tetrahedral", [False, True])
+def test_adjoint_importance(*, tetrahedral: bool) -> None:
+    """Recover power by pairing the nodal adjoint with the source load."""
+    result, detector = solve_layer(retain=True, tetrahedral=tetrahedral)
+    adjoint = result.sensitivity(detector=detector).adjoint
+    assert adjoint is not None
+    assert adjoint.values.dimensionless
+    assert adjoint.values.shape == result.fluence.mesh.shape
+    np.testing.assert_array_equal(
+        adjoint.mesh.points.to("m").magnitude,
+        result.fluence.mesh.points.to("m").magnitude,
+    )
+
+    # Disjoint contacts eliminate the direct incident term in the detector.
+    assert result._adjoint is not None
+    load = result._adjoint.matrix @ result.fluence.values.to("W/m**2").magnitude.ravel()
+    measured = result.detectors["contact"].collected_power.to("W").magnitude
+    np.testing.assert_allclose(
+        adjoint.values.magnitude.ravel() @ load,
+        measured,
+        rtol=1e-10,
+    )
+
+
+@pytest.mark.parametrize("tetrahedral", [False, True])
+def test_regional_sensitivity(*, tetrahedral: bool) -> None:
+    """Compare regional totals with independent centroid masks on both meshes."""
+    result, detector = solve_layer(retain=True, tetrahedral=tetrahedral)
+    detector.acceptance_angle = 90 * ureg.degree
+    result.detectors["wide"] = detector.measure(result=result)
+    study = result.sensitivities()
+    assert isinstance(study, rt.SensitivityStudy)
+    assert study.region_names == ("Background", "top")
+    assert tuple(study.sensitivities) == ("contact", "wide")
+    contact = study.sensitivities["contact"]
+    power = result.detectors["contact"].collected_power
+    assert contact.collected_power == power
+    top = contact.positions[:, 2] < 1 * ureg.mm
+    for parameter in ("absorption", "reduced_scattering"):
+        loss = (-getattr(contact, parameter) / power).to("mm").magnitude
+        expected = [loss[~top].sum(), loss[top].sum()]
+        totals = study.region_sensitivities(parameter=parameter).to("mm")
+        np.testing.assert_allclose(totals.magnitude, [expected, expected])
+
+    if tetrahedral:
+        with pytest.raises(ValueError, match="Cartesian"):
+            contact.absorption_density()
+    else:
+        density = contact.absorption_density().to("1/mm**2")
+        assert density.shape == (8, 8, 4)
+        volume = np.prod(result.fluence.mesh.spacing.to("mm").magnitude)
+        np.testing.assert_allclose(
+            density.magnitude.sum() * volume,
+            contact.relative_absorption.sum().to("mm").magnitude,
+        )
+
+
+def test_study_plots() -> None:
+    """Reuse solved fields and leave layer traces outside detector controls."""
+    result, detector = solve_layer(retain=True)
+    result.detectors["second"] = detector.measure(result=result)
+    study = result.sensitivities()
+    del result
+    assert len(study.plot_regions(show=False).data) == 2
+    for plot in (study.plot_banana, study.plot_adjoint):
+        figure = plot(show=False)
+        assert figure.data[-1].legend == "legend2"
+        buttons = figure.layout.updatemenus[0].buttons
+        assert [button.label for button in buttons] == ["contact", "second"]
+        for button in buttons:
+            assert list(button.args[1]) == list(range(len(figure.data) - 2))
+    assert all(trace.legend != "legend2" for trace in study.plot_banana(layers=False, show=False).data)
+
+
+def test_study_errors() -> None:
+    """Reject missing detectors, unavailable factors and undefined normalization."""
+    result, _ = solve_layer()
+    with pytest.raises(ValueError, match="retain_adjoint"):
+        result.sensitivities()
+    result, _ = solve_layer(retain=True)
+    with pytest.raises(ValueError, match="Unknown detector"):
+        result.sensitivity(detector="missing")
+    contact = result.sensitivity(detector="contact")
+    with pytest.raises(ValueError, match="positive finite"):
+        replace(contact, collected_power=0 * ureg.W).absorption_density()
+    result.detectors.clear()
+    with pytest.raises(ValueError, match="at least one"):
+        result.sensitivities()

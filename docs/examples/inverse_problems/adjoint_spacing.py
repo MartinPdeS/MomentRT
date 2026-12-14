@@ -5,13 +5,13 @@ How does detector spacing change layer sensitivity?
 Compare three contact detectors on the same 850 nm three-layer skin model.
 One steady-state P1 forward solve and three adjoints give nine layer
 derivatives. Two additional forward solves check all three dermal derivatives.
-The optical properties are illustrative ex vivo values.
+Compare the banana-shaped absorption sensitivity with the detector adjoint
+in 3D. The optical properties are illustrative ex vivo values.
 """
 
 # sphinx_gallery_thumbnail_path = '_static/images/gallery_systems/adjoint_spacing.png'
 from __future__ import annotations
 import numpy as np
-from plotly import graph_objects as go
 import MomentRT as rt
 from MomentRT.models.skin import ShimojoThreeLayer850nm
 
@@ -75,40 +75,45 @@ gallery_system_figure = result.fluence.plot(
 # estimates the fractional loss. Larger fractional losses can accompany
 # much smaller absolute signals.
 
-edges = [0, 0.2, 1.7, 4]
-responses = []
-for name, detector in detectors.items():
-    sensitivity = result.sensitivity(detector=detector)
-    power = result.detectors[name].collected_power
-    layer_loss, _ = np.histogram(
-        sensitivity.positions[:, 2].to("mm").magnitude,
-        bins=edges,
-        weights=(-sensitivity.absorption / power).to("mm").magnitude,
-    )
-    responses.append(layer_loss)
-    print(f"{name} spacing, collected power = {power.to('nW'):.3f~P}")
+study = result.sensitivities()
+responses = study.region_sensitivities().to("mm")
+for name, measurement in result.detectors.items():
+    print(f"{name} spacing, collected power = {measurement.collected_power.to('nW'):.3f~P}")
 
-comparison = go.Figure()
-for label, values, color in zip(
-    ("Epidermis", "Dermis", "Hypodermis"),
-    np.array(responses).T,
-    ("#e69b35", "#087f83", "#6154ab"),
-):
-    comparison.add_bar(
-        name=label,
-        x=list(detectors),
-        y=values,
-        marker_color=color,
-        hovertemplate="%{x} spacing · %{y:.3f} mm<extra>%{fullData.name}</extra>",
-    )
-comparison.update_layout(
-    title="Layer sensitivity at 850 nm",
-    xaxis_title="Source–detector spacing",
-    yaxis_title="Absorption sensitivity  −∂ ln P / ∂μₐ  (mm)",
-    barmode="group",
-    template="plotly_white",
-    legend=dict(orientation="h", y=-0.2),
+comparison = study.plot_regions(show=False)
+
+# %%
+# See the absorption sensitivity banana in 3D
+# --------------------------------------------
+# Each cell holds the negative derivative of log detector power with respect
+# to absorption, divided by cell volume. The signed sums above use every cell.
+# Here only positive levels from 0.26 to 1.06 mm⁻² are drawn to expose the
+# curved band. Rotate the view to see its width. The dots mark the maximum
+# at each lateral position in the same central strip as :doc:`adjoint_banana`.
+# This is a sensitivity distribution, not a path followed by a photon.
+#
+# Click a skin layer in the second legend row to hide or restore it in
+# either 3D view. Changing spacing preserves the selected layers. Hiding
+# a layer changes only the display, never the material in the solve.
+
+banana = study.plot_banana(
+    levels=np.array([0.26, 1.06]) / ureg.mm**2,
+    show=False,
 )
+
+# %%
+# Explore the detector adjoint in 3D
+# -----------------------------------
+# Select a spacing and rotate the volume. The dimensionless adjoint solves
+# the transposed system with the detector as its load. It gives the change
+# in collected power per unit of added nodal source power, with the direct
+# incident term fixed. It peaks near the selected detector. The red source
+# marks the spacing reference and does not drive the adjoint.
+#
+# All detectors share the same logarithmic scale. Hover to inspect
+# dimensionless values. Switching detectors reuses the computed fields.
+
+adjoint_view = study.plot_adjoint(show=False)
 
 # %%
 # Check the dermis with central differences
@@ -136,18 +141,11 @@ for sign in (-1, 1):
         source=source,
         detectors=detectors,
     ).run()
-    perturbed_powers.append(
-        [
-            perturbed.detectors[name].collected_power.to("nW").magnitude
-            for name in detectors
-        ]
-    )
+    perturbed_powers.append([perturbed.detectors[name].collected_power.to("nW").magnitude for name in detectors])
 
 lower, upper = np.array(perturbed_powers)
 reference = np.log(lower / upper) / (2 * step.to("1/mm").magnitude)
-predicted = np.array(responses)[:, 1]
+predicted = responses[:, study.region_names.index("Dermis")].magnitude
 for name, estimate, check in zip(detectors, predicted, reference):
-    print(
-        f"{name} dermis · adjoint {estimate:.6f} mm, central difference {check:.6f} mm"
-    )
+    print(f"{name} dermis · adjoint {estimate:.6f} mm, central difference {check:.6f} mm")
 np.testing.assert_allclose(predicted, reference, rtol=1e-3)

@@ -6,6 +6,8 @@ The compatibility and deprecation policy is in [CONTRIBUTING.rst](CONTRIBUTING.r
 
 ## [Unreleased]
 
+- The README and documentation now share the same light and dark SVG logos.
+
 ## [0.15.0] - 2026-12-14
 
 ### Added

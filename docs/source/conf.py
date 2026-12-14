@@ -23,12 +23,12 @@ globals().update(
         version="auto",
         author="Martin Poinsinet de Sivry-Houle",
         repository=f"MartinPdeS/{package_name}",
-        logo="../images/radiance-light-logo.svg",
+        logo="../images/logo-light.svg",
         favicon="../images/radiance.svg",
         html_theme_options={
             "logo": {
-                "image_light": "../images/radiance-light-logo.svg",
-                "image_dark": "../images/radiance-dark-logo.svg",
+                "image_light": "../images/logo-light.svg",
+                "image_dark": "../images/logo-dark.svg",
             },
         },
         prefer_installed_package=True,

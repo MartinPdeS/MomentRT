@@ -204,6 +204,7 @@ result = simulation.run()
 fluence_figure = result.fluence.plot(
     view="volume",
     scale="log",
+    opacity=0.8,
     display_resolution=0.4 * ureg.millimeter,
     show=False,
 )
@@ -214,12 +215,11 @@ fluence_figure = result.fluence.plot(
 # ---------------------------------------------
 # Rotate the sample to locate the three paths at y = 0 mm. The curves and
 # the volume share a logarithmic fluence-rate scale. Shaded bands indicate
-# the nominal layer depths. The buttons control the volume alone.
+# the nominal layer depths. The buttons change only the fluence surfaces.
 
 profile_figure = sample.plot(show=False, opacity=0.11)
 volume = go.Volume(fluence_figure.data[0])
 volume.update(
-    opacity=0.28,
     surface_count=8,
     colorbar=dict(x=0.46, y=0.51, len=0.64, thickness=12, title="W/m²"),
     hovertemplate="%{customdata:.3g} W/m²<extra></extra>",
@@ -227,6 +227,10 @@ volume.update(
 )
 volume_index = len(profile_figure.data)
 profile_figure.add_trace(volume)
+for outline in fluence_figure.data[1:]:
+    if outline.visible:
+        profile_figure.add_trace(outline)
+field_indices = list(range(volume_index, len(profile_figure.data)))
 # Sample three vertical lines directly on the original tetrahedra. The
 # 251 depths in millimeters set the display spacing, not the solver resolution.
 depths = np.linspace(0, 5, 251)
@@ -324,9 +328,15 @@ profile_figure.update_layout(
                 dict(
                     label=label,
                     method="restyle",
-                    args=[{"opacity": value, "showscale": value > 0}, [volume_index]],
+                    args=[
+                        {
+                            "opacity": [value] + [float(value > 0)] * (len(field_indices) - 1),
+                            "showscale": [value > 0] + [False] * (len(field_indices) - 1),
+                        },
+                        field_indices,
+                    ],
                 )
-                for label, value in [("Volume", 0.28), ("Faint", 0.09), ("Geometry only", 0)]
+                for label, value in [("Dense", 0.8), ("Faint", 0.09), ("Translucent", 0.28), ("Opaque", 1), ("Geometry only", 0)]
             ],
         )
     ],

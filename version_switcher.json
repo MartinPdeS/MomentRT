@@ -5,6 +5,11 @@
     "url": "https://martinpdes.github.io/MomentRT/docs/latest"
   },
   {
+    "name": "v0.15.3",
+    "version": "v0.15.3",
+    "url": "https://martinpdes.github.io/MomentRT/docs/v0.15.3"
+  },
+  {
     "name": "v0.15.2",
     "version": "v0.15.2",
     "url": "https://martinpdes.github.io/MomentRT/docs/v0.15.2"
@@ -23,10 +28,5 @@
     "name": "v0.14.1",
     "version": "v0.14.1",
     "url": "https://martinpdes.github.io/MomentRT/docs/v0.14.1"
-  },
-  {
-    "name": "v0.14.0",
-    "version": "v0.14.0",
-    "url": "https://martinpdes.github.io/MomentRT/docs/v0.14.0"
   }
 ]

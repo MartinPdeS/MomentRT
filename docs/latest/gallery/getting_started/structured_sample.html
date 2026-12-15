@@ -7,7 +7,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
-    <title>A heterogeneous layered sample &#8212; MomentRT 0.15.2 documentation</title>
+    <title>A heterogeneous layered sample &#8212; MomentRT 0.15.3 documentation</title>
   
   
   
@@ -45,7 +45,7 @@
   <link rel="preload" as="script" href="../../_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08" />
 <link rel="preload" as="script" href="../../_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08" />
 
-    <script src="../../_static/documentation_options.js?v=db24b7f7"></script>
+    <script src="../../_static/documentation_options.js?v=7264c391"></script>
     <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../_static/sg-tags.js?v=d80f6fa4"></script>
@@ -54,7 +54,7 @@
     <script>
         DOCUMENTATION_OPTIONS.theme_version = '0.25.0';
         DOCUMENTATION_OPTIONS.theme_switcher_json_url = 'https://raw.githubusercontent.com/MartinPdeS/MomentRT/documentation_page/version_switcher.json';
-        DOCUMENTATION_OPTIONS.theme_switcher_version_match = '0.15.2';
+        DOCUMENTATION_OPTIONS.theme_switcher_version_match = '0.15.3';
         DOCUMENTATION_OPTIONS.show_version_warning_banner =
             true;
         </script>
@@ -68,7 +68,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.15.2" />
+  <meta name="docsearch:version" content="0.15.3" />
   
     
     <script src="../../_static/searchtools.js"></script>
@@ -819,6 +819,7 @@ Refine the tetrahedral mesh to assess spatial accuracy.</p>
 <div class="highlight-Python notranslate"><div class="highlight"><pre><span class="n">fluence_figure</span> <span class="o">=</span> <a class="sphx-glr-backref-module-MomentRT sphx-glr-backref-type-py-method reference internal" href="../../python_api.html#MomentRT.fields.ScalarField.plot" title="MomentRT.ScalarField.plot"><span class="n">result</span><span class="o">.</span><span class="n">fluence</span><span class="o">.</span><span class="n">plot</span></a><span class="p">(</span><span class="w">
 </span>    <span class="n">view</span><span class="o">=</span><span class="s2">&quot;</span><span class="s2">volume</span><span class="s2">&quot;</span><span class="p">,</span><span class="w">
 </span>    <span class="n">scale</span><span class="o">=</span><span class="s2">&quot;</span><span class="s2">log</span><span class="s2">&quot;</span><span class="p">,</span><span class="w">
+</span>    <span class="n">opacity</span><span class="o">=</span><span class="mf">0.8</span><span class="p">,</span><span class="w">
 </span>    <span class="n">display_resolution</span><span class="o">=</span><span class="mf">0.4</span> <span class="o">*</span> <span class="n">ureg</span><span class="o">.</span><span class="n">millimeter</span><span class="p">,</span><span class="w">
 </span>    <span class="n">show</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span><span class="w">
 </span><span class="p">)</span><span class="w">
@@ -828,11 +829,10 @@ Refine the tetrahedral mesh to assess spatial accuracy.</p>
 <h2>Compare depth profiles through the inclusions<a class="headerlink" href="#compare-depth-profiles-through-the-inclusions" title="Link to this heading">#</a></h2>
 <p>Rotate the sample to locate the three paths at y = 0 mm. The curves and
 the volume share a logarithmic fluence-rate scale. Shaded bands indicate
-the nominal layer depths. The buttons control the volume alone.</p>
+the nominal layer depths. The buttons change only the fluence surfaces.</p>
 <div class="highlight-Python notranslate"><div class="highlight"><pre><span class="n">profile_figure</span> <span class="o">=</span> <a class="sphx-glr-backref-module-MomentRT sphx-glr-backref-type-py-method reference internal" href="../../python_api.html#MomentRT.medium.StructuredMedium.plot" title="MomentRT.StructuredMedium.plot"><span class="n">sample</span><span class="o">.</span><span class="n">plot</span></a><span class="p">(</span><span class="n">show</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span> <span class="n">opacity</span><span class="o">=</span><span class="mf">0.11</span><span class="p">)</span><span class="w">
 </span><span class="n">volume</span> <span class="o">=</span> <span class="n">go</span><span class="o">.</span><span class="n">Volume</span><span class="p">(</span><span class="n">fluence_figure</span><span class="o">.</span><span class="n">data</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="p">)</span><span class="w">
 </span><span class="n">volume</span><span class="o">.</span><span class="n">update</span><span class="p">(</span><span class="w">
-</span>    <span class="n">opacity</span><span class="o">=</span><span class="mf">0.28</span><span class="p">,</span><span class="w">
 </span>    <span class="n">surface_count</span><span class="o">=</span><span class="mi">8</span><span class="p">,</span><span class="w">
 </span>    <span class="n">colorbar</span><span class="o">=</span><span class="nb">dict</span><span class="p">(</span><span class="n">x</span><span class="o">=</span><span class="mf">0.46</span><span class="p">,</span> <span class="n">y</span><span class="o">=</span><span class="mf">0.51</span><span class="p">,</span> <span class="nb">len</span><span class="o">=</span><span class="mf">0.64</span><span class="p">,</span> <span class="n">thickness</span><span class="o">=</span><span class="mi">12</span><span class="p">,</span> <span class="n">title</span><span class="o">=</span><span class="s2">&quot;</span><span class="s2">W/m²</span><span class="s2">&quot;</span><span class="p">)</span><span class="p">,</span><span class="w">
 </span>    <span class="n">hovertemplate</span><span class="o">=</span><span class="s2">&quot;</span><span class="s2">%</span><span class="si">{customdata:.3g}</span><span class="s2"> W/m²&lt;extra&gt;&lt;/extra&gt;</span><span class="s2">&quot;</span><span class="p">,</span><span class="w">
@@ -840,6 +840,10 @@ the nominal layer depths. The buttons control the volume alone.</p>
 </span><span class="p">)</span><span class="w">
 </span><span class="n">volume_index</span> <span class="o">=</span> <span class="nb">len</span><span class="p">(</span><span class="n">profile_figure</span><span class="o">.</span><span class="n">data</span><span class="p">)</span><span class="w">
 </span><span class="n">profile_figure</span><span class="o">.</span><span class="n">add_trace</span><span class="p">(</span><span class="n">volume</span><span class="p">)</span><span class="w">
+</span><span class="k">for</span> <span class="n">outline</span> <span class="ow">in</span> <span class="n">fluence_figure</span><span class="o">.</span><span class="n">data</span><span class="p">[</span><span class="mi">1</span><span class="p">:</span><span class="p">]</span><span class="p">:</span><span class="w">
+</span>    <span class="k">if</span> <span class="n">outline</span><span class="o">.</span><span class="n">visible</span><span class="p">:</span><span class="w">
+</span>        <span class="n">profile_figure</span><span class="o">.</span><span class="n">add_trace</span><span class="p">(</span><span class="n">outline</span><span class="p">)</span><span class="w">
+</span><span class="n">field_indices</span> <span class="o">=</span> <span class="nb">list</span><span class="p">(</span><span class="nb">range</span><span class="p">(</span><span class="n">volume_index</span><span class="p">,</span> <span class="nb">len</span><span class="p">(</span><span class="n">profile_figure</span><span class="o">.</span><span class="n">data</span><span class="p">)</span><span class="p">)</span><span class="p">)</span><span class="w">
 </span><span class="c1"># Sample three vertical lines directly on the original tetrahedra. The</span><span class="w">
 </span><span class="c1"># 251 depths in millimeters set the display spacing, not the solver resolution.</span><span class="w">
 </span><span class="n">depths</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">linspace</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">5</span><span class="p">,</span> <span class="mi">251</span><span class="p">)</span><span class="w">
@@ -937,9 +941,15 @@ the nominal layer depths. The buttons control the volume alone.</p>
 </span>                <span class="nb">dict</span><span class="p">(</span><span class="w">
 </span>                    <span class="n">label</span><span class="o">=</span><span class="n">label</span><span class="p">,</span><span class="w">
 </span>                    <span class="n">method</span><span class="o">=</span><span class="s2">&quot;</span><span class="s2">restyle</span><span class="s2">&quot;</span><span class="p">,</span><span class="w">
-</span>                    <span class="n">args</span><span class="o">=</span><span class="p">[</span><span class="p">{</span><span class="s2">&quot;</span><span class="s2">opacity</span><span class="s2">&quot;</span><span class="p">:</span> <span class="n">value</span><span class="p">,</span> <span class="s2">&quot;</span><span class="s2">showscale</span><span class="s2">&quot;</span><span class="p">:</span> <span class="n">value</span> <span class="o">&gt;</span> <span class="mi">0</span><span class="p">}</span><span class="p">,</span> <span class="p">[</span><span class="n">volume_index</span><span class="p">]</span><span class="p">]</span><span class="p">,</span><span class="w">
+</span>                    <span class="n">args</span><span class="o">=</span><span class="p">[</span><span class="w">
+</span>                        <span class="p">{</span><span class="w">
+</span>                            <span class="s2">&quot;</span><span class="s2">opacity</span><span class="s2">&quot;</span><span class="p">:</span> <span class="p">[</span><span class="n">value</span><span class="p">]</span> <span class="o">+</span> <span class="p">[</span><span class="nb">float</span><span class="p">(</span><span class="n">value</span> <span class="o">&gt;</span> <span class="mi">0</span><span class="p">)</span><span class="p">]</span> <span class="o">*</span> <span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">field_indices</span><span class="p">)</span> <span class="o">-</span> <span class="mi">1</span><span class="p">)</span><span class="p">,</span><span class="w">
+</span>                            <span class="s2">&quot;</span><span class="s2">showscale</span><span class="s2">&quot;</span><span class="p">:</span> <span class="p">[</span><span class="n">value</span> <span class="o">&gt;</span> <span class="mi">0</span><span class="p">]</span> <span class="o">+</span> <span class="p">[</span><span class="kc">False</span><span class="p">]</span> <span class="o">*</span> <span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">field_indices</span><span class="p">)</span> <span class="o">-</span> <span class="mi">1</span><span class="p">)</span><span class="p">,</span><span class="w">
+</span>                        <span class="p">}</span><span class="p">,</span><span class="w">
+</span>                        <span class="n">field_indices</span><span class="p">,</span><span class="w">
+</span>                    <span class="p">]</span><span class="p">,</span><span class="w">
 </span>                <span class="p">)</span><span class="w">
-</span>                <span class="k">for</span> <span class="n">label</span><span class="p">,</span> <span class="n">value</span> <span class="ow">in</span> <span class="p">[</span><span class="p">(</span><span class="s2">&quot;</span><span class="s2">Volume</span><span class="s2">&quot;</span><span class="p">,</span> <span class="mf">0.28</span><span class="p">)</span><span class="p">,</span> <span class="p">(</span><span class="s2">&quot;</span><span class="s2">Faint</span><span class="s2">&quot;</span><span class="p">,</span> <span class="mf">0.09</span><span class="p">)</span><span class="p">,</span> <span class="p">(</span><span class="s2">&quot;</span><span class="s2">Geometry only</span><span class="s2">&quot;</span><span class="p">,</span> <span class="mi">0</span><span class="p">)</span><span class="p">]</span><span class="w">
+</span>                <span class="k">for</span> <span class="n">label</span><span class="p">,</span> <span class="n">value</span> <span class="ow">in</span> <span class="p">[</span><span class="p">(</span><span class="s2">&quot;</span><span class="s2">Dense</span><span class="s2">&quot;</span><span class="p">,</span> <span class="mf">0.8</span><span class="p">)</span><span class="p">,</span> <span class="p">(</span><span class="s2">&quot;</span><span class="s2">Faint</span><span class="s2">&quot;</span><span class="p">,</span> <span class="mf">0.09</span><span class="p">)</span><span class="p">,</span> <span class="p">(</span><span class="s2">&quot;</span><span class="s2">Translucent</span><span class="s2">&quot;</span><span class="p">,</span> <span class="mf">0.28</span><span class="p">)</span><span class="p">,</span> <span class="p">(</span><span class="s2">&quot;</span><span class="s2">Opaque</span><span class="s2">&quot;</span><span class="p">,</span> <span class="mi">1</span><span class="p">)</span><span class="p">,</span> <span class="p">(</span><span class="s2">&quot;</span><span class="s2">Geometry only</span><span class="s2">&quot;</span><span class="p">,</span> <span class="mi">0</span><span class="p">)</span><span class="p">]</span><span class="w">
 </span>            <span class="p">]</span><span class="p">,</span><span class="w">
 </span>        <span class="p">)</span><span class="w">
 </span>    <span class="p">]</span><span class="p">,</span><span class="w">
@@ -982,7 +992,7 @@ replacement. The y=0 plane intersects both spheres and the box.</p>
 <p>This view shows the configured geometry and instrument footprints.</p>
 <div class="highlight-Python notranslate"><div class="highlight"><pre><span class="n">gallery_system_figure</span> <span class="o">=</span> <a class="sphx-glr-backref-module-MomentRT sphx-glr-backref-type-py-method reference internal" href="../../python_api.html#MomentRT.simulation.Simulation.plot_system" title="MomentRT.Simulation.plot_system"><span class="n">simulation</span><span class="o">.</span><span class="n">plot_system</span></a><span class="p">(</span><span class="n">show</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span><span class="w">
 </span></pre></div></div>
-<iframe src="../../_static/gallery/structured_sample-5.html" title="Sample geometry" width="100%" height="600" loading="lazy" style="border:0;"></iframe><p class="sphx-glr-timing"><strong>Total running time of the script:</strong> (0 minutes 1.365 seconds)</p>
+<iframe src="../../_static/gallery/structured_sample-5.html" title="Sample geometry" width="100%" height="600" loading="lazy" style="border:0;"></iframe><p class="sphx-glr-timing"><strong>Total running time of the script:</strong> (0 minutes 0.911 seconds)</p>
 <div class="sphx-glr-footer sphx-glr-footer-example docutils container" id="sphx-glr-download-gallery-getting-started-structured-sample-py">
 <div class="sphx-glr-download sphx-glr-download-jupyter docutils container">
 <p><a class="reference download internal" download="" href="../../_downloads/5c1cb28b755908dd2037974dff557ed8/structured_sample.ipynb"><code class="xref download docutils literal notranslate"><span class="pre">Download</span> <span class="pre">Jupyter</span> <span class="pre">notebook:</span> <span class="pre">structured_sample.ipynb</span></code></a></p>

@@ -324,13 +324,14 @@ Refine the tetrahedral mesh to assess spatial accuracy.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 204-212
+.. GENERATED FROM PYTHON SOURCE LINES 204-213
 
 .. code-block:: Python
 
     fluence_figure = result.fluence.plot(
         view="volume",
         scale="log",
+        opacity=0.8,
         display_resolution=0.4 * ureg.millimeter,
         show=False,
     )
@@ -347,15 +348,15 @@ Refine the tetrahedral mesh to assess spatial accuracy.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 213-218
+.. GENERATED FROM PYTHON SOURCE LINES 214-219
 
 Compare depth profiles through the inclusions
 ---------------------------------------------
 Rotate the sample to locate the three paths at y = 0 mm. The curves and
 the volume share a logarithmic fluence-rate scale. Shaded bands indicate
-the nominal layer depths. The buttons control the volume alone.
+the nominal layer depths. The buttons change only the fluence surfaces.
 
-.. GENERATED FROM PYTHON SOURCE LINES 218-356
+.. GENERATED FROM PYTHON SOURCE LINES 219-366
 
 .. code-block:: Python
 
@@ -363,7 +364,6 @@ the nominal layer depths. The buttons control the volume alone.
     profile_figure = sample.plot(show=False, opacity=0.11)
     volume = go.Volume(fluence_figure.data[0])
     volume.update(
-        opacity=0.28,
         surface_count=8,
         colorbar=dict(x=0.46, y=0.51, len=0.64, thickness=12, title="W/m²"),
         hovertemplate="%{customdata:.3g} W/m²<extra></extra>",
@@ -371,6 +371,10 @@ the nominal layer depths. The buttons control the volume alone.
     )
     volume_index = len(profile_figure.data)
     profile_figure.add_trace(volume)
+    for outline in fluence_figure.data[1:]:
+        if outline.visible:
+            profile_figure.add_trace(outline)
+    field_indices = list(range(volume_index, len(profile_figure.data)))
     # Sample three vertical lines directly on the original tetrahedra. The
     # 251 depths in millimeters set the display spacing, not the solver resolution.
     depths = np.linspace(0, 5, 251)
@@ -468,9 +472,15 @@ the nominal layer depths. The buttons control the volume alone.
                     dict(
                         label=label,
                         method="restyle",
-                        args=[{"opacity": value, "showscale": value > 0}, [volume_index]],
+                        args=[
+                            {
+                                "opacity": [value] + [float(value > 0)] * (len(field_indices) - 1),
+                                "showscale": [value > 0] + [False] * (len(field_indices) - 1),
+                            },
+                            field_indices,
+                        ],
                     )
-                    for label, value in [("Volume", 0.28), ("Faint", 0.09), ("Geometry only", 0)]
+                    for label, value in [("Dense", 0.8), ("Faint", 0.09), ("Translucent", 0.28), ("Opaque", 1), ("Geometry only", 0)]
                 ],
             )
         ],
@@ -508,14 +518,14 @@ the nominal layer depths. The buttons control the volume alone.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 357-361
+.. GENERATED FROM PYTHON SOURCE LINES 367-371
 
 Inspect the resolved cross-section
 ----------------------------------
 Unlike transparent construction surfaces, this map resolves material
 replacement. The y=0 plane intersects both spheres and the box.
 
-.. GENERATED FROM PYTHON SOURCE LINES 361-369
+.. GENERATED FROM PYTHON SOURCE LINES 371-379
 
 .. code-block:: Python
 
@@ -538,13 +548,13 @@ replacement. The y=0 plane intersects both spheres and the box.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 370-373
+.. GENERATED FROM PYTHON SOURCE LINES 380-383
 
 Inspect the modeled geometry
 ----------------------------
 This view shows the configured geometry and instrument footprints.
 
-.. GENERATED FROM PYTHON SOURCE LINES 373-375
+.. GENERATED FROM PYTHON SOURCE LINES 383-385
 
 .. code-block:: Python
 
@@ -564,7 +574,7 @@ This view shows the configured geometry and instrument footprints.
 
 .. rst-class:: sphx-glr-timing
 
-   **Total running time of the script:** (0 minutes 1.365 seconds)
+   **Total running time of the script:** (0 minutes 0.911 seconds)
 
 
 .. _sphx_glr_download_gallery_getting_started_structured_sample.py:

@@ -7,7 +7,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
-    <title>Check detector mesh convergence &#8212; MomentRT 0.15.2 documentation</title>
+    <title>Check detector mesh convergence &#8212; MomentRT 0.15.3 documentation</title>
   
   
   
@@ -45,7 +45,7 @@
   <link rel="preload" as="script" href="../../_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08" />
 <link rel="preload" as="script" href="../../_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08" />
 
-    <script src="../../_static/documentation_options.js?v=db24b7f7"></script>
+    <script src="../../_static/documentation_options.js?v=7264c391"></script>
     <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../_static/sg-tags.js?v=d80f6fa4"></script>
@@ -54,7 +54,7 @@
     <script>
         DOCUMENTATION_OPTIONS.theme_version = '0.25.0';
         DOCUMENTATION_OPTIONS.theme_switcher_json_url = 'https://raw.githubusercontent.com/MartinPdeS/MomentRT/documentation_page/version_switcher.json';
-        DOCUMENTATION_OPTIONS.theme_switcher_version_match = '0.15.2';
+        DOCUMENTATION_OPTIONS.theme_switcher_version_match = '0.15.3';
         DOCUMENTATION_OPTIONS.show_version_warning_banner =
             true;
         </script>
@@ -68,7 +68,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.15.2" />
+  <meta name="docsearch:version" content="0.15.3" />
   
     
     <script src="../../_static/searchtools.js"></script>
@@ -740,18 +740,18 @@ progress table prints each completed mesh level as the study runs.</p>
 <div class="sphx-glr-script-out highlight-none notranslate"><div class="highlight"><pre><span></span>Detector mesh convergence at 650 nm
          Mesh      Nodes   Time (s)  Source err        near µW    Δ power   Area err         far µW    Δ power   Area err
 -------------------------------------------------------------------------------------------------------------------------
-       0.8 mm        479       0.06      0.93%          6.284          —     2.18%         0.9677          —     6.79%
+       0.8 mm        479       0.05      0.93%          6.284          —     2.18%         0.9677          —     6.79%
   fluence: Negative nodal fluence.
-       0.4 mm      2,086       0.24      0.80%          5.149     22.05%     1.98%         0.8497     13.88%     1.39%
-       0.3 mm      4,265       0.52      1.07%          4.791      7.47%     1.72%         0.9222      7.86%     0.31%
-       0.2 mm     12,462       2.23      0.76%          4.319     10.93%     1.66%         0.9363      1.50%     1.62%
-      0.15 mm     27,861       9.47      0.31%          4.317      0.03%     0.03%         0.9669      3.16%     0.03%
-       0.1 mm     87,318     111.44      0.36%          4.398      1.83%     0.11%         0.9851      1.86%     0.38%
+       0.4 mm      2,086       0.18      0.80%          5.149     22.05%     1.98%         0.8497     13.88%     1.39%
+       0.3 mm      4,265       0.41      1.07%          4.791      7.47%     1.72%         0.9222      7.86%     0.31%
+       0.2 mm     12,462       1.78      0.76%          4.319     10.93%     1.66%         0.9363      1.50%     1.62%
+      0.15 mm     27,861       8.29      0.31%          4.317      0.03%     0.03%         0.9669      3.16%     0.03%
+       0.1 mm     87,318     110.79      0.36%          4.398      1.83%     0.11%         0.9851      1.86%     0.38%
 Converged: True
 Consecutive passing refinements at the fine end: 2 of 2 required.
 Tolerances: power 5.00% relative + 0 µW absolute; footprint area 5.00% relative.
 Recommended mesh: 0.1 mm target resolution.
-Total time: 123.96 s
+Total time: 121.50 s
 </pre></div>
 </div>
 <div class="highlight-Python notranslate"><div class="highlight"><pre><span class="n">convergence_figure</span> <span class="o">=</span> <a class="sphx-glr-backref-module-MomentRT sphx-glr-backref-type-py-method reference internal" href="../../python_api.html#MomentRT.results.DetectorConvergenceResult.plot" title="MomentRT.DetectorConvergenceResult.plot"><span class="n">result</span><span class="o">.</span><span class="n">plot</span></a><span class="p">(</span><span class="w">
@@ -797,7 +797,7 @@ convergence for other wavelengths or tissue properties, or P1 accuracy.</p>
 </span>    <span class="n">convergence_figure</span><span class="o">.</span><span class="n">show</span><span class="p">(</span><span class="p">)</span><span class="w">
 </span>    <span class="n">gallery_system_figure</span><span class="o">.</span><span class="n">show</span><span class="p">(</span><span class="p">)</span><span class="w">
 </span></pre></div></div>
-<p class="sphx-glr-timing"><strong>Total running time of the script:</strong> (2 minutes 8.888 seconds)</p>
+<p class="sphx-glr-timing"><strong>Total running time of the script:</strong> (2 minutes 4.447 seconds)</p>
 <div class="sphx-glr-footer sphx-glr-footer-example docutils container" id="sphx-glr-download-gallery-inverse-problems-mesh-convergence-py">
 <div class="sphx-glr-download sphx-glr-download-jupyter docutils container">
 <p><a class="reference download internal" download="" href="../../_downloads/32ec41cba8314b2ef1f712b9cda67ab3/mesh_convergence.ipynb"><code class="xref download docutils literal notranslate"><span class="pre">Download</span> <span class="pre">Jupyter</span> <span class="pre">notebook:</span> <span class="pre">mesh_convergence.ipynb</span></code></a></p>

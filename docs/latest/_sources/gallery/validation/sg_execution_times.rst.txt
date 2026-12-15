@@ -6,7 +6,7 @@
 
 Computation times
 =================
-**00:02.479** total execution time for 4 files **from gallery/validation**:
+**00:01.736** total execution time for 4 files **from gallery/validation**:
 
 .. container::
 
@@ -33,14 +33,14 @@ Computation times
      - Time
      - Mem (MB)
    * - :ref:`sphx_glr_gallery_validation_nirfasterff_comparison.py` (``nirfasterff_comparison.py``)
-     - 00:01.241
+     - 00:00.922
      - 0.0
    * - :ref:`sphx_glr_gallery_validation_mesh_refinement.py` (``mesh_refinement.py``)
-     - 00:00.534
+     - 00:00.379
      - 0.0
    * - :ref:`sphx_glr_gallery_validation_sensor_validation_cases.py` (``sensor_validation_cases.py``)
-     - 00:00.480
+     - 00:00.290
      - 0.0
    * - :ref:`sphx_glr_gallery_validation_planar_slab_references.py` (``planar_slab_references.py``)
-     - 00:00.224
+     - 00:00.145
      - 0.0

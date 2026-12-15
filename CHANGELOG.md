@@ -6,6 +6,8 @@ The compatibility and deprecation policy is in [CONTRIBUTING.rst](CONTRIBUTING.r
 
 ## [Unreleased]
 
+## [0.16.0] - 2026-12-16
+
 - Require Python 3.12+, NumPy 2+ and OptiFEM 0.3.0+. All finite models use
   OptiFEM for sparse assembly and solves. SciPy is now a development extra.
 - Replace Gmsh generation and refinement with OptiFEM. Regenerate meshes and
@@ -192,7 +194,8 @@ The compatibility and deprecation policy is in [CONTRIBUTING.rst](CONTRIBUTING.r
 - An initial layered-sensor Monte Carlo comparison and published reference
   report. Its reference data are superseded by the correction under Unreleased.
 
-[Unreleased]: https://github.com/MartinPdeS/MomentRT/compare/v0.15.4...HEAD
+[Unreleased]: https://github.com/MartinPdeS/MomentRT/compare/v0.16.0...HEAD
+[0.16.0]: https://github.com/MartinPdeS/MomentRT/releases/tag/v0.16.0
 [0.15.4]: https://github.com/MartinPdeS/MomentRT/releases/tag/v0.15.4
 [0.15.3]: https://github.com/MartinPdeS/MomentRT/releases/tag/v0.15.3
 [0.15.2]: https://github.com/MartinPdeS/MomentRT/releases/tag/v0.15.2

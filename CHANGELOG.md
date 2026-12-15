@@ -6,6 +6,8 @@ The compatibility and deprecation policy is in [CONTRIBUTING.rst](CONTRIBUTING.r
 
 ## [Unreleased]
 
+## [0.15.2] - 2026-12-15
+
 - `StructuredMedium.plot(opacity=1)` now renders a solid sample. Explicit opacity applies to the background and every region. Omitting it keeps the translucent defaults.
 - Matte faces and grouped outlines distinguish layers, boxes and spheres. Later regions draw shared rectangular patches once, so hiding a region also hides its shared patch.
 - The layered sample gallery now compares the 3D fluence rate with three depth profiles through the sample.
@@ -181,7 +183,8 @@ The compatibility and deprecation policy is in [CONTRIBUTING.rst](CONTRIBUTING.r
 - An initial layered-sensor Monte Carlo comparison and published reference
   report. Its reference data are superseded by the correction under Unreleased.
 
-[Unreleased]: https://github.com/MartinPdeS/MomentRT/compare/v0.15.1...HEAD
+[Unreleased]: https://github.com/MartinPdeS/MomentRT/compare/v0.15.2...HEAD
+[0.15.2]: https://github.com/MartinPdeS/MomentRT/releases/tag/v0.15.2
 [0.15.1]: https://github.com/MartinPdeS/MomentRT/releases/tag/v0.15.1
 [0.15.0]: https://github.com/MartinPdeS/MomentRT/releases/tag/v0.15.0
 [0.14.1]: https://github.com/MartinPdeS/MomentRT/releases/tag/v0.14.1

@@ -1,0 +1,207 @@
+# Changelog
+
+User-visible changes and scientific corrections are recorded here. Historical
+entries start at 0.9.0; earlier changes remain available in the repository tags.
+The compatibility and deprecation policy is in [CONTRIBUTING.rst](CONTRIBUTING.rst).
+
+## [Unreleased]
+
+## [0.15.4] - 2026-12-15
+
+## [0.15.3] - 2026-12-15
+
+## [0.15.2] - 2026-12-15
+
+- `StructuredMedium.plot(opacity=1)` now renders a solid sample. Explicit opacity applies to the background and every region. Omitting it keeps the translucent defaults.
+- Matte faces and grouped outlines distinguish layers, boxes and spheres. Later regions draw shared rectangular patches once, so hiding a region also hides its shared patch.
+- The layered sample gallery now compares the 3D fluence rate with three depth profiles through the sample.
+
+## [0.15.1] - 2026-12-14
+
+- The README and documentation now share the same light and dark SVG logos.
+
+## [0.15.0] - 2026-12-14
+
+### Added
+
+- `SimulationResult.sensitivities()` builds a reusable `SensitivityStudy` for named detectors on a steady-state P1 solution with `retain_adjoint=True`. Compare fractional absorption and reduced-scattering responses by material region.
+- Select a detector by name with `result.sensitivity(detector=...)`, inspect its nodal adjoint and compute cell-averaged absorption sensitivity on Cartesian meshes.
+- Explore the sensitivity banana and detector adjoint in interactive 3D views with independent layer controls. The updated skin example checks regional derivatives against forward perturbations.
+
+## [0.14.1] - 2026-12-14
+
+### Added
+
+- Two steady-state P1 adjoint examples map absorption sensitivity in three-layer skin and compare detector spacings of 2, 4 and 6 mm. Central differences check the dermal derivatives.
+
+### Changed
+
+- The documentation homepage now shows a simulated 850 nm light field in layered skin, the Radiance logo and featured examples. The searchable gallery uses compact cards with figures from each example.
+
+## [0.14.0] - 2026-12-12
+
+### Added
+
+- Steady-state P1 results can reuse the forward factorization to compute
+  elementwise detector-power derivatives for absorption and reduced scattering.
+  The new gallery example checks a layer prediction against a forward solve.
+- A sparse ordering benchmark compares time, fill, memory and solution accuracy
+  across P1, SP3 and P3 systems.
+
+### Changed
+
+- P3 requests the MMD_AT_PLUS_A ordering from SuperLU to reduce factorization
+  fill on the benchmark meshes.
+
+## [0.13.1] - 2026-12-10
+
+## [0.13.0] - 2026-12-03
+
+### Added
+
+- Four offline NIRFASTerFF steady-state P1 reference cases, with regression
+  tests for nodal fluence and signed annular power and an executable gallery
+  comparison. Development scripts reproduce the FEM and MCDataset benchmarks.
+
+### Changed
+
+- Surface detectors raise `NegativeDetectorPowerError` when integrated power
+  is negative beyond roundoff. Signed boundary fields remain available for
+  diagnosis, and mesh-convergence reports retain the rejected aperture area.
+
+## [0.12.2] - 2026-11-17
+
+### Added
+
+- Two biomedical contact-fiber studies comparing layer-specific absorption
+  changes and dermis thickness across source-detector distance, with
+  mesh-sensitivity diagnostics and gallery cards.
+
+## [0.12.1] - 2026-11-17
+
+### Added
+
+- Executable two-fiber reflectance study on three-layer skin, comparing
+  collected power across source-detector separations and dermal absorption
+  levels, with mesh-refinement diagnostics and an interactive gallery preview.
+
+### Changed
+
+- Clarify package descriptions and discovery keywords across Python, Conda,
+  citation, and archive metadata.
+
+## [0.12.0] - 2026-11-16
+
+## [0.11.1] - 2026-11-07
+
+## [0.11.0] - 2026-11-07
+
+### Added
+
+- `TransientP1` for time-dependent coupled fluence and element-centered
+  current, with sampled diffuse pulses, layered materials, time-resolved
+  contact-detector power, and energy-storage diagnostics. The model requires
+  an explicit uniform energy speed and zero initial fields; its early-time and
+  near-source predictions require independent transport validation.
+- Reusable skin and layered-phantom models, Gaussian and Lorentzian source
+  spectra, and biomedical contact-sensor examples with 3D visualizations.
+- Domain-level imports such as `MomentRT.transport.TransientP1` and
+  `MomentRT.materials.Epidermis`, alongside existing top-level imports.
+
+### Changed
+
+- Organize FEM and phase-function implementations into packages while retaining
+  their established public import paths. Prepare finite-element geometry and
+  source quadrature together for each solve or sweep.
+- Use TypedUnit for dimensional validation. This release requires
+  `TypedUnit>=0.3.0,<0.4` and Pint `>=0.24,<0.26`.
+- Reorganize the executable example gallery by task. Links to examples moved
+  to different gallery sections need to be updated.
+
+## [0.10.0] - 2026-11-03
+
+### Fixed
+
+- Correct the standalone Monte Carlo sensor reference: stop at every layer
+  interface and sample scattering events using the scattering coefficient while
+  applying continuous absorption along traveled segments.
+- Regenerate the sensor reference JSON and error plots using reference revision
+  2. Earlier reference data distributed with 0.9.0 and 0.9.1 are superseded and
+  must not be used to judge P1, SP3, or P3 accuracy. The correction concerns the
+  independent reference generator; it does not change the moment solvers.
+- Remove obsolete `viz` extras from the README's setup commands and use the
+  development environment's interpreter consistently.
+
+### Added
+
+- `MeshConvergence` studies with incremental progress tables, timing,
+  diagnostic assessments, and shaded power and footprint tolerances.
+- Executable inverse and mesh-convergence examples for a layered sample,
+  including a documented synthetic fit and numerical convergence limits.
+- Public `P1` and `InfiniteP1` solver names and dedicated transport modules.
+
+- Independent reference checks for absorbing-layer transmission, unscattered
+  transmission, a layered isotropic RTE solution, artificial-interface
+  invariance, Henyey–Greenstein moments, and all-face energy accounting.
+- Reference diagnostics for face escape, unscattered power, absorption, and
+  the uncertainty of the correlated energy-balance residual.
+- A contributor guide covering setup, verification, documentation, packaging,
+  releases, and the API compatibility policy.
+- Changelog integration with the shared maintenance release tools.
+
+
+### Changed
+
+- Organize result containers into a `results` package while retaining public
+  imports. Preserve `Diffusion` and `InfiniteDiffusion` as P1 aliases.
+- Draw all tetrahedral and Cartesian mesh overlay edges instead of sampling
+  a fixed number; very fine mesh overlays can take longer to render.
+
+## [0.9.1]
+
+### Added
+
+- Source spectral densities and detector responsivity on the existing source and
+  detector classes, with explicit broadband optical power and photocurrent
+  integration and retained monochromatic reference solves.
+- Spectrum plotting and resampling, shared face-placement conventions, and
+  direct aperture-area access on broadband measurements.
+- `mesh_convergence` and `spectral_convergence`, including explicit refinement
+  grids, failure records, and recommendations from stable final refinements.
+- Executable solver-scaling and expanded sensor-validation examples.
+
+### Compatibility
+
+- Keep `convergence_study` and `full_hemisphere_on_face` as supported entry points.
+- Preserve monochromatic source configuration and independent wavelength sweeps.
+- The Monte Carlo reference dataset in this release is superseded by the
+  correction under Unreleased above.
+
+## [0.9.0]
+
+### Added
+
+- Detector convergence studies using tetrahedral target resolutions and contact
+  refinement, with sampled footprint and detector-power diagnostics.
+- A P1, SP3, and P3 solver-scaling benchmark utility.
+- An initial layered-sensor Monte Carlo comparison and published reference
+  report. Its reference data are superseded by the correction under Unreleased.
+
+[Unreleased]: https://github.com/MartinPdeS/MomentRT/compare/v0.15.4...HEAD
+[0.15.4]: https://github.com/MartinPdeS/MomentRT/releases/tag/v0.15.4
+[0.15.3]: https://github.com/MartinPdeS/MomentRT/releases/tag/v0.15.3
+[0.15.2]: https://github.com/MartinPdeS/MomentRT/releases/tag/v0.15.2
+[0.15.1]: https://github.com/MartinPdeS/MomentRT/releases/tag/v0.15.1
+[0.15.0]: https://github.com/MartinPdeS/MomentRT/releases/tag/v0.15.0
+[0.14.1]: https://github.com/MartinPdeS/MomentRT/releases/tag/v0.14.1
+[0.14.0]: https://github.com/MartinPdeS/MomentRT/releases/tag/v0.14.0
+[0.13.1]: https://github.com/MartinPdeS/MomentRT/releases/tag/v0.13.1
+[0.13.0]: https://github.com/MartinPdeS/MomentRT/releases/tag/v0.13.0
+[0.12.2]: https://github.com/MartinPdeS/MomentRT/releases/tag/v0.12.2
+[0.12.1]: https://github.com/MartinPdeS/MomentRT/releases/tag/v0.12.1
+[0.12.0]: https://github.com/MartinPdeS/MomentRT/releases/tag/v0.12.0
+[0.11.1]: https://github.com/MartinPdeS/MomentRT/releases/tag/v0.11.1
+[0.11.0]: https://github.com/MartinPdeS/MomentRT/releases/tag/v0.11.0
+[0.10.0]: https://github.com/MartinPdeS/MomentRT/releases/tag/v0.10.0
+[0.9.1]: https://github.com/MartinPdeS/MomentRT/compare/v0.9.0...v0.9.1
+[0.9.0]: https://github.com/MartinPdeS/MomentRT/compare/v0.8.4...v0.9.0

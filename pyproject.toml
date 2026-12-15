@@ -1,0 +1,95 @@
+[build-system]
+requires = ["setuptools>=77.0.3"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "MomentRT"
+version = "0.15.4"
+description = "Python tools for deterministic light transport in scattering media using diffusion and spherical-harmonic finite-element models."
+readme = "README.rst"
+license = "MIT"
+license-files = ["LICENSE"]
+requires-python = ">=3.11"
+authors = [
+    { name = "Martin Poinsinet de Sivry-Houle", email = "martin.poinsinet.de.sivry@gmail.com" },
+]
+classifiers = [
+    "Programming Language :: Python",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Programming Language :: Python :: 3.14",
+    "Development Status :: 2 - Pre-Alpha",
+    "Intended Audience :: Science/Research",
+    "Intended Audience :: Developers",
+    "Topic :: Scientific/Engineering :: Physics",
+    "Topic :: Scientific/Engineering :: Mathematics",
+    "Topic :: Scientific/Engineering :: Visualization",
+    "Topic :: Software Development :: Libraries :: Python Modules",
+    "Framework :: Jupyter",
+    "Framework :: Sphinx",
+]
+
+dependencies = [
+    "numpy>=1.26",
+    "scipy>=1.12",
+    "pint>=0.24,<0.26",
+    "TypedUnit>=0.6.0,<0.7",
+    "matplotlib>=3.8",
+    "contourpy>=1.0",
+    "plotly>=6,<8",
+    "gmsh>=4.13,<5",
+]
+
+keywords = [
+    "radiative transfer",
+    "light transport",
+    "scattering media",
+    "biomedical optics",
+    "tissue optics",
+    "diffusion approximation",
+    "spherical harmonics",
+    "finite element method",
+    "optical simulation",
+    "contact sensors",
+]
+
+[project.optional-dependencies]
+release = ["martinpdes-maintenance==0.2.5"]
+testing = ["martinpdes-maintenance[testing]==0.2.5"]
+documentation = ["MartinPdeS-docs>=0.11.0"]
+dev = ["martinpdes-maintenance[dev]==0.2.5"]
+
+[project.urls]
+Homepage = "https://github.com/MartinPdeS/MomentRT"
+Repository = "https://github.com/MartinPdeS/MomentRT"
+Issues = "https://github.com/MartinPdeS/MomentRT/issues"
+Documentation = "https://martinpdes.github.io/MomentRT/docs/latest/"
+
+[tool.setuptools.package-data]
+MomentRT = ["py.typed", "surface_depth.js", "materials/*.csv", "references/*.npz"]
+
+[tool.setuptools.packages.find]
+include = ["MomentRT*"]
+
+[tool.mps-maintenance]
+version-file = "MomentRT/_version.py"
+version-method = "literal"
+conda-recipe = "conda.recipe/meta.yaml"
+citation = "CITATION.cff"
+zenodo = ".zenodo.json"
+changelog = "CHANGELOG.md"
+repository = "MartinPdeS/MomentRT"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
+
+[tool.mypy]
+python_version = "3.11"
+ignore_missing_imports = true
+disallow_untyped_defs = true
+
+[dependency-groups]
+readme = ["martinpdes-maintenance==0.2.9"]

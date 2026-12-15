@@ -1,3 +1,3 @@
 """Package version shared with release metadata."""
 
-__version__ = version = "0.15.2"
+__version__ = version = "0.15.3"

@@ -64,38 +64,43 @@ def test_named_overlays_convert_units_and_preserve_field_and_opacity_control(fie
         show=False,
     )
 
-    np.testing.assert_allclose(figure.data[1].z, 0)
+    overlays = [trace for trace in figure.data if trace.legendgroup]
+    for slider in figure.layout.sliders:
+        for step in slider.steps:
+            assert all(figure.data[index].legendgroup is None for index in step.args[1])
 
-    assert max(figure.data[1].x) == pytest.approx(400)
+    np.testing.assert_allclose(overlays[0].z, 0)
 
-    np.testing.assert_allclose(figure.data[5].z, 4000)
+    assert max(overlays[0].x) == pytest.approx(400)
 
-    assert max(figure.data[5].x) == pytest.approx(500)
+    np.testing.assert_allclose(overlays[4].z, 4000)
+
+    assert max(overlays[4].x) == pytest.approx(500)
 
     np.testing.assert_allclose(
-        np.array([figure.data[7].x[1], figure.data[7].y[1], figure.data[7].z[1]]),
+        np.array([overlays[6].x[1], overlays[6].y[1], overlays[6].z[1]]),
         [1000 / np.sqrt(2), 0, 4000 + 1000 / np.sqrt(2)],
     )
 
-    np.testing.assert_allclose(figure.data[3].z, [-800, 0])
+    np.testing.assert_allclose(overlays[2].z, [-800, 0])
 
-    assert figure.data[2].type == "mesh3d"
+    assert overlays[1].type == "mesh3d"
 
-    assert figure.data[6].type == "mesh3d"
+    assert overlays[5].type == "mesh3d"
 
-    assert figure.data[4].type == "cone"
+    assert overlays[3].type == "cone"
 
-    assert figure.data[8].type == "cone"
+    assert overlays[7].type == "cone"
 
-    assert figure.data[1].name == "Illumination"
+    assert overlays[0].name == "Illumination"
 
-    assert figure.data[5].name == "Collection"
+    assert overlays[4].name == "Collection"
 
-    assert figure.data[1].legendgroup == figure.data[2].legendgroup
+    assert overlays[0].legendgroup == overlays[1].legendgroup
 
-    assert figure.data[5].legendgroup == figure.data[7].legendgroup
+    assert overlays[4].legendgroup == overlays[6].legendgroup
 
-    assert figure.data[1].legendgroup != figure.data[5].legendgroup
+    assert overlays[0].legendgroup != overlays[4].legendgroup
 
     assert figure.layout.legend.orientation == "h"
 
@@ -128,7 +133,7 @@ def test_full_face_overlay_uses_physical_bounds(field, face, axis, coordinate):
         show=False,
     )
 
-    surface = figure.data[1]
+    surface = next(trace for trace in figure.data if trace.legendgroup)
 
     np.testing.assert_allclose(getattr(surface, "xyz"[axis]), coordinate)
 
@@ -253,3 +258,29 @@ def test_mesh_overlay_displays_all_edges(field, tetrahedral):
 
     assert expected > 2000
     assert len(figure.data[-1].x) == 3 * expected
+
+
+def test_log_fluence_contours_use_physical_grid_positions(*, field: ScalarField) -> None:
+    """
+    Trace two known constant-depth contours on an anisotropic grid.
+    """
+
+    depth = field.mesh.points[..., 2].to("mm").magnitude
+    gradient = ScalarField(
+        mesh=field.mesh,
+        values=10 ** (depth / 4) * ureg.W / ureg.m**2,
+        name="Fluence",
+    )
+    figure = gradient.plot(
+        view="volume",
+        scale="log",
+        length_unit="um",
+        isosurface_count=4,
+        show=False,
+    )
+    outline = next(trace for trace in figure.data if trace.type == "scatter3d" and trace.visible)
+    expected = np.array([4000 / 3, 8000 / 3])
+    coordinates = np.asarray(outline.z)
+    np.testing.assert_allclose(np.unique(coordinates[np.isfinite(coordinates)]), expected)
+    assert np.nanmin(outline.x) == pytest.approx(-1000)
+    assert np.nanmax(outline.y) == pytest.approx(2000)

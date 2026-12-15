@@ -114,13 +114,36 @@ def test_plotly_fields(view, tmp_path):
         density_step = next(step for step in density_slider.steps if step.label == "24")
 
         assert density_step.method == "restyle"
+        assert figure.data[0].meta["momentrt_levels"]
+        html = figure.to_html(include_plotlyjs=False, post_script="console.log('ready')")
+        assert html.count("plot.on('plotly_relayout', scheduleDepth)") == 1
+        assert "console.log('ready')" in html
 
-        assert density_step.args[0] == {"surface.count": 24}
+        assert density_step.args[0]["surface.count"] == 24
+        assert sum(density_step.args[0]["visible"]) == 2
+        assert list(density_step.args[1]) == list(range(len(figure.data)))
 
-        assert list(density_step.args[1]) == [0]
+        outlines = [trace for trace in figure.data[1:] if trace.visible]
+        assert len(outlines) == 1
+        assert outlines[0].mode == "lines"
+        assert outlines[0].hoverinfo == "skip"
 
-        if view == "volume":
-            assert len(figure.layout.sliders) == 2
+        opacity_slider = figure.layout.sliders[1]
+        assert all(value == 0 for value in opacity_slider.steps[0].args[0]["opacity"])
+        assert all(value == 1 for value in opacity_slider.steps[-1].args[0]["opacity"])
+        for step in opacity_slider.steps:
+            settings = step.args[0]
+            assert set(settings) == {"opacity", "showscale"}
+            assert settings["showscale"][0] == (settings["opacity"][0] > 0)
+
+        for opacity in (0.93, 1):
+            surfaces = field.plot(view=view, scale="log", opacity=opacity, show=False)
+            trace = surfaces.data[0]
+            assert trace.opacity == opacity
+            assert trace.surface.show and trace.showscale
+            assert not any(getattr(trace.caps, axis).show for axis in "xyz")
+            assert all(item.type == "scatter3d" for item in surfaces.data[1:])
+            np.testing.assert_array_equal(trace.customdata, original.ravel())
 
     figure.write_html(tmp_path / f"{view}.html")
 

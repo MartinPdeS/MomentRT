@@ -37,6 +37,7 @@ dependencies = [
     "pint>=0.24,<0.26",
     "TypedUnit>=0.6.0,<0.7",
     "matplotlib>=3.8",
+    "contourpy>=1.0",
     "plotly>=6,<8",
     "gmsh>=4.13,<5",
 ]
@@ -67,7 +68,7 @@ Issues = "https://github.com/MartinPdeS/MomentRT/issues"
 Documentation = "https://martinpdes.github.io/MomentRT/docs/latest/"
 
 [tool.setuptools.package-data]
-MomentRT = ["py.typed", "materials/*.csv", "references/*.npz"]
+MomentRT = ["py.typed", "surface_depth.js", "materials/*.csv", "references/*.npz"]
 
 [tool.setuptools.packages.find]
 include = ["MomentRT*"]

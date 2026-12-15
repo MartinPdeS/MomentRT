@@ -134,7 +134,13 @@ class ScalarField:
             Default is 'mm'.
         opacity : float or None, optional
             Initial surface opacity in [0, 1]. None selects the rendering default.
-            The volume view exposes an interactive opacity slider.
+            In volume and isosurface views, opacity applies to each level
+            surface. At one, surfaces are opaque and gaps remain open.
+            Zero hides the surfaces and their outlines. Browser and HTML
+            views reorder translucent triangles after camera moves. Renderers
+            that omit HTML scripts use Plotly's default drawing order.
+            Lines mark level intersections with the grid boundary or, for
+            enclosed levels, grid planes through the maximum.
             Default is None.
         isosurface_count : int or None, optional
             Initial positive number of iso levels for volume or isosurface

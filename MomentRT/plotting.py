@@ -3,8 +3,10 @@
 from __future__ import annotations
 from collections.abc import Iterable, Mapping
 from html import escape
+from importlib.resources import files
 from types import ModuleType
 from typing import Any, Literal, cast
+import contourpy
 import numpy as np
 import plotly.graph_objects as go
 from numpy.typing import NDArray
@@ -26,6 +28,39 @@ def require_plotly() -> ModuleType:
     return go
 
 
+class _SpatialFigure(go.Figure):
+    """Attach camera-aware depth ordering to HTML plots of scalar levels."""
+
+    def _depth_scripts(self, *, scripts: str | list[str] | None) -> list[str]:
+        """Preserve caller-provided scripts when adding the depth handler."""
+        result = [scripts] if isinstance(scripts, str) else list(scripts or [])
+        if any(isinstance(trace.meta, dict) and trace.meta.get("momentrt_levels") for trace in self.data):
+            script = files("MomentRT").joinpath("surface_depth.js").read_text(encoding="utf-8")
+            result.insert(0, script)
+        return result
+
+    def write_html(self, *args: Any, **kwargs: Any) -> None:
+        """Write interactive HTML with Plotly's standard export options."""
+        if len(args) > 5:
+            args = (*args[:5], self._depth_scripts(scripts=args[5]), *args[6:])
+        else:
+            kwargs["post_script"] = self._depth_scripts(scripts=kwargs.get("post_script"))
+        super().write_html(*args, **kwargs)
+
+    def to_html(self, *args: Any, **kwargs: Any) -> str:
+        """Return interactive HTML with Plotly's standard export options."""
+        if len(args) > 4:
+            args = (*args[:4], self._depth_scripts(scripts=args[4]), *args[5:])
+        else:
+            kwargs["post_script"] = self._depth_scripts(scripts=kwargs.get("post_script"))
+        return super().to_html(*args, **kwargs)
+
+    def show(self, *args: Any, **kwargs: Any) -> None:
+        """Show the figure with depth correction on HTML-capable renderers."""
+        kwargs["post_script"] = self._depth_scripts(scripts=kwargs.get("post_script"))
+        super().show(*args, **kwargs)
+
+
 def make_figure(*, length_unit: str) -> MomentRT.plotting.Figure:
     """Create a 3D figure with labeled Cartesian coordinates.
 
@@ -40,7 +75,7 @@ def make_figure(*, length_unit: str) -> MomentRT.plotting.Figure:
         Empty three-dimensional figure with labeled Cartesian axes.
     """
 
-    figure = go.Figure()
+    figure = _SpatialFigure()
 
     figure.update_layout(
         template="plotly_white",
@@ -328,7 +363,7 @@ def plot_field(
         Length unit used for displayed or exported coordinates.
     opacity : float or None
         Initial surface opacity in [0, 1]. None selects the rendering default.
-        The volume view exposes an interactive opacity slider.
+        Volume and isosurface views expose an interactive opacity slider.
     isosurface_count : int or None
         Positive number of iso levels for volume or isosurface rendering.
         Sets the initial number of iso levels. None uses 8 for volume and 6
@@ -353,7 +388,7 @@ def plot_field(
     if scale not in {"linear", "log"}:
         raise ValueError("scale must be linear or log.")
 
-    if opacity is not None and (not np.isscalar(opacity) or not np.isfinite(opacity) or not 0 <= opacity <= 1):
+    if opacity is not None and (not isinstance(opacity, (int, float, np.integer, np.floating)) or not 0 <= opacity <= 1):
         raise ValueError("opacity must be between zero and one.")
 
     if isosurface_count is not None and (isinstance(isosurface_count, (bool, np.bool_)) or not isinstance(isosurface_count, (int, np.integer)) or isosurface_count < 1):
@@ -454,6 +489,10 @@ def plot_field(
                 opacity=display_opacity,
                 surface_count=display_surface_count,
                 caps={"x_show": False, "y_show": False, "z_show": False},
+                surface_show=True,
+                meta={"momentrt_levels": True},
+                lighting={"ambient": 0.8, "diffuse": 0.45, "specular": 0, "fresnel": 0},
+                showscale=display_opacity > 0,
                 **common,
             )
         )
@@ -464,6 +503,72 @@ def plot_field(
             density_values.append(display_surface_count)
 
         density_values.sort()
+
+        # Browser-only figures have no Python callback. Precompute one line
+        # trace per density so changing levels never resends the 3D field.
+        outline_counts = []
+        if displayed.min() != displayed.max():
+            peak = np.unravel_index(displayed.argmax(), displayed.shape)
+            boundary_planes = []
+            interior_planes = []
+
+            for axis in range(3):
+                horizontal, vertical = [index for index in range(3) if index != axis]
+
+                for offset in sorted({0, displayed.shape[axis] - 1, int(peak[axis])}):
+                    plane = points.take(offset, axis=axis)
+                    generator = contourpy.contour_generator(
+                        x=plane[..., horizontal],
+                        y=plane[..., vertical],
+                        z=displayed.take(offset, axis=axis),
+                        name="serial",
+                        line_type="Separate",
+                    )
+                    section = (generator, axis, plane[0, 0, axis])
+                    if offset in (0, displayed.shape[axis] - 1):
+                        boundary_planes.append(section)
+                    else:
+                        interior_planes.append(section)
+
+            for count in density_values:
+                # Match Plotly's equally spaced levels in display coordinates.
+                levels = np.linspace(minimum, maximum, count)[1:-1]
+                if count == 1:
+                    levels = np.array([(minimum + maximum) / 2])
+
+                paths: list[NDArray[np.float64]] = []
+                for level in levels:
+                    # Closed shells have no boundary intersections. Trace them
+                    # on the three grid planes through the field maximum.
+                    for planes in (boundary_planes, interior_planes):
+                        previous = len(paths)
+                        for generator, axis, coordinate in planes:
+                            lines = cast(list[NDArray[np.float64]], generator.lines(level))
+                            for line in lines:
+                                paths.append(np.insert(line, axis, coordinate, axis=1))
+                                paths.append(np.full((1, 3), np.nan))
+                        if len(paths) > previous:
+                            break
+
+                if paths:
+                    coordinates = np.vstack(paths)
+                    outline_counts.append(count)
+                    figure.add_trace(
+                        go.Scatter3d(
+                            x=coordinates[:, 0],
+                            y=coordinates[:, 1],
+                            z=coordinates[:, 2],
+                            mode="lines",
+                            name=f"{field.name} outlines",
+                            visible=count == display_surface_count,
+                            opacity=float(display_opacity > 0),
+                            line={"color": "#25384d", "width": 2},
+                            hoverinfo="skip",
+                            showlegend=False,
+                        )
+                    )
+
+        field_indices = list(range(len(figure.data)))
 
         figure_sliders = [
             {
@@ -483,49 +588,64 @@ def plot_field(
                     {
                         "label": str(value),
                         "method": "restyle",
-                        "args": [{"surface.count": value}, [0]],
+                        "args": [
+                            {
+                                "surface.count": value,
+                                "visible": [True, *(count == value for count in outline_counts)],
+                            },
+                            field_indices,
+                        ],
                     }
                     for value in density_values
                 ],
             }
         ]
 
-        if view == "volume":
-            opacity_values = [step / 20 for step in range(21)]
+        opacity_values = [step / 20 for step in range(21)]
 
-            if not any(np.isclose(display_opacity, value) for value in opacity_values):
-                opacity_values.append(display_opacity)
+        if display_opacity not in opacity_values:
+            opacity_values.append(display_opacity)
 
-            opacity_values.sort()
+        opacity_values.sort()
 
-            active_index = next(index for index, value in enumerate(opacity_values) if np.isclose(value, display_opacity))
+        active_index = opacity_values.index(display_opacity)
 
-            figure_sliders.append(
-                {
-                    "active": active_index,
-                    "currentvalue": {
-                        "font": {"size": 12},
-                        "prefix": "Opacity: ",
-                    },
-                    "font": {"size": 9},
-                    "len": 0.38,
-                    "minorticklen": 0,
-                    "pad": {"t": 12},
-                    "ticklen": 2,
-                    "x": 0.08,
-                    "y": 0,
-                    "steps": [
-                        {
-                            "label": (f"{value:.2f}" if np.isclose(value, display_opacity) or np.isclose(value * 4, round(value * 4)) else ""),
-                            "method": "restyle",
-                            "args": [{"opacity": value}, [0]],
-                        }
-                        for value in opacity_values
-                    ],
-                }
-            )
+        figure_sliders.append(
+            {
+                "active": active_index,
+                "currentvalue": {
+                    "font": {"size": 12},
+                    "prefix": "Surface opacity: ",
+                },
+                "font": {"size": 9},
+                "len": 0.38,
+                "minorticklen": 0,
+                "pad": {"t": 12},
+                "ticklen": 2,
+                "x": 0.08,
+                "y": 0,
+                "steps": [
+                    {
+                        "label": (f"{value:.2f}" if np.isclose(value, display_opacity) or np.isclose(value * 4, round(value * 4)) else ""),
+                        "method": "restyle",
+                        "args": [
+                            {
+                                "opacity": [value] + [float(value > 0)] * len(outline_counts),
+                                "showscale": [value > 0] + [False] * len(outline_counts),
+                            },
+                            field_indices,
+                        ],
+                    }
+                    for value in opacity_values
+                ],
+            }
+        )
 
-        figure.update_layout(sliders=figure_sliders)
+        figure.update_layout(
+            sliders=figure_sliders,
+            scene_camera_eye={"x": 1.55, "y": 1.55, "z": 1.55},
+            margin={"b": 65},
+        )
 
     field_trace_count = len(figure.data)
 
@@ -1266,7 +1386,13 @@ def plot_sensitivity_volume(
 
     for slider in figure.layout.sliders:
         for step in slider.steps:
-            step.args = [step.args[0], volume_indices]
+            # The comparison retains only the volume for each detector.
+            # Detector buttons own visibility independently of the field sliders.
+            settings = step.args[0]
+            if "surface.count" in settings:
+                step.args = [{"surface.count": settings["surface.count"]}, volume_indices]
+            else:
+                step.args = [{"opacity": settings["opacity"][0]}, volume_indices]
 
     for trace, owner in zip(figure.data, owners):
         trace.visible = owner == owners[-1]

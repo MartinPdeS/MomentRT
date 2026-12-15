@@ -24,6 +24,7 @@ requirements:
     - pint >=0.24,<0.26
     - typedunit >=0.6.0,<0.7
     - matplotlib >=3.8
+    - contourpy >=1.0
     - plotly >=6,<7
     - gmsh >=4.13,<5
     - python-gmsh >=4.13,<5

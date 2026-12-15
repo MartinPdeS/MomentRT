@@ -6,6 +6,8 @@ The compatibility and deprecation policy is in [CONTRIBUTING.rst](CONTRIBUTING.r
 
 ## [Unreleased]
 
+## [0.15.4] - 2026-12-15
+
 ## [0.15.3] - 2026-12-15
 
 ## [0.15.2] - 2026-12-15
@@ -185,7 +187,8 @@ The compatibility and deprecation policy is in [CONTRIBUTING.rst](CONTRIBUTING.r
 - An initial layered-sensor Monte Carlo comparison and published reference
   report. Its reference data are superseded by the correction under Unreleased.
 
-[Unreleased]: https://github.com/MartinPdeS/MomentRT/compare/v0.15.3...HEAD
+[Unreleased]: https://github.com/MartinPdeS/MomentRT/compare/v0.15.4...HEAD
+[0.15.4]: https://github.com/MartinPdeS/MomentRT/releases/tag/v0.15.4
 [0.15.3]: https://github.com/MartinPdeS/MomentRT/releases/tag/v0.15.3
 [0.15.2]: https://github.com/MartinPdeS/MomentRT/releases/tag/v0.15.2
 [0.15.1]: https://github.com/MartinPdeS/MomentRT/releases/tag/v0.15.1

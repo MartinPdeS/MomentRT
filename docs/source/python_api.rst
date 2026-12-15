@@ -44,6 +44,10 @@ Premade materials
    :members:
    :member-order: bysource
 
+.. autoclass:: MomentRT.materials.PerfusedDermis
+   :members:
+   :member-order: bysource
+
 .. autoclass:: MomentRT.materials.Dermis
    :members:
    :member-order: bysource
@@ -84,6 +88,18 @@ Sources, detectors, and boundaries
 ----------------------------------
 
 .. autoclass:: MomentRT.source.SourceSpectrum
+   :members:
+   :member-order: bysource
+
+.. autoclass:: MomentRT.instrumentation.OpticalFilter
+   :members:
+   :member-order: bysource
+
+.. autoclass:: MomentRT.instrumentation.Photodiode
+   :members:
+   :member-order: bysource
+
+.. autoclass:: MomentRT.instrumentation.PhotodiodeReading
    :members:
    :member-order: bysource
 
@@ -182,6 +198,14 @@ Fields and results
    :member-order: bysource
 
 .. autoclass:: MomentRT.results.SimulationResult
+   :members:
+   :member-order: bysource
+
+.. autoclass:: MomentRT.results.DetectorSensitivity
+   :members:
+   :member-order: bysource
+
+.. autoclass:: MomentRT.results.SensitivityStudy
    :members:
    :member-order: bysource
 

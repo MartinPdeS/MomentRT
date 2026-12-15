@@ -2,9 +2,11 @@
 
 from __future__ import annotations
 import copy
-from collections.abc import Mapping
+from collections.abc import Iterator, Mapping
+from dataclasses import dataclass
 import numpy as np
 import TypedUnit
+from numpy.typing import NDArray
 from pint import Quantity
 from scipy import sparse
 from scipy.sparse import linalg as sparse_linalg
@@ -67,6 +69,9 @@ class P1:
     boundaries : mapping of str to RobinBoundary or ReflectingBoundary
         Conditions for exactly all six sample faces. Reflecting faces cannot
         carry illumination.
+    retain_adjoint : bool, optional
+        Keep the sparse LU factors and FEM data for detector sensitivities.
+        Default is False. Each retained wavelength needs its own factors.
 
     Notes
     -----
@@ -92,6 +97,7 @@ class P1:
             MomentRT.boundary.Face,
             MomentRT.boundary.RobinBoundary | MomentRT.boundary.ReflectingBoundary,
         ],
+        retain_adjoint: bool = False,
     ) -> None:
         """Initialize the Diffusion configuration.
 
@@ -100,6 +106,9 @@ class P1:
         boundaries : mapping of str to RobinBoundary or ReflectingBoundary
             Conditions for exactly all six sample faces. Reflecting faces cannot
             carry illumination.
+        retain_adjoint : bool, optional
+            Keep the sparse LU factors and FEM data for detector sensitivities.
+            Default is False. Each retained wavelength needs its own factors.
         """
 
         if set(boundaries) != set(MomentRT.boundary.FACES):
@@ -117,6 +126,8 @@ class P1:
             raise TypeError("Each face requires RobinBoundary or ReflectingBoundary.")
 
         self.boundaries = dict(boundaries)
+
+        self.retain_adjoint = retain_adjoint
 
     def _prepare(
         self,
@@ -148,6 +159,7 @@ class P1:
             source=source,
             mesh=mesh,
             boundaries=self.boundaries,
+            retain_adjoint=self.retain_adjoint,
         )
 
     def solve(
@@ -193,6 +205,11 @@ class P1:
 class _PreparedDiffusion:
     """One frozen instrument geometry with wavelength-dependent bulk operators."""
 
+    source_geometric_area: float
+    source_sampled_area: float
+    unit_irradiance: NDArray[np.float64]
+    unit_load: NDArray[np.float64]
+
     def __init__(
         self,
         *,
@@ -203,6 +220,7 @@ class _PreparedDiffusion:
             MomentRT.boundary.Face,
             MomentRT.boundary.RobinBoundary | MomentRT.boundary.ReflectingBoundary,
         ],
+        retain_adjoint: bool = False,
     ) -> None:
         """Initialize the _PreparedDiffusion configuration.
 
@@ -218,6 +236,9 @@ class _PreparedDiffusion:
         boundaries : mapping of str to RobinBoundary or ReflectingBoundary
             Conditions for exactly all six sample faces. Reflecting faces cannot
             carry illumination.
+        retain_adjoint : bool, optional
+            Keep the sparse LU factors and FEM data for detector sensitivities.
+            Default is False. Each retained wavelength needs its own factors.
         """
 
         if not isinstance(medium, MomentRT.medium.StructuredMedium):
@@ -241,6 +262,8 @@ class _PreparedDiffusion:
             positive=True,
         )
 
+        self.retain_adjoint = retain_adjoint
+
         self.medium = copy.deepcopy(medium)
 
         self.source = copy.deepcopy(source)
@@ -261,71 +284,6 @@ class _PreparedDiffusion:
             raise ValueError(
                 "The mesh must span exactly the finite sample; use a mesh from_sample()."
             )
-
-        condition = self.boundaries[self.source.face]
-
-        if not isinstance(condition, MomentRT.boundary.RobinBoundary):
-            raise ValueError(
-                f"The illuminated face {self.source.face!r} requires a RobinBoundary."
-            )
-
-        axis = "xyz".index(self.source.face[0])
-
-        in_plane = [index for index in range(3) if index != axis]
-
-        if isinstance(self.source, MomentRT.source.SurfaceSourceGroup):
-            for source in self.source.sources:
-                position = source.position.to("m").magnitude
-
-                face_coordinate = (
-                    lower[axis] if source.face.endswith("min") else upper[axis]
-                )
-
-                if not np.isclose(
-                    position[axis], face_coordinate, rtol=1e-12, atol=1e-15
-                ):
-                    raise ValueError("Source position must lie on its configured face.")
-
-                MomentRT._face_geometry.validate_face_disk(
-                    sample=self.medium,
-                    face=source.face,
-                    position=source.position,
-                    radius=source.radius,
-                )
-
-            self.source_geometric_area = sum(
-                np.pi * source.radius.to("m").magnitude ** 2
-                for source in self.source.sources
-            )
-        elif isinstance(self.source, MomentRT.source.SurfaceSource):
-            position = self.source.position.to("m").magnitude
-
-            face_coordinate = (
-                lower[axis] if self.source.face.endswith("min") else upper[axis]
-            )
-
-            if not np.isclose(position[axis], face_coordinate, rtol=1e-12, atol=1e-15):
-                raise ValueError("Source position must lie on its configured face.")
-
-            radius = self.source.radius.to("m").magnitude
-
-            if np.any(position[in_plane] - radius < lower[in_plane]) or np.any(
-                position[in_plane] + radius > upper[in_plane]
-            ):
-                raise ValueError(
-                    MomentRT._face_geometry.disk_bounds_message(
-                        face=self.source.face,
-                        position=self.source.position,
-                        radius=self.source.radius,
-                        lower=self.medium.origin,
-                        upper=self.medium.origin + self.medium.size,
-                        label="illumination disk",
-                    )
-                )
-
-            self.source_geometric_area = np.pi * radius**2
-        else:
-            self.source_geometric_area = float(np.prod((upper - lower)[in_plane]))
 
         self.geometry = MomentRT.fem.FiniteElementGeometry(mesh=self.mesh)
 
@@ -377,6 +335,66 @@ class _PreparedDiffusion:
             shape=(node_count, node_count),
         ).tocsr()
 
+        self.solve_count = 0
+        self._sample_source()
+
+    def _sample_source(self) -> None:
+        """Validate one illumination and assemble its unit-power load."""
+        lower = self.medium.origin.to("m").magnitude
+        upper = (self.medium.origin + self.medium.size).to("m").magnitude
+        node_count = len(self.geometry.points)
+        condition = self.boundaries[self.source.face]
+
+        if not isinstance(condition, MomentRT.boundary.RobinBoundary):
+            raise ValueError(f"The illuminated face {self.source.face!r} requires a RobinBoundary.")
+
+        axis = "xyz".index(self.source.face[0])
+
+        in_plane = [index for index in range(3) if index != axis]
+
+        if isinstance(self.source, MomentRT.source.SurfaceSourceGroup):
+            for source in self.source.sources:
+                position = source.position.to("m").magnitude
+
+                face_coordinate = lower[axis] if source.face.endswith("min") else upper[axis]
+
+                if not np.isclose(position[axis], face_coordinate, rtol=1e-12, atol=1e-15):
+                    raise ValueError("Source position must lie on its configured face.")
+
+                MomentRT._face_geometry.validate_face_disk(
+                    sample=self.medium,
+                    face=source.face,
+                    position=source.position,
+                    radius=source.radius,
+                )
+
+            self.source_geometric_area = sum(np.pi * source.radius.to("m").magnitude ** 2 for source in self.source.sources)
+        elif isinstance(self.source, MomentRT.source.SurfaceSource):
+            position = self.source.position.to("m").magnitude
+
+            face_coordinate = lower[axis] if self.source.face.endswith("min") else upper[axis]
+
+            if not np.isclose(position[axis], face_coordinate, rtol=1e-12, atol=1e-15):
+                raise ValueError("Source position must lie on its configured face.")
+
+            radius = self.source.radius.to("m").magnitude
+
+            if np.any(position[in_plane] - radius < lower[in_plane]) or np.any(position[in_plane] + radius > upper[in_plane]):
+                raise ValueError(
+                    MomentRT._face_geometry.disk_bounds_message(
+                        face=self.source.face,
+                        position=self.source.position,
+                        radius=self.source.radius,
+                        lower=self.medium.origin,
+                        upper=self.medium.origin + self.medium.size,
+                        label="illumination disk",
+                    )
+                )
+
+            self.source_geometric_area = np.pi * radius**2
+        else:
+            self.source_geometric_area = float(np.prod((upper - lower)[in_plane]))
+
         _, barycentric, weights = self.geometry.quadrature[self.source.face]
 
         incoming, self.source_sampled_area = self.geometry.source_irradiance(
@@ -394,8 +412,6 @@ class _PreparedDiffusion:
             self.geometry.faces[self.source.face].ravel(),
             local_load.ravel() * condition.source_factor,
         )
-
-        self.solve_count = 0
 
     def solve(
         self,
@@ -431,34 +447,59 @@ class _PreparedDiffusion:
             positive=True,
         )
 
-        materials = _finite_materials_at(
-            medium=self.medium, wavelength=source.wavelength
-        )
+        matrix, absorption_by_region, diffusion_by_region = self._assemble(wavelength=source.wavelength)
+        power = source.optical_power.to("W").magnitude
 
-        absorption_by_region = np.array(
-            [material.absorption.to("1/m").magnitude for material in materials]
-        )
+        load = self.unit_load * power
 
-        scattering_by_region = np.array(
-            [material.reduced_scattering.to("1/m").magnitude for material in materials]
-        )
+        factors = sparse_linalg.splu(matrix.tocsc()) if self.retain_adjoint else None
+
+        values = factors.solve(load) if factors is not None else sparse_linalg.spsolve(matrix, load)
+
+        return self._result(source=source, values=values, load=load, matrix=matrix, factors=factors, absorption_by_region=absorption_by_region, diffusion_by_region=diffusion_by_region)
+
+    def _assemble(self, *, wavelength: Quantity) -> tuple[sparse.csr_matrix, NDArray[np.float64], NDArray[np.float64]]:
+        """Build the source-independent operator once per wavelength."""
+        materials = _finite_materials_at(medium=self.medium, wavelength=wavelength)
+
+        absorption_by_region = np.array([material.absorption.to("1/m").magnitude for material in materials])
+
+        scattering_by_region = np.array([material.reduced_scattering.to("1/m").magnitude for material in materials])
 
         diffusion_by_region = 1 / (3 * (absorption_by_region + scattering_by_region))
 
         matrix = self.boundary_matrix.copy()
 
         for label, (stiffness, mass) in self.region_matrices.items():
-            matrix += (
-                diffusion_by_region[label] * stiffness
-                + absorption_by_region[label] * mass
-            )
+            matrix += diffusion_by_region[label] * stiffness + absorption_by_region[label] * mass
 
+        return matrix, absorption_by_region, diffusion_by_region
+
+    def solve_sources(self, *, sources: Mapping[str, MomentRT.source.UniformSurfaceSource], batch_size: int) -> Iterator[tuple[str, MomentRT.results.SimulationResult]]:
+        """Reuse one LU across named, independently illuminated right-hand sides."""
+        matrix, absorption, diffusion = self._assemble(wavelength=self.source.wavelength)
+        factors = sparse_linalg.splu(matrix.tocsc())
+        entries = list(sources.items())
+        for start in range(0, len(entries), batch_size):
+            batch = entries[start : start + batch_size]
+            problems = []
+            for offset, (_, source) in enumerate(batch):
+                problem = copy.copy(self)
+                if start + offset:
+                    problem.source = copy.deepcopy(source)
+                    problem._sample_source()
+                problem.solve_count = start + offset
+                problems.append(problem)
+            loads = np.column_stack([problem.unit_load * problem.source.optical_power.to("W").magnitude for problem in problems])
+            solutions = factors.solve(loads)
+            for column, ((name, _), problem) in enumerate(zip(batch, problems)):
+                yield name, problem._result(source=problem.source, values=solutions[:, column].copy(), load=loads[:, column], matrix=matrix, factors=factors if self.retain_adjoint else None, absorption_by_region=absorption, diffusion_by_region=diffusion)
+
+    def _result(
+        self, *, source: MomentRT.source.UniformSurfaceSource, values: NDArray[np.float64], load: NDArray[np.float64], matrix: sparse.csr_matrix, factors: sparse_linalg.SuperLU | None, absorption_by_region: NDArray[np.float64], diffusion_by_region: NDArray[np.float64]
+    ) -> MomentRT.results.SimulationResult:
+        """Recover fields and energy accounting for one independent illumination."""
         power = source.optical_power.to("W").magnitude
-
-        load = self.unit_load * power
-
-        values = sparse_linalg.spsolve(matrix, load)
-
         if not np.all(np.isfinite(values)):
             raise RuntimeError("The diffusion solve returned nonfinite fluence.")
 
@@ -552,7 +593,7 @@ class _PreparedDiffusion:
             escaping_watts=escaping,
         )
 
-        return MomentRT.results.SimulationResult(
+        result = MomentRT.results.SimulationResult(
             fluence=fluence,
             flux=flux,
             energy_balance=energy_balance,
@@ -570,4 +611,111 @@ class _PreparedDiffusion:
                 "preparation_reused": reused,
             },
             boundary_fields=boundary_fields,
+        )
+
+        if factors is not None:
+            result._adjoint = _P1Adjoint(
+                source=copy.deepcopy(source),
+                medium=self.medium,
+                labels=self.labels,
+                factors=factors,
+                matrix=matrix,
+                geometry=geometry,
+                values=values,
+                diffusion=coefficient,
+                leakage={
+                    face: condition.leakage_coefficient
+                    for face, condition in self.boundaries.items()
+                },
+            )
+
+        return result
+
+
+@dataclass(kw_only=True)
+class _P1Adjoint:
+    """Retain one fixed monochromatic forward system in SI units."""
+
+    source: MomentRT.source.UniformSurfaceSource
+    medium: MomentRT.medium.StructuredMedium
+    labels: NDArray[np.int64]
+    factors: sparse_linalg.SuperLU
+    matrix: sparse.csr_matrix
+    geometry: MomentRT.fem.FiniteElementGeometry
+    values: NDArray[np.float64]
+    diffusion: NDArray[np.float64]
+    leakage: dict[MomentRT.boundary.Face, float]
+
+    def sensitivity(
+        self,
+        *,
+        result: MomentRT.results.SimulationResult,
+        detector: MomentRT.detector.SurfaceDetector,
+    ) -> MomentRT.results.DetectorSensitivity:
+        """Differentiate the sampled aperture power at fixed source and boundaries."""
+        return self.sensitivities(result=result, detectors={"single": detector}, batch_size=1)["single"]
+
+    def _load(self, *, result: MomentRT.results.SimulationResult, detector: MomentRT.detector.SurfaceDetector) -> tuple[NDArray[np.float64], Quantity]:
+        """Build a detector load with the forward quadrature and return baseline power."""
+        selected, _, power, fraction = detector._sample_power(result=result)
+        geometry = self.geometry
+        face = detector.face
+        _, barycentric, weights = geometry.quadrature[face]
+
+        # The incident term in escaping irradiance is constant in both parameters.
+        local = (weights * selected) @ barycentric * (self.leakage[face] * fraction)
+        load = np.zeros_like(self.values)
+        np.add.at(load, geometry.faces[face].ravel(), local.ravel())
+
+        return load, power
+
+    def sensitivities(self, *, result: MomentRT.results.SimulationResult, detectors: Mapping[str, MomentRT.detector.SurfaceDetector], batch_size: int) -> dict[str, MomentRT.results.DetectorSensitivity]:
+        """Share forward gradients and solve bounded blocks of transpose loads."""
+        if type(batch_size) is not int or batch_size < 1:
+            raise ValueError("batch_size must be a positive integer.")
+        geometry = self.geometry
+        forward = self.values[geometry.tetrahedra]
+        forward_gradient = np.einsum("ti,tij->tj", forward, geometry.gradients)
+        entries = list(detectors.items())
+        outputs = {}
+        for start in range(0, len(entries), batch_size):
+            batch = entries[start : start + batch_size]
+            columns, powers = zip(*(self._load(result=result, detector=detector) for _, detector in batch))
+            loads = np.column_stack(columns)
+            adjoints = self.factors.solve(loads, trans="T")
+            for column, (name, _) in enumerate(batch):
+                outputs[name] = self._derivative(load=loads[:, column], adjoint=adjoints[:, column], power=powers[column], forward=forward, forward_gradient=forward_gradient, result=result)
+        return outputs
+
+    def _derivative(self, *, load: NDArray[np.float64], adjoint: NDArray[np.float64], power: Quantity, forward: NDArray[np.float64], forward_gradient: NDArray[np.float64], result: MomentRT.results.SimulationResult) -> MomentRT.results.DetectorSensitivity:
+        """Contract an individual adjoint with the shared forward field."""
+        geometry = self.geometry
+        residual = np.linalg.norm(self.matrix.T @ adjoint - load)
+        if np.any(load):
+            residual /= np.linalg.norm(load)
+        if not np.isfinite(residual) or residual > 1e-8:
+            raise RuntimeError(f"P1 adjoint residual is too large: {residual:g}.")
+
+        dual = adjoint[geometry.tetrahedra]
+        dual_gradient = np.einsum("ti,tij->tj", dual, geometry.gradients)
+
+        # Both coefficients change D by -3 D². Only absorption changes the
+        # consistent tetrahedral mass term, V (I + 11ᵀ) / 20.
+        scattering = 3 * self.diffusion**2 * geometry.volumes * np.einsum("ti,ti->t", forward_gradient, dual_gradient)
+        mass = geometry.volumes * (np.einsum("ti,ti->t", forward, dual) + forward.sum(axis=1) * dual.sum(axis=1)) / 20
+
+        units = MomentRT.units.ureg
+        return MomentRT.results.DetectorSensitivity(
+            collected_power=power,
+            positions=geometry.centers * units.m,
+            volumes=geometry.volumes * units.m**3,
+            absorption=(scattering - mass) * units.W * units.m,
+            reduced_scattering=scattering * units.W * units.m,
+            linear_relative_residual=float(residual),
+            adjoint=MomentRT.fields.ScalarField(
+                mesh=result.fluence.mesh,
+                values=adjoint.reshape(result.fluence.mesh.shape) * units.dimensionless,
+                name="Detector importance",
+                metadata=result.fluence.metadata,
+            ),
         )

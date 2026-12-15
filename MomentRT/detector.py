@@ -6,7 +6,7 @@ from collections.abc import Mapping
 from typing import Any
 import numpy as np
 import TypedUnit
-from numpy.typing import ArrayLike
+from numpy.typing import ArrayLike, NDArray
 from pint import Quantity
 from scipy import integrate
 import MomentRT
@@ -331,7 +331,7 @@ class SurfaceDetector:
         *,
         sample: MomentRT.medium.StructuredMedium,
         face: MomentRT.boundary.Face,
-        coordinates: Quantity,
+        coordinates: Quantity | Mapping[str, Quantity],
         radius: Quantity,
         acceptance_angle: Quantity | None = None,
         orientation: str = "outward_normal",
@@ -348,9 +348,9 @@ class SurfaceDetector:
             Physical sample used to determine the face position.
         face : str
             Cartesian face name, such as ``z_min``.
-        coordinates : pint.Quantity
-            Two absolute in-plane coordinates, ordered by Cartesian axis
-            (y, z for x faces; x, z for y faces; x, y for z faces).
+        coordinates : pint.Quantity or mapping of str to pint.Quantity
+            Absolute in-plane lengths as a pair in Cartesian order or a mapping
+            keyed by both in-plane axes (for example, x and z on a y face).
         radius : pint.Quantity
             Positive aperture radius with length units.
         acceptance_angle : pint.Quantity or None, optional
@@ -411,12 +411,56 @@ class SurfaceDetector:
         return detector
 
     @classmethod
-    def full_hemisphere_on_face(
+    def fiber_on_face(
         cls,
         *,
         sample: MomentRT.medium.StructuredMedium,
         face: MomentRT.boundary.Face,
         coordinates: Quantity,
+        core_diameter: Quantity,
+        numerical_aperture: float,
+        coupling_index: float,
+        name: str = "Collection fiber",
+    ) -> SurfaceDetector:
+        """
+        Place a normal multimode fiber with a geometric acceptance cone.
+
+        Parameters
+        ----------
+        sample : StructuredMedium
+            Finite medium defining the contact plane.
+        face : str
+            Sample face carrying the fiber.
+        coordinates : pint.Quantity
+            Two absolute in-plane coordinates in length units.
+        core_diameter : pint.Quantity
+            Positive active diameter in length units.
+        numerical_aperture : float
+            Positive dimensionless fiber NA, at most the coupling index.
+        coupling_index : float
+            Positive index immediately outside the fiber.
+        name : str, optional
+            Display label. Default is Collection fiber.
+
+        Returns
+        -------
+        SurfaceDetector
+            Lambertian disk detector with half-angle arcsin(NA / index).
+            Assumes direct coupling without Fresnel or mode-overlap losses.
+        """
+        for key, value in (("numerical_aperture", numerical_aperture), ("coupling_index", coupling_index)):
+            TypedUnit.validate_annotation(value, annotation=TypedUnit.NoUnit[TypedUnit.Scalar, TypedUnit.Finite], name=key)
+        if not 0 < numerical_aperture <= coupling_index:
+            raise ValueError("Fiber numerical aperture must be positive and no greater than the coupling index.")
+        return cls.on_face(sample=sample, face=face, coordinates=coordinates, radius=core_diameter / 2, acceptance_angle=np.arcsin(numerical_aperture / coupling_index) * MomentRT.units.ureg.radian, name=name)
+
+    @classmethod
+    def full_hemisphere_on_face(
+        cls,
+        *,
+        sample: MomentRT.medium.StructuredMedium,
+        face: MomentRT.boundary.Face,
+        coordinates: Quantity | Mapping[str, Quantity],
         radius: Quantity,
         responsivity: DetectorResponsivity | None = None,
         name: str = "Surface detector",
@@ -430,9 +474,9 @@ class SurfaceDetector:
             Physical sample used to determine and validate the face position.
         face : {'x_min', 'x_max', 'y_min', 'y_max', 'z_min', 'z_max'}
             Axis-aligned sample face.
-        coordinates : pint.Quantity
-            Absolute in-plane coordinates, shape (2,), with length units, ordered
-            by Cartesian axis.
+        coordinates : pint.Quantity or mapping of str to pint.Quantity
+            Absolute in-plane lengths as a pair in Cartesian order or a mapping
+            keyed by both in-plane axes (for example, x and z on a y face).
         radius : pint.Quantity
             Positive aperture radius with length units.
         responsivity : DetectorResponsivity or None, optional
@@ -622,32 +666,10 @@ class SurfaceDetector:
                 )
             )
 
-    def measure(
+    def _sample_power(
         self, *, result: MomentRT.results.SimulationResult
-    ) -> MomentRT.results.DetectorResult:
-        """Integrate the solved escaping field over the sampled disk aperture.
-
-        Parameters
-        ----------
-        result : SimulationResult
-            Finite-sample solution with escaping-irradiance boundary fields.
-
-        Returns
-        -------
-        DetectorResult
-            Collected power, sampled and exact areas, angular fraction, and
-            minimum sampled irradiance. Quadrature area is not renormalized.
-
-        Raises
-        ------
-        ValueError
-            If boundary data are missing or the aperture does not fit on its face.
-        DetectorResolutionError
-            If no quadrature point samples the aperture; refine the mesh.
-        NegativeDetectorPowerError
-            If the integrated accepted power is negative beyond cancellation roundoff.
-        """
-
+    ) -> tuple[NDArray[np.bool_], Quantity, Quantity, float]:
+        """Return the aperture mask, sampled area, accepted power and angular fraction."""
         if self.face not in result.boundary_fields:
             raise ValueError(
                 "SurfaceDetector requires finite-sample boundary fields from Diffusion, SP3, or P3."
@@ -695,6 +717,37 @@ class SurfaceDetector:
                     detector=self, power=power, sampled_area=sampled_area
                 )
             power = 0 * power.units
+
+        return selected, sampled_area, power, fraction
+
+    def measure(
+        self, *, result: MomentRT.results.SimulationResult
+    ) -> MomentRT.results.DetectorResult:
+        """Integrate the solved escaping field over the sampled disk aperture.
+
+        Parameters
+        ----------
+        result : SimulationResult
+            Finite-sample solution with escaping-irradiance boundary fields.
+
+        Returns
+        -------
+        DetectorResult
+            Collected power, sampled and exact areas, angular fraction, and
+            minimum sampled irradiance. Quadrature area is not renormalized.
+
+        Raises
+        ------
+        ValueError
+            If boundary data are missing or the aperture does not fit on its face.
+        DetectorResolutionError
+            If no quadrature point samples the aperture; refine the mesh.
+        NegativeDetectorPowerError
+            If the integrated accepted power is negative beyond cancellation roundoff.
+        """
+
+        selected, sampled_area, power, fraction = self._sample_power(result=result)
+        field = result.boundary_fields[self.face]
 
         photocurrent = (
             None

@@ -428,14 +428,15 @@ class StructuredMedium:
         mesh: MomentRT.mesh.CartesianMesh | MomentRT.mesh.TetrahedralMesh | None = None,
         wavelength: Quantity | None = None,
         length_unit: str = "mm",
-        opacity: float = 0.45,
+        opacity: float | None = None,
         overlays: Iterable[object] | None = None,
         show: bool = True,
     ) -> MomentRT.plotting.Figure:
         """Plot named region surfaces; mesh is optional and does not define geometry.
 
-        Transparent primitive surfaces show the construction geometry; overlap
-        precedence follows insertion order, not optical mixing or CSG subtraction.
+        Where rectangular faces coincide, the later region draws the shared
+        patch. Hiding that region also hides the patch. Intersecting volumes
+        remain construction geometry.
 
         Parameters
         ----------
@@ -450,9 +451,10 @@ class StructuredMedium:
         length_unit : str, optional
             Length unit used for displayed or exported coordinates.
             Default is 'mm'.
-        opacity : float, optional
-            Construction-surface opacity in [0, 1].
-            Default is 0.45.
+        opacity : float or None, optional
+            Opacity in [0, 1] for all construction surfaces, including the
+            sample boundary. By default, the boundary uses 0.08 and the
+            structures use 0.45.
         overlays : iterable of objects or None, optional
             Sources, detectors, and layers to draw on top of the sample
             geometry. Objects must implement the

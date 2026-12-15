@@ -297,3 +297,7 @@ by the real steady coefficient :math:`D`. This is the distinction between
 frequency-domain P1 and frequency-domain diffusion. These complex equations
 are explanatory; the current real-valued steady solver does not implement
 them.
+
+The :doc:`modulated slab example <gallery/transport_models/telegrapher_slab>`
+evaluates this analytical solution and compares its exit fluence and phase
+delay with a time-domain finite-element simulation.

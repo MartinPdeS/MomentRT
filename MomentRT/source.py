@@ -635,12 +635,63 @@ class SurfaceSource(UniformSurfaceSource):
         self.radius = radius.copy()
 
     @classmethod
-    def on_face(
+    def fiber_on_face(
         cls,
         *,
         sample: MomentRT.medium.StructuredMedium,
         face: MomentRT.boundary.Face,
         coordinates: Quantity,
+        core_diameter: Quantity,
+        coupling_efficiency: float,
+        wavelength: Quantity | None = None,
+        launched_power: Quantity | None = None,
+        spectrum: SourceSpectrum | None = None,
+        name: str = "Launch fiber",
+    ) -> SurfaceSource:
+        """
+        Represent a flush launch fiber by its coupled diffuse disk emission.
+
+        Parameters
+        ----------
+        sample : StructuredMedium
+            Finite sample defining the contact plane.
+        face : str
+            Illuminated sample face.
+        coordinates : pint.Quantity
+            Two absolute in-plane positions in length units.
+        core_diameter : pint.Quantity
+            Positive emitting diameter in length units.
+        coupling_efficiency : float
+            Wavelength-independent diffuse coupling fraction in (0, 1].
+        wavelength : pint.Quantity or None, optional
+            Vacuum wavelength for monochromatic launch.
+        launched_power : pint.Quantity or None, optional
+            Power before coupling for monochromatic launch, in W.
+        spectrum : SourceSpectrum or None, optional
+            Spectral power before coupling instead of wavelength and power.
+        name : str, optional
+            Display label. Default is Launch fiber.
+
+        Returns
+        -------
+        SurfaceSource
+            Uniform disk with coupled power. Launch angles and specular
+            reflection are not resolved by the diffuse source condition.
+        """
+        TypedUnit.validate_annotation(coupling_efficiency, annotation=TypedUnit.NoUnit[TypedUnit.Scalar, TypedUnit.Finite], name="coupling_efficiency")
+        if not 0 < coupling_efficiency <= 1:
+            raise ValueError("coupling_efficiency must be in (0, 1].")
+        if spectrum is not None:
+            spectrum = SourceSpectrum(wavelengths=spectrum.wavelengths, spectral_power=spectrum.spectral_power * coupling_efficiency)
+        return cls.on_face(sample=sample, face=face, coordinates=coordinates, radius=core_diameter / 2, name=name, wavelength=wavelength, optical_power=None if launched_power is None else launched_power * coupling_efficiency, spectrum=spectrum)
+
+    @classmethod
+    def on_face(
+        cls,
+        *,
+        sample: MomentRT.medium.StructuredMedium,
+        face: MomentRT.boundary.Face,
+        coordinates: Quantity | Mapping[str, Quantity],
         radius: Quantity,
         wavelength: Quantity | None = None,
         optical_power: Quantity | None = None,
@@ -656,9 +707,9 @@ class SurfaceSource(UniformSurfaceSource):
             Physical sample used to determine the face coordinate.
         face : str
             Cartesian face name, such as ``z_min``.
-        coordinates : pint.Quantity
-            Two absolute in-plane coordinates, ordered by Cartesian axis
-            (y, z for x faces; x, z for y faces; x, y for z faces).
+        coordinates : pint.Quantity or mapping of str to pint.Quantity
+            Absolute in-plane lengths as a pair in Cartesian order or a mapping
+            keyed by both in-plane axes (for example, x and z on a y face).
         radius : pint.Quantity
             Positive illumination radius with length units.
         wavelength : pint.Quantity or None, optional

@@ -22,7 +22,7 @@ remain available as convenience aliases.
    * - ``MomentRT.material``
      - ``Material``, ``SpectralMaterial``
    * - ``MomentRT.materials``
-     - ``Epidermis``, ``Dermis``, ``Water``, ``Intralipid``
+     - ``Epidermis``, ``Dermis``, ``PerfusedDermis``, ``Water``, ``Intralipid``
    * - ``MomentRT.medium`` and ``MomentRT.geometry``
      - ``StructuredMedium``, ``HomogeneousMedium``, ``Layer``, ``Sphere``, ``Box``
    * - ``MomentRT.source`` and ``MomentRT.detector``

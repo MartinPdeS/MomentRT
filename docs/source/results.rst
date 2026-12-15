@@ -243,3 +243,115 @@ convergence study is supplied. Pass a separately computed detector study using
 ``result.summary(convergence=study)`` to include its outcome; the caller must
 check that the study applies to that result. Area agreement and a converged
 mesh do not establish transport-model accuracy.
+
+Detector sensitivity on a fixed mesh
+-------------------------------------
+
+Use the :doc:`adjoint example <gallery/inverse_problems/adjoint_sensitivity>`
+to estimate how changes in absorption or reduced scattering affect collected
+optical power. Set ``retain_adjoint=True`` on the steady-state P1 solver before
+running the simulation. Each monochromatic result then retains its own LU
+factors and finite-element data. Leave this option off to save memory when
+running large sweeps.
+
+.. code-block:: python
+
+   sensitivity = result.sensitivity(detector=detector)
+   depth = sensitivity.positions[:, 2] - sample.origin[2]
+   top = depth < 1 * ureg.mm
+   change = sensitivity.absorption[top].sum() * (0.001 / ureg.mm)
+
+For the discrete system :math:`Au=b`, the measured power is
+:math:`P=c^T u + P_0`. The vector :math:`c` uses the same face quadrature,
+aperture, Robin leakage and angular acceptance as the forward measurement.
+The incident contribution :math:`P_0` stays fixed. One transpose solve
+:math:`A^T\lambda=c` gives both derivatives via
+
+.. math::
+
+   \frac{\partial P}{\partial \theta_e}
+   = -\lambda_e^T \frac{\partial A_e}{\partial \theta_e} u_e .
+
+Here :math:`e` denotes one tetrahedron. Both coefficients change the
+diffusion length by :math:`\partial D / \partial \theta_e = -3D^2`.
+Absorption also changes the consistent mass term. Each signed derivative
+has units of W m and already includes element volume. Divide by the element
+volume to compare sensitivity densities on meshes with unequal cell sizes.
+
+The prediction is local to the solved coefficients. Keep the mesh, source,
+interfaces, boundary conditions and detector fixed. A small adjoint residual
+checks the linear solve only. Check mesh convergence and the suitability of
+P1 for your experiment separately.
+
+For a spatial map, the :doc:`three-layer sensitivity banana
+<gallery/inverse_problems/adjoint_banana>` groups elements into bins.
+For a bin of volume :math:`V` and baseline power :math:`P`, it plots
+
+.. math::
+
+   K = -\frac{1}{P V} \sum_{e \in \mathrm{bin}}
+       \frac{\partial P}{\partial \mu_{a,e}} .
+
+A uniform absorption increase :math:`\Delta\mu_a` in the bin gives a
+first-order fractional power loss :math:`K V \Delta\mu_a`. The white
+markers trace the depth of peak sensitivity within a central strip.
+The :doc:`detector spacing example <gallery/inverse_problems/adjoint_spacing>`
+instead sums derivatives over whole layers and checks the dermal response
+against two additional forward solves.
+
+Compare named detectors and layers
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+Pass a dictionary of detectors to the simulation and use
+``rt.P1(retain_adjoint=True)``. For one detector, use
+``result.sensitivity(detector="6 mm")`` with its configured name.
+For all detectors, build a study once and reuse it.
+
+.. code-block:: python
+
+   study = result.sensitivities()
+   losses = study.region_sensitivities().to("mm")
+   print(tuple(study.detectors), study.region_names, losses)
+   study.plot_regions()
+   study.plot_banana()
+   study.plot_adjoint()
+
+Each row corresponds to one detector in measurement order. Each column
+gives the fractional power loss per unit absorption increase in one region.
+For example, multiply the Dermis column in mm by a small absorption increase
+in inverse mm to predict the fractional loss at each detector. Use
+``parameter="reduced_scattering"`` for the corresponding scattering response.
+Both quantities require positive collected power. The solver assigns each
+element to a single region, including background where present.
+
+Regional sums work on both mesh types. On a Cartesian mesh,
+``study.sensitivities["6 mm"].absorption_density()`` gives the signed cell
+density defined above. The two 3D views use a common scale across detectors
+within each view. Select a detector and click layer names to toggle the
+interfaces. Use ``layers=False`` to omit them. The logarithmic adjoint view
+requires positive values throughout the field.
+
+Each detector costs one transpose solve and stores its own fields.
+Plotting reuses those fields. You can release the forward result and its
+factorization after creating the study.
+
+Inspect the detector adjoint
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+With ``retain_adjoint=True``, the same transpose solve also returns
+``sensitivity.adjoint``, a dimensionless scalar field at the forward mesh nodes.
+
+.. code-block:: python
+
+   sensitivity = result.sensitivity(detector=detector)
+   figure = sensitivity.adjoint.plot(
+       view="volume",
+       overlays=[detector],
+       show=False,
+   )
+
+For a change in the nodal power load at fixed detector and direct incident
+term, :math:`\Delta P = \lambda^T \Delta b`. The adjoint shows which
+nodal sources contribute most to the detector. The absorption sensitivity
+also depends on the forward field. Compare all three adjoints in the
+:doc:`detector spacing example <gallery/inverse_problems/adjoint_spacing>`.

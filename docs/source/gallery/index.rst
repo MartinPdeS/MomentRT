@@ -337,6 +337,24 @@ Explore synthetic inverse calculations and their numerical and model limitations
 .. grid:: 1 2 2 2
    :gutter: 3
 
+   .. grid-item-card:: Map the sensitivity banana
+      :link: inverse_problems/adjoint_banana
+      :link-type: doc
+      :img-top: inverse_problems/images/thumb/sphx_glr_adjoint_banana_thumb.png
+      :img-alt: Three-layer skin with two surface contacts 6 mm apart
+
+      Trace the depth of peak absorption sensitivity between an 850 nm
+      source and a contact detector.
+
+   .. grid-item-card:: Compare detector spacings
+      :link: inverse_problems/adjoint_spacing
+      :link-type: doc
+      :img-top: inverse_problems/images/thumb/sphx_glr_adjoint_spacing_thumb.png
+      :img-alt: Fluence in skin with three detectors at different spacings
+
+      Compare the contributions of the three skin layers and check the
+      dermal derivatives with central differences.
+
    .. grid-item-card:: Check a mesh before fitting
       :link: inverse_problems/mesh_convergence
       :link-type: doc

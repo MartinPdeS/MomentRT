@@ -6,7 +6,8 @@ from MomentRT.results.convergence import (
     SpectralConvergenceResult,
 )
 from MomentRT.results.detector import DetectorResult
-from MomentRT.results.simulation import SimulationResult, _energy_accounting
+from MomentRT.results.sensitivity import SensitivityStudy
+from MomentRT.results.simulation import DetectorSensitivity, SimulationResult, _energy_accounting
 from MomentRT.results.spectral import (
     BroadbandDetectorResult,
     BroadbandSimulationResult,
@@ -19,6 +20,8 @@ __all__ = [
     "BroadbandSimulationResult",
     "DetectorConvergenceResult",
     "DetectorResult",
+    "DetectorSensitivity",
+    "SensitivityStudy",
     "SimulationResult",
     "SpectralConvergenceResult",
     "SpectralSimulationResult",

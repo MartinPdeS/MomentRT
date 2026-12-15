@@ -3,7 +3,7 @@
 from __future__ import annotations
 import copy
 import time
-from collections.abc import Iterable, Mapping
+from collections.abc import Iterable, Iterator, Mapping
 from typing import Any, Protocol, cast
 import numpy as np
 import TypedUnit
@@ -663,6 +663,110 @@ class Simulation:
         solution.detectors.update(measurements)
 
         return solution
+
+    def iter_sources(
+        self,
+        *,
+        sources: Mapping[str, MomentRT.source.UniformSurfaceSource],
+        batch_size: int = 8,
+    ) -> Iterator[tuple[str, MomentRT.results.SimulationResult]]:
+        """
+        Stream independent monochromatic P1 illuminations with one factorization.
+
+        Parameters
+        ----------
+        sources : mapping of str to UniformSurfaceSource
+            Named surface sources replacing the configured illumination.
+            All must share a wavelength. Positions, faces and powers may differ.
+        batch_size : int, optional
+            Maximum simultaneous loads. Default is eight.
+
+        Yields
+        ------
+        tuple of str and SimulationResult
+            Name and measured result in insertion order. Consume each result
+            before advancing to limit memory. Retained adjoints share the LU.
+
+        Raises
+        ------
+        ValueError
+            For empty mappings, invalid batch sizes or incompatible sources.
+        TypeError
+            If the solver is not steady-state P1.
+        """
+        if not isinstance(self.solver, MomentRT.transport.P1):
+            raise TypeError("Independent source batches require steady-state P1.")
+        if not isinstance(self.medium, MomentRT.medium.StructuredMedium):
+            raise TypeError("Independent source batches require a finite StructuredMedium.")
+        if type(batch_size) is not int or batch_size < 1:
+            raise ValueError("batch_size must be a positive integer.")
+        if not isinstance(sources, Mapping) or not sources:
+            raise ValueError("Supply a nonempty mapping of named surface sources.")
+        snapshots = copy.deepcopy(dict(sources))
+        for name, source in snapshots.items():
+            if not isinstance(name, str) or not name.strip() or not isinstance(source, MomentRT.source.UniformSurfaceSource) or source.spectrum is not None:
+                raise ValueError("Each entry requires a nonempty name and a monochromatic surface source.")
+            TypedUnit.validate_quantity(registry=MomentRT.units.ureg, value=source.optical_power, unit="W", name="optical_power", shape=(), positive=True)
+        first = next(iter(snapshots.values()))
+        if any(not np.isclose(source.wavelength.to("m").magnitude, first.wavelength.to("m").magnitude, rtol=1e-14, atol=0) for source in snapshots.values()):
+            raise ValueError("All sources must use the same wavelength.")
+        detectors = copy.deepcopy(self.detectors)
+        prepared = self.solver._prepare(medium=self.medium, source=first, mesh=self.mesh)
+        for name, result in prepared.solve_sources(sources=snapshots, batch_size=batch_size):
+            result.detectors.update({key: detector.measure(result=result) for key, detector in detectors.items()})
+            yield name, result
+
+    def run_sources(
+        self,
+        *,
+        sources: Mapping[str, MomentRT.source.UniformSurfaceSource],
+        batch_size: int = 8,
+    ) -> dict[str, MomentRT.results.SimulationResult]:
+        """
+        Collect independent steady-state P1 results in a single dictionary.
+
+        Parameters
+        ----------
+        sources : mapping of str to UniformSurfaceSource
+            Named monochromatic illuminations at the same wavelength.
+        batch_size : int, optional
+            Maximum simultaneous loads, default eight.
+
+        Returns
+        -------
+        dict of str to SimulationResult
+            One result per illumination. Use iter_sources for large scans.
+        """
+        return dict(self.iter_sources(sources=sources, batch_size=batch_size))
+
+    def transfer_matrix(
+        self,
+        *,
+        sources: Mapping[str, MomentRT.source.UniformSurfaceSource],
+        batch_size: int = 8,
+    ) -> Quantity:
+        """
+        Measure the optical transfer matrix without retaining all source fields.
+
+        Parameters
+        ----------
+        sources : mapping of str to UniformSurfaceSource
+            Named independent monochromatic P1 sources at one wavelength.
+        batch_size : int, optional
+            Maximum simultaneous loads. Default is eight.
+
+        Returns
+        -------
+        pint.Quantity
+            Dimensionless collected power divided by coupled source power.
+            Rows follow source order, columns follow detector order.
+        """
+        if not self.detectors:
+            raise ValueError("The transfer matrix requires at least one detector.")
+        rows = []
+        for _, result in self.iter_sources(sources=sources, batch_size=batch_size):
+            rows.append([float(power / result.energy_balance["incoming_power"]) for power in result.detector_power.values()])
+        return np.asarray(rows) * MomentRT.units.ureg.dimensionless
 
     def sweep(
         self, *, wavelengths: Quantity, optical_power: Quantity | None = None

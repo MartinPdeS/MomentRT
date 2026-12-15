@@ -1,8 +1,11 @@
 """Simulation result containers."""
 
 from __future__ import annotations
+import copy
 from collections.abc import Mapping
-from typing import cast
+from dataclasses import dataclass
+from typing import Literal, cast
+import numpy as np
 from pint import Quantity
 import MomentRT
 
@@ -48,6 +51,130 @@ def _energy_accounting(
     }
 
     return balance, by_face
+
+
+@dataclass(kw_only=True)
+class DetectorSensitivity:
+    """
+    Signed derivatives of collected optical power on a fixed P1 mesh.
+
+    Parameters
+    ----------
+    positions : pint.Quantity
+        Tetrahedron centroids in metres, shape (T, 3), in flux field order.
+    volumes : pint.Quantity
+        Element volumes in cubic metres, shape (T,).
+    absorption : pint.Quantity
+        Power derivatives with respect to element absorption, shape (T,), in W m.
+    reduced_scattering : pint.Quantity
+        Power derivatives with respect to element reduced scattering, shape (T,), in W m.
+    linear_relative_residual : float
+        Relative adjoint residual, or absolute residual for a zero detector load.
+    adjoint : ScalarField or None, optional
+        Dimensionless detector importance at the forward mesh nodes. P1
+        supplies this field with shape mesh.shape. Defaults to None for
+        manually constructed sensitivities.
+    collected_power : pint.Quantity or None, optional
+        Baseline power in W from the same aperture quadrature. Required for
+        fractional sensitivities. Defaults to None for manual construction.
+
+    Notes
+    -----
+    Each derivative already includes the element volume. Sum over a region
+    for a uniform coefficient change there. Divide by volumes for a density.
+    """
+
+    positions: Quantity
+    volumes: Quantity
+    absorption: Quantity
+    reduced_scattering: Quantity
+    linear_relative_residual: float
+    adjoint: MomentRT.fields.ScalarField | None = None
+    collected_power: Quantity | None = None
+
+    @property
+    def relative_absorption(self) -> Quantity:
+        """
+        Return signed contributions to fractional power loss per absorption increase.
+
+        Returns
+        -------
+        pint.Quantity
+            Negative absorption derivative divided by positive baseline
+            power, shape (T,), in metres. Element volume is included.
+
+        Raises
+        ------
+        ValueError
+            If the measured power is missing, nonfinite or nonpositive.
+        """
+        return self._relative_loss(parameter="absorption")
+
+    def _relative_loss(
+        self, *, parameter: Literal["absorption", "reduced_scattering"]
+    ) -> Quantity:
+        """Normalize an integrated coefficient derivative by the measured power."""
+        if (
+            self.collected_power is None
+            or not np.isfinite(self.collected_power.magnitude)
+            or self.collected_power.magnitude <= 0
+        ):
+            raise ValueError(
+                "Relative sensitivity requires positive finite collected power."
+            )
+
+        derivative = (
+            self.absorption if parameter == "absorption" else self.reduced_scattering
+        )
+        return (-derivative / self.collected_power).to("m")
+
+    def absorption_density(self) -> Quantity:
+        """
+        Average fractional absorption sensitivity over Cartesian cells.
+
+        Returns
+        -------
+        pint.Quantity
+            Signed density in inverse square metres, shape (nx-1, ny-1, nz-1).
+            Multiply by cell volume and absorption change to predict the
+            first-order fractional loss contributed by a cell.
+
+        Raises
+        ------
+        ValueError
+            If the adjoint has no Cartesian mesh or the power is invalid.
+        """
+        if self.adjoint is None or not isinstance(
+            self.adjoint.mesh, MomentRT.mesh.CartesianMesh
+        ):
+            raise ValueError("Cell averaging requires a Cartesian adjoint mesh.")
+
+        mesh = self.adjoint.mesh
+        axes = [
+            start + step * np.arange(count)
+            for start, step, count in zip(
+                mesh.origin.to("m").magnitude,
+                mesh.spacing.to("m").magnitude,
+                mesh.shape,
+            )
+        ]
+        positions = self.positions.to("m").magnitude
+        volumes, _ = np.histogramdd(
+            positions,
+            bins=axes,
+            weights=self.volumes.to("m**3").magnitude,
+        )
+        contributions, _ = np.histogramdd(
+            positions,
+            bins=axes,
+            weights=self.relative_absorption.magnitude,
+        )
+        if np.any(volumes <= 0):
+            raise ValueError(
+                "Every Cartesian cell must contain positive element volume."
+            )
+
+        return contributions / volumes / MomentRT.units.ureg.meter**2
 
 
 class SimulationResult:
@@ -149,6 +276,75 @@ class SimulationResult:
         self.boundary_fields = dict(boundary_fields or {})
 
         self.detectors = dict(detectors or {})
+
+        self._adjoint: MomentRT.transport.p1._P1Adjoint | None = None
+
+    def sensitivity(
+        self, *, detector: MomentRT.detector.SurfaceDetector | str
+    ) -> DetectorSensitivity:
+        """
+        Compute both elementwise power derivatives with one transpose solve.
+
+        Parameters
+        ----------
+        detector : SurfaceDetector or str
+            Explicit aperture or the name of a detector measured in this result.
+
+        Returns
+        -------
+        DetectorSensitivity
+            Dimensionless nodal adjoint and signed element derivatives in W m.
+            Source, mesh, boundary conditions and detector geometry stay fixed.
+
+        Raises
+        ------
+        ValueError
+            If the result lacks a retained steady-state P1 factorization or
+            the aperture measurement is invalid.
+        """
+        if self._adjoint is None:
+            raise ValueError("Detector sensitivities require P1(retain_adjoint=True).")
+
+        if isinstance(detector, str):
+            if detector not in self.detectors:
+                raise ValueError(f"Unknown detector {detector!r}.")
+            detector = self.detectors[detector].detector
+
+        return self._adjoint.sensitivity(result=self, detector=detector)
+
+    def sensitivities(self, *, batch_size: int = 8) -> MomentRT.results.SensitivityStudy:
+        """
+        Compute named adjoints in blocks using the retained P1 factors.
+
+        Parameters
+        ----------
+        batch_size : int, optional
+            Maximum simultaneous transpose loads. Default is eight.
+            This bounds temporary storage, not the returned fields.
+
+        Returns
+        -------
+        SensitivityStudy
+            Element derivatives, nodal adjoints and geometry for all
+            measured detectors in their original order.
+
+        Raises
+        ------
+        ValueError
+            If no detectors were measured or P1 factors were not retained.
+        """
+        if self._adjoint is None:
+            raise ValueError("Detector sensitivities require P1(retain_adjoint=True).")
+        if not self.detectors:
+            raise ValueError("Configure at least one named detector before running the simulation.")
+
+        return MomentRT.results.SensitivityStudy(
+            sensitivities=self._adjoint.sensitivities(result=self, detectors={name: item.detector for name, item in self.detectors.items()}, batch_size=batch_size),
+            detectors={name: copy.deepcopy(item.detector) for name, item in self.detectors.items()},
+            medium=copy.deepcopy(self._adjoint.medium),
+            source=copy.deepcopy(self._adjoint.source),
+            labels=self._adjoint.labels.copy(),
+        )
 
     @property
     def source_sampled_area(self) -> Quantity | None:

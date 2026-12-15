@@ -242,15 +242,15 @@ establish P1 model accuracy.
     -------------------------------------------------------------------------------------------------------------------------
            0.8 mm        479       0.06      0.93%          6.284          —     2.18%         0.9677          —     6.79%
       fluence: Negative nodal fluence.
-           0.4 mm      2,086       0.23      0.80%          5.149     22.05%     1.98%         0.8497     13.88%     1.39%
-           0.2 mm     12,462       2.13      0.76%          4.319     19.22%     1.66%         0.9363      9.24%     1.62%
-          0.15 mm     27,861       9.58      0.31%          4.317      0.03%     0.03%         0.9669      3.16%     0.03%
-           0.1 mm     87,318     116.39      0.36%          4.398      1.83%     0.11%         0.9851      1.86%     0.38%
+           0.4 mm      2,086       0.24      0.80%          5.149     22.05%     1.98%         0.8497     13.88%     1.39%
+           0.2 mm     12,462       2.23      0.76%          4.319     19.22%     1.66%         0.9363      9.24%     1.62%
+          0.15 mm     27,861       9.30      0.31%          4.317      0.03%     0.03%         0.9669      3.16%     0.03%
+           0.1 mm     87,318     110.80      0.36%          4.398      1.83%     0.11%         0.9851      1.86%     0.38%
     Converged: True
     Consecutive passing refinements at the fine end: 2 of 2 required.
     Tolerances: power 5.00% relative + 0 µW absolute; footprint area 5.00% relative.
     Recommended mesh: 0.1 mm target resolution.
-    Total time: 128.40 s
+    Total time: 122.65 s
 
 
 
@@ -504,7 +504,7 @@ only useful outside the documentation build.
 
 .. rst-class:: sphx-glr-timing
 
-   **Total running time of the script:** (3 minutes 44.464 seconds)
+   **Total running time of the script:** (3 minutes 41.348 seconds)
 
 
 .. _sphx_glr_download_gallery_inverse_problems_epidermis_change.py:

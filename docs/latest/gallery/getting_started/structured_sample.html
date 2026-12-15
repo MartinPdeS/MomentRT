@@ -7,7 +7,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
-    <title>A heterogeneous layered sample &#8212; MomentRT 0.15.1 documentation</title>
+    <title>A heterogeneous layered sample &#8212; MomentRT 0.15.2 documentation</title>
   
   
   
@@ -35,7 +35,7 @@
     <link rel="stylesheet" type="text/css" href="../../_static/sg_gallery-dataframe.css?v=2082cf3c" />
     <link rel="stylesheet" type="text/css" href="../../_static/sg_gallery-rendered-html.css?v=1277b6f3" />
     <link rel="stylesheet" type="text/css" href="../../_static/sphinx-design.min.css?v=6a604523" />
-    <link rel="stylesheet" type="text/css" href="../../_static/martinpdes_layout.css?v=d37d3476" />
+    <link rel="stylesheet" type="text/css" href="../../_static/martinpdes_layout.css?v=47ef99a5" />
     <link rel="stylesheet" type="text/css" href="../../_static/martinpdes_brand.css?v=0a4cfd6e" />
     <link rel="stylesheet" type="text/css" href="../../_static/layout.css?v=1307682e" />
   
@@ -45,7 +45,7 @@
   <link rel="preload" as="script" href="../../_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08" />
 <link rel="preload" as="script" href="../../_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08" />
 
-    <script src="../../_static/documentation_options.js?v=fb952d1c"></script>
+    <script src="../../_static/documentation_options.js?v=db24b7f7"></script>
     <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../_static/sg-tags.js?v=d80f6fa4"></script>
@@ -54,7 +54,7 @@
     <script>
         DOCUMENTATION_OPTIONS.theme_version = '0.25.0';
         DOCUMENTATION_OPTIONS.theme_switcher_json_url = 'https://raw.githubusercontent.com/MartinPdeS/MomentRT/documentation_page/version_switcher.json';
-        DOCUMENTATION_OPTIONS.theme_switcher_version_match = '0.15.1';
+        DOCUMENTATION_OPTIONS.theme_switcher_version_match = '0.15.2';
         DOCUMENTATION_OPTIONS.show_version_warning_banner =
             true;
         </script>
@@ -68,7 +68,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.15.1" />
+  <meta name="docsearch:version" content="0.15.2" />
   
     
     <script src="../../_static/searchtools.js"></script>
@@ -634,6 +634,7 @@ and a box-shaped heterogeneity. Its materials are illustrative and assumed at
 one wavelength. Positive z points into the sample. Then illuminate the sample
 and inspect the finite-sample P1 fluence volume.</p>
 <div class="highlight-Python notranslate"><div class="highlight"><pre><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span><span class="w">
+</span><span class="kn">import</span><span class="w"> </span><span class="nn">plotly</span><span class="nn">.</span><span class="nn">graph_objects</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">go</span><span class="w">
 </span><span class="kn">import</span><span class="w"> </span><span class="nn">MomentRT</span><span class="w">
 </span><span class="kn">from</span><span class="w"> </span><span class="nn">MomentRT</span><span class="w"> </span><span class="kn">import</span> <span class="p">(</span><span class="w">
 </span>    <a class="sphx-glr-backref-module-MomentRT sphx-glr-backref-type-py-class reference internal" href="../../python_api.html#MomentRT.transport.P1" title="MomentRT.P1"><span class="n">P1</span></a><span class="p">,</span><span class="w">
@@ -823,6 +824,148 @@ Refine the tetrahedral mesh to assess spatial accuracy.</p>
 </span><span class="p">)</span><span class="w">
 </span></pre></div></div>
 <iframe src="../../_static/gallery/structured_sample-2.html" title="Fluence rate — volume (log scale) — interpolated display" width="100%" height="600" loading="lazy" style="border:0;"></iframe></section>
+<section id="compare-depth-profiles-through-the-inclusions">
+<h2>Compare depth profiles through the inclusions<a class="headerlink" href="#compare-depth-profiles-through-the-inclusions" title="Link to this heading">#</a></h2>
+<p>Rotate the sample to locate the three paths at y = 0 mm. The curves and
+the volume share a logarithmic fluence-rate scale. Shaded bands indicate
+the nominal layer depths. The buttons control the volume alone.</p>
+<div class="highlight-Python notranslate"><div class="highlight"><pre><span class="n">profile_figure</span> <span class="o">=</span> <a class="sphx-glr-backref-module-MomentRT sphx-glr-backref-type-py-method reference internal" href="../../python_api.html#MomentRT.medium.StructuredMedium.plot" title="MomentRT.StructuredMedium.plot"><span class="n">sample</span><span class="o">.</span><span class="n">plot</span></a><span class="p">(</span><span class="n">show</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span> <span class="n">opacity</span><span class="o">=</span><span class="mf">0.11</span><span class="p">)</span><span class="w">
+</span><span class="n">volume</span> <span class="o">=</span> <span class="n">go</span><span class="o">.</span><span class="n">Volume</span><span class="p">(</span><span class="n">fluence_figure</span><span class="o">.</span><span class="n">data</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="p">)</span><span class="w">
+</span><span class="n">volume</span><span class="o">.</span><span class="n">update</span><span class="p">(</span><span class="w">
+</span>    <span class="n">opacity</span><span class="o">=</span><span class="mf">0.28</span><span class="p">,</span><span class="w">
+</span>    <span class="n">surface_count</span><span class="o">=</span><span class="mi">8</span><span class="p">,</span><span class="w">
+</span>    <span class="n">colorbar</span><span class="o">=</span><span class="nb">dict</span><span class="p">(</span><span class="n">x</span><span class="o">=</span><span class="mf">0.46</span><span class="p">,</span> <span class="n">y</span><span class="o">=</span><span class="mf">0.51</span><span class="p">,</span> <span class="nb">len</span><span class="o">=</span><span class="mf">0.64</span><span class="p">,</span> <span class="n">thickness</span><span class="o">=</span><span class="mi">12</span><span class="p">,</span> <span class="n">title</span><span class="o">=</span><span class="s2">&quot;</span><span class="s2">W/m²</span><span class="s2">&quot;</span><span class="p">)</span><span class="p">,</span><span class="w">
+</span>    <span class="n">hovertemplate</span><span class="o">=</span><span class="s2">&quot;</span><span class="s2">%</span><span class="si">{customdata:.3g}</span><span class="s2"> W/m²&lt;extra&gt;&lt;/extra&gt;</span><span class="s2">&quot;</span><span class="p">,</span><span class="w">
+</span>    <span class="n">lighting</span><span class="o">=</span><span class="nb">dict</span><span class="p">(</span><span class="n">ambient</span><span class="o">=</span><span class="mf">0.85</span><span class="p">,</span> <span class="n">diffuse</span><span class="o">=</span><span class="mf">0.35</span><span class="p">,</span> <span class="n">specular</span><span class="o">=</span><span class="mi">0</span><span class="p">,</span> <span class="n">fresnel</span><span class="o">=</span><span class="mi">0</span><span class="p">)</span><span class="p">,</span><span class="w">
+</span><span class="p">)</span><span class="w">
+</span><span class="n">volume_index</span> <span class="o">=</span> <span class="nb">len</span><span class="p">(</span><span class="n">profile_figure</span><span class="o">.</span><span class="n">data</span><span class="p">)</span><span class="w">
+</span><span class="n">profile_figure</span><span class="o">.</span><span class="n">add_trace</span><span class="p">(</span><span class="n">volume</span><span class="p">)</span><span class="w">
+</span><span class="c1"># Sample three vertical lines directly on the original tetrahedra. The</span><span class="w">
+</span><span class="c1"># 251 depths in millimeters set the display spacing, not the solver resolution.</span><span class="w">
+</span><span class="n">depths</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">linspace</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">5</span><span class="p">,</span> <span class="mi">251</span><span class="p">)</span><span class="w">
+</span><span class="n">locations</span> <span class="o">=</span> <span class="p">[</span><span class="o">-</span><span class="mf">1.3</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mf">1.5</span><span class="p">]</span><span class="w">
+</span><span class="n">points</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">zeros</span><span class="p">(</span><span class="p">(</span><span class="mi">3</span><span class="p">,</span> <span class="nb">len</span><span class="p">(</span><span class="n">depths</span><span class="p">)</span><span class="p">,</span> <span class="mi">3</span><span class="p">)</span><span class="p">)</span><span class="w">
+</span><span class="n">points</span><span class="p">[</span><span class="p">:</span><span class="p">,</span> <span class="p">:</span><span class="p">,</span> <span class="mi">0</span><span class="p">]</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">(</span><span class="n">locations</span><span class="p">)</span><span class="p">[</span><span class="p">:</span><span class="p">,</span> <span class="kc">None</span><span class="p">]</span><span class="w">
+</span><span class="n">points</span><span class="p">[</span><span class="p">:</span><span class="p">,</span> <span class="p">:</span><span class="p">,</span> <span class="mi">2</span><span class="p">]</span> <span class="o">=</span> <span class="n">depths</span><span class="w">
+</span><span class="n">profiles</span> <span class="o">=</span> <a class="sphx-glr-backref-module-MomentRT sphx-glr-backref-type-py-class sphx-glr-backref-instance reference internal" href="../../python_api.html#MomentRT.results.SimulationResult" title="MomentRT.SimulationResult"><span class="n">result</span></a><span class="o">.</span><span class="n">fluence</span><span class="o">.</span><span class="n">mesh</span><span class="o">.</span><span class="n">_interpolate</span><span class="p">(</span><span class="w">
+</span>    <span class="n">points</span><span class="o">=</span><span class="n">points</span> <span class="o">*</span> <span class="n">ureg</span><span class="o">.</span><span class="n">mm</span><span class="p">,</span><span class="w">
+</span>    <span class="n">values</span><span class="o">=</span><a class="sphx-glr-backref-module-MomentRT sphx-glr-backref-type-py-class sphx-glr-backref-instance reference internal" href="../../python_api.html#MomentRT.results.SimulationResult" title="MomentRT.SimulationResult"><span class="n">result</span></a><span class="o">.</span><span class="n">fluence</span><span class="o">.</span><span class="n">values</span><span class="o">.</span><span class="n">to</span><span class="p">(</span><span class="s2">&quot;</span><span class="s2">W/m^2</span><span class="s2">&quot;</span><span class="p">)</span><span class="o">.</span><span class="n">magnitude</span><span class="p">,</span><span class="w">
+</span><span class="p">)</span><span class="w">
+</span><span class="k">for</span> <span class="n">index</span><span class="p">,</span> <span class="p">(</span><span class="n">x</span><span class="p">,</span> <span class="n">label</span><span class="p">,</span> <span class="n">color</span><span class="p">,</span> <span class="n">dash</span><span class="p">)</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="w">
+</span>    <span class="nb">zip</span><span class="p">(</span><span class="w">
+</span>        <span class="n">locations</span><span class="p">,</span><span class="w">
+</span>        <span class="p">[</span><span class="s2">&quot;</span><span class="s2">Absorber</span><span class="s2">&quot;</span><span class="p">,</span> <span class="s2">&quot;</span><span class="s2">Center</span><span class="s2">&quot;</span><span class="p">,</span> <span class="s2">&quot;</span><span class="s2">Scatterer</span><span class="s2">&quot;</span><span class="p">]</span><span class="p">,</span><span class="w">
+</span>        <span class="p">[</span><span class="s2">&quot;</span><span class="s2">#a22d51</span><span class="s2">&quot;</span><span class="p">,</span> <span class="s2">&quot;</span><span class="s2">#243b60</span><span class="s2">&quot;</span><span class="p">,</span> <span class="s2">&quot;</span><span class="s2">#00877f</span><span class="s2">&quot;</span><span class="p">]</span><span class="p">,</span><span class="w">
+</span>        <span class="p">[</span><span class="s2">&quot;</span><span class="s2">solid</span><span class="s2">&quot;</span><span class="p">,</span> <span class="s2">&quot;</span><span class="s2">dash</span><span class="s2">&quot;</span><span class="p">,</span> <span class="s2">&quot;</span><span class="s2">dot</span><span class="s2">&quot;</span><span class="p">]</span><span class="p">,</span><span class="w">
+</span>        <span class="n">strict</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span><span class="w">
+</span>    <span class="p">)</span><span class="w">
+</span><span class="p">)</span><span class="p">:</span><span class="w">
+</span>    <span class="n">name</span> <span class="o">=</span> <span class="sa">f</span><span class="s2">&quot;</span><span class="si">{</span><span class="n">label</span><span class="si">}</span><span class="s2">  ·  x = </span><span class="si">{</span><span class="n">x</span><span class="si">:</span><span class="s2">g</span><span class="si">}</span><span class="s2"> mm</span><span class="s2">&quot;</span><span class="w">
+</span>    <span class="n">profile_figure</span><span class="o">.</span><span class="n">add_trace</span><span class="p">(</span><span class="w">
+</span>        <span class="n">go</span><span class="o">.</span><span class="n">Scatter3d</span><span class="p">(</span><span class="w">
+</span>            <span class="n">x</span><span class="o">=</span><span class="p">[</span><span class="n">x</span><span class="p">,</span> <span class="n">x</span><span class="p">]</span><span class="p">,</span><span class="w">
+</span>            <span class="n">y</span><span class="o">=</span><span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">]</span><span class="p">,</span><span class="w">
+</span>            <span class="n">z</span><span class="o">=</span><span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">5</span><span class="p">]</span><span class="p">,</span><span class="w">
+</span>            <span class="n">mode</span><span class="o">=</span><span class="s2">&quot;</span><span class="s2">lines</span><span class="s2">&quot;</span><span class="p">,</span><span class="w">
+</span>            <span class="n">name</span><span class="o">=</span><span class="n">name</span><span class="p">,</span><span class="w">
+</span>            <span class="n">line</span><span class="o">=</span><span class="nb">dict</span><span class="p">(</span><span class="n">color</span><span class="o">=</span><span class="n">color</span><span class="p">,</span> <span class="n">width</span><span class="o">=</span><span class="mi">5</span><span class="p">,</span> <span class="n">dash</span><span class="o">=</span><span class="n">dash</span><span class="p">)</span><span class="p">,</span><span class="w">
+</span>            <span class="n">legendgroup</span><span class="o">=</span><span class="n">label</span><span class="p">,</span><span class="w">
+</span>            <span class="n">showlegend</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span><span class="w">
+</span>            <span class="n">hoverinfo</span><span class="o">=</span><span class="s2">&quot;</span><span class="s2">skip</span><span class="s2">&quot;</span><span class="p">,</span><span class="w">
+</span>        <span class="p">)</span><span class="w">
+</span>    <span class="p">)</span><span class="w">
+</span>    <span class="n">profile_figure</span><span class="o">.</span><span class="n">add_trace</span><span class="p">(</span><span class="w">
+</span>        <span class="n">go</span><span class="o">.</span><span class="n">Scatter</span><span class="p">(</span><span class="w">
+</span>            <span class="n">x</span><span class="o">=</span><span class="n">depths</span><span class="p">,</span><span class="w">
+</span>            <span class="n">y</span><span class="o">=</span><span class="n">profiles</span><span class="p">[</span><span class="n">index</span><span class="p">]</span><span class="p">,</span><span class="w">
+</span>            <span class="n">mode</span><span class="o">=</span><span class="s2">&quot;</span><span class="s2">lines</span><span class="s2">&quot;</span><span class="p">,</span><span class="w">
+</span>            <span class="n">name</span><span class="o">=</span><span class="n">name</span><span class="p">,</span><span class="w">
+</span>            <span class="n">line</span><span class="o">=</span><span class="nb">dict</span><span class="p">(</span><span class="n">color</span><span class="o">=</span><span class="n">color</span><span class="p">,</span> <span class="n">width</span><span class="o">=</span><span class="mi">3</span><span class="p">,</span> <span class="n">dash</span><span class="o">=</span><span class="n">dash</span><span class="p">)</span><span class="p">,</span><span class="w">
+</span>            <span class="n">legendgroup</span><span class="o">=</span><span class="n">label</span><span class="p">,</span><span class="w">
+</span>            <span class="n">legend</span><span class="o">=</span><span class="s2">&quot;</span><span class="s2">legend2</span><span class="s2">&quot;</span><span class="p">,</span><span class="w">
+</span>            <span class="n">hovertemplate</span><span class="o">=</span><span class="s2">&quot;</span><span class="s2">%</span><span class="si">{y:.3g}</span><span class="s2"> W/m²&lt;extra&gt;</span><span class="s2">&quot;</span> <span class="o">+</span> <span class="n">label</span> <span class="o">+</span> <span class="s2">&quot;</span><span class="s2">&lt;/extra&gt;</span><span class="s2">&quot;</span><span class="p">,</span><span class="w">
+</span>        <span class="p">)</span><span class="w">
+</span>    <span class="p">)</span><span class="w">
+</span><span class="k">for</span> <span class="n">top</span><span class="p">,</span> <span class="n">bottom</span><span class="p">,</span> <span class="n">color</span> <span class="ow">in</span> <span class="p">[</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mf">0.2</span><span class="p">,</span> <span class="s2">&quot;</span><span class="s2">#e5ad79</span><span class="s2">&quot;</span><span class="p">)</span><span class="p">,</span> <span class="p">(</span><span class="mf">0.2</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="s2">&quot;</span><span class="s2">#cb7582</span><span class="s2">&quot;</span><span class="p">)</span><span class="p">,</span> <span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">3</span><span class="p">,</span> <span class="s2">&quot;</span><span class="s2">#edcc71</span><span class="s2">&quot;</span><span class="p">)</span><span class="p">,</span> <span class="p">(</span><span class="mi">3</span><span class="p">,</span> <span class="mi">5</span><span class="p">,</span> <span class="s2">&quot;</span><span class="s2">#a7b5c8</span><span class="s2">&quot;</span><span class="p">)</span><span class="p">]</span><span class="p">:</span><span class="w">
+</span>    <span class="n">profile_figure</span><span class="o">.</span><span class="n">add_vrect</span><span class="p">(</span><span class="n">x0</span><span class="o">=</span><span class="n">top</span><span class="p">,</span> <span class="n">x1</span><span class="o">=</span><span class="n">bottom</span><span class="p">,</span> <span class="n">fillcolor</span><span class="o">=</span><span class="n">color</span><span class="p">,</span> <span class="n">opacity</span><span class="o">=</span><span class="mf">0.15</span><span class="p">,</span> <span class="n">line_width</span><span class="o">=</span><span class="mi">0</span><span class="p">,</span> <span class="n">layer</span><span class="o">=</span><span class="s2">&quot;</span><span class="s2">below</span><span class="s2">&quot;</span><span class="p">)</span><span class="w">
+</span><span class="n">profile_figure</span><span class="o">.</span><span class="n">update_layout</span><span class="p">(</span><span class="w">
+</span>    <span class="n">title</span><span class="o">=</span><span class="nb">dict</span><span class="p">(</span><span class="w">
+</span>        <span class="n">text</span><span class="o">=</span><span class="s2">&quot;</span><span class="s2">&lt;b&gt;Fluence rate in the layered sample&lt;/b&gt;&lt;br&gt;&lt;sup&gt;970 nm   ·   1 mW uniform illumination at z = 0   ·   P1 diffusion&lt;/sup&gt;</span><span class="s2">&quot;</span><span class="p">,</span><span class="w">
+</span>        <span class="n">x</span><span class="o">=</span><span class="mf">0.035</span><span class="p">,</span><span class="w">
+</span>        <span class="n">y</span><span class="o">=</span><span class="mf">0.96</span><span class="p">,</span><span class="w">
+</span>        <span class="n">font_size</span><span class="o">=</span><span class="mi">24</span><span class="p">,</span><span class="w">
+</span>    <span class="p">)</span><span class="p">,</span><span class="w">
+</span>    <span class="n">font</span><span class="o">=</span><span class="nb">dict</span><span class="p">(</span><span class="n">family</span><span class="o">=</span><span class="s2">&quot;</span><span class="s2">Arial</span><span class="s2">&quot;</span><span class="p">,</span> <span class="n">color</span><span class="o">=</span><span class="s2">&quot;</span><span class="s2">#203249</span><span class="s2">&quot;</span><span class="p">,</span> <span class="n">size</span><span class="o">=</span><span class="mi">13</span><span class="p">)</span><span class="p">,</span><span class="w">
+</span>    <span class="n">autosize</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span><span class="w">
+</span>    <span class="n">height</span><span class="o">=</span><span class="mi">740</span><span class="p">,</span><span class="w">
+</span>    <span class="n">margin</span><span class="o">=</span><span class="nb">dict</span><span class="p">(</span><span class="n">l</span><span class="o">=</span><span class="mi">25</span><span class="p">,</span> <span class="n">r</span><span class="o">=</span><span class="mi">45</span><span class="p">,</span> <span class="n">t</span><span class="o">=</span><span class="mi">105</span><span class="p">,</span> <span class="n">b</span><span class="o">=</span><span class="mi">115</span><span class="p">)</span><span class="p">,</span><span class="w">
+</span>    <span class="n">scene</span><span class="o">=</span><span class="nb">dict</span><span class="p">(</span><span class="w">
+</span>        <span class="n">domain</span><span class="o">=</span><span class="nb">dict</span><span class="p">(</span><span class="n">x</span><span class="o">=</span><span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="mf">0.46</span><span class="p">]</span><span class="p">,</span> <span class="n">y</span><span class="o">=</span><span class="p">[</span><span class="mf">0.13</span><span class="p">,</span> <span class="mf">0.99</span><span class="p">]</span><span class="p">)</span><span class="p">,</span><span class="w">
+</span>        <span class="n">camera</span><span class="o">=</span><span class="nb">dict</span><span class="p">(</span><span class="n">eye</span><span class="o">=</span><span class="nb">dict</span><span class="p">(</span><span class="n">x</span><span class="o">=</span><span class="mf">1.32</span><span class="p">,</span> <span class="n">y</span><span class="o">=</span><span class="mf">1.94</span><span class="p">,</span> <span class="n">z</span><span class="o">=</span><span class="mf">1.12</span><span class="p">)</span><span class="p">)</span><span class="p">,</span><span class="w">
+</span>        <span class="n">aspectmode</span><span class="o">=</span><span class="s2">&quot;</span><span class="s2">data</span><span class="s2">&quot;</span><span class="p">,</span><span class="w">
+</span>    <span class="p">)</span><span class="p">,</span><span class="w">
+</span>    <span class="n">xaxis</span><span class="o">=</span><span class="nb">dict</span><span class="p">(</span><span class="n">domain</span><span class="o">=</span><span class="p">[</span><span class="mf">0.606</span><span class="p">,</span> <span class="mf">0.988</span><span class="p">]</span><span class="p">,</span> <span class="nb">range</span><span class="o">=</span><span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">5</span><span class="p">]</span><span class="p">,</span> <span class="n">title</span><span class="o">=</span><span class="s2">&quot;</span><span class="s2">Depth z [mm]</span><span class="s2">&quot;</span><span class="p">,</span> <span class="n">dtick</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span> <span class="n">anchor</span><span class="o">=</span><span class="s2">&quot;</span><span class="s2">y</span><span class="s2">&quot;</span><span class="p">)</span><span class="p">,</span><span class="w">
+</span>    <span class="n">yaxis</span><span class="o">=</span><span class="nb">dict</span><span class="p">(</span><span class="w">
+</span>        <span class="n">domain</span><span class="o">=</span><span class="p">[</span><span class="mf">0.195</span><span class="p">,</span> <span class="mf">0.85</span><span class="p">]</span><span class="p">,</span><span class="w">
+</span>        <span class="nb">type</span><span class="o">=</span><span class="s2">&quot;</span><span class="s2">log</span><span class="s2">&quot;</span><span class="p">,</span><span class="w">
+</span>        <span class="n">title</span><span class="o">=</span><span class="s2">&quot;</span><span class="s2">Fluence rate [W/m²]</span><span class="s2">&quot;</span><span class="p">,</span><span class="w">
+</span>        <span class="n">tickvals</span><span class="o">=</span><span class="p">[</span><span class="mi">2</span><span class="p">,</span> <span class="mi">3</span><span class="p">,</span> <span class="mi">5</span><span class="p">,</span> <span class="mi">10</span><span class="p">,</span> <span class="mi">20</span><span class="p">,</span> <span class="mi">30</span><span class="p">,</span> <span class="mi">50</span><span class="p">]</span><span class="p">,</span><span class="w">
+</span>        <span class="n">ticktext</span><span class="o">=</span><span class="p">[</span><span class="s2">&quot;</span><span class="s2">2</span><span class="s2">&quot;</span><span class="p">,</span> <span class="s2">&quot;</span><span class="s2">3</span><span class="s2">&quot;</span><span class="p">,</span> <span class="s2">&quot;</span><span class="s2">5</span><span class="s2">&quot;</span><span class="p">,</span> <span class="s2">&quot;</span><span class="s2">10</span><span class="s2">&quot;</span><span class="p">,</span> <span class="s2">&quot;</span><span class="s2">20</span><span class="s2">&quot;</span><span class="p">,</span> <span class="s2">&quot;</span><span class="s2">30</span><span class="s2">&quot;</span><span class="p">,</span> <span class="s2">&quot;</span><span class="s2">50</span><span class="s2">&quot;</span><span class="p">]</span><span class="p">,</span><span class="w">
+</span>        <span class="n">anchor</span><span class="o">=</span><span class="s2">&quot;</span><span class="s2">x</span><span class="s2">&quot;</span><span class="p">,</span><span class="w">
+</span>    <span class="p">)</span><span class="p">,</span><span class="w">
+</span>    <span class="n">legend</span><span class="o">=</span><span class="nb">dict</span><span class="p">(</span><span class="w">
+</span>        <span class="n">title_text</span><span class="o">=</span><span class="s2">&quot;</span><span class="s2">&quot;</span><span class="p">,</span><span class="w">
+</span>        <span class="n">orientation</span><span class="o">=</span><span class="s2">&quot;</span><span class="s2">h</span><span class="s2">&quot;</span><span class="p">,</span><span class="w">
+</span>        <span class="n">x</span><span class="o">=</span><span class="mf">0.01</span><span class="p">,</span><span class="w">
+</span>        <span class="n">y</span><span class="o">=</span><span class="mf">0.10</span><span class="p">,</span><span class="w">
+</span>        <span class="n">yanchor</span><span class="o">=</span><span class="s2">&quot;</span><span class="s2">top</span><span class="s2">&quot;</span><span class="p">,</span><span class="w">
+</span>        <span class="n">font_size</span><span class="o">=</span><span class="mi">11</span><span class="p">,</span><span class="w">
+</span>        <span class="n">entrywidth</span><span class="o">=</span><span class="mi">156</span><span class="p">,</span><span class="w">
+</span>        <span class="n">entrywidthmode</span><span class="o">=</span><span class="s2">&quot;</span><span class="s2">pixels</span><span class="s2">&quot;</span><span class="p">,</span><span class="w">
+</span>    <span class="p">)</span><span class="p">,</span><span class="w">
+</span>    <span class="n">legend2</span><span class="o">=</span><span class="nb">dict</span><span class="p">(</span><span class="n">orientation</span><span class="o">=</span><span class="s2">&quot;</span><span class="s2">h</span><span class="s2">&quot;</span><span class="p">,</span> <span class="n">x</span><span class="o">=</span><span class="mf">0.59</span><span class="p">,</span> <span class="n">y</span><span class="o">=</span><span class="o">-</span><span class="mf">0.065</span><span class="p">,</span> <span class="n">yanchor</span><span class="o">=</span><span class="s2">&quot;</span><span class="s2">top</span><span class="s2">&quot;</span><span class="p">,</span> <span class="n">font_size</span><span class="o">=</span><span class="mi">11</span><span class="p">)</span><span class="p">,</span><span class="w">
+</span>    <span class="n">hovermode</span><span class="o">=</span><span class="s2">&quot;</span><span class="s2">x unified</span><span class="s2">&quot;</span><span class="p">,</span><span class="w">
+</span>    <span class="n">updatemenus</span><span class="o">=</span><span class="p">[</span><span class="w">
+</span>        <span class="nb">dict</span><span class="p">(</span><span class="w">
+</span>            <span class="nb">type</span><span class="o">=</span><span class="s2">&quot;</span><span class="s2">buttons</span><span class="s2">&quot;</span><span class="p">,</span><span class="w">
+</span>            <span class="n">direction</span><span class="o">=</span><span class="s2">&quot;</span><span class="s2">right</span><span class="s2">&quot;</span><span class="p">,</span><span class="w">
+</span>            <span class="n">x</span><span class="o">=</span><span class="mf">0.01</span><span class="p">,</span><span class="w">
+</span>            <span class="n">y</span><span class="o">=</span><span class="mf">1.02</span><span class="p">,</span><span class="w">
+</span>            <span class="n">xanchor</span><span class="o">=</span><span class="s2">&quot;</span><span class="s2">left</span><span class="s2">&quot;</span><span class="p">,</span><span class="w">
+</span>            <span class="n">yanchor</span><span class="o">=</span><span class="s2">&quot;</span><span class="s2">top</span><span class="s2">&quot;</span><span class="p">,</span><span class="w">
+</span>            <span class="n">buttons</span><span class="o">=</span><span class="p">[</span><span class="w">
+</span>                <span class="nb">dict</span><span class="p">(</span><span class="w">
+</span>                    <span class="n">label</span><span class="o">=</span><span class="n">label</span><span class="p">,</span><span class="w">
+</span>                    <span class="n">method</span><span class="o">=</span><span class="s2">&quot;</span><span class="s2">restyle</span><span class="s2">&quot;</span><span class="p">,</span><span class="w">
+</span>                    <span class="n">args</span><span class="o">=</span><span class="p">[</span><span class="p">{</span><span class="s2">&quot;</span><span class="s2">opacity</span><span class="s2">&quot;</span><span class="p">:</span> <span class="n">value</span><span class="p">,</span> <span class="s2">&quot;</span><span class="s2">showscale</span><span class="s2">&quot;</span><span class="p">:</span> <span class="n">value</span> <span class="o">&gt;</span> <span class="mi">0</span><span class="p">}</span><span class="p">,</span> <span class="p">[</span><span class="n">volume_index</span><span class="p">]</span><span class="p">]</span><span class="p">,</span><span class="w">
+</span>                <span class="p">)</span><span class="w">
+</span>                <span class="k">for</span> <span class="n">label</span><span class="p">,</span> <span class="n">value</span> <span class="ow">in</span> <span class="p">[</span><span class="p">(</span><span class="s2">&quot;</span><span class="s2">Volume</span><span class="s2">&quot;</span><span class="p">,</span> <span class="mf">0.28</span><span class="p">)</span><span class="p">,</span> <span class="p">(</span><span class="s2">&quot;</span><span class="s2">Faint</span><span class="s2">&quot;</span><span class="p">,</span> <span class="mf">0.09</span><span class="p">)</span><span class="p">,</span> <span class="p">(</span><span class="s2">&quot;</span><span class="s2">Geometry only</span><span class="s2">&quot;</span><span class="p">,</span> <span class="mi">0</span><span class="p">)</span><span class="p">]</span><span class="w">
+</span>            <span class="p">]</span><span class="p">,</span><span class="w">
+</span>        <span class="p">)</span><span class="w">
+</span>    <span class="p">]</span><span class="p">,</span><span class="w">
+</span><span class="p">)</span><span class="w">
+</span><span class="n">profile_figure</span><span class="o">.</span><span class="n">add_annotation</span><span class="p">(</span><span class="w">
+</span>    <span class="n">x</span><span class="o">=</span><span class="mf">0.606</span><span class="p">,</span><span class="w">
+</span>    <span class="n">y</span><span class="o">=</span><span class="mf">0.96</span><span class="p">,</span><span class="w">
+</span>    <span class="n">xanchor</span><span class="o">=</span><span class="s2">&quot;</span><span class="s2">left</span><span class="s2">&quot;</span><span class="p">,</span><span class="w">
+</span>    <span class="n">xref</span><span class="o">=</span><span class="s2">&quot;</span><span class="s2">paper</span><span class="s2">&quot;</span><span class="p">,</span><span class="w">
+</span>    <span class="n">yref</span><span class="o">=</span><span class="s2">&quot;</span><span class="s2">paper</span><span class="s2">&quot;</span><span class="p">,</span><span class="w">
+</span>    <span class="n">text</span><span class="o">=</span><span class="s2">&quot;</span><span class="s2">&lt;b&gt;Depth profiles at y = 0 mm&lt;/b&gt;</span><span class="s2">&quot;</span><span class="p">,</span><span class="w">
+</span>    <span class="n">font_size</span><span class="o">=</span><span class="mi">18</span><span class="p">,</span><span class="w">
+</span>    <span class="n">showarrow</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span><span class="w">
+</span><span class="p">)</span><span class="w">
+</span><span class="n">profile_figure</span><span class="o">.</span><span class="n">add_annotation</span><span class="p">(</span><span class="w">
+</span>    <span class="n">x</span><span class="o">=</span><span class="mf">0.01</span><span class="p">,</span><span class="w">
+</span>    <span class="n">y</span><span class="o">=</span><span class="o">-</span><span class="mf">0.17</span><span class="p">,</span><span class="w">
+</span>    <span class="n">xanchor</span><span class="o">=</span><span class="s2">&quot;</span><span class="s2">left</span><span class="s2">&quot;</span><span class="p">,</span><span class="w">
+</span>    <span class="n">xref</span><span class="o">=</span><span class="s2">&quot;</span><span class="s2">paper</span><span class="s2">&quot;</span><span class="p">,</span><span class="w">
+</span>    <span class="n">yref</span><span class="o">=</span><span class="s2">&quot;</span><span class="s2">paper</span><span class="s2">&quot;</span><span class="p">,</span><span class="w">
+</span>    <span class="n">text</span><span class="o">=</span><span class="s2">&quot;</span><span class="s2">Linear interpolation on the 0.6 mm target mesh  ·  251 samples per profile  ·  Illustrative simulation</span><span class="s2">&quot;</span><span class="p">,</span><span class="w">
+</span>    <span class="n">font_size</span><span class="o">=</span><span class="mi">12</span><span class="p">,</span><span class="w">
+</span>    <span class="n">showarrow</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span><span class="w">
+</span><span class="p">)</span><span class="w">
+</span></pre></div></div>
+<iframe src="../../_static/gallery/structured_sample-3.html" title="&lt;b&gt;Fluence rate in the layered sample&lt;/b&gt;&lt;br&gt;&lt;sup&gt;970 nm   ·   1 mW uniform illumination at z = 0   ·   P1 diffusion&lt;/sup&gt;" width="100%" height="760" loading="lazy" style="border:0;"></iframe></section>
 <section id="inspect-the-resolved-cross-section">
 <h2>Inspect the resolved cross-section<a class="headerlink" href="#inspect-the-resolved-cross-section" title="Link to this heading">#</a></h2>
 <p>Unlike transparent construction surfaces, this map resolves material
@@ -833,13 +976,13 @@ replacement. The y=0 plane intersects both spheres and the box.</p>
 </span>    <span class="n">show</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span><span class="w">
 </span><span class="p">)</span><span class="w">
 </span></pre></div></div>
-<iframe src="../../_static/gallery/structured_sample-3.html" title="material — y = 0 mm" width="100%" height="600" loading="lazy" style="border:0;"></iframe></section>
+<iframe src="../../_static/gallery/structured_sample-4.html" title="material — y = 0 mm" width="100%" height="600" loading="lazy" style="border:0;"></iframe></section>
 <section id="inspect-the-modeled-geometry">
 <h2>Inspect the modeled geometry<a class="headerlink" href="#inspect-the-modeled-geometry" title="Link to this heading">#</a></h2>
 <p>This view shows the configured geometry and instrument footprints.</p>
 <div class="highlight-Python notranslate"><div class="highlight"><pre><span class="n">gallery_system_figure</span> <span class="o">=</span> <a class="sphx-glr-backref-module-MomentRT sphx-glr-backref-type-py-method reference internal" href="../../python_api.html#MomentRT.simulation.Simulation.plot_system" title="MomentRT.Simulation.plot_system"><span class="n">simulation</span><span class="o">.</span><span class="n">plot_system</span></a><span class="p">(</span><span class="n">show</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span><span class="w">
 </span></pre></div></div>
-<iframe src="../../_static/gallery/structured_sample-4.html" title="Sample geometry" width="100%" height="600" loading="lazy" style="border:0;"></iframe><p class="sphx-glr-timing"><strong>Total running time of the script:</strong> (0 minutes 0.930 seconds)</p>
+<iframe src="../../_static/gallery/structured_sample-5.html" title="Sample geometry" width="100%" height="600" loading="lazy" style="border:0;"></iframe><p class="sphx-glr-timing"><strong>Total running time of the script:</strong> (0 minutes 1.365 seconds)</p>
 <div class="sphx-glr-footer sphx-glr-footer-example docutils container" id="sphx-glr-download-gallery-getting-started-structured-sample-py">
 <div class="sphx-glr-download sphx-glr-download-jupyter docutils container">
 <p><a class="reference download internal" download="" href="../../_downloads/5c1cb28b755908dd2037974dff557ed8/structured_sample.ipynb"><code class="xref download docutils literal notranslate"><span class="pre">Download</span> <span class="pre">Jupyter</span> <span class="pre">notebook:</span> <span class="pre">structured_sample.ipynb</span></code></a></p>
@@ -886,6 +1029,7 @@ replacement. The y=0 plane intersects both spheres and the box.</p>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#explore-the-sample-in-3d">Explore the sample in 3D</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#configure-a-finite-sample-solve">Configure a finite-sample solve</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#solve-and-inspect-fluence-in-3d">Solve and inspect fluence in 3D</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#compare-depth-profiles-through-the-inclusions">Compare depth profiles through the inclusions</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#inspect-the-resolved-cross-section">Inspect the resolved cross-section</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#inspect-the-modeled-geometry">Inspect the modeled geometry</a></li>
 </ul>

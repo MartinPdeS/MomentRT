@@ -91,15 +91,15 @@ still showing how the six-field P3 system begins to cost more than P1/SP3.
 
  .. code-block:: none
 
-     P1 |    166 tetrahedra | solve 0.0092 s | peak process RSS 214.7 MiB
-     P1 |    812 tetrahedra | solve 0.0146 s | peak process RSS 215.7 MiB
-     P1 |   1767 tetrahedra | solve 0.0190 s | peak process RSS 217.4 MiB
-    SP3 |    166 tetrahedra | solve 0.0110 s | peak process RSS 214.9 MiB
-    SP3 |    812 tetrahedra | solve 0.0186 s | peak process RSS 216.6 MiB
-    SP3 |   1767 tetrahedra | solve 0.0250 s | peak process RSS 219.3 MiB
-     P3 |    166 tetrahedra | solve 0.0490 s | peak process RSS 216.6 MiB
-     P3 |    812 tetrahedra | solve 0.0980 s | peak process RSS 224.3 MiB
-     P3 |   1767 tetrahedra | solve 0.1823 s | peak process RSS 236.9 MiB
+     P1 |    166 tetrahedra | solve 0.0120 s | peak process RSS 213.9 MiB
+     P1 |    812 tetrahedra | solve 0.0162 s | peak process RSS 215.7 MiB
+     P1 |   1767 tetrahedra | solve 0.0156 s | peak process RSS 217.0 MiB
+    SP3 |    166 tetrahedra | solve 0.0131 s | peak process RSS 214.7 MiB
+    SP3 |    812 tetrahedra | solve 0.0209 s | peak process RSS 216.5 MiB
+    SP3 |   1767 tetrahedra | solve 0.0225 s | peak process RSS 219.3 MiB
+     P3 |    166 tetrahedra | solve 0.0576 s | peak process RSS 216.4 MiB
+     P3 |    812 tetrahedra | solve 0.1053 s | peak process RSS 224.6 MiB
+     P3 |   1767 tetrahedra | solve 0.1770 s | peak process RSS 236.2 MiB
 
 
 
@@ -200,7 +200,7 @@ and total memory; a lower memory estimate alone is not enough.
 
  .. code-block:: none
 
-    At 1,767 tetrahedra, P3 took 9.6× the P1 solve time in this run.
+    At 1,767 tetrahedra, P3 took 11.3× the P1 solve time in this run.
 
 
 
@@ -208,7 +208,7 @@ and total memory; a lower memory estimate alone is not enough.
 
 .. rst-class:: sphx-glr-timing
 
-   **Total running time of the script:** (0 minutes 10.584 seconds)
+   **Total running time of the script:** (0 minutes 11.917 seconds)
 
 
 .. _sphx_glr_download_gallery_parameter_studies_solver_scaling.py:

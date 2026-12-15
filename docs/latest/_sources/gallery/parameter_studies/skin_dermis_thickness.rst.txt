@@ -227,12 +227,12 @@ At each refinement level the same target sizes and contact refinements apply.
 
  .. code-block:: none
 
-    Mesh 1, Dermis 0.5 mm: 103952 tetrahedra, maximum source/aperture area error = 2.55%, energy residual / input = 1.95e-15, minimum fluence = 0.00018767125778987298 W/m²
-    Mesh 1, Dermis 1.5 mm: 105339 tetrahedra, maximum source/aperture area error = 2.55%, energy residual / input = 1.08e-16, minimum fluence = 3.214163582632772×10⁻⁵ W/m²
-    Mesh 1, Dermis 2.5 mm: 105531 tetrahedra, maximum source/aperture area error = 2.55%, energy residual / input = 2.93e-15, minimum fluence = 8.637516808896876×10⁻⁶ W/m²
-    Mesh 2, Dermis 0.5 mm: 312909 tetrahedra, maximum source/aperture area error = 1.14%, energy residual / input = 1.84e-15, minimum fluence = 0.000278545266093398 W/m²
-    Mesh 2, Dermis 1.5 mm: 312412 tetrahedra, maximum source/aperture area error = 1.14%, energy residual / input = 3.25e-15, minimum fluence = 5.251189644649392×10⁻⁵ W/m²
-    Mesh 2, Dermis 2.5 mm: 312911 tetrahedra, maximum source/aperture area error = 1.14%, energy residual / input = 2.82e-15, minimum fluence = 1.3271588566179391×10⁻⁵ W/m²
+    Mesh 1, Dermis 0.5 mm: 103952 tetrahedra, maximum source/aperture area error = 2.55%, energy residual / input = 2.17e-15, minimum fluence = 0.00018767125778987323 W/m²
+    Mesh 1, Dermis 1.5 mm: 105339 tetrahedra, maximum source/aperture area error = 2.55%, energy residual / input = 6.51e-16, minimum fluence = 3.2141635826327735×10⁻⁵ W/m²
+    Mesh 1, Dermis 2.5 mm: 105531 tetrahedra, maximum source/aperture area error = 2.55%, energy residual / input = 3.04e-15, minimum fluence = 8.637516808896876×10⁻⁶ W/m²
+    Mesh 2, Dermis 0.5 mm: 312909 tetrahedra, maximum source/aperture area error = 1.14%, energy residual / input = 1.41e-15, minimum fluence = 0.00027854526609339807 W/m²
+    Mesh 2, Dermis 1.5 mm: 312412 tetrahedra, maximum source/aperture area error = 1.14%, energy residual / input = 3.04e-15, minimum fluence = 5.2511896446493954×10⁻⁵ W/m²
+    Mesh 2, Dermis 2.5 mm: 312911 tetrahedra, maximum source/aperture area error = 1.14%, energy residual / input = 2.82e-15, minimum fluence = 1.3271588566179401×10⁻⁵ W/m²
 
 
 
@@ -389,7 +389,7 @@ the interpolated field; sampled layer surfaces are construction overlays.
 
 .. rst-class:: sphx-glr-timing
 
-   **Total running time of the script:** (1 minutes 44.647 seconds)
+   **Total running time of the script:** (1 minutes 56.268 seconds)
 
 
 .. _sphx_glr_download_gallery_parameter_studies_skin_dermis_thickness.py:

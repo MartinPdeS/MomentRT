@@ -7,7 +7,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
-    <title>Collect light with finite apertures &#8212; MomentRT 0.15.3 documentation</title>
+    <title>Collect light with finite apertures &#8212; MomentRT 0.15.4 documentation</title>
   
   
   
@@ -45,7 +45,7 @@
   <link rel="preload" as="script" href="../../_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08" />
 <link rel="preload" as="script" href="../../_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08" />
 
-    <script src="../../_static/documentation_options.js?v=7264c391"></script>
+    <script src="../../_static/documentation_options.js?v=9a478221"></script>
     <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../_static/sg-tags.js?v=d80f6fa4"></script>
@@ -54,7 +54,7 @@
     <script>
         DOCUMENTATION_OPTIONS.theme_version = '0.25.0';
         DOCUMENTATION_OPTIONS.theme_switcher_json_url = 'https://raw.githubusercontent.com/MartinPdeS/MomentRT/documentation_page/version_switcher.json';
-        DOCUMENTATION_OPTIONS.theme_switcher_version_match = '0.15.3';
+        DOCUMENTATION_OPTIONS.theme_switcher_version_match = '0.15.4';
         DOCUMENTATION_OPTIONS.show_version_warning_banner =
             true;
         </script>
@@ -68,7 +68,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.15.3" />
+  <meta name="docsearch:version" content="0.15.4" />
   
     
     <script src="../../_static/searchtools.js"></script>
@@ -518,6 +518,7 @@
 </details></li>
 <li class="toctree-l1 has-children"><a class="reference internal" href="../spectral/index.html">Spectral calculations</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
 <li class="toctree-l2"><a class="reference internal" href="../spectral/broadband_detector.html">Integrate a source spectrum and detector response</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../spectral/perfused_probe.html">Measure oxygen sensitivity with a fiber probe</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../spectral/source_spectra.html">Build analytical source spectra</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../spectral/sp3_spectral_anisotropy.html">Sweep wavelength-dependent scattering anisotropy</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../spectral/spectral_detectors.html">Sweep wavelengths with a fixed sensor geometry</a></li>
@@ -528,6 +529,7 @@
 <li class="toctree-l2"><a class="reference internal" href="../transport_models/compare_sp3.html">Compare P1 and SP3 transport</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../transport_models/phase_functions.html">Compare scattering phase functions</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../transport_models/sp3_layered_anisotropy.html">Use different anisotropies in a layered sample</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../transport_models/telegrapher_slab.html">Solve the telegrapher equation in a modulated slab</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../transport_models/transient_p1.html">Follow a diffuse pulse through layered tissue</a></li>
 </ul>
 </details></li>
@@ -763,7 +765,7 @@ transmission geometric area: 2.5446900494077327 mm²
 <p>This view shows the configured geometry and instrument footprints.</p>
 <div class="highlight-Python notranslate"><div class="highlight"><pre><span class="n">gallery_system_figure</span> <span class="o">=</span> <a class="sphx-glr-backref-module-MomentRT sphx-glr-backref-type-py-method reference internal" href="../../python_api.html#MomentRT.simulation.Simulation.plot_system" title="MomentRT.Simulation.plot_system"><span class="n">simulation</span><span class="o">.</span><span class="n">plot_system</span></a><span class="p">(</span><span class="n">show</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span><span class="w">
 </span></pre></div></div>
-<iframe src="../../_static/gallery/surface_detector-3.html" title="Sample geometry" width="100%" height="600" loading="lazy" style="border:0;"></iframe><p class="sphx-glr-timing"><strong>Total running time of the script:</strong> (0 minutes 0.181 seconds)</p>
+<iframe src="../../_static/gallery/surface_detector-3.html" title="Sample geometry" width="100%" height="600" loading="lazy" style="border:0;"></iframe><p class="sphx-glr-timing"><strong>Total running time of the script:</strong> (0 minutes 0.201 seconds)</p>
 <div class="sphx-glr-footer sphx-glr-footer-example docutils container" id="sphx-glr-download-gallery-sources-and-detectors-surface-detector-py">
 <div class="sphx-glr-download sphx-glr-download-jupyter docutils container">
 <p><a class="reference download internal" download="" href="../../_downloads/afeb0eb439518e7a5d107efac9a516b9/surface_detector.ipynb"><code class="xref download docutils literal notranslate"><span class="pre">Download</span> <span class="pre">Jupyter</span> <span class="pre">notebook:</span> <span class="pre">surface_detector.ipynb</span></code></a></p>

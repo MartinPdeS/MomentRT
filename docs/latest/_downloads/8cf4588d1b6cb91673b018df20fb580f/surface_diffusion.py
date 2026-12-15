@@ -10,17 +10,9 @@ are equal: refracting internal interfaces are outside this solver's scope.
 # sphinx_gallery_thumbnail_path = '_static/images/gallery_systems/surface_diffusion.png'
 import matplotlib.pyplot as plt
 import numpy as np
-import MomentRT
-from MomentRT import (
-    P1,
-    Material,
-    RobinBoundary,
-    Simulation,
-    StructuredMedium,
-    SurfaceSource,
-    TetrahedralMesh,
-    ureg,
-)
+import MomentRT as rt
+
+ureg = rt.ureg
 
 # %%
 # Single-wavelength materials
@@ -28,15 +20,15 @@ from MomentRT import (
 # Use equal internal refractive indices: this continuous-fluence FEM model
 # does not support refracting internal interfaces.
 
-background = Material(
-    phase_function=MomentRT.phase_function.HenyeyGreenstein(),
+background = rt.Material(
+    phase_function=rt.HenyeyGreenstein(),
     absorption=0.02 / ureg.millimeter,
     reduced_scattering=1 / ureg.millimeter,
     refractive_index=1.4,
 )
 
-upper_material = Material(
-    phase_function=MomentRT.phase_function.HenyeyGreenstein(),
+upper_material = rt.Material(
+    phase_function=rt.HenyeyGreenstein(),
     absorption=0.04 / ureg.millimeter,
     reduced_scattering=1.5 / ureg.millimeter,
     refractive_index=1.4,
@@ -47,7 +39,7 @@ upper_material = Material(
 # ------------------------
 # Create a finite rectangular sample and add a one-millimeter upper layer.
 
-sample = StructuredMedium(
+sample = rt.StructuredMedium(
     origin=(-4, -4, 0) * ureg.millimeter,
     size=(8, 8, 4) * ureg.millimeter,
 )
@@ -68,7 +60,7 @@ sample.add_layer(
 # Generate tetrahedra fitted to the layer interface. Resolution is a target
 # element size; refine the mesh to assess spatial and source-footprint accuracy.
 
-mesh = TetrahedralMesh.from_sample(
+mesh = rt.TetrahedralMesh.from_sample(
     sample=sample,
     resolution=0.5 * ureg.millimeter,
 )
@@ -79,7 +71,7 @@ mesh = TetrahedralMesh.from_sample(
 # Define a finite circular diffuse spot on the upper face. Optical power is
 # already coupled into the sample, excluding specular entry losses.
 
-source = SurfaceSource(
+source = rt.SurfaceSource(
     face="z_min",
     position=np.array([0, 0, 0]) * ureg.millimeter,
     radius=1 * ureg.millimeter,
@@ -93,12 +85,12 @@ source = SurfaceSource(
 # Supply the effective diffuse reflectance explicitly on every face. It is
 # not the normal-incidence Fresnel reflectance.
 
-boundary = RobinBoundary(
+boundary = rt.RobinBoundary(
     effective_reflectance=0.5,
 )
 
-solver = P1(
-    boundaries=MomentRT.Boundaries.uniform(condition=boundary),
+solver = rt.P1(
+    boundaries=rt.Boundaries.uniform(condition=boundary),
 )
 
 # %%
@@ -106,7 +98,7 @@ solver = P1(
 # ----------------------
 # Keep sample, mesh, illumination, and solver configuration distinct.
 
-simulation = Simulation(
+simulation = rt.Simulation(
     medium=sample,
     source=source,
     mesh=mesh,

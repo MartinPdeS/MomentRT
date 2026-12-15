@@ -37,6 +37,23 @@ integrate source spectra and detector responsivity.
 
 .. raw:: html
 
+    <div class="sphx-glr-thumbcontainer" tooltip="Compare red and near-infrared illumination of a perfused dermis. Then pass an illustrative LED spectrum through the same probe, filter and photodiode. See the model and data sources for the hemoglobin table, units, noise assumptions and limitations.">
+
+.. only:: html
+
+  .. image:: /gallery/spectral/images/thumb/sphx_glr_perfused_probe_thumb.png
+    :alt:
+
+  :doc:`/gallery/spectral/perfused_probe`
+
+.. raw:: html
+
+      <div class="sphx-glr-thumbnail-title">Measure oxygen sensitivity with a fiber probe</div>
+    </div>
+
+
+.. raw:: html
+
     <div class="sphx-glr-thumbcontainer" tooltip="Create Gaussian and Lorentzian wavelength spectra, compare their shapes, then use one with an embedded point source. These are illustrative profiles, not measured LED spectra. Both are normalized to the same power over the explicit finite wavelength interval.">
 
 .. only:: html
@@ -97,6 +114,7 @@ integrate source spectra and detector responsivity.
    :hidden:
 
    /gallery/spectral/broadband_detector
+   /gallery/spectral/perfused_probe
    /gallery/spectral/source_spectra
    /gallery/spectral/sp3_spectral_anisotropy
    /gallery/spectral/spectral_detectors

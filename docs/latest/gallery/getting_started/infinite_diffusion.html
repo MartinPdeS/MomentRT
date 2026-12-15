@@ -7,7 +7,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
-    <title>Infinite-medium diffusion &#8212; MomentRT 0.15.3 documentation</title>
+    <title>Infinite-medium diffusion &#8212; MomentRT 0.15.4 documentation</title>
   
   
   
@@ -45,7 +45,7 @@
   <link rel="preload" as="script" href="../../_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08" />
 <link rel="preload" as="script" href="../../_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08" />
 
-    <script src="../../_static/documentation_options.js?v=7264c391"></script>
+    <script src="../../_static/documentation_options.js?v=9a478221"></script>
     <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../_static/sg-tags.js?v=d80f6fa4"></script>
@@ -54,7 +54,7 @@
     <script>
         DOCUMENTATION_OPTIONS.theme_version = '0.25.0';
         DOCUMENTATION_OPTIONS.theme_switcher_json_url = 'https://raw.githubusercontent.com/MartinPdeS/MomentRT/documentation_page/version_switcher.json';
-        DOCUMENTATION_OPTIONS.theme_switcher_version_match = '0.15.3';
+        DOCUMENTATION_OPTIONS.theme_switcher_version_match = '0.15.4';
         DOCUMENTATION_OPTIONS.show_version_warning_banner =
             true;
         </script>
@@ -68,7 +68,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.15.3" />
+  <meta name="docsearch:version" content="0.15.4" />
   
     
     <script src="../../_static/searchtools.js"></script>
@@ -518,6 +518,7 @@
 </details></li>
 <li class="toctree-l1 has-children"><a class="reference internal" href="../spectral/index.html">Spectral calculations</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
 <li class="toctree-l2"><a class="reference internal" href="../spectral/broadband_detector.html">Integrate a source spectrum and detector response</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../spectral/perfused_probe.html">Measure oxygen sensitivity with a fiber probe</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../spectral/source_spectra.html">Build analytical source spectra</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../spectral/sp3_spectral_anisotropy.html">Sweep wavelength-dependent scattering anisotropy</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../spectral/spectral_detectors.html">Sweep wavelengths with a fixed sensor geometry</a></li>
@@ -528,6 +529,7 @@
 <li class="toctree-l2"><a class="reference internal" href="../transport_models/compare_sp3.html">Compare P1 and SP3 transport</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../transport_models/phase_functions.html">Compare scattering phase functions</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../transport_models/sp3_layered_anisotropy.html">Use different anisotropies in a layered sample</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../transport_models/telegrapher_slab.html">Solve the telegrapher equation in a modulated slab</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../transport_models/transient_p1.html">Follow a diffuse pulse through layered tissue</a></li>
 </ul>
 </details></li>
@@ -634,30 +636,23 @@ window, not a tissue boundary. Optical properties apply at 970 nm.</p>
 <div class="highlight-Python notranslate"><div class="highlight"><pre><span class="kn">import</span><span class="w"> </span><span class="nn">os</span><span class="w">
 </span><span class="kn">import</span><span class="w"> </span><span class="nn">matplotlib</span><span class="nn">.</span><span class="nn">pyplot</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">plt</span><span class="w">
 </span><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span><span class="w">
-</span><span class="kn">import</span><span class="w"> </span><span class="nn">MomentRT</span><span class="w">
-</span><span class="kn">from</span><span class="w"> </span><span class="nn">MomentRT</span><span class="w"> </span><span class="kn">import</span> <span class="p">(</span><span class="w">
-</span>    <a class="sphx-glr-backref-module-MomentRT sphx-glr-backref-type-py-class reference internal" href="../../python_api.html#MomentRT.mesh.CartesianMesh" title="MomentRT.CartesianMesh"><span class="n">CartesianMesh</span></a><span class="p">,</span><span class="w">
-</span>    <a class="sphx-glr-backref-module-MomentRT sphx-glr-backref-type-py-class reference internal" href="../../python_api.html#MomentRT.medium.HomogeneousMedium" title="MomentRT.HomogeneousMedium"><span class="n">HomogeneousMedium</span></a><span class="p">,</span><span class="w">
-</span>    <a class="sphx-glr-backref-module-MomentRT sphx-glr-backref-type-py-class reference internal" href="../../python_api.html#MomentRT.transport.InfiniteP1" title="MomentRT.InfiniteP1"><span class="n">InfiniteP1</span></a><span class="p">,</span><span class="w">
-</span>    <a class="sphx-glr-backref-module-MomentRT sphx-glr-backref-type-py-class reference internal" href="../../python_api.html#MomentRT.material.Material" title="MomentRT.Material"><span class="n">Material</span></a><span class="p">,</span><span class="w">
-</span>    <a class="sphx-glr-backref-module-MomentRT sphx-glr-backref-type-py-class reference internal" href="../../python_api.html#MomentRT.source.PointSource" title="MomentRT.PointSource"><span class="n">PointSource</span></a><span class="p">,</span><span class="w">
-</span>    <a class="sphx-glr-backref-module-MomentRT sphx-glr-backref-type-py-class reference internal" href="../../python_api.html#MomentRT.simulation.Simulation" title="MomentRT.Simulation"><span class="n">Simulation</span></a><span class="p">,</span><span class="w">
-</span>    <span class="n">ureg</span><span class="p">,</span><span class="w">
-</span><span class="p">)</span><span class="w">
+</span><span class="kn">import</span><span class="w"> </span><span class="nn">MomentRT</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">rt</span><span class="w">
+</span><span class="w">
+</span><span class="n">ureg</span> <span class="o">=</span> <span class="n">rt</span><span class="o">.</span><span class="n">ureg</span><span class="w">
 </span><span class="w">
 </span><span class="n">show_figures</span> <span class="o">=</span> <span class="n">os</span><span class="o">.</span><span class="n">environ</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">&quot;</span><span class="s2">MOMENTRT_SPHINX_GALLERY</span><span class="s2">&quot;</span><span class="p">)</span> <span class="o">!=</span> <span class="s2">&quot;</span><span class="s2">1</span><span class="s2">&quot;</span><span class="w">
 </span></pre></div></div>
 <section id="optical-properties">
 <h2>Optical properties<a class="headerlink" href="#optical-properties" title="Link to this heading">#</a></h2>
 <p>Define illustrative absorption and reduced scattering at 970 nm.</p>
-<div class="highlight-Python notranslate"><div class="highlight"><pre><a class="sphx-glr-backref-module-MomentRT sphx-glr-backref-type-py-class sphx-glr-backref-instance reference internal" href="../../python_api.html#MomentRT.material.Material" title="MomentRT.Material"><span class="n">material</span></a> <span class="o">=</span> <a class="sphx-glr-backref-module-MomentRT sphx-glr-backref-type-py-class reference internal" href="../../python_api.html#MomentRT.material.Material" title="MomentRT.Material"><span class="n">Material</span></a><span class="p">(</span><span class="w">
-</span>    <span class="n">phase_function</span><span class="o">=</span><a class="sphx-glr-backref-module-MomentRT sphx-glr-backref-type-py-class reference internal" href="../../python_api.html#MomentRT.phase_function.HenyeyGreenstein" title="MomentRT.HenyeyGreenstein"><span class="n">MomentRT</span><span class="o">.</span><span class="n">phase_function</span><span class="o">.</span><span class="n">HenyeyGreenstein</span></a><span class="p">(</span><span class="p">)</span><span class="p">,</span><span class="w">
+<div class="highlight-Python notranslate"><div class="highlight"><pre><a class="sphx-glr-backref-module-MomentRT sphx-glr-backref-type-py-class sphx-glr-backref-instance reference internal" href="../../python_api.html#MomentRT.material.Material" title="MomentRT.Material"><span class="n">material</span></a> <span class="o">=</span> <a class="sphx-glr-backref-module-MomentRT sphx-glr-backref-type-py-class reference internal" href="../../python_api.html#MomentRT.material.Material" title="MomentRT.Material"><span class="n">rt</span><span class="o">.</span><span class="n">Material</span></a><span class="p">(</span><span class="w">
+</span>    <span class="n">phase_function</span><span class="o">=</span><a class="sphx-glr-backref-module-MomentRT sphx-glr-backref-type-py-class reference internal" href="../../python_api.html#MomentRT.phase_function.HenyeyGreenstein" title="MomentRT.HenyeyGreenstein"><span class="n">rt</span><span class="o">.</span><span class="n">HenyeyGreenstein</span></a><span class="p">(</span><span class="p">)</span><span class="p">,</span><span class="w">
 </span>    <span class="n">absorption</span><span class="o">=</span><span class="mf">0.02</span> <span class="o">/</span> <span class="n">ureg</span><span class="o">.</span><span class="n">millimeter</span><span class="p">,</span><span class="w">
 </span>    <span class="n">reduced_scattering</span><span class="o">=</span><span class="mi">1</span> <span class="o">/</span> <span class="n">ureg</span><span class="o">.</span><span class="n">millimeter</span><span class="p">,</span><span class="w">
 </span>    <span class="n">refractive_index</span><span class="o">=</span><span class="mf">1.4</span><span class="p">,</span><span class="w">
 </span><span class="p">)</span><span class="w">
 </span><span class="w">
-</span><a class="sphx-glr-backref-module-MomentRT sphx-glr-backref-type-py-class sphx-glr-backref-instance reference internal" href="../../python_api.html#MomentRT.medium.HomogeneousMedium" title="MomentRT.HomogeneousMedium"><span class="n">medium</span></a> <span class="o">=</span> <a class="sphx-glr-backref-module-MomentRT sphx-glr-backref-type-py-class reference internal" href="../../python_api.html#MomentRT.medium.HomogeneousMedium" title="MomentRT.HomogeneousMedium"><span class="n">HomogeneousMedium</span></a><span class="p">(</span><span class="w">
+</span><a class="sphx-glr-backref-module-MomentRT sphx-glr-backref-type-py-class sphx-glr-backref-instance reference internal" href="../../python_api.html#MomentRT.medium.HomogeneousMedium" title="MomentRT.HomogeneousMedium"><span class="n">medium</span></a> <span class="o">=</span> <a class="sphx-glr-backref-module-MomentRT sphx-glr-backref-type-py-class reference internal" href="../../python_api.html#MomentRT.medium.HomogeneousMedium" title="MomentRT.HomogeneousMedium"><span class="n">rt</span><span class="o">.</span><span class="n">HomogeneousMedium</span></a><span class="p">(</span><span class="w">
 </span>    <a class="sphx-glr-backref-module-MomentRT sphx-glr-backref-type-py-class sphx-glr-backref-instance reference internal" href="../../python_api.html#MomentRT.material.Material" title="MomentRT.Material"><span class="n">material</span></a><span class="o">=</span><a class="sphx-glr-backref-module-MomentRT sphx-glr-backref-type-py-class sphx-glr-backref-instance reference internal" href="../../python_api.html#MomentRT.material.Material" title="MomentRT.Material"><span class="n">material</span></a><span class="p">,</span><span class="w">
 </span><span class="p">)</span><span class="w">
 </span></pre></div></div>
@@ -666,7 +661,7 @@ window, not a tissue boundary. Optical properties apply at 970 nm.</p>
 <h2>Observation window<a class="headerlink" href="#observation-window" title="Link to this heading">#</a></h2>
 <p>This grid samples an infinite medium; its edges are not physical boundaries.
 The even node counts avoid sampling the singular point source.</p>
-<div class="highlight-Python notranslate"><div class="highlight"><pre><a class="sphx-glr-backref-module-MomentRT sphx-glr-backref-type-py-class sphx-glr-backref-instance reference internal" href="../../python_api.html#MomentRT.mesh.CartesianMesh" title="MomentRT.CartesianMesh"><span class="n">mesh</span></a> <span class="o">=</span> <a class="sphx-glr-backref-module-MomentRT sphx-glr-backref-type-py-class reference internal" href="../../python_api.html#MomentRT.mesh.CartesianMesh" title="MomentRT.CartesianMesh"><span class="n">CartesianMesh</span></a><span class="p">(</span><span class="w">
+<div class="highlight-Python notranslate"><div class="highlight"><pre><a class="sphx-glr-backref-module-MomentRT sphx-glr-backref-type-py-class sphx-glr-backref-instance reference internal" href="../../python_api.html#MomentRT.mesh.CartesianMesh" title="MomentRT.CartesianMesh"><span class="n">mesh</span></a> <span class="o">=</span> <a class="sphx-glr-backref-module-MomentRT sphx-glr-backref-type-py-class reference internal" href="../../python_api.html#MomentRT.mesh.CartesianMesh" title="MomentRT.CartesianMesh"><span class="n">rt</span><span class="o">.</span><span class="n">CartesianMesh</span></a><span class="p">(</span><span class="w">
 </span>    <span class="n">shape</span><span class="o">=</span><span class="p">(</span><span class="mi">50</span><span class="p">,</span> <span class="mi">50</span><span class="p">,</span> <span class="mi">50</span><span class="p">)</span><span class="p">,</span><span class="w">
 </span>    <span class="n">spacing</span><span class="o">=</span><span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">(</span><span class="p">[</span><span class="mf">0.4</span><span class="p">,</span> <span class="mf">0.4</span><span class="p">,</span> <span class="mf">0.4</span><span class="p">]</span><span class="p">)</span> <span class="o">*</span> <span class="n">ureg</span><span class="o">.</span><span class="n">millimeter</span><span class="p">,</span><span class="w">
 </span>    <span class="n">origin</span><span class="o">=</span><span class="p">(</span><span class="o">-</span><span class="mf">9.8</span><span class="p">,</span> <span class="o">-</span><span class="mf">9.8</span><span class="p">,</span> <span class="o">-</span><span class="mf">9.8</span><span class="p">)</span> <span class="o">*</span> <span class="n">ureg</span><span class="o">.</span><span class="n">millimeter</span><span class="p">,</span><span class="w">
@@ -676,7 +671,7 @@ The even node counts avoid sampling the singular point source.</p>
 <section id="embedded-illumination">
 <h2>Embedded illumination<a class="headerlink" href="#embedded-illumination" title="Link to this heading">#</a></h2>
 <p>Place an isotropic point source at the center of the observation window.</p>
-<div class="highlight-Python notranslate"><div class="highlight"><pre><a class="sphx-glr-backref-module-MomentRT sphx-glr-backref-type-py-class sphx-glr-backref-instance reference internal" href="../../python_api.html#MomentRT.source.PointSource" title="MomentRT.PointSource"><span class="n">source</span></a> <span class="o">=</span> <a class="sphx-glr-backref-module-MomentRT sphx-glr-backref-type-py-class reference internal" href="../../python_api.html#MomentRT.source.PointSource" title="MomentRT.PointSource"><span class="n">PointSource</span></a><span class="p">(</span><span class="w">
+<div class="highlight-Python notranslate"><div class="highlight"><pre><a class="sphx-glr-backref-module-MomentRT sphx-glr-backref-type-py-class sphx-glr-backref-instance reference internal" href="../../python_api.html#MomentRT.source.PointSource" title="MomentRT.PointSource"><span class="n">source</span></a> <span class="o">=</span> <a class="sphx-glr-backref-module-MomentRT sphx-glr-backref-type-py-class reference internal" href="../../python_api.html#MomentRT.source.PointSource" title="MomentRT.PointSource"><span class="n">rt</span><span class="o">.</span><span class="n">PointSource</span></a><span class="p">(</span><span class="w">
 </span>    <span class="n">position</span><span class="o">=</span><span class="n">np</span><span class="o">.</span><span class="n">zeros</span><span class="p">(</span><span class="mi">3</span><span class="p">)</span> <span class="o">*</span> <span class="n">ureg</span><span class="o">.</span><span class="n">millimeter</span><span class="p">,</span><span class="w">
 </span>    <span class="n">wavelength</span><span class="o">=</span><span class="mi">970</span> <span class="o">*</span> <span class="n">ureg</span><span class="o">.</span><span class="n">nanometer</span><span class="p">,</span><span class="w">
 </span>    <span class="n">optical_power</span><span class="o">=</span><span class="mi">1</span> <span class="o">*</span> <span class="n">ureg</span><span class="o">.</span><span class="n">milliwatt</span><span class="p">,</span><span class="w">
@@ -686,13 +681,13 @@ The even node counts avoid sampling the singular point source.</p>
 <section id="configure-transport">
 <h2>Configure transport<a class="headerlink" href="#configure-transport" title="Link to this heading">#</a></h2>
 <p>Keep the numerical model separate from the physical configuration.</p>
-<div class="highlight-Python notranslate"><div class="highlight"><pre><a class="sphx-glr-backref-module-MomentRT sphx-glr-backref-type-py-class sphx-glr-backref-instance reference internal" href="../../python_api.html#MomentRT.transport.InfiniteP1" title="MomentRT.InfiniteP1"><span class="n">solver</span></a> <span class="o">=</span> <a class="sphx-glr-backref-module-MomentRT sphx-glr-backref-type-py-class reference internal" href="../../python_api.html#MomentRT.transport.InfiniteP1" title="MomentRT.InfiniteP1"><span class="n">InfiniteP1</span></a><span class="p">(</span><span class="p">)</span><span class="w">
+<div class="highlight-Python notranslate"><div class="highlight"><pre><a class="sphx-glr-backref-module-MomentRT sphx-glr-backref-type-py-class sphx-glr-backref-instance reference internal" href="../../python_api.html#MomentRT.transport.InfiniteP1" title="MomentRT.InfiniteP1"><span class="n">solver</span></a> <span class="o">=</span> <a class="sphx-glr-backref-module-MomentRT sphx-glr-backref-type-py-class reference internal" href="../../python_api.html#MomentRT.transport.InfiniteP1" title="MomentRT.InfiniteP1"><span class="n">rt</span><span class="o">.</span><span class="n">InfiniteP1</span></a><span class="p">(</span><span class="p">)</span><span class="w">
 </span></pre></div></div>
 </section>
 <section id="compose-the-experiment">
 <h2>Compose the experiment<a class="headerlink" href="#compose-the-experiment" title="Link to this heading">#</a></h2>
 <p>Combine the medium, illumination, observation mesh, and solver.</p>
-<div class="highlight-Python notranslate"><div class="highlight"><pre><a class="sphx-glr-backref-module-MomentRT sphx-glr-backref-type-py-class sphx-glr-backref-instance reference internal" href="../../python_api.html#MomentRT.simulation.Simulation" title="MomentRT.Simulation"><span class="n">simulation</span></a> <span class="o">=</span> <a class="sphx-glr-backref-module-MomentRT sphx-glr-backref-type-py-class reference internal" href="../../python_api.html#MomentRT.simulation.Simulation" title="MomentRT.Simulation"><span class="n">Simulation</span></a><span class="p">(</span><span class="w">
+<div class="highlight-Python notranslate"><div class="highlight"><pre><a class="sphx-glr-backref-module-MomentRT sphx-glr-backref-type-py-class sphx-glr-backref-instance reference internal" href="../../python_api.html#MomentRT.simulation.Simulation" title="MomentRT.Simulation"><span class="n">simulation</span></a> <span class="o">=</span> <a class="sphx-glr-backref-module-MomentRT sphx-glr-backref-type-py-class reference internal" href="../../python_api.html#MomentRT.simulation.Simulation" title="MomentRT.Simulation"><span class="n">rt</span><span class="o">.</span><span class="n">Simulation</span></a><span class="p">(</span><span class="w">
 </span>    <a class="sphx-glr-backref-module-MomentRT sphx-glr-backref-type-py-class sphx-glr-backref-instance reference internal" href="../../python_api.html#MomentRT.medium.HomogeneousMedium" title="MomentRT.HomogeneousMedium"><span class="n">medium</span></a><span class="o">=</span><a class="sphx-glr-backref-module-MomentRT sphx-glr-backref-type-py-class sphx-glr-backref-instance reference internal" href="../../python_api.html#MomentRT.medium.HomogeneousMedium" title="MomentRT.HomogeneousMedium"><span class="n">medium</span></a><span class="p">,</span><span class="w">
 </span>    <a class="sphx-glr-backref-module-MomentRT sphx-glr-backref-type-py-class sphx-glr-backref-instance reference internal" href="../../python_api.html#MomentRT.source.PointSource" title="MomentRT.PointSource"><span class="n">source</span></a><span class="o">=</span><a class="sphx-glr-backref-module-MomentRT sphx-glr-backref-type-py-class sphx-glr-backref-instance reference internal" href="../../python_api.html#MomentRT.source.PointSource" title="MomentRT.PointSource"><span class="n">source</span></a><span class="p">,</span><span class="w">
 </span>    <a class="sphx-glr-backref-module-MomentRT sphx-glr-backref-type-py-class sphx-glr-backref-instance reference internal" href="../../python_api.html#MomentRT.mesh.CartesianMesh" title="MomentRT.CartesianMesh"><span class="n">mesh</span></a><span class="o">=</span><a class="sphx-glr-backref-module-MomentRT sphx-glr-backref-type-py-class sphx-glr-backref-instance reference internal" href="../../python_api.html#MomentRT.mesh.CartesianMesh" title="MomentRT.CartesianMesh"><span class="n">mesh</span></a><span class="p">,</span><span class="w">
@@ -763,7 +758,7 @@ three-dimensional Plotly volume remains available in the example above.</p>
 <p>This view shows the configured geometry and instrument footprints.</p>
 <div class="highlight-Python notranslate"><div class="highlight"><pre><span class="n">gallery_system_figure</span> <span class="o">=</span> <a class="sphx-glr-backref-module-MomentRT sphx-glr-backref-type-py-method reference internal" href="../../python_api.html#MomentRT.simulation.Simulation.plot_system" title="MomentRT.Simulation.plot_system"><span class="n">simulation</span><span class="o">.</span><span class="n">plot_system</span></a><span class="p">(</span><span class="n">show</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span><span class="w">
 </span></pre></div></div>
-<iframe src="../../_static/gallery/infinite_diffusion-3.html" title="Interactive view" width="100%" height="600" loading="lazy" style="border:0;"></iframe><p class="sphx-glr-timing"><strong>Total running time of the script:</strong> (0 minutes 1.234 seconds)</p>
+<iframe src="../../_static/gallery/infinite_diffusion-3.html" title="Interactive view" width="100%" height="600" loading="lazy" style="border:0;"></iframe><p class="sphx-glr-timing"><strong>Total running time of the script:</strong> (0 minutes 1.329 seconds)</p>
 <div class="sphx-glr-footer sphx-glr-footer-example docutils container" id="sphx-glr-download-gallery-getting-started-infinite-diffusion-py">
 <div class="sphx-glr-download sphx-glr-download-jupyter docutils container">
 <p><a class="reference download internal" download="" href="../../_downloads/4a71eb6b8a23a271158f240564b6c611/infinite_diffusion.ipynb"><code class="xref download docutils literal notranslate"><span class="pre">Download</span> <span class="pre">Jupyter</span> <span class="pre">notebook:</span> <span class="pre">infinite_diffusion.ipynb</span></code></a></p>

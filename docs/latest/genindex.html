@@ -6,7 +6,7 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Index &#8212; MomentRT 0.15.3 documentation</title>
+    <title>Index &#8212; MomentRT 0.15.4 documentation</title>
   
   
   
@@ -44,7 +44,7 @@
   <link rel="preload" as="script" href="_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08" />
 <link rel="preload" as="script" href="_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08" />
 
-    <script src="_static/documentation_options.js?v=7264c391"></script>
+    <script src="_static/documentation_options.js?v=9a478221"></script>
     <script src="_static/doctools.js?v=fd6eb6e6"></script>
     <script src="_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="_static/sg-tags.js?v=d80f6fa4"></script>
@@ -53,7 +53,7 @@
     <script>
         DOCUMENTATION_OPTIONS.theme_version = '0.25.0';
         DOCUMENTATION_OPTIONS.theme_switcher_json_url = 'https://raw.githubusercontent.com/MartinPdeS/MomentRT/documentation_page/version_switcher.json';
-        DOCUMENTATION_OPTIONS.theme_switcher_version_match = '0.15.3';
+        DOCUMENTATION_OPTIONS.theme_switcher_version_match = '0.15.4';
         DOCUMENTATION_OPTIONS.show_version_warning_banner =
             true;
         </script>
@@ -65,7 +65,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.15.3" />
+  <meta name="docsearch:version" content="0.15.4" />
   
     
     <script src="_static/searchtools.js"></script>
@@ -529,6 +529,8 @@
 </li>
       <li><a href="python_api.html#MomentRT.results.DetectorSensitivity.absorption_density">absorption_density() (DetectorSensitivity method)</a>
 </li>
+      <li><a href="python_api.html#MomentRT.materials.PerfusedDermis.absorption_derivative">absorption_derivative() (PerfusedDermis method)</a>
+</li>
       <li><a href="python_api.html#MomentRT.medium.StructuredMedium.add_background">add_background() (StructuredMedium method)</a>
 </li>
       <li><a href="python_api.html#MomentRT.medium.StructuredMedium.add_layer">add_layer() (StructuredMedium method)</a>
@@ -550,6 +552,8 @@
 </li>
         <li><a href="python_api.html#MomentRT.material.Material.at">(Material method)</a>
 </li>
+        <li><a href="python_api.html#MomentRT.instrumentation.OpticalFilter.at">(OpticalFilter method)</a>
+</li>
         <li><a href="python_api.html#MomentRT.material.SpectralMaterial.at">(SpectralMaterial method)</a>
 </li>
         <li><a href="python_api.html#MomentRT.medium.StructuredMedium.at">(StructuredMedium method)</a>
@@ -561,6 +565,8 @@
 <h2 id="B">B</h2>
 <table style="width: 100%" class="indextable genindextable"><tr>
   <td style="width: 33%; vertical-align: top;"><ul>
+      <li><a href="python_api.html#MomentRT.instrumentation.Photodiode.bandwidth">bandwidth (Photodiode attribute)</a>
+</li>
       <li><a href="python_api.html#MomentRT.boundary.Boundaries">Boundaries (class in MomentRT.boundary)</a>
 </li>
       <li><a href="python_api.html#MomentRT.fields.BoundaryField">BoundaryField (class in MomentRT.fields)</a>
@@ -625,6 +631,8 @@
 <h2 id="D">D</h2>
 <table style="width: 100%" class="indextable genindextable"><tr>
   <td style="width: 33%; vertical-align: top;"><ul>
+      <li><a href="python_api.html#MomentRT.instrumentation.Photodiode.dark_current">dark_current (Photodiode attribute)</a>
+</li>
       <li><a href="python_api.html#MomentRT.materials.Dermis">Dermis (class in MomentRT.materials)</a>
 </li>
       <li><a href="python_api.html#MomentRT.results.BroadbandSimulationResult.detector_power">detector_power (BroadbandSimulationResult property)</a>
@@ -683,14 +691,20 @@
   <td style="width: 33%; vertical-align: top;"><ul>
       <li><a href="python_api.html#MomentRT.mesh.TetrahedralMesh.faces">faces (TetrahedralMesh property)</a>
 </li>
+      <li><a href="python_api.html#MomentRT.detector.SurfaceDetector.fiber_on_face">fiber_on_face() (SurfaceDetector class method)</a>
+
+      <ul>
+        <li><a href="python_api.html#MomentRT.source.SurfaceSource.fiber_on_face">(SurfaceSource class method)</a>
+</li>
+      </ul></li>
+  </ul></td>
+  <td style="width: 33%; vertical-align: top;"><ul>
       <li><a href="python_api.html#MomentRT.mesh.CartesianMesh.from_sample">from_sample() (CartesianMesh class method)</a>
 
       <ul>
         <li><a href="python_api.html#MomentRT.mesh.TetrahedralMesh.from_sample">(TetrahedralMesh class method)</a>
 </li>
       </ul></li>
-  </ul></td>
-  <td style="width: 33%; vertical-align: top;"><ul>
       <li><a href="python_api.html#MomentRT.detector.SurfaceDetector.full_hemisphere_on_face">full_hemisphere_on_face() (SurfaceDetector class method)</a>
 </li>
   </ul></td>
@@ -713,11 +727,13 @@
   <td style="width: 33%; vertical-align: top;"><ul>
       <li><a href="python_api.html#MomentRT.transport.InfiniteP1">InfiniteP1 (class in MomentRT.transport)</a>
 </li>
-  </ul></td>
-  <td style="width: 33%; vertical-align: top;"><ul>
       <li><a href="python_api.html#MomentRT.materials.Intralipid">Intralipid (class in MomentRT.materials)</a>
 </li>
+  </ul></td>
+  <td style="width: 33%; vertical-align: top;"><ul>
       <li><a href="python_api.html#MomentRT.phase_function.Isotropic">Isotropic (class in MomentRT.phase_function)</a>
+</li>
+      <li><a href="python_api.html#MomentRT.simulation.Simulation.iter_sources">iter_sources() (Simulation method)</a>
 </li>
   </ul></td>
 </tr></table>
@@ -805,6 +821,10 @@
   <td style="width: 33%; vertical-align: top;"><ul>
       <li><a href="python_api.html#MomentRT.results.TransientResult.net_outward_power">net_outward_power (TransientResult property)</a>
 </li>
+      <li><a href="python_api.html#MomentRT.instrumentation.PhotodiodeReading.noise">noise (PhotodiodeReading attribute)</a>
+</li>
+      <li><a href="python_api.html#MomentRT.instrumentation.Photodiode.noise_density">noise_density (Photodiode attribute)</a>
+</li>
   </ul></td>
 </tr></table>
 
@@ -817,11 +837,15 @@
         <li><a href="python_api.html#MomentRT.source.SurfaceSource.on_face">(SurfaceSource class method)</a>
 </li>
       </ul></li>
-  </ul></td>
-  <td style="width: 33%; vertical-align: top;"><ul>
       <li><a href="python_api.html#MomentRT.medium.StructuredMedium.optical_fields">optical_fields() (StructuredMedium method)</a>
 </li>
+  </ul></td>
+  <td style="width: 33%; vertical-align: top;"><ul>
+      <li><a href="python_api.html#MomentRT.instrumentation.Photodiode.optical_filter">optical_filter (Photodiode attribute)</a>
+</li>
       <li><a href="python_api.html#MomentRT.source.SourceSpectrum.optical_power">optical_power (SourceSpectrum property)</a>
+</li>
+      <li><a href="python_api.html#MomentRT.instrumentation.OpticalFilter">OpticalFilter (class in MomentRT.instrumentation)</a>
 </li>
   </ul></td>
 </tr></table>
@@ -833,7 +857,17 @@
 </li>
       <li><a href="python_api.html#MomentRT.transport.P3">P3 (class in MomentRT.transport)</a>
 </li>
+      <li><a href="python_api.html#MomentRT.materials.PerfusedDermis">PerfusedDermis (class in MomentRT.materials)</a>
+</li>
       <li><a href="python_api.html#MomentRT.phase_function.PhaseFunction">PhaseFunction (class in MomentRT.phase_function)</a>
+</li>
+      <li><a href="python_api.html#MomentRT.instrumentation.PhotodiodeReading.photocurrent">photocurrent (PhotodiodeReading attribute)</a>
+</li>
+      <li><a href="python_api.html#MomentRT.instrumentation.Photodiode">Photodiode (class in MomentRT.instrumentation)</a>
+</li>
+      <li><a href="python_api.html#MomentRT.instrumentation.PhotodiodeReading">PhotodiodeReading (class in MomentRT.instrumentation)</a>
+</li>
+      <li><a href="python_api.html#MomentRT.results.SensitivityStudy.physiological_sensitivities">physiological_sensitivities() (SensitivityStudy method)</a>
 </li>
       <li><a href="python_api.html#MomentRT.mesh.CartesianMesh.plot">plot() (CartesianMesh method)</a>
 
@@ -891,6 +925,8 @@
   <td style="width: 33%; vertical-align: top;"><ul>
       <li><a href="python_api.html#MomentRT.phase_function.Rayleigh">Rayleigh (class in MomentRT.phase_function)</a>
 </li>
+      <li><a href="python_api.html#MomentRT.instrumentation.Photodiode.read">read() (Photodiode method)</a>
+</li>
       <li><a href="python_api.html#MomentRT.results.DetectorConvergenceResult.recommended_mesh">recommended_mesh (DetectorConvergenceResult property)</a>
 </li>
       <li><a href="python_api.html#MomentRT.results.DetectorConvergenceResult.recommended_resolution">recommended_resolution (DetectorConvergenceResult property)</a>
@@ -911,10 +947,10 @@
 </li>
       <li><a href="python_api.html#MomentRT.mesh.TetrahedralMesh.refine_region">refine_region() (TetrahedralMesh method)</a>
 </li>
-  </ul></td>
-  <td style="width: 33%; vertical-align: top;"><ul>
       <li><a href="python_api.html#MomentRT.boundary.ReflectingBoundary">ReflectingBoundary (class in MomentRT.boundary)</a>
 </li>
+  </ul></td>
+  <td style="width: 33%; vertical-align: top;"><ul>
       <li><a href="python_api.html#MomentRT.results.SensitivityStudy.region_names">region_names (SensitivityStudy property)</a>
 </li>
       <li><a href="python_api.html#MomentRT.results.SensitivityStudy.region_sensitivities">region_sensitivities() (SensitivityStudy method)</a>
@@ -933,6 +969,8 @@
         <li><a href="python_api.html#MomentRT.mesh.TetrahedralMesh.resolution">(TetrahedralMesh property)</a>
 </li>
       </ul></li>
+      <li><a href="python_api.html#MomentRT.instrumentation.Photodiode.responsivity">responsivity (Photodiode attribute)</a>
+</li>
       <li><a href="python_api.html#MomentRT.boundary.RobinBoundary">RobinBoundary (class in MomentRT.boundary)</a>
 </li>
       <li><a href="python_api.html#MomentRT.convergence.MeshConvergence.run">run() (MeshConvergence method)</a>
@@ -941,6 +979,8 @@
         <li><a href="python_api.html#MomentRT.simulation.Simulation.run">(Simulation method)</a>
 </li>
       </ul></li>
+      <li><a href="python_api.html#MomentRT.simulation.Simulation.run_sources">run_sources() (Simulation method)</a>
+</li>
   </ul></td>
 </tr></table>
 
@@ -948,6 +988,10 @@
 <table style="width: 100%" class="indextable genindextable"><tr>
   <td style="width: 33%; vertical-align: top;"><ul>
       <li><a href="python_api.html#MomentRT.sections.SampleSection">SampleSection (class in MomentRT.sections)</a>
+</li>
+      <li><a href="python_api.html#MomentRT.instrumentation.PhotodiodeReading.saturated">saturated (PhotodiodeReading attribute)</a>
+</li>
+      <li><a href="python_api.html#MomentRT.instrumentation.Photodiode.saturation_current">saturation_current (Photodiode attribute)</a>
 </li>
       <li><a href="python_api.html#MomentRT.fields.ScalarField">ScalarField (class in MomentRT.fields)</a>
 </li>
@@ -963,9 +1007,13 @@
 </li>
       <li><a href="python_api.html#MomentRT.mesh.TetrahedralMesh.shape">shape (TetrahedralMesh property)</a>
 </li>
+      <li><a href="python_api.html#MomentRT.instrumentation.PhotodiodeReading.shot_noise">shot_noise (PhotodiodeReading attribute)</a>
+</li>
       <li><a href="python_api.html#MomentRT.simulation.Simulation">Simulation (class in MomentRT.simulation)</a>
 </li>
       <li><a href="python_api.html#MomentRT.results.SimulationResult">SimulationResult (class in MomentRT.results)</a>
+</li>
+      <li><a href="python_api.html#MomentRT.instrumentation.PhotodiodeReading.snr">snr (PhotodiodeReading attribute)</a>
 </li>
       <li><a href="python_api.html#MomentRT.transport.InfiniteP1.solve">solve() (InfiniteP1 method)</a>
 
@@ -981,12 +1029,12 @@
         <li><a href="python_api.html#MomentRT.simulation.TransportSolver.solve">(TransportSolver method)</a>
 </li>
       </ul></li>
+  </ul></td>
+  <td style="width: 33%; vertical-align: top;"><ul>
       <li><a href="python_api.html#MomentRT.results.SensitivityStudy.source">source (SensitivityStudy attribute)</a>
 </li>
       <li><a href="python_api.html#MomentRT.boundary.RobinBoundary.source_factor">source_factor (RobinBoundary property)</a>
 </li>
-  </ul></td>
-  <td style="width: 33%; vertical-align: top;"><ul>
       <li><a href="python_api.html#MomentRT.results.SimulationResult.source_geometric_area">source_geometric_area (SimulationResult property)</a>
 </li>
       <li><a href="python_api.html#MomentRT.results.SimulationResult.source_sampled_area">source_sampled_area (SimulationResult property)</a>
@@ -1039,6 +1087,8 @@
 </li>
   </ul></td>
   <td style="width: 33%; vertical-align: top;"><ul>
+      <li><a href="python_api.html#MomentRT.simulation.Simulation.transfer_matrix">transfer_matrix() (Simulation method)</a>
+</li>
       <li><a href="python_api.html#MomentRT.transport.TransientP1">TransientP1 (class in MomentRT.transport)</a>
 </li>
       <li><a href="python_api.html#MomentRT.results.TransientResult">TransientResult (class in MomentRT.results)</a>

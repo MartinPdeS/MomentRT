@@ -6,7 +6,7 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>MomentRT.transport.p3 &#8212; MomentRT 0.15.3 documentation</title>
+    <title>MomentRT.transport.p3 &#8212; MomentRT 0.15.4 documentation</title>
   
   
   
@@ -44,7 +44,7 @@
   <link rel="preload" as="script" href="../../../_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08" />
 <link rel="preload" as="script" href="../../../_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08" />
 
-    <script src="../../../_static/documentation_options.js?v=7264c391"></script>
+    <script src="../../../_static/documentation_options.js?v=9a478221"></script>
     <script src="../../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../../_static/sg-tags.js?v=d80f6fa4"></script>
@@ -53,7 +53,7 @@
     <script>
         DOCUMENTATION_OPTIONS.theme_version = '0.25.0';
         DOCUMENTATION_OPTIONS.theme_switcher_json_url = 'https://raw.githubusercontent.com/MartinPdeS/MomentRT/documentation_page/version_switcher.json';
-        DOCUMENTATION_OPTIONS.theme_switcher_version_match = '0.15.3';
+        DOCUMENTATION_OPTIONS.theme_switcher_version_match = '0.15.4';
         DOCUMENTATION_OPTIONS.show_version_warning_banner =
             true;
         </script>
@@ -65,7 +65,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.15.3" />
+  <meta name="docsearch:version" content="0.15.4" />
   
     
     <script src="../../../_static/searchtools.js"></script>
@@ -842,7 +842,11 @@
         <span class="n">load</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">concatenate</span><span class="p">([</span><span class="bp">self</span><span class="o">.</span><span class="n">unit_load</span> <span class="o">*</span> <span class="n">power</span> <span class="o">*</span> <span class="n">coefficient</span> <span class="k">for</span> <span class="n">coefficient</span> <span class="ow">in</span> <span class="n">face_source</span><span class="p">[</span><span class="bp">self</span><span class="o">.</span><span class="n">source</span><span class="o">.</span><span class="n">face</span><span class="p">]])</span>
 
         <span class="c1"># Symmetrized graph ordering reduces fill in the coupled P3 blocks.</span>
-        <span class="n">solution</span> <span class="o">=</span> <span class="n">sparse_linalg</span><span class="o">.</span><span class="n">spsolve</span><span class="p">(</span><span class="n">operator</span><span class="p">,</span> <span class="n">load</span><span class="p">,</span> <span class="n">permc_spec</span><span class="o">=</span><span class="s2">"MMD_AT_PLUS_A"</span><span class="p">)</span>
+        <span class="n">solution</span> <span class="o">=</span> <span class="n">sparse_linalg</span><span class="o">.</span><span class="n">spsolve</span><span class="p">(</span>
+            <span class="n">operator</span><span class="p">,</span>
+            <span class="n">load</span><span class="p">,</span>
+            <span class="n">permc_spec</span><span class="o">=</span><span class="s2">"MMD_AT_PLUS_A"</span><span class="p">,</span>
+        <span class="p">)</span>
 
         <span class="k">if</span> <span class="ow">not</span> <span class="n">np</span><span class="o">.</span><span class="n">all</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">isfinite</span><span class="p">(</span><span class="n">solution</span><span class="p">)):</span>
             <span class="k">raise</span> <span class="ne">RuntimeError</span><span class="p">(</span><span class="s2">"The P3 solve returned nonfinite moments."</span><span class="p">)</span>

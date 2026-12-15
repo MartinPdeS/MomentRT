@@ -91,15 +91,15 @@ still showing how the six-field P3 system begins to cost more than P1/SP3.
 
  .. code-block:: none
 
-     P1 |    166 tetrahedra | solve 0.0067 s | peak process RSS 215.0 MiB
-     P1 |    812 tetrahedra | solve 0.0111 s | peak process RSS 216.8 MiB
-     P1 |   1767 tetrahedra | solve 0.0157 s | peak process RSS 218.0 MiB
-    SP3 |    166 tetrahedra | solve 0.0075 s | peak process RSS 215.6 MiB
-    SP3 |    812 tetrahedra | solve 0.0129 s | peak process RSS 217.5 MiB
-    SP3 |   1767 tetrahedra | solve 0.0204 s | peak process RSS 220.5 MiB
-     P3 |    166 tetrahedra | solve 0.0341 s | peak process RSS 217.2 MiB
-     P3 |    812 tetrahedra | solve 0.0768 s | peak process RSS 225.4 MiB
-     P3 |   1767 tetrahedra | solve 0.1483 s | peak process RSS 237.7 MiB
+     P1 |    166 tetrahedra | solve 0.0080 s | peak process RSS 215.1 MiB
+     P1 |    812 tetrahedra | solve 0.0112 s | peak process RSS 216.6 MiB
+     P1 |   1767 tetrahedra | solve 0.0152 s | peak process RSS 217.9 MiB
+    SP3 |    166 tetrahedra | solve 0.0089 s | peak process RSS 215.6 MiB
+    SP3 |    812 tetrahedra | solve 0.0150 s | peak process RSS 217.9 MiB
+    SP3 |   1767 tetrahedra | solve 0.0219 s | peak process RSS 220.1 MiB
+     P3 |    166 tetrahedra | solve 0.0407 s | peak process RSS 217.1 MiB
+     P3 |    812 tetrahedra | solve 0.0814 s | peak process RSS 225.3 MiB
+     P3 |   1767 tetrahedra | solve 0.1471 s | peak process RSS 237.9 MiB
 
 
 
@@ -200,7 +200,7 @@ and total memory; a lower memory estimate alone is not enough.
 
  .. code-block:: none
 
-    At 1,767 tetrahedra, P3 took 9.5× the P1 solve time in this run.
+    At 1,767 tetrahedra, P3 took 9.7× the P1 solve time in this run.
 
 
 
@@ -208,7 +208,7 @@ and total memory; a lower memory estimate alone is not enough.
 
 .. rst-class:: sphx-glr-timing
 
-   **Total running time of the script:** (0 minutes 8.963 seconds)
+   **Total running time of the script:** (0 minutes 10.288 seconds)
 
 
 .. _sphx_glr_download_gallery_parameter_studies_solver_scaling.py:

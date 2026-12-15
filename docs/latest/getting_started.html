@@ -7,7 +7,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
-    <title>Getting started &#8212; MomentRT 0.15.3 documentation</title>
+    <title>Getting started &#8212; MomentRT 0.15.4 documentation</title>
   
   
   
@@ -45,7 +45,7 @@
   <link rel="preload" as="script" href="_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08" />
 <link rel="preload" as="script" href="_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08" />
 
-    <script src="_static/documentation_options.js?v=7264c391"></script>
+    <script src="_static/documentation_options.js?v=9a478221"></script>
     <script src="_static/doctools.js?v=fd6eb6e6"></script>
     <script src="_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="_static/sg-tags.js?v=d80f6fa4"></script>
@@ -54,7 +54,7 @@
     <script>
         DOCUMENTATION_OPTIONS.theme_version = '0.25.0';
         DOCUMENTATION_OPTIONS.theme_switcher_json_url = 'https://raw.githubusercontent.com/MartinPdeS/MomentRT/documentation_page/version_switcher.json';
-        DOCUMENTATION_OPTIONS.theme_switcher_version_match = '0.15.3';
+        DOCUMENTATION_OPTIONS.theme_switcher_version_match = '0.15.4';
         DOCUMENTATION_OPTIONS.show_version_warning_banner =
             true;
         </script>
@@ -68,7 +68,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.15.3" />
+  <meta name="docsearch:version" content="0.15.4" />
   
     
     <script src="_static/searchtools.js"></script>
@@ -501,6 +501,7 @@
 <li class="toctree-l2"><a class="reference internal" href="meshes.html">Meshes and local refinement</a></li>
 <li class="toctree-l2"><a class="reference internal" href="model_selection.html">Choose a transport model</a></li>
 <li class="toctree-l2"><a class="reference internal" href="sensor_validation.html">Sensor validation</a></li>
+<li class="toctree-l2"><a class="reference internal" href="physiological_probe.html">Perfused dermis and fiber probes</a></li>
 <li class="toctree-l2"><a class="reference internal" href="detectors.html">Finite-aperture detectors</a></li>
 <li class="toctree-l2"><a class="reference internal" href="sp3.html">SP3 transport</a></li>
 <li class="toctree-l2"><a class="reference internal" href="p3.html">Full P3 transport</a></li>
@@ -533,6 +534,7 @@
 </details></li>
 <li class="toctree-l2 has-children"><a class="reference internal" href="gallery/spectral/index.html">Spectral calculations</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
 <li class="toctree-l3"><a class="reference internal" href="gallery/spectral/broadband_detector.html">Integrate a source spectrum and detector response</a></li>
+<li class="toctree-l3"><a class="reference internal" href="gallery/spectral/perfused_probe.html">Measure oxygen sensitivity with a fiber probe</a></li>
 <li class="toctree-l3"><a class="reference internal" href="gallery/spectral/source_spectra.html">Build analytical source spectra</a></li>
 <li class="toctree-l3"><a class="reference internal" href="gallery/spectral/sp3_spectral_anisotropy.html">Sweep wavelength-dependent scattering anisotropy</a></li>
 <li class="toctree-l3"><a class="reference internal" href="gallery/spectral/spectral_detectors.html">Sweep wavelengths with a fixed sensor geometry</a></li>
@@ -543,6 +545,7 @@
 <li class="toctree-l3"><a class="reference internal" href="gallery/transport_models/compare_sp3.html">Compare P1 and SP3 transport</a></li>
 <li class="toctree-l3"><a class="reference internal" href="gallery/transport_models/phase_functions.html">Compare scattering phase functions</a></li>
 <li class="toctree-l3"><a class="reference internal" href="gallery/transport_models/sp3_layered_anisotropy.html">Use different anisotropies in a layered sample</a></li>
+<li class="toctree-l3"><a class="reference internal" href="gallery/transport_models/telegrapher_slab.html">Solve the telegrapher equation in a modulated slab</a></li>
 <li class="toctree-l3"><a class="reference internal" href="gallery/transport_models/transient_p1.html">Follow a diffuse pulse through layered tissue</a></li>
 </ul>
 </details></li>
@@ -705,14 +708,15 @@ normalization, table alignment, and other model-specific checks.</p>
 registry-bound alias of <code class="docutils literal notranslate"><span class="pre">validate_quantity</span></code>. Validation failures follow
 TypedUnit’s <code class="docutils literal notranslate"><span class="pre">ValueError</span></code> convention. Conversion with <code class="docutils literal notranslate"><span class="pre">.to(...)</span></code> and
 extraction of magnitudes happen explicitly after validation.</p>
-<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">MomentRT</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">MomentRT</span><span class="w"> </span><span class="kn">import</span> <span class="n">Material</span><span class="p">,</span> <span class="n">ureg</span>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">MomentRT</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">rt</span>
 
-<span class="n">material</span> <span class="o">=</span> <span class="n">Material</span><span class="p">(</span>
+<span class="n">ureg</span> <span class="o">=</span> <span class="n">rt</span><span class="o">.</span><span class="n">ureg</span>
+
+<span class="n">material</span> <span class="o">=</span> <span class="n">rt</span><span class="o">.</span><span class="n">Material</span><span class="p">(</span>
     <span class="n">absorption</span><span class="o">=</span><span class="mf">0.02</span> <span class="o">/</span> <span class="n">ureg</span><span class="o">.</span><span class="n">millimeter</span><span class="p">,</span>
     <span class="n">reduced_scattering</span><span class="o">=</span><span class="mf">1.0</span> <span class="o">/</span> <span class="n">ureg</span><span class="o">.</span><span class="n">millimeter</span><span class="p">,</span>
     <span class="n">refractive_index</span><span class="o">=</span><span class="mf">1.4</span><span class="p">,</span>
-    <span class="n">phase_function</span><span class="o">=</span><span class="n">MomentRT</span><span class="o">.</span><span class="n">phase_function</span><span class="o">.</span><span class="n">HenyeyGreenstein</span><span class="p">(),</span>
+    <span class="n">phase_function</span><span class="o">=</span><span class="n">rt</span><span class="o">.</span><span class="n">HenyeyGreenstein</span><span class="p">(),</span>
 <span class="p">)</span>
 </pre></div>
 </div>
@@ -728,42 +732,34 @@ No tissue spectrum or chromophore model is inferred from a wavelength alone.</p>
 Choose an even number of grid points along each axis if the source lies at the
 center, so that no mesh node coincides with the point-source singularity.</p>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
-<span class="kn">import</span><span class="w"> </span><span class="nn">MomentRT</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">MomentRT</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">rt</span>
 
-<span class="kn">from</span><span class="w"> </span><span class="nn">MomentRT</span><span class="w"> </span><span class="kn">import</span> <span class="p">(</span>
-    <span class="n">CartesianMesh</span><span class="p">,</span>
-    <span class="n">HomogeneousMedium</span><span class="p">,</span>
-    <span class="n">InfiniteP1</span><span class="p">,</span>
-    <span class="n">Material</span><span class="p">,</span>
-    <span class="n">PointSource</span><span class="p">,</span>
-    <span class="n">Simulation</span><span class="p">,</span>
-    <span class="n">ureg</span><span class="p">,</span>
-<span class="p">)</span>
+<span class="n">ureg</span> <span class="o">=</span> <span class="n">rt</span><span class="o">.</span><span class="n">ureg</span>
 
-<span class="n">material</span> <span class="o">=</span> <span class="n">Material</span><span class="p">(</span>
+<span class="n">material</span> <span class="o">=</span> <span class="n">rt</span><span class="o">.</span><span class="n">Material</span><span class="p">(</span>
     <span class="n">absorption</span><span class="o">=</span><span class="mf">0.02</span> <span class="o">/</span> <span class="n">ureg</span><span class="o">.</span><span class="n">millimeter</span><span class="p">,</span>
     <span class="n">reduced_scattering</span><span class="o">=</span><span class="mf">1.0</span> <span class="o">/</span> <span class="n">ureg</span><span class="o">.</span><span class="n">millimeter</span><span class="p">,</span>
     <span class="n">refractive_index</span><span class="o">=</span><span class="mf">1.4</span><span class="p">,</span>
-    <span class="n">phase_function</span><span class="o">=</span><span class="n">MomentRT</span><span class="o">.</span><span class="n">phase_function</span><span class="o">.</span><span class="n">HenyeyGreenstein</span><span class="p">(),</span>
+    <span class="n">phase_function</span><span class="o">=</span><span class="n">rt</span><span class="o">.</span><span class="n">HenyeyGreenstein</span><span class="p">(),</span>
 <span class="p">)</span>
 
-<span class="n">medium</span> <span class="o">=</span> <span class="n">HomogeneousMedium</span><span class="p">(</span><span class="n">material</span><span class="o">=</span><span class="n">material</span><span class="p">)</span>
+<span class="n">medium</span> <span class="o">=</span> <span class="n">rt</span><span class="o">.</span><span class="n">HomogeneousMedium</span><span class="p">(</span><span class="n">material</span><span class="o">=</span><span class="n">material</span><span class="p">)</span>
 
-<span class="n">mesh</span> <span class="o">=</span> <span class="n">CartesianMesh</span><span class="p">(</span>
+<span class="n">mesh</span> <span class="o">=</span> <span class="n">rt</span><span class="o">.</span><span class="n">CartesianMesh</span><span class="p">(</span>
     <span class="n">shape</span><span class="o">=</span><span class="p">(</span><span class="mi">40</span><span class="p">,</span> <span class="mi">40</span><span class="p">,</span> <span class="mi">40</span><span class="p">),</span>
     <span class="n">spacing</span><span class="o">=</span><span class="n">np</span><span class="o">.</span><span class="n">full</span><span class="p">(</span><span class="mi">3</span><span class="p">,</span> <span class="mf">0.4</span><span class="p">)</span> <span class="o">*</span> <span class="n">ureg</span><span class="o">.</span><span class="n">millimeter</span><span class="p">,</span>
     <span class="n">origin</span><span class="o">=</span><span class="n">np</span><span class="o">.</span><span class="n">full</span><span class="p">(</span><span class="mi">3</span><span class="p">,</span> <span class="o">-</span><span class="mf">7.8</span><span class="p">)</span> <span class="o">*</span> <span class="n">ureg</span><span class="o">.</span><span class="n">millimeter</span><span class="p">,</span>
 <span class="p">)</span>
 
-<span class="n">source</span> <span class="o">=</span> <span class="n">PointSource</span><span class="p">(</span>
+<span class="n">source</span> <span class="o">=</span> <span class="n">rt</span><span class="o">.</span><span class="n">PointSource</span><span class="p">(</span>
     <span class="n">position</span><span class="o">=</span><span class="n">np</span><span class="o">.</span><span class="n">zeros</span><span class="p">(</span><span class="mi">3</span><span class="p">)</span> <span class="o">*</span> <span class="n">ureg</span><span class="o">.</span><span class="n">millimeter</span><span class="p">,</span>
     <span class="n">wavelength</span><span class="o">=</span><span class="mi">970</span> <span class="o">*</span> <span class="n">ureg</span><span class="o">.</span><span class="n">nanometer</span><span class="p">,</span>
     <span class="n">optical_power</span><span class="o">=</span><span class="mi">1</span> <span class="o">*</span> <span class="n">ureg</span><span class="o">.</span><span class="n">milliwatt</span><span class="p">,</span>
 <span class="p">)</span>
 
-<span class="n">solver</span> <span class="o">=</span> <span class="n">InfiniteP1</span><span class="p">()</span>
+<span class="n">solver</span> <span class="o">=</span> <span class="n">rt</span><span class="o">.</span><span class="n">InfiniteP1</span><span class="p">()</span>
 
-<span class="n">simulation</span> <span class="o">=</span> <span class="n">Simulation</span><span class="p">(</span>
+<span class="n">simulation</span> <span class="o">=</span> <span class="n">rt</span><span class="o">.</span><span class="n">Simulation</span><span class="p">(</span>
     <span class="n">medium</span><span class="o">=</span><span class="n">medium</span><span class="p">,</span>
     <span class="n">source</span><span class="o">=</span><span class="n">source</span><span class="p">,</span>
     <span class="n">mesh</span><span class="o">=</span><span class="n">mesh</span><span class="p">,</span>
@@ -784,7 +780,7 @@ center, so that no mesh node coincides with the point-source singularity.</p>
 <p>For a bounded sample, first define its full extent and background, then add
 named structures in precedence order. The following outline shows the order
 of operations; the gallery example contains a complete runnable configuration.</p>
-<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">sample</span> <span class="o">=</span> <span class="n">StructuredMedium</span><span class="p">(</span>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">sample</span> <span class="o">=</span> <span class="n">rt</span><span class="o">.</span><span class="n">StructuredMedium</span><span class="p">(</span>
     <span class="n">origin</span><span class="o">=</span><span class="p">(</span><span class="o">-</span><span class="mi">4</span><span class="p">,</span> <span class="o">-</span><span class="mi">4</span><span class="p">,</span> <span class="mi">0</span><span class="p">)</span> <span class="o">*</span> <span class="n">ureg</span><span class="o">.</span><span class="n">millimeter</span><span class="p">,</span>
     <span class="n">size</span><span class="o">=</span><span class="p">(</span><span class="mi">8</span><span class="p">,</span> <span class="mi">8</span><span class="p">,</span> <span class="mi">4</span><span class="p">)</span> <span class="o">*</span> <span class="n">ureg</span><span class="o">.</span><span class="n">millimeter</span><span class="p">,</span>
 <span class="p">)</span>
@@ -797,36 +793,36 @@ of operations; the gallery example contains a complete runnable configuration.</
     <span class="n">material</span><span class="o">=</span><span class="n">upper_material</span><span class="p">,</span>
 <span class="p">)</span>
 
-<span class="n">mesh</span> <span class="o">=</span> <span class="n">CartesianMesh</span><span class="o">.</span><span class="n">from_sample</span><span class="p">(</span>
+<span class="n">mesh</span> <span class="o">=</span> <span class="n">rt</span><span class="o">.</span><span class="n">CartesianMesh</span><span class="o">.</span><span class="n">from_sample</span><span class="p">(</span>
     <span class="n">sample</span><span class="o">=</span><span class="n">sample</span><span class="p">,</span>
     <span class="n">shape</span><span class="o">=</span><span class="p">(</span><span class="mi">25</span><span class="p">,</span> <span class="mi">25</span><span class="p">,</span> <span class="mi">17</span><span class="p">),</span>
 <span class="p">)</span>
 
-<span class="n">source</span> <span class="o">=</span> <span class="n">SurfaceSource</span><span class="o">.</span><span class="n">on_face</span><span class="p">(</span>
+<span class="n">source</span> <span class="o">=</span> <span class="n">rt</span><span class="o">.</span><span class="n">SurfaceSource</span><span class="o">.</span><span class="n">on_face</span><span class="p">(</span>
     <span class="n">sample</span><span class="o">=</span><span class="n">sample</span><span class="p">,</span>
     <span class="n">face</span><span class="o">=</span><span class="s2">"z_min"</span><span class="p">,</span>
-    <span class="n">coordinates</span><span class="o">=</span><span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([</span><span class="o">-</span><span class="mi">1</span><span class="p">,</span> <span class="mi">0</span><span class="p">])</span> <span class="o">*</span> <span class="n">ureg</span><span class="o">.</span><span class="n">millimeter</span><span class="p">,</span>
+    <span class="n">coordinates</span><span class="o">=</span><span class="p">{</span><span class="s2">"x"</span><span class="p">:</span> <span class="o">-</span><span class="mi">1</span> <span class="o">*</span> <span class="n">ureg</span><span class="o">.</span><span class="n">mm</span><span class="p">,</span> <span class="s2">"y"</span><span class="p">:</span> <span class="mi">0</span> <span class="o">*</span> <span class="n">ureg</span><span class="o">.</span><span class="n">mm</span><span class="p">},</span>
     <span class="n">radius</span><span class="o">=</span><span class="mf">0.5</span> <span class="o">*</span> <span class="n">ureg</span><span class="o">.</span><span class="n">millimeter</span><span class="p">,</span>
     <span class="n">wavelength</span><span class="o">=</span><span class="mi">970</span> <span class="o">*</span> <span class="n">ureg</span><span class="o">.</span><span class="n">nanometer</span><span class="p">,</span>
     <span class="n">optical_power</span><span class="o">=</span><span class="mi">1</span> <span class="o">*</span> <span class="n">ureg</span><span class="o">.</span><span class="n">milliwatt</span><span class="p">,</span>
 <span class="p">)</span>
 
-<span class="n">detector</span> <span class="o">=</span> <span class="n">SurfaceDetector</span><span class="o">.</span><span class="n">full_hemisphere_on_face</span><span class="p">(</span>
+<span class="n">detector</span> <span class="o">=</span> <span class="n">rt</span><span class="o">.</span><span class="n">SurfaceDetector</span><span class="o">.</span><span class="n">full_hemisphere_on_face</span><span class="p">(</span>
     <span class="n">sample</span><span class="o">=</span><span class="n">sample</span><span class="p">,</span>
     <span class="n">face</span><span class="o">=</span><span class="s2">"z_min"</span><span class="p">,</span>
-    <span class="n">coordinates</span><span class="o">=</span><span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([</span><span class="mi">1</span><span class="p">,</span> <span class="mi">0</span><span class="p">])</span> <span class="o">*</span> <span class="n">ureg</span><span class="o">.</span><span class="n">millimeter</span><span class="p">,</span>
+    <span class="n">coordinates</span><span class="o">=</span><span class="p">{</span><span class="s2">"x"</span><span class="p">:</span> <span class="mi">1</span> <span class="o">*</span> <span class="n">ureg</span><span class="o">.</span><span class="n">mm</span><span class="p">,</span> <span class="s2">"y"</span><span class="p">:</span> <span class="mi">0</span> <span class="o">*</span> <span class="n">ureg</span><span class="o">.</span><span class="n">mm</span><span class="p">},</span>
     <span class="n">radius</span><span class="o">=</span><span class="mf">0.5</span> <span class="o">*</span> <span class="n">ureg</span><span class="o">.</span><span class="n">millimeter</span><span class="p">,</span>
 <span class="p">)</span>
 
-<span class="n">boundaries</span> <span class="o">=</span> <span class="n">Boundaries</span><span class="o">.</span><span class="n">uniform</span><span class="p">(</span>
-    <span class="n">condition</span><span class="o">=</span><span class="n">RobinBoundary</span><span class="p">(</span><span class="n">effective_reflectance</span><span class="o">=</span><span class="mf">0.5</span><span class="p">),</span>
+<span class="n">boundaries</span> <span class="o">=</span> <span class="n">rt</span><span class="o">.</span><span class="n">Boundaries</span><span class="o">.</span><span class="n">uniform</span><span class="p">(</span>
+    <span class="n">condition</span><span class="o">=</span><span class="n">rt</span><span class="o">.</span><span class="n">RobinBoundary</span><span class="p">(</span><span class="n">effective_reflectance</span><span class="o">=</span><span class="mf">0.5</span><span class="p">),</span>
 <span class="p">)</span>
 
-<span class="n">simulation</span> <span class="o">=</span> <span class="n">Simulation</span><span class="p">(</span>
+<span class="n">simulation</span> <span class="o">=</span> <span class="n">rt</span><span class="o">.</span><span class="n">Simulation</span><span class="p">(</span>
     <span class="n">medium</span><span class="o">=</span><span class="n">sample</span><span class="p">,</span>
     <span class="n">source</span><span class="o">=</span><span class="n">source</span><span class="p">,</span>
     <span class="n">mesh</span><span class="o">=</span><span class="n">mesh</span><span class="p">,</span>
-    <span class="n">solver</span><span class="o">=</span><span class="n">P1</span><span class="p">(</span><span class="n">boundaries</span><span class="o">=</span><span class="n">boundaries</span><span class="p">),</span>
+    <span class="n">solver</span><span class="o">=</span><span class="n">rt</span><span class="o">.</span><span class="n">P1</span><span class="p">(</span><span class="n">boundaries</span><span class="o">=</span><span class="n">boundaries</span><span class="p">),</span>
     <span class="n">detectors</span><span class="o">=</span><span class="p">{</span><span class="s2">"reflection"</span><span class="p">:</span> <span class="n">detector</span><span class="p">},</span>
 <span class="p">)</span>
 
@@ -844,8 +840,6 @@ of operations; the gallery example contains a complete runnable configuration.</
 <span class="n">measurement</span> <span class="o">=</span> <span class="n">result</span><span class="o">.</span><span class="n">detectors</span><span class="p">[</span><span class="s2">"reflection"</span><span class="p">]</span>
 
 <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Collected power: </span><span class="si">{</span><span class="n">measurement</span><span class="o">.</span><span class="n">collected_power</span><span class="si">:</span><span class="s2">~P</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
-<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Sampled aperture area: </span><span class="si">{</span><span class="n">measurement</span><span class="o">.</span><span class="n">sampled_area</span><span class="si">:</span><span class="s2">~P</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
-<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Geometric aperture area: </span><span class="si">{</span><span class="n">measurement</span><span class="o">.</span><span class="n">geometric_area</span><span class="si">:</span><span class="s2">~P</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
 </pre></div>
 </div>
 <p>The finite sample, source footprint, mesh, and boundary coefficients must all

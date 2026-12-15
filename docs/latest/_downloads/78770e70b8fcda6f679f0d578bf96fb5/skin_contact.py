@@ -10,10 +10,10 @@ are approximations and require independent validation for the intended sensor.
 """
 
 # sphinx_gallery_thumbnail_path = '_static/images/gallery_systems/skin_contact.png'
-import MomentRT
+import MomentRT as rt
 from MomentRT.models.skin import ShimojoThreeLayer850nm
 
-ureg = MomentRT.ureg
+ureg = rt.ureg
 
 # %%
 # Build the sample and contact sensor
@@ -26,31 +26,29 @@ sample = ShimojoThreeLayer850nm(
     origin=(-3, -3, 0) * ureg.mm,
     size=(6, 6, 4) * ureg.mm,
 )
-source = MomentRT.source.SurfaceSource.on_face(
+source = rt.SurfaceSource.on_face(
     sample=sample,
     face="z_min",
-    coordinates=(-1, 0) * ureg.mm,
+    coordinates={"x": -1 * ureg.mm, "y": 0 * ureg.mm},
     radius=0.8 * ureg.mm,
     wavelength=850 * ureg.nm,
     optical_power=1 * ureg.mW,
 )
-detector = MomentRT.detector.SurfaceDetector.on_face(
+detector = rt.SurfaceDetector.full_hemisphere_on_face(
     sample=sample,
     face="z_min",
-    coordinates=(1, 0) * ureg.mm,
+    coordinates={"x": 1 * ureg.mm, "y": 0 * ureg.mm},
     radius=0.8 * ureg.mm,
-    orientation="outward_normal",
-    acceptance_angle=90 * ureg.degree,
 )
 
 # %%
-# Generate and inspect the mesh
-# -----------------------------
+# Configure the mesh and solver
+# ------------------------------
 # Refine near the contacts to sample their circular footprints. The plot
 # displays a subset of tetrahedral edges, not every element. Resolution and
 # source/detector sampling need a separate mesh-convergence study.
 
-mesh = MomentRT.mesh.TetrahedralMesh.from_sample(
+mesh = rt.TetrahedralMesh.from_sample(
     sample=sample,
     resolution=0.4 * ureg.mm,
 )
@@ -59,12 +57,12 @@ mesh.refine_near(
     resolution=0.2 * ureg.mm,
     distance=0.3 * ureg.mm,
 )
-solver = MomentRT.transport.P1(
-    boundaries=MomentRT.boundary.Boundaries.uniform(
-        condition=MomentRT.boundary.RobinBoundary(effective_reflectance=0),
+solver = rt.P1(
+    boundaries=rt.Boundaries.uniform(
+        condition=rt.RobinBoundary(effective_reflectance=0),
     ),
 )
-simulation = MomentRT.simulation.Simulation(
+simulation = rt.Simulation(
     medium=sample,
     source=source,
     mesh=mesh,
@@ -72,33 +70,28 @@ simulation = MomentRT.simulation.Simulation(
     detectors={"contact": detector},
 )
 
-# %%
-system_figure = simulation.plot_system(show=False)
-
-# %%
-mesh_figure = mesh.plot(max_edges=4000, show=False)
-
-# %%
-print(f"Tetrahedra: {len(mesh.tetrahedra)}")
-
-# %%
-# Solve and inspect the results
-# -----------------------------
-# The detector integrates sampled escaping irradiance over its aperture using
-# a Lambertian angular model. The displayed volume is interpolated from nodal
-# FEM fluence onto a separate grid. Neither visualization nor energy balance
-# establishes spatial convergence or P1 accuracy near the source.
-
 result = simulation.run()
 measurement = result.detectors["contact"]
 print(f"Collected power: {measurement.collected_power.to('uW'):~P}")
-print(f"Sampled source area: {result.source_sampled_area.to('mm^2'):~P}")
-print(f"Geometric source area: {result.source_geometric_area.to('mm^2'):~P}")
-print(f"Sampled detector area: {measurement.sampled_area.to('mm^2'):~P}")
-print(f"Geometric detector area: {measurement.geometric_area.to('mm^2'):~P}")
-print(f"Minimum nodal fluence: {result.fluence.values.min().to('W/m^2'):~P}")
 
 # %%
+# Check the setup
+# ---------------
+# Before running a new configuration, inspect its assumptions and sampled
+# footprints with this independent check.
+
+print(simulation.validate().summary())
+
+# %%
+# Inspect the solution
+# --------------------
+# Review detector measurements, energy balance, and numerical diagnostics.
+# Check mesh convergence separately when interpreting a detector prediction.
+
+print(result.summary())
+system_figure = simulation.plot_system(show=False)
+mesh_figure = mesh.plot(max_edges=4000, show=False)
+
 gallery_system_figure = result.fluence.plot(
     view="volume",
     scale="log",

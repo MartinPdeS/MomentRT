@@ -32,10 +32,10 @@ are approximations and require independent validation for the intended sensor.
 .. code-block:: Python
 
 
-    import MomentRT
+    import MomentRT as rt
     from MomentRT.models.skin import ShimojoThreeLayer850nm
 
-    ureg = MomentRT.ureg
+    ureg = rt.ureg
 
 
 
@@ -52,7 +52,7 @@ The preset uses 0.2 mm epidermis, 1.5 mm dermis, and a hypodermis background.
 This 4 mm sample clips the requested hypodermis layer to 2.3 mm. Source
 optical power is diffuse power already coupled into the tissue.
 
-.. GENERATED FROM PYTHON SOURCE LINES 24-46
+.. GENERATED FROM PYTHON SOURCE LINES 24-44
 
 .. code-block:: Python
 
@@ -61,21 +61,19 @@ optical power is diffuse power already coupled into the tissue.
         origin=(-3, -3, 0) * ureg.mm,
         size=(6, 6, 4) * ureg.mm,
     )
-    source = MomentRT.source.SurfaceSource.on_face(
+    source = rt.SurfaceSource.on_face(
         sample=sample,
         face="z_min",
-        coordinates=(-1, 0) * ureg.mm,
+        coordinates={"x": -1 * ureg.mm, "y": 0 * ureg.mm},
         radius=0.8 * ureg.mm,
         wavelength=850 * ureg.nm,
         optical_power=1 * ureg.mW,
     )
-    detector = MomentRT.detector.SurfaceDetector.on_face(
+    detector = rt.SurfaceDetector.full_hemisphere_on_face(
         sample=sample,
         face="z_min",
-        coordinates=(1, 0) * ureg.mm,
+        coordinates={"x": 1 * ureg.mm, "y": 0 * ureg.mm},
         radius=0.8 * ureg.mm,
-        orientation="outward_normal",
-        acceptance_angle=90 * ureg.degree,
     )
 
 
@@ -85,20 +83,20 @@ optical power is diffuse power already coupled into the tissue.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 47-52
+.. GENERATED FROM PYTHON SOURCE LINES 45-50
 
-Generate and inspect the mesh
------------------------------
+Configure the mesh and solver
+------------------------------
 Refine near the contacts to sample their circular footprints. The plot
 displays a subset of tetrahedral edges, not every element. Resolution and
 source/detector sampling need a separate mesh-convergence study.
 
-.. GENERATED FROM PYTHON SOURCE LINES 52-75
+.. GENERATED FROM PYTHON SOURCE LINES 50-77
 
 .. code-block:: Python
 
 
-    mesh = MomentRT.mesh.TetrahedralMesh.from_sample(
+    mesh = rt.TetrahedralMesh.from_sample(
         sample=sample,
         resolution=0.4 * ureg.mm,
     )
@@ -107,12 +105,12 @@ source/detector sampling need a separate mesh-convergence study.
         resolution=0.2 * ureg.mm,
         distance=0.3 * ureg.mm,
     )
-    solver = MomentRT.transport.P1(
-        boundaries=MomentRT.boundary.Boundaries.uniform(
-            condition=MomentRT.boundary.RobinBoundary(effective_reflectance=0),
+    solver = rt.P1(
+        boundaries=rt.Boundaries.uniform(
+            condition=rt.RobinBoundary(effective_reflectance=0),
         ),
     )
-    simulation = MomentRT.simulation.Simulation(
+    simulation = rt.Simulation(
         medium=sample,
         source=source,
         mesh=mesh,
@@ -120,88 +118,9 @@ source/detector sampling need a separate mesh-convergence study.
         detectors={"contact": detector},
     )
 
-
-
-
-
-
-
-
-.. GENERATED FROM PYTHON SOURCE LINES 76-78
-
-.. code-block:: Python
-
-    system_figure = simulation.plot_system(show=False)
-
-
-
-
-.. raw:: html
-
-   <iframe src="../../_static/gallery/skin_contact-1.html" title="Sample geometry" width="100%" height="600" loading="lazy" style="border:0;"></iframe>
-
-
-
-
-
-.. GENERATED FROM PYTHON SOURCE LINES 79-81
-
-.. code-block:: Python
-
-    mesh_figure = mesh.plot(max_edges=4000, show=False)
-
-
-
-
-.. raw:: html
-
-   <iframe src="../../_static/gallery/skin_contact-2.html" title="3249 nodes, 14841 tetrahedra; 4000/19663 edges shown" width="100%" height="600" loading="lazy" style="border:0;"></iframe>
-
-
-
-
-
-.. GENERATED FROM PYTHON SOURCE LINES 82-84
-
-.. code-block:: Python
-
-    print(f"Tetrahedra: {len(mesh.tetrahedra)}")
-
-
-
-
-
-.. rst-class:: sphx-glr-script-out
-
- .. code-block:: none
-
-    Tetrahedra: 14841
-
-
-
-
-.. GENERATED FROM PYTHON SOURCE LINES 85-91
-
-Solve and inspect the results
------------------------------
-The detector integrates sampled escaping irradiance over its aperture using
-a Lambertian angular model. The displayed volume is interpolated from nodal
-FEM fluence onto a separate grid. Neither visualization nor energy balance
-establishes spatial convergence or P1 accuracy near the source.
-
-.. GENERATED FROM PYTHON SOURCE LINES 91-101
-
-.. code-block:: Python
-
-
     result = simulation.run()
     measurement = result.detectors["contact"]
     print(f"Collected power: {measurement.collected_power.to('uW'):~P}")
-    print(f"Sampled source area: {result.source_sampled_area.to('mm^2'):~P}")
-    print(f"Geometric source area: {result.source_geometric_area.to('mm^2'):~P}")
-    print(f"Sampled detector area: {measurement.sampled_area.to('mm^2'):~P}")
-    print(f"Geometric detector area: {measurement.geometric_area.to('mm^2'):~P}")
-    print(f"Minimum nodal fluence: {result.fluence.values.min().to('W/m^2'):~P}")
 
 
 
@@ -212,18 +131,59 @@ establishes spatial convergence or P1 accuracy near the source.
  .. code-block:: none
 
     Collected power: 12.429363580972788 µW
-    Sampled source area: 1.991106326872481 mm²
-    Geometric source area: 2.0106192982974678 mm²
-    Sampled detector area: 1.991106326872481 mm²
-    Geometric detector area: 2.0106192982974678 mm²
-    Minimum nodal fluence: 0.013488124855907169 W/m²
 
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 102-110
+.. GENERATED FROM PYTHON SOURCE LINES 78-82
+
+Check the setup
+---------------
+Before running a new configuration, inspect its assumptions and sampled
+footprints with this independent check.
+
+.. GENERATED FROM PYTHON SOURCE LINES 82-85
 
 .. code-block:: Python
+
+
+    print(simulation.validate().summary())
+
+
+
+
+
+.. rst-class:: sphx-glr-script-out
+
+ .. code-block:: none
+
+    Configuration valid
+    Warning: Footprint sampling alone does not establish mesh convergence or transport accuracy.
+    Model note: Diffusion is a steady-state P1 approximation on a finite sample, using linear tetrahedra and centroid-sampled material coefficients.
+    Model note: Fluence is continuous across internal interfaces; refractive-index jumps are unsupported, while absorption and reduced scattering may vary.
+    Model note: P1 diffusion is least reliable close to illumination and in weakly scattering regions; mesh refinement does not remove this model error.
+    Model note: Robin effective_reflectance is supplied explicitly and is not inferred from refractive index.
+    Source sampled area: 1.991106326872481×10⁻⁶ m²
+    Detector contact sampled area: 1.991106326872481×10⁻⁶ m²
+
+
+
+
+.. GENERATED FROM PYTHON SOURCE LINES 86-90
+
+Inspect the solution
+--------------------
+Review detector measurements, energy balance, and numerical diagnostics.
+Check mesh convergence separately when interpreting a detector prediction.
+
+.. GENERATED FROM PYTHON SOURCE LINES 90-103
+
+.. code-block:: Python
+
+
+    print(result.summary())
+    system_figure = simulation.plot_system(show=False)
+    mesh_figure = mesh.plot(max_edges=4000, show=False)
 
     gallery_system_figure = result.fluence.plot(
         view="volume",
@@ -238,8 +198,33 @@ establishes spatial convergence or P1 accuracy near the source.
 
 .. raw:: html
 
+   <iframe src="../../_static/gallery/skin_contact-1.html" title="Sample geometry" width="100%" height="600" loading="lazy" style="border:0;"></iframe>
+
+.. raw:: html
+
+   <iframe src="../../_static/gallery/skin_contact-2.html" title="3249 nodes, 14841 tetrahedra; 4000/19663 edges shown" width="100%" height="600" loading="lazy" style="border:0;"></iframe>
+
+.. raw:: html
+
    <iframe src="../../_static/gallery/skin_contact-3.html" title="Fluence rate — volume (log scale) — interpolated display" width="100%" height="600" loading="lazy" style="border:0;"></iframe>
 
+
+.. rst-class:: sphx-glr-script-out
+
+ .. code-block:: none
+
+    Transport result
+    Model: steady-state tetrahedral P1 FEM diffusion
+    Wavelength: 850 nm
+    Mesh shape: (3249,)
+    Convergence study: not supplied; convergence is not established.
+    Detector contact: 1.2429363580972789×10⁻⁵ W (sampled area 1.991106326872481×10⁻⁶ m²; geometric area 2.0106192982974678 mm²)
+    Source sampled area: 1.991106326872481×10⁻⁶ m²; geometric area: 2.0106192982974676×10⁻⁶ m²
+    Incoming power: 1 mW
+    Absorbed power: 0.00030745386478857036 W
+    Escaping power: 0.0006925461352114289 W
+    Residual power: 7.589415207398531×10⁻¹⁹ W
+    Linear relative residual: 1.98e-15
 
 
 
@@ -247,7 +232,7 @@ establishes spatial convergence or P1 accuracy near the source.
 
 .. rst-class:: sphx-glr-timing
 
-   **Total running time of the script:** (0 minutes 0.980 seconds)
+   **Total running time of the script:** (0 minutes 1.074 seconds)
 
 
 .. _sphx_glr_download_gallery_getting_started_skin_contact.py:

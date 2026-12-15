@@ -90,6 +90,7 @@ see the :doc:`time-dependent P1 solver <time_dependent>`.
    Meshes and local refinement <meshes>
    Choose a transport model <model_selection>
    Sensor validation <sensor_validation>
+   Perfused dermis and fiber probes <physiological_probe>
    Finite-aperture detectors <detectors>
    SP3 transport <sp3>
    Full P3 transport <p3>

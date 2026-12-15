@@ -224,8 +224,8 @@ The original sample, source wavelength, and detector geometry are retained.
  .. code-block:: none
 
     Geometry preparations: 1
-    Preparation time: 0.057899317000000394 s
-    Per-wavelength run times: [0.0364277400000006 0.03386216399999853 0.034283221000002584 0.034323036000003526 0.03429661100000203] s
+    Preparation time: 0.0657205509999983 s
+    Per-wavelength run times: [0.034667311999996286 0.03461684699999523 0.03471791600000529 0.03487551799999267 0.03401611399999638] s
 
 
 
@@ -335,7 +335,7 @@ This view shows the configured geometry and instrument footprints.
 
 .. rst-class:: sphx-glr-timing
 
-   **Total running time of the script:** (0 minutes 0.337 seconds)
+   **Total running time of the script:** (0 minutes 0.358 seconds)
 
 
 .. _sphx_glr_download_gallery_spectral_spectral_detectors.py:

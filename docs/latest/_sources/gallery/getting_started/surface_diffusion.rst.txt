@@ -25,24 +25,16 @@ Illustrative single-wavelength properties. Effective reflectance is supplied
 explicitly, not inferred from refractive index. All internal refractive indices
 are equal: refracting internal interfaces are outside this solver's scope.
 
-.. GENERATED FROM PYTHON SOURCE LINES 9-24
+.. GENERATED FROM PYTHON SOURCE LINES 9-16
 
 .. code-block:: Python
 
 
     import matplotlib.pyplot as plt
     import numpy as np
-    import MomentRT
-    from MomentRT import (
-        P1,
-        Material,
-        RobinBoundary,
-        Simulation,
-        StructuredMedium,
-        SurfaceSource,
-        TetrahedralMesh,
-        ureg,
-    )
+    import MomentRT as rt
+
+    ureg = rt.ureg
 
 
 
@@ -51,27 +43,27 @@ are equal: refracting internal interfaces are outside this solver's scope.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 26-30
+.. GENERATED FROM PYTHON SOURCE LINES 18-22
 
 Single-wavelength materials
 ---------------------------
 Use equal internal refractive indices: this continuous-fluence FEM model
 does not support refracting internal interfaces.
 
-.. GENERATED FROM PYTHON SOURCE LINES 30-45
+.. GENERATED FROM PYTHON SOURCE LINES 22-37
 
 .. code-block:: Python
 
 
-    background = Material(
-        phase_function=MomentRT.phase_function.HenyeyGreenstein(),
+    background = rt.Material(
+        phase_function=rt.HenyeyGreenstein(),
         absorption=0.02 / ureg.millimeter,
         reduced_scattering=1 / ureg.millimeter,
         refractive_index=1.4,
     )
 
-    upper_material = Material(
-        phase_function=MomentRT.phase_function.HenyeyGreenstein(),
+    upper_material = rt.Material(
+        phase_function=rt.HenyeyGreenstein(),
         absorption=0.04 / ureg.millimeter,
         reduced_scattering=1.5 / ureg.millimeter,
         refractive_index=1.4,
@@ -84,18 +76,18 @@ does not support refracting internal interfaces.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 46-49
+.. GENERATED FROM PYTHON SOURCE LINES 38-41
 
 Build the layered sample
 ------------------------
 Create a finite rectangular sample and add a one-millimeter upper layer.
 
-.. GENERATED FROM PYTHON SOURCE LINES 49-65
+.. GENERATED FROM PYTHON SOURCE LINES 41-57
 
 .. code-block:: Python
 
 
-    sample = StructuredMedium(
+    sample = rt.StructuredMedium(
         origin=(-4, -4, 0) * ureg.millimeter,
         size=(8, 8, 4) * ureg.millimeter,
     )
@@ -117,19 +109,19 @@ Create a finite rectangular sample and add a one-millimeter upper layer.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 66-70
+.. GENERATED FROM PYTHON SOURCE LINES 58-62
 
 Discretize the sample
 ---------------------
 Generate tetrahedra fitted to the layer interface. Resolution is a target
 element size; refine the mesh to assess spatial and source-footprint accuracy.
 
-.. GENERATED FROM PYTHON SOURCE LINES 70-76
+.. GENERATED FROM PYTHON SOURCE LINES 62-68
 
 .. code-block:: Python
 
 
-    mesh = TetrahedralMesh.from_sample(
+    mesh = rt.TetrahedralMesh.from_sample(
         sample=sample,
         resolution=0.5 * ureg.millimeter,
     )
@@ -141,19 +133,19 @@ element size; refine the mesh to assess spatial and source-footprint accuracy.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 77-81
+.. GENERATED FROM PYTHON SOURCE LINES 69-73
 
 Illuminate the surface
 ----------------------
 Define a finite circular diffuse spot on the upper face. Optical power is
 already coupled into the sample, excluding specular entry losses.
 
-.. GENERATED FROM PYTHON SOURCE LINES 81-90
+.. GENERATED FROM PYTHON SOURCE LINES 73-82
 
 .. code-block:: Python
 
 
-    source = SurfaceSource(
+    source = rt.SurfaceSource(
         face="z_min",
         position=np.array([0, 0, 0]) * ureg.millimeter,
         radius=1 * ureg.millimeter,
@@ -168,24 +160,24 @@ already coupled into the sample, excluding specular entry losses.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 91-95
+.. GENERATED FROM PYTHON SOURCE LINES 83-87
 
 Configure boundary conditions
 -----------------------------
 Supply the effective diffuse reflectance explicitly on every face. It is
 not the normal-incidence Fresnel reflectance.
 
-.. GENERATED FROM PYTHON SOURCE LINES 95-104
+.. GENERATED FROM PYTHON SOURCE LINES 87-96
 
 .. code-block:: Python
 
 
-    boundary = RobinBoundary(
+    boundary = rt.RobinBoundary(
         effective_reflectance=0.5,
     )
 
-    solver = P1(
-        boundaries=MomentRT.Boundaries.uniform(condition=boundary),
+    solver = rt.P1(
+        boundaries=rt.Boundaries.uniform(condition=boundary),
     )
 
 
@@ -195,18 +187,18 @@ not the normal-incidence Fresnel reflectance.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 105-108
+.. GENERATED FROM PYTHON SOURCE LINES 97-100
 
 Compose the simulation
 ----------------------
 Keep sample, mesh, illumination, and solver configuration distinct.
 
-.. GENERATED FROM PYTHON SOURCE LINES 108-116
+.. GENERATED FROM PYTHON SOURCE LINES 100-108
 
 .. code-block:: Python
 
 
-    simulation = Simulation(
+    simulation = rt.Simulation(
         medium=sample,
         source=source,
         mesh=mesh,
@@ -220,13 +212,13 @@ Keep sample, mesh, illumination, and solver configuration distinct.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 117-120
+.. GENERATED FROM PYTHON SOURCE LINES 109-112
 
 Inspect the illuminated sample
 ------------------------------
 The red circle shows the illumination footprint on the sample surface.
 
-.. GENERATED FROM PYTHON SOURCE LINES 120-126
+.. GENERATED FROM PYTHON SOURCE LINES 112-118
 
 .. code-block:: Python
 
@@ -247,14 +239,14 @@ The red circle shows the illumination footprint on the sample surface.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 127-131
+.. GENERATED FROM PYTHON SOURCE LINES 119-123
 
 Solve and check energy balance
 ------------------------------
 Compare incoming, absorbed, and escaping power. Conservation verifies
 numerical accounting, not the accuracy of diffusion against radiative transfer.
 
-.. GENERATED FROM PYTHON SOURCE LINES 131-142
+.. GENERATED FROM PYTHON SOURCE LINES 123-134
 
 .. code-block:: Python
 
@@ -285,14 +277,14 @@ numerical accounting, not the accuracy of diffusion against radiative transfer.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 143-147
+.. GENERATED FROM PYTHON SOURCE LINES 135-139
 
 Explore fluence in 3D
 ---------------------
 Inspect the fluence volume. The logarithmic colors retain physical hover
 values; neither negative values nor zeros are silently clipped.
 
-.. GENERATED FROM PYTHON SOURCE LINES 147-155
+.. GENERATED FROM PYTHON SOURCE LINES 139-147
 
 .. code-block:: Python
 
@@ -315,14 +307,14 @@ values; neither negative values nor zeros are silently clipped.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 156-160
+.. GENERATED FROM PYTHON SOURCE LINES 148-152
 
 Save a representative cross-section
 ------------------------------------
 This static plane complements the interactive volume above; use the Plotly
 view to rotate the sample and inspect physical hover values.
 
-.. GENERATED FROM PYTHON SOURCE LINES 160-173
+.. GENERATED FROM PYTHON SOURCE LINES 152-165
 
 .. code-block:: Python
 
@@ -346,7 +338,7 @@ view to rotate the sample and inspect physical hover values.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 174-192
+.. GENERATED FROM PYTHON SOURCE LINES 166-184
 
 .. code-block:: Python
 
@@ -380,13 +372,13 @@ view to rotate the sample and inspect physical hover values.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 193-196
+.. GENERATED FROM PYTHON SOURCE LINES 185-188
 
 Inspect diffusive flux
 ----------------------
 Arrows show element-centered flux without smoothing across interfaces.
 
-.. GENERATED FROM PYTHON SOURCE LINES 196-202
+.. GENERATED FROM PYTHON SOURCE LINES 188-194
 
 .. code-block:: Python
 
@@ -407,13 +399,13 @@ Arrows show element-centered flux without smoothing across interfaces.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 203-206
+.. GENERATED FROM PYTHON SOURCE LINES 195-198
 
 Inspect the modeled geometry
 ----------------------------
 This view shows the configured geometry and instrument footprints.
 
-.. GENERATED FROM PYTHON SOURCE LINES 206-208
+.. GENERATED FROM PYTHON SOURCE LINES 198-200
 
 .. code-block:: Python
 
@@ -433,7 +425,7 @@ This view shows the configured geometry and instrument footprints.
 
 .. rst-class:: sphx-glr-timing
 
-   **Total running time of the script:** (0 minutes 0.816 seconds)
+   **Total running time of the script:** (0 minutes 0.926 seconds)
 
 
 .. _sphx_glr_download_gallery_getting_started_surface_diffusion.py:

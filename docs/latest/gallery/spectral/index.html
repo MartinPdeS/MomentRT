@@ -7,7 +7,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
-    <title>Spectral calculations &#8212; MomentRT 0.15.3 documentation</title>
+    <title>Spectral calculations &#8212; MomentRT 0.15.4 documentation</title>
   
   
   
@@ -45,7 +45,7 @@
   <link rel="preload" as="script" href="../../_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08" />
 <link rel="preload" as="script" href="../../_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08" />
 
-    <script src="../../_static/documentation_options.js?v=7264c391"></script>
+    <script src="../../_static/documentation_options.js?v=9a478221"></script>
     <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../_static/sg-tags.js?v=d80f6fa4"></script>
@@ -54,7 +54,7 @@
     <script>
         DOCUMENTATION_OPTIONS.theme_version = '0.25.0';
         DOCUMENTATION_OPTIONS.theme_switcher_json_url = 'https://raw.githubusercontent.com/MartinPdeS/MomentRT/documentation_page/version_switcher.json';
-        DOCUMENTATION_OPTIONS.theme_switcher_version_match = '0.15.3';
+        DOCUMENTATION_OPTIONS.theme_switcher_version_match = '0.15.4';
         DOCUMENTATION_OPTIONS.show_version_warning_banner =
             true;
         </script>
@@ -68,7 +68,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.15.3" />
+  <meta name="docsearch:version" content="0.15.4" />
   
     
     <script src="../../_static/searchtools.js"></script>
@@ -514,6 +514,7 @@
 </details></li>
 <li class="toctree-l1 current active has-children"><a aria-current="page" class="current reference internal" href="#">Spectral calculations</a><details open="open"><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
 <li class="toctree-l2"><a class="reference internal" href="broadband_detector.html">Integrate a source spectrum and detector response</a></li>
+<li class="toctree-l2"><a class="reference internal" href="perfused_probe.html">Measure oxygen sensitivity with a fiber probe</a></li>
 <li class="toctree-l2"><a class="reference internal" href="source_spectra.html">Build analytical source spectra</a></li>
 <li class="toctree-l2"><a class="reference internal" href="sp3_spectral_anisotropy.html">Sweep wavelength-dependent scattering anisotropy</a></li>
 <li class="toctree-l2"><a class="reference internal" href="spectral_detectors.html">Sweep wavelengths with a fixed sensor geometry</a></li>
@@ -524,6 +525,7 @@
 <li class="toctree-l2"><a class="reference internal" href="../transport_models/compare_sp3.html">Compare P1 and SP3 transport</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../transport_models/phase_functions.html">Compare scattering phase functions</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../transport_models/sp3_layered_anisotropy.html">Use different anisotropies in a layered sample</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../transport_models/telegrapher_slab.html">Solve the telegrapher equation in a modulated slab</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../transport_models/transient_p1.html">Follow a diffuse pulse through layered tissue</a></li>
 </ul>
 </details></li>
@@ -622,6 +624,9 @@ integrate source spectra and detector responsivity.</p>
 <div id='sg-tag-list' class='sphx-glr-tag-list'></div><div class="sphx-glr-thumbnails"><div class="sphx-glr-thumbcontainer" tooltip="Keep the source and detector as physical objects, attach a spectral power density and an electrical responsivity, and call Simulation.run(). The result retains collected spectral power and explicitly integrates optical power and photocurrent over wavelength. These illustrative tables are not measurements of a particular LED, photodiode, or tissue."><img alt="" src="../../_images/sphx_glr_broadband_detector_thumb.png" />
 <p><a class="reference internal" href="broadband_detector.html"><span class="doc">Integrate a source spectrum and detector response</span></a></p>
   <div class="sphx-glr-thumbnail-title">Integrate a source spectrum and detector response</div>
+</div><div class="sphx-glr-thumbcontainer" tooltip="Compare red and near-infrared illumination of a perfused dermis. Then pass an illustrative LED spectrum through the same probe, filter and photodiode. See the model and data sources for the hemoglobin table, units, noise assumptions and limitations."><img alt="" src="../../_images/sphx_glr_perfused_probe_thumb.png" />
+<p><a class="reference internal" href="perfused_probe.html"><span class="doc">Measure oxygen sensitivity with a fiber probe</span></a></p>
+  <div class="sphx-glr-thumbnail-title">Measure oxygen sensitivity with a fiber probe</div>
 </div><div class="sphx-glr-thumbcontainer" tooltip="Create Gaussian and Lorentzian wavelength spectra, compare their shapes, then use one with an embedded point source. These are illustrative profiles, not measured LED spectra. Both are normalized to the same power over the explicit finite wavelength interval."><img alt="" src="../../_images/sphx_glr_source_spectra_thumb.png" />
 <p><a class="reference internal" href="source_spectra.html"><span class="doc">Build analytical source spectra</span></a></p>
   <div class="sphx-glr-thumbnail-title">Build analytical source spectra</div>

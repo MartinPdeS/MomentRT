@@ -6,7 +6,7 @@
 
 Computation times
 =================
-**00:02.712** total execution time for 5 files **from gallery/transport_models**:
+**00:05.070** total execution time for 6 files **from gallery/transport_models**:
 
 .. container::
 
@@ -32,18 +32,21 @@ Computation times
    * - Example
      - Time
      - Mem (MB)
+   * - :ref:`sphx_glr_gallery_transport_models_telegrapher_slab.py` (``telegrapher_slab.py``)
+     - 00:02.149
+     - 0.0
    * - :ref:`sphx_glr_gallery_transport_models_compare_p3.py` (``compare_p3.py``)
-     - 00:01.423
+     - 00:01.499
      - 0.0
    * - :ref:`sphx_glr_gallery_transport_models_transient_p1.py` (``transient_p1.py``)
-     - 00:00.668
+     - 00:00.761
      - 0.0
    * - :ref:`sphx_glr_gallery_transport_models_sp3_layered_anisotropy.py` (``sp3_layered_anisotropy.py``)
-     - 00:00.299
+     - 00:00.311
      - 0.0
    * - :ref:`sphx_glr_gallery_transport_models_compare_sp3.py` (``compare_sp3.py``)
-     - 00:00.174
+     - 00:00.186
      - 0.0
    * - :ref:`sphx_glr_gallery_transport_models_phase_functions.py` (``phase_functions.py``)
-     - 00:00.148
+     - 00:00.163
      - 0.0

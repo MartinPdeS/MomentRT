@@ -6,7 +6,7 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>MomentRT.detector &#8212; MomentRT 0.15.3 documentation</title>
+    <title>MomentRT.detector &#8212; MomentRT 0.15.4 documentation</title>
   
   
   
@@ -44,7 +44,7 @@
   <link rel="preload" as="script" href="../../_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08" />
 <link rel="preload" as="script" href="../../_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08" />
 
-    <script src="../../_static/documentation_options.js?v=7264c391"></script>
+    <script src="../../_static/documentation_options.js?v=9a478221"></script>
     <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../_static/sg-tags.js?v=d80f6fa4"></script>
@@ -53,7 +53,7 @@
     <script>
         DOCUMENTATION_OPTIONS.theme_version = '0.25.0';
         DOCUMENTATION_OPTIONS.theme_switcher_json_url = 'https://raw.githubusercontent.com/MartinPdeS/MomentRT/documentation_page/version_switcher.json';
-        DOCUMENTATION_OPTIONS.theme_switcher_version_match = '0.15.3';
+        DOCUMENTATION_OPTIONS.theme_switcher_version_match = '0.15.4';
         DOCUMENTATION_OPTIONS.show_version_warning_banner =
             true;
         </script>
@@ -65,7 +65,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.15.3" />
+  <meta name="docsearch:version" content="0.15.4" />
   
     
     <script src="../../_static/searchtools.js"></script>
@@ -859,7 +859,7 @@
         <span class="o">*</span><span class="p">,</span>
         <span class="n">sample</span><span class="p">:</span> <span class="n">MomentRT</span><span class="o">.</span><span class="n">medium</span><span class="o">.</span><span class="n">StructuredMedium</span><span class="p">,</span>
         <span class="n">face</span><span class="p">:</span> <span class="n">MomentRT</span><span class="o">.</span><span class="n">boundary</span><span class="o">.</span><span class="n">Face</span><span class="p">,</span>
-        <span class="n">coordinates</span><span class="p">:</span> <span class="n">Quantity</span><span class="p">,</span>
+        <span class="n">coordinates</span><span class="p">:</span> <span class="n">Quantity</span> <span class="o">|</span> <span class="n">Mapping</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Quantity</span><span class="p">],</span>
         <span class="n">radius</span><span class="p">:</span> <span class="n">Quantity</span><span class="p">,</span>
         <span class="n">acceptance_angle</span><span class="p">:</span> <span class="n">Quantity</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
         <span class="n">orientation</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">"outward_normal"</span><span class="p">,</span>
@@ -876,9 +876,9 @@
 <span class="sd">            Physical sample used to determine the face position.</span>
 <span class="sd">        face : str</span>
 <span class="sd">            Cartesian face name, such as ``z_min``.</span>
-<span class="sd">        coordinates : pint.Quantity</span>
-<span class="sd">            Two absolute in-plane coordinates, ordered by Cartesian axis</span>
-<span class="sd">            (y, z for x faces; x, z for y faces; x, y for z faces).</span>
+<span class="sd">        coordinates : pint.Quantity or mapping of str to pint.Quantity</span>
+<span class="sd">            Absolute in-plane lengths as a pair in Cartesian order or a mapping</span>
+<span class="sd">            keyed by both in-plane axes (for example, x and z on a y face).</span>
 <span class="sd">        radius : pint.Quantity</span>
 <span class="sd">            Positive aperture radius with length units.</span>
 <span class="sd">        acceptance_angle : pint.Quantity or None, optional</span>
@@ -937,6 +937,53 @@
         <span class="k">return</span> <span class="n">detector</span></div>
 
 
+<div class="viewcode-block" id="SurfaceDetector.fiber_on_face">
+<a class="viewcode-back" href="../../python_api.html#MomentRT.detector.SurfaceDetector.fiber_on_face">[docs]</a>
+    <span class="nd">@classmethod</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">fiber_on_face</span><span class="p">(</span>
+        <span class="bp">cls</span><span class="p">,</span>
+        <span class="o">*</span><span class="p">,</span>
+        <span class="n">sample</span><span class="p">:</span> <span class="n">MomentRT</span><span class="o">.</span><span class="n">medium</span><span class="o">.</span><span class="n">StructuredMedium</span><span class="p">,</span>
+        <span class="n">face</span><span class="p">:</span> <span class="n">MomentRT</span><span class="o">.</span><span class="n">boundary</span><span class="o">.</span><span class="n">Face</span><span class="p">,</span>
+        <span class="n">coordinates</span><span class="p">:</span> <span class="n">Quantity</span><span class="p">,</span>
+        <span class="n">core_diameter</span><span class="p">:</span> <span class="n">Quantity</span><span class="p">,</span>
+        <span class="n">numerical_aperture</span><span class="p">:</span> <span class="nb">float</span><span class="p">,</span>
+        <span class="n">coupling_index</span><span class="p">:</span> <span class="nb">float</span><span class="p">,</span>
+        <span class="n">name</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">"Collection fiber"</span><span class="p">,</span>
+    <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">SurfaceDetector</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""</span>
+<span class="sd">        Place a normal multimode fiber with a geometric acceptance cone.</span>
+
+<span class="sd">        Parameters</span>
+<span class="sd">        ----------</span>
+<span class="sd">        sample : StructuredMedium</span>
+<span class="sd">            Finite medium defining the contact plane.</span>
+<span class="sd">        face : str</span>
+<span class="sd">            Sample face carrying the fiber.</span>
+<span class="sd">        coordinates : pint.Quantity</span>
+<span class="sd">            Two absolute in-plane coordinates in length units.</span>
+<span class="sd">        core_diameter : pint.Quantity</span>
+<span class="sd">            Positive active diameter in length units.</span>
+<span class="sd">        numerical_aperture : float</span>
+<span class="sd">            Positive dimensionless fiber NA, at most the coupling index.</span>
+<span class="sd">        coupling_index : float</span>
+<span class="sd">            Positive index immediately outside the fiber.</span>
+<span class="sd">        name : str, optional</span>
+<span class="sd">            Display label. Default is Collection fiber.</span>
+
+<span class="sd">        Returns</span>
+<span class="sd">        -------</span>
+<span class="sd">        SurfaceDetector</span>
+<span class="sd">            Lambertian disk detector with half-angle arcsin(NA / index).</span>
+<span class="sd">            Assumes direct coupling without Fresnel or mode-overlap losses.</span>
+<span class="sd">        """</span>
+        <span class="k">for</span> <span class="n">key</span><span class="p">,</span> <span class="n">value</span> <span class="ow">in</span> <span class="p">((</span><span class="s2">"numerical_aperture"</span><span class="p">,</span> <span class="n">numerical_aperture</span><span class="p">),</span> <span class="p">(</span><span class="s2">"coupling_index"</span><span class="p">,</span> <span class="n">coupling_index</span><span class="p">)):</span>
+            <span class="n">TypedUnit</span><span class="o">.</span><span class="n">validate_annotation</span><span class="p">(</span><span class="n">value</span><span class="p">,</span> <span class="n">annotation</span><span class="o">=</span><span class="n">TypedUnit</span><span class="o">.</span><span class="n">NoUnit</span><span class="p">[</span><span class="n">TypedUnit</span><span class="o">.</span><span class="n">Scalar</span><span class="p">,</span> <span class="n">TypedUnit</span><span class="o">.</span><span class="n">Finite</span><span class="p">],</span> <span class="n">name</span><span class="o">=</span><span class="n">key</span><span class="p">)</span>
+        <span class="k">if</span> <span class="ow">not</span> <span class="mi">0</span> <span class="o">&lt;</span> <span class="n">numerical_aperture</span> <span class="o">&lt;=</span> <span class="n">coupling_index</span><span class="p">:</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"Fiber numerical aperture must be positive and no greater than the coupling index."</span><span class="p">)</span>
+        <span class="k">return</span> <span class="bp">cls</span><span class="o">.</span><span class="n">on_face</span><span class="p">(</span><span class="n">sample</span><span class="o">=</span><span class="n">sample</span><span class="p">,</span> <span class="n">face</span><span class="o">=</span><span class="n">face</span><span class="p">,</span> <span class="n">coordinates</span><span class="o">=</span><span class="n">coordinates</span><span class="p">,</span> <span class="n">radius</span><span class="o">=</span><span class="n">core_diameter</span> <span class="o">/</span> <span class="mi">2</span><span class="p">,</span> <span class="n">acceptance_angle</span><span class="o">=</span><span class="n">np</span><span class="o">.</span><span class="n">arcsin</span><span class="p">(</span><span class="n">numerical_aperture</span> <span class="o">/</span> <span class="n">coupling_index</span><span class="p">)</span> <span class="o">*</span> <span class="n">MomentRT</span><span class="o">.</span><span class="n">units</span><span class="o">.</span><span class="n">ureg</span><span class="o">.</span><span class="n">radian</span><span class="p">,</span> <span class="n">name</span><span class="o">=</span><span class="n">name</span><span class="p">)</span></div>
+
+
 <div class="viewcode-block" id="SurfaceDetector.full_hemisphere_on_face">
 <a class="viewcode-back" href="../../python_api.html#MomentRT.detector.SurfaceDetector.full_hemisphere_on_face">[docs]</a>
     <span class="nd">@classmethod</span>
@@ -945,7 +992,7 @@
         <span class="o">*</span><span class="p">,</span>
         <span class="n">sample</span><span class="p">:</span> <span class="n">MomentRT</span><span class="o">.</span><span class="n">medium</span><span class="o">.</span><span class="n">StructuredMedium</span><span class="p">,</span>
         <span class="n">face</span><span class="p">:</span> <span class="n">MomentRT</span><span class="o">.</span><span class="n">boundary</span><span class="o">.</span><span class="n">Face</span><span class="p">,</span>
-        <span class="n">coordinates</span><span class="p">:</span> <span class="n">Quantity</span><span class="p">,</span>
+        <span class="n">coordinates</span><span class="p">:</span> <span class="n">Quantity</span> <span class="o">|</span> <span class="n">Mapping</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Quantity</span><span class="p">],</span>
         <span class="n">radius</span><span class="p">:</span> <span class="n">Quantity</span><span class="p">,</span>
         <span class="n">responsivity</span><span class="p">:</span> <span class="n">DetectorResponsivity</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
         <span class="n">name</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">"Surface detector"</span><span class="p">,</span>
@@ -959,9 +1006,9 @@
 <span class="sd">            Physical sample used to determine and validate the face position.</span>
 <span class="sd">        face : {'x_min', 'x_max', 'y_min', 'y_max', 'z_min', 'z_max'}</span>
 <span class="sd">            Axis-aligned sample face.</span>
-<span class="sd">        coordinates : pint.Quantity</span>
-<span class="sd">            Absolute in-plane coordinates, shape (2,), with length units, ordered</span>
-<span class="sd">            by Cartesian axis.</span>
+<span class="sd">        coordinates : pint.Quantity or mapping of str to pint.Quantity</span>
+<span class="sd">            Absolute in-plane lengths as a pair in Cartesian order or a mapping</span>
+<span class="sd">            keyed by both in-plane axes (for example, x and z on a y face).</span>
 <span class="sd">        radius : pint.Quantity</span>
 <span class="sd">            Positive aperture radius with length units.</span>
 <span class="sd">        responsivity : DetectorResponsivity or None, optional</span>

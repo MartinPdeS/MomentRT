@@ -12,8 +12,8 @@ finite box has matched-index Robin boundaries. Each code assembles its own
 operator. The reference source vector independently integrates the same incoming
 diffuse current. NIRFASTerFF receives this load directly via get_field_CW. The reported signed
 outgoing power uses the same matched-index P1 partial-current convention in both
-codes. Use --raw-mesh with a separate --output to reproduce the unmodified
-Gmsh comparison; its agreement checks can fail at box edges.
+codes. Use --raw-mesh with a separate --output to compare the original
+OptiFEM mesh. Agreement checks can fail at box edges.
 """
 
 from __future__ import annotations

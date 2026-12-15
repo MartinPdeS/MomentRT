@@ -27,7 +27,7 @@ See the `usage guide <https://github.com/MartinPdeS/MomentRT/blob/HEAD/USAGE.rst
 Installation
 ------------
 
-Requires Python ``>=3.11``.
+Requires Python ``>=3.12``.
 
 **PyPI**
 

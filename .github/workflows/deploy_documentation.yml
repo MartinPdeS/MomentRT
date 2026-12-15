@@ -13,8 +13,8 @@ jobs:
   documentation:
     uses: MartinPdeS/MPSActions/.github/workflows/build_documentation.yml@v2
     with:
-      python-version: "3.11"
+      python-version: "3.12"
       package-name: MomentRT
-      apt-package: xvfb jq libglu1-mesa
+      apt-package: xvfb jq
       debug: true
       fail-on-sphinx-warning: true

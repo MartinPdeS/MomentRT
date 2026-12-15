@@ -106,7 +106,7 @@ for level, (bulk_resolution, contact_resolution) in enumerate(zip(mesh_resolutio
 
     mesh.refine_region(
         name="Epidermis",
-        resolution=contact_resolution * ureg.mm,
+        resolution=0.5 * bulk_resolution * ureg.mm,
     )
 
     mesh.refine_near(

@@ -187,3 +187,10 @@ def test_prepared_fields_and_measurements_match_fresh_solves():
     assert simulation.source.wavelength == 800 * ureg.nm
 
     assert simulation.source.optical_power == 1 * ureg.mW
+
+
+def test_optifem_disk_load_and_detector():
+    """Preserve the pre-migration layered disk transmission in watts."""
+    result = configuration().run()
+    assert result.diagnostics["fem_backend"] == result.diagnostics["linear_solver"] == "OptiFEM"
+    assert result.detector_power["transmission"].to("W").magnitude == pytest.approx(4.785883152709889e-6, rel=1e-10, abs=0)

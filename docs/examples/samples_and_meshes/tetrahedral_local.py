@@ -92,7 +92,7 @@ mesh.refine_near(
 )
 
 # %%
-figure = mesh.plot(
+gallery_system_figure = mesh.plot(
     length_unit="mm",
     max_edges=4000,
     show=False,

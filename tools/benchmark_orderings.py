@@ -23,6 +23,7 @@ import tempfile
 import time
 from unittest.mock import patch
 import numpy as np
+import OptiFEM
 from scipy import sparse
 from scipy.sparse import linalg
 
@@ -146,11 +147,11 @@ def benchmark(*, solver: str, resolution_mm: float, orderings: list[str], repeat
     with tempfile.TemporaryDirectory() as temporary:
         directory = Path(temporary)
         # Capture the actual steady-state system without changing the solver API.
-        with patch.object(linalg, "spsolve", wraps=linalg.spsolve) as solve:
+        with patch.object(OptiFEM.SparseMatrix, "solve", autospec=True, side_effect=OptiFEM.SparseMatrix.solve) as solve:
             case = benchmark_case(solver_name=solver, resolution_mm=resolution_mm)
         solve.assert_called_once()
-        matrix, load = solve.call_args.args
-        matrix = matrix.tocsc()
+        matrix = solve.call_args.args[0].to_scipy().tocsc()
+        load = solve.call_args.kwargs["rhs"]
         sparse.save_npz(directory / "matrix.npz", matrix)
         np.save(directory / "load.npy", load)
         np.save(
@@ -187,7 +188,7 @@ def benchmark(*, solver: str, resolution_mm: float, orderings: list[str], repeat
                     "platform",
                     "python",
                     "numpy",
-                    "scipy",
+                    "optifem",
                 )
             },
             "unknowns": matrix.shape[0],

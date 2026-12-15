@@ -10,7 +10,7 @@ for module ownership, units, Python style, and model conventions.
 Development environment
 -----------------------
 
-Use Python 3.11 or newer. From a checkout, reuse ``.venv`` if it already exists;
+Use Python 3.12 or newer. From a checkout, reuse ``.venv`` if it already exists;
 otherwise create it with ``python3 -m venv .venv``. Install the declared extras
 with that environment's interpreter:
 
@@ -22,8 +22,8 @@ with that environment's interpreter:
 ``testing``, ``dev``, and ``release`` use the shared
 ``martinpdes-maintenance`` tooling; ``documentation`` supplies the Sphinx
 configuration. Plotly is a runtime dependency, so no ``viz`` extra is needed.
-On Debian or Ubuntu, the Gmsh wheel also needs the system runtime library
-``libglu1-mesa``, installed with ``sudo apt-get install libglu1-mesa``.
+The testing and documentation extras include SciPy for reference solutions
+and optimization examples. The installed transport models use OptiFEM.
 
 On Windows, use ``py -m venv .venv`` when creating the environment, then replace
 ``.venv/bin/python`` with ``.venv\Scripts\python.exe`` in these commands.

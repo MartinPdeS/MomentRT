@@ -87,3 +87,22 @@ def test_tetrahedral_partition_and_linear_gradients():
 
     for face, triangles in faces.items():
         np.testing.assert_allclose(triangle_areas(points=points, triangles=triangles).sum(), expected[face[0]])
+
+
+def test_optifem_boundary_weights():
+    """Match distinct Robin weights to faces on an offset rectangular mesh."""
+    mesh = CartesianMesh(
+        shape=(3, 5, 4),
+        spacing=np.array([1, 2, 3]) * ureg.mm,
+        origin=np.array([7, -4, 2]) * ureg.mm,
+    )
+    native = FiniteElementGeometry(mesh=mesh)
+    coefficients = {face: index / 12 for index, face in enumerate(native.faces)}
+    operator = native.boundary_operator(coefficients=coefficients)
+    assert native.backend == "OptiFEM"
+    reference = np.zeros(operator.shape)
+    for face, triangles in native.faces.items():
+        areas = triangle_areas(points=native.points, triangles=triangles)
+        for nodes, area in zip(triangles, areas):
+            reference[np.ix_(nodes, nodes)] += coefficients[face] * area * (np.ones((3, 3)) + np.eye(3)) / 12
+    np.testing.assert_allclose(operator.toarray(), reference, rtol=1e-12, atol=0)

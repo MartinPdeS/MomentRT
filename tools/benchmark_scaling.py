@@ -9,7 +9,7 @@ import sys
 import time
 from typing import Any
 import numpy as np
-import scipy
+import OptiFEM
 import MomentRT
 
 resource: Any
@@ -84,7 +84,7 @@ def benchmark_case(*, solver_name: str, resolution_mm: float) -> dict[str, objec
         "python": platform.python_version(),
         "platform": platform.platform(),
         "numpy": np.__version__,
-        "scipy": scipy.__version__,
+        "optifem": OptiFEM.__version__,
     }
 
 

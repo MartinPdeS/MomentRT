@@ -6,7 +6,6 @@ from collections.abc import Mapping, Sequence
 import numpy as np
 import TypedUnit
 from pint import Quantity
-from scipy import integrate
 import MomentRT
 
 
@@ -124,13 +123,13 @@ class BroadbandDetectorResult:
             self.geometric_area = first.geometric_area.copy()
             self.angular_fraction = first.angular_fraction
             self.detector = copy.deepcopy(first.detector)
-        self.collected_power = integrate.trapezoid(spectral_power.to("W/m").magnitude, x=grid) * MomentRT.units.ureg.watt
+        self.collected_power = np.trapezoid(spectral_power.to("W/m").magnitude, x=grid) * MomentRT.units.ureg.watt
         self.spectral_photocurrent: Quantity | None = None
         self.photocurrent: Quantity | None = None
         if self.responsivity is not None:
             self.spectral_photocurrent = spectral_power * self.responsivity.at(wavelength=wavelengths)
             self.photocurrent = (
-                integrate.trapezoid(
+                np.trapezoid(
                     self.spectral_photocurrent.to("A/m").magnitude,
                     x=grid,
                 )

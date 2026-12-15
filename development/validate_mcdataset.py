@@ -9,7 +9,7 @@ Member: data/mcml/1-layer-semiinfinite/six-linear-200um-0_22na/probe/hg/
 Run from the checkout with python development/validate_mcdataset.py.
 Use --solver SP3 or --solver P3 to change the angular approximation.
 Decrease --contact-spacing-mm and enlarge --half-width-mm separately to
-check mesh and domain sensitivity. Local tetrahedral refinement requires Gmsh.
+check mesh and domain sensitivity. Local tetrahedral refinement uses OptiFEM.
 
 The archive uses an NA-limited launch and a reflective probe face. MomentRT
 uses diffuse power already coupled into a finite matched-boundary sample

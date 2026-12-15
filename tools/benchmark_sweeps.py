@@ -7,7 +7,7 @@ import platform
 import sys
 import tracemalloc
 import numpy as np
-import scipy
+import OptiFEM
 import MomentRT
 
 try:
@@ -94,7 +94,7 @@ def main() -> None:
                 "python": platform.python_version(),
                 "platform": platform.platform(),
                 "numpy": np.__version__,
-                "scipy": scipy.__version__,
+                "optifem": OptiFEM.__version__,
             },
             indent=2,
         )

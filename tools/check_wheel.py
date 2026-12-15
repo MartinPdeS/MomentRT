@@ -100,7 +100,9 @@ def check_install(*, wheel):
         )
 
         command = (
-            "from pathlib import Path; import sys; import MomentRT; "
+            "from pathlib import Path; import sys; import MomentRT; import OptiFEM; "
+            "assert hasattr(OptiFEM.SparseMatrix, 'factorize'); "
+            "assert 'gmsh' not in sys.modules; "
             "location = Path(MomentRT.__file__).resolve(); "
             "assert location.is_relative_to(Path(sys.prefix).resolve()), location; "
             "assert all(hasattr(MomentRT, name) for name in "

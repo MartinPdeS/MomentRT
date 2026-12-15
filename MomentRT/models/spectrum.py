@@ -5,7 +5,6 @@ from typing import Literal
 import numpy as np
 import TypedUnit
 from pint import Quantity
-from scipy import integrate
 import MomentRT
 
 
@@ -60,7 +59,7 @@ def _spectrum(
             density = np.exp(-4 * np.log(2) * offset**2)
         else:
             density = 1 / (1 + 4 * offset**2)
-    integral = integrate.trapezoid(density, x=grid)
+    integral = np.trapezoid(density, x=grid)
     if not np.isfinite(integral) or integral <= 0:
         raise ValueError("The wavelength grid does not resolve the source profile.")
     spectral_power = density / integral * optical_power.to("W").magnitude * MomentRT.ureg.W / MomentRT.ureg.m

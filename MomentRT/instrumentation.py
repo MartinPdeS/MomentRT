@@ -5,8 +5,6 @@ from dataclasses import dataclass
 import numpy as np
 from numpy.typing import ArrayLike
 from pint import Quantity
-from scipy.constants import elementary_charge
-from scipy.integrate import trapezoid
 import TypedUnit
 import MomentRT
 
@@ -172,10 +170,10 @@ class Photodiode:
             signal = signal * self.optical_filter.at(wavelength=wavelength)
         units = MomentRT.units.ureg
         if isinstance(measurement, MomentRT.results.BroadbandDetectorResult):
-            signal = trapezoid(signal.to("A/m").magnitude, x=wavelength.to("m").magnitude) * units.A
+            signal = np.trapezoid(signal.to("A/m").magnitude, x=wavelength.to("m").magnitude) * units.A
         signal = signal.to("A")
         total = signal + self.dark_current
-        shot = (2 * elementary_charge * units.coulomb * total * self.bandwidth) ** 0.5
+        shot = (2 * units.elementary_charge * total * self.bandwidth) ** 0.5
         noise = (shot**2 + self.noise_density**2 * self.bandwidth) ** 0.5
         saturated = self.saturation_current is not None and bool(total >= self.saturation_current or np.isclose(total.to("A").magnitude, self.saturation_current.to("A").magnitude, rtol=16 * np.finfo(float).eps, atol=0))
         return PhotodiodeReading(photocurrent=signal, shot_noise=shot.to("A"), noise=noise.to("A"), snr=None if saturated or noise.magnitude == 0 else float(signal / noise), saturated=saturated)

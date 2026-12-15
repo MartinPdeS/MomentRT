@@ -4,8 +4,7 @@ from __future__ import annotations
 from collections.abc import Mapping
 import numpy as np
 import TypedUnit
-from scipy import sparse
-from scipy.sparse import linalg as sparse_linalg
+import OptiFEM
 import MomentRT
 from MomentRT.transport.p1 import _PreparedDiffusion
 
@@ -165,20 +164,20 @@ class _PreparedSP3(_PreparedDiffusion):
 
         mu_3 = mu_a + mu_s1 * factors[:, 3]
 
-        first = self.boundary_matrix.copy()
+        first = self.boundary_matrix
 
         second = self.boundary_matrix * (7 / 12)
 
         coupling = self.boundary_matrix * (-1 / 4)
 
         for label, (stiffness, mass) in self.region_matrices.items():
-            first += stiffness / (3 * mu_1[label]) + mu_a[label] * mass
+            first += stiffness * (1 / (3 * mu_1[label])) + mu_a[label] * mass
 
-            second += stiffness / (7 * mu_3[label]) + (4 * mu_a[label] + 5 * mu_2[label]) / 9 * mass
+            second += stiffness * (1 / (7 * mu_3[label])) + (4 * mu_a[label] + 5 * mu_2[label]) / 9 * mass
 
             coupling += (-2 / 3) * mu_a[label] * mass
 
-        matrix = sparse.bmat([[first, coupling], [coupling, second]], format="csr")
+        matrix = OptiFEM.SparseMatrix.from_blocks(blocks=[[first, coupling], [coupling, second]])
 
         power = source.optical_power.to("W").magnitude
 
@@ -186,7 +185,7 @@ class _PreparedSP3(_PreparedDiffusion):
 
         load = np.concatenate((drive, -drive / 4))
 
-        solution = sparse_linalg.spsolve(matrix, load)
+        solution = matrix.solve(rhs=load)
 
         if not np.all(np.isfinite(solution)):
             raise RuntimeError("The SP3 solve returned nonfinite moments.")
@@ -282,6 +281,8 @@ class _PreparedSP3(_PreparedDiffusion):
             energy_balance=energy_balance,
             outgoing_power_by_face=outgoing_power_by_face,
             diagnostics={
+                "fem_backend": geometry.backend,
+                "linear_solver": "OptiFEM",
                 "linear_relative_residual": relative_residual,
                 "source_quadrature_area": self.source_sampled_area * MomentRT.units.ureg.meter**2,
                 "source_geometric_area": self.source_geometric_area * MomentRT.units.ureg.meter**2,

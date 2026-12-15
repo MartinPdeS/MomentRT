@@ -4,7 +4,7 @@ from __future__ import annotations
 from unittest.mock import patch
 import numpy as np
 import pytest
-from scipy.sparse import linalg
+import OptiFEM
 import MomentRT as rt
 
 u = rt.ureg
@@ -63,7 +63,7 @@ def test_batches() -> None:
     assert sim.detectors["0"].angular_fraction == pytest.approx((0.22 / 1.4) ** 2)
     bottom = rt.SurfaceSource.on_face(sample=sim.medium, face="z_max", coordinates=(0, 0) * u.mm, radius=0.75 * u.mm, optical_power=3 * u.mW, wavelength=0.85 * u.um)
     sources = {"top": sim.source, "bottom": bottom, "repeat": sim.source}
-    with patch.object(linalg, "splu", wraps=linalg.splu) as factor:
+    with patch.object(OptiFEM.SparseMatrix, "factorize", autospec=True, side_effect=OptiFEM.SparseMatrix.factorize) as factor:
         results = sim.run_sources(sources=sources, batch_size=2)
         factor.assert_called_once()
     ratios = sim.transfer_matrix(sources=sources, batch_size=1)

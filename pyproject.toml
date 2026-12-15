@@ -9,14 +9,13 @@ description = "Python tools for deterministic light transport in scattering medi
 readme = "README.rst"
 license = "MIT"
 license-files = ["LICENSE"]
-requires-python = ">=3.11"
+requires-python = ">=3.12"
 authors = [
     { name = "Martin Poinsinet de Sivry-Houle", email = "martin.poinsinet.de.sivry@gmail.com" },
 ]
 classifiers = [
     "Programming Language :: Python",
     "Programming Language :: Python :: 3",
-    "Programming Language :: Python :: 3.11",
     "Programming Language :: Python :: 3.12",
     "Programming Language :: Python :: 3.13",
     "Programming Language :: Python :: 3.14",
@@ -32,14 +31,13 @@ classifiers = [
 ]
 
 dependencies = [
-    "numpy>=1.26",
-    "scipy>=1.12",
+    "numpy>=2.0",
+    "OptiFEM>=0.3.0",
     "pint>=0.24,<0.26",
     "TypedUnit>=0.6.0,<0.7",
     "matplotlib>=3.8",
     "contourpy>=1.0",
     "plotly>=6,<8",
-    "gmsh>=4.13,<5",
 ]
 
 keywords = [
@@ -57,9 +55,9 @@ keywords = [
 
 [project.optional-dependencies]
 release = ["martinpdes-maintenance==0.2.5"]
-testing = ["martinpdes-maintenance[testing]==0.2.5"]
-documentation = ["MartinPdeS-docs>=0.11.0"]
-dev = ["martinpdes-maintenance[dev]==0.2.5"]
+testing = ["scipy>=1.12", "martinpdes-maintenance[testing]==0.2.5"]
+documentation = ["scipy>=1.12", "MartinPdeS-docs>=0.11.0"]
+dev = ["scipy>=1.12", "martinpdes-maintenance[dev]==0.2.5"]
 
 [project.urls]
 Homepage = "https://github.com/MartinPdeS/MomentRT"
@@ -87,7 +85,7 @@ testpaths = ["tests"]
 pythonpath = ["."]
 
 [tool.mypy]
-python_version = "3.11"
+python_version = "3.12"
 ignore_missing_imports = true
 disallow_untyped_defs = true
 

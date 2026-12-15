@@ -3,10 +3,8 @@
 from __future__ import annotations
 import copy
 from collections.abc import Iterable, Mapping
-from threading import RLock
 from typing import Any, cast
-from uuid import uuid4
-import gmsh
+import OptiFEM
 import numpy as np
 import TypedUnit
 from numpy.typing import ArrayLike, NDArray
@@ -410,8 +408,7 @@ class CartesianMesh:
 class TetrahedralMesh:
     """Conforming linear tetrahedra filling a finite rectangular sample.
 
-    Generation and local refinement use the required Gmsh dependency.
-    Imported connectivity and numerical solves do not require Gmsh. Resolution
+    Generation and local refinement use OptiFEM. Resolution
     is a target element size, not a guaranteed upper bound on every edge.
 
     Parameters
@@ -422,8 +419,6 @@ class TetrahedralMesh:
         Tetrahedral node indices with shape (T, 4). Cells must fill the bounding
         rectangle without cavities, duplicate cells, or nonmanifold faces.
     """
-
-    _lock = RLock()
 
     def __init__(self, *, points: Quantity, tetrahedra: ArrayLike) -> None:
         """Validate and snapshot a tetrahedral discretization.
@@ -628,11 +623,16 @@ class TetrahedralMesh:
         return faces
 
     @classmethod
-    def from_sample(cls, *, sample: MomentRT.medium.StructuredMedium, resolution: Quantity) -> MomentRT.mesh.TetrahedralMesh:
+    def from_sample(
+        cls,
+        *,
+        sample: MomentRT.medium.StructuredMedium,
+        resolution: Quantity,
+    ) -> MomentRT.mesh.TetrahedralMesh:
         """Generate a mesh conforming to the sample and all region interfaces.
 
-        Box, layer, and sphere surfaces are fragmented together by Gmsh. Final
-        material assignment retains the sample's insertion precedence.
+        Material assignment retains the sample's insertion precedence.
+        The mesh generator is independent of the transport solver.
 
         Parameters
         ----------
@@ -700,7 +700,9 @@ class TetrahedralMesh:
 
         The fine target applies within distance of each disk, including its
         interior and radius. It transitions to the global size over another
-        distance. This changes the mesh, not source or detector quadrature.
+        distance. OptiFEM uses a ball enclosing this neighborhood and
+        can refine additional elements beneath the disk. Source and detector
+        quadrature stay unchanged.
 
         Parameters
         ----------
@@ -803,164 +805,54 @@ class TetrahedralMesh:
             raise ValueError("Sample geometry changed after mesh generation; regenerate the fitted mesh.")
 
     def _generate(self) -> None:
-        """Build a private Gmsh model and adopt its validated connectivity."""
+        """Regenerate the sample and adopt only validated connectivity."""
         assert self._sample is not None and self._resolution is not None
         lower = self._sample.origin.to("m").magnitude
         size = self._sample.size.to("m").magnitude
-        scale = float(size.max())
-        base = float(self._resolution.to("m").magnitude / scale)
+        sample = OptiFEM.Sample(
+            origin=lower,
+            size=size,
+        )
 
-        with self._lock:
-            owned = not gmsh.isInitialized()
+        for region in self._sample.structures:
+            if isinstance(region, MomentRT.geometry.Sphere):
+                sample.add_sphere(
+                    name=region.name,
+                    center=region.center.to("m").magnitude,
+                    radius=region.radius.to("m").magnitude,
+                )
+            else:
+                origin, region_extent = self._region_bounds(region=region)
+                sample.add_box(
+                    name=region.name,
+                    origin=origin,
+                    size=region_extent,
+                )
 
-            if owned:
-                gmsh.initialize(readConfigFiles=False, interruptible=False)
+        for name, resolution in self._region_refinements.items():
+            sample.refine_region(
+                name=name,
+                resolution=resolution.to("m").magnitude,
+                transition=self._resolution.to("m").magnitude,
+            )
 
-            previous = gmsh.model.getCurrent()
-            options = {
-                "General.Terminal": 0,
-                "Mesh.MeshSizeMax": base,
-                "Mesh.MeshSizeMin": 0,
-                "Mesh.MeshSizeFromPoints": 0,
-                "Mesh.MeshSizeFromCurvature": 0,
-                "Mesh.MeshSizeExtendFromBoundary": 0,
-                "Mesh.MeshSizeFactor": 1,
-                "Mesh.ElementOrder": 1,
-                "Mesh.Algorithm3D": 1,
-            }
-            saved = {key: gmsh.option.getNumber(key) for key in options}
-            gmsh.model.add(f"MomentRT-{uuid4().hex}")
+        for contact, resolution, distance in self._contact_refinements:
+            sample.refine_point(
+                position=contact.position.to("m").magnitude,
+                radius=(contact.radius + distance).to("m").magnitude,
+                resolution=resolution.to("m").magnitude,
+                transition=distance.to("m").magnitude,
+            )
 
-            try:
-                for key, value in options.items():
-                    gmsh.option.setNumber(key, value)
+        space = sample.mesh(resolution=self._resolution.to("m").magnitude)
 
-                domain = gmsh.model.occ.addBox(0, 0, 0, *(size / scale))
-                tools = []
-
-                for region in self._sample.structures:
-                    if isinstance(region, MomentRT.geometry.Sphere):
-                        center = (region.center.to("m").magnitude - lower) / scale
-                        tag = gmsh.model.occ.addSphere(*center, float(region.radius.to("m").magnitude / scale))
-                    else:
-                        region_lower, region_size = self._region_bounds(region=region)
-                        tag = gmsh.model.occ.addBox(*((region_lower - lower) / scale), *(region_size / scale))
-
-                    tools.append((3, tag))
-
-                if tools:
-                    gmsh.model.occ.fragment([(3, domain)], tools)
-
-                disks = []
-                contact_geometries = set()
-
-                for contact, _, _ in self._contact_refinements:
-                    center = (contact.position.to("m").magnitude - lower) / scale
-                    radius = float(contact.radius.to("m").magnitude / scale)
-                    contact_key = (contact.face, tuple(center), radius)
-
-                    if contact_key in contact_geometries:
-                        continue
-
-                    contact_geometries.add(contact_key)
-                    disk = gmsh.model.occ.addDisk(*center, radius, radius)
-
-                    if contact.face[0] == "x":
-                        gmsh.model.occ.rotate([(2, disk)], *center, 0, 1, 0, np.pi / 2)
-                    elif contact.face[0] == "y":
-                        gmsh.model.occ.rotate([(2, disk)], *center, 1, 0, 0, np.pi / 2)
-
-                    disks.append((2, disk))
-
-                if disks:
-                    gmsh.model.occ.fragment(gmsh.model.occ.getEntities(3), disks)
-
-                gmsh.model.occ.synchronize()
-                fields = []
-
-                for region in self._sample.structures:
-                    if region.name not in self._region_refinements:
-                        continue
-
-                    fine = float(self._region_refinements[region.name].to("m").magnitude / scale)
-
-                    if isinstance(region, MomentRT.geometry.Sphere):
-                        field = gmsh.model.mesh.field.add("Ball")
-                        center = (region.center.to("m").magnitude - lower) / scale
-
-                        for axis, coordinate in zip("XYZ", center):
-                            gmsh.model.mesh.field.setNumber(field, f"{axis}Center", coordinate)
-
-                        gmsh.model.mesh.field.setNumber(
-                            field,
-                            "Radius",
-                            float(region.radius.to("m").magnitude / scale),
-                        )
-                    else:
-                        field = gmsh.model.mesh.field.add("Box")
-                        region_lower, region_size = self._region_bounds(region=region)
-
-                        for axis, start, extent in zip("XYZ", (region_lower - lower) / scale, region_size / scale):
-                            gmsh.model.mesh.field.setNumber(field, f"{axis}Min", start)
-                            gmsh.model.mesh.field.setNumber(field, f"{axis}Max", start + extent)
-
-                    gmsh.model.mesh.field.setNumber(field, "VIn", fine)
-                    gmsh.model.mesh.field.setNumber(field, "VOut", base)
-                    gmsh.model.mesh.field.setNumber(field, "Thickness", base)
-                    fields.append(field)
-
-                for contact, resolution, distance in self._contact_refinements:
-                    center = (contact.position.to("m").magnitude - lower) / scale
-                    radius = float(contact.radius.to("m").magnitude / scale)
-                    normal = "xyz".index(contact.face[0])
-                    radial = "+".join(f"({axis}-{center[index]:.17g})^2" for index, axis in enumerate("xyz") if index != normal)
-                    gap = f"Sqrt(Max(0,Sqrt({radial})-{radius:.17g})^2+({'xyz'[normal]}-{center[normal]:.17g})^2)"
-                    fine = float(resolution.to("m").magnitude / scale)
-                    band = float(distance.to("m").magnitude / scale)
-                    field = gmsh.model.mesh.field.add("MathEval")
-                    gmsh.model.mesh.field.setString(
-                        field,
-                        "F",
-                        f"{fine:.17g}+({base - fine:.17g})*Min(1,Max(0,({gap}-{band:.17g})/{band:.17g}))",
-                    )
-                    fields.append(field)
-
-                if fields:
-                    field = gmsh.model.mesh.field.add("Min")
-                    gmsh.model.mesh.field.setNumbers(field, "FieldsList", fields)
-                    gmsh.model.mesh.field.setAsBackgroundMesh(field)
-
-                gmsh.model.mesh.generate(3)
-                tags, coordinates, _ = gmsh.model.mesh.getNodes()
-                _, element_tags = gmsh.model.mesh.getElementsByType(4)
-                used = np.unique(element_tags)
-                order = np.argsort(tags)
-                points = np.asarray(coordinates).reshape(-1, 3)[order][np.searchsorted(tags[order], used)]
-                cells = np.searchsorted(used, element_tags).reshape(-1, 4)
-                points = lower + points * scale
-
-                if np.any(points < lower - scale * 1e-10) or np.any(points > lower + size + scale * 1e-10):
-                    raise RuntimeError("Gmsh generated nodes outside the sample.")
-
-                # Remove only coordinate roundoff at the exact physical faces.
-                points = np.clip(points, lower, lower + size)
-                validated = type(self)(points=points * MomentRT.ureg.m, tetrahedra=cells)
-                self._points = validated._points
-                self._tetrahedra = validated._tetrahedra
-                self._faces = validated._faces
-            except Exception as error:
-                raise RuntimeError(f"Gmsh mesh generation failed: {error}") from error
-            finally:
-                gmsh.model.remove()
-
-                for key, value in saved.items():
-                    gmsh.option.setNumber(key, value)
-
-                if previous in gmsh.model.list():
-                    gmsh.model.setCurrent(previous)
-
-                if owned:
-                    gmsh.finalize()
+        validated = type(self)(
+            points=space.points * MomentRT.ureg.m,
+            tetrahedra=space.cells,
+        )
+        self._points = validated._points
+        self._tetrahedra = validated._tetrahedra
+        self._faces = validated._faces
 
     def _region_bounds(self, *, region: MomentRT.geometry.Box | MomentRT.geometry.Layer) -> tuple[np.ndarray, np.ndarray]:
         """Return SI box bounds for a layer or box in the sample."""
@@ -1092,7 +984,7 @@ class TetrahedralMesh:
         lower, upper = vertices.min(axis=1), vertices.max(axis=1)
         centers = vertices.mean(axis=1)
         tolerance = np.max(coordinates.max(axis=0) - coordinates.min(axis=0)) * 1e-10
-        stack = [(np.arange(len(vertices)), np.arange(len(flat)))]
+        stack: list[tuple[np.ndarray, np.ndarray]] = [(np.arange(len(vertices)), np.arange(len(flat)))]
 
         while stack:
             elements, indices = stack.pop()

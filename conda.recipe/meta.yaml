@@ -13,21 +13,19 @@ build:
 
 requirements:
   host:
-    - python 3.11.*
+    - python 3.12.*
     - pip
     - setuptools >=77.0.3
     - wheel
   run:
-    - python >=3.11
-    - numpy >=1.26
-    - scipy >=1.12
+    - python >=3.12
+    - numpy >=2.0
+    - optifem >=0.3.0
     - pint >=0.24,<0.26
     - typedunit >=0.6.0,<0.7
     - matplotlib >=3.8
     - contourpy >=1.0
-    - plotly >=6,<7
-    - gmsh >=4.13,<5
-    - python-gmsh >=4.13,<5
+    - plotly >=6,<8
 
 test:
   imports:
@@ -35,6 +33,7 @@ test:
   requires:
     - python {{ PY_VER }}.*
     - martinpdes::martinpdes-maintenance-testing
+    - scipy >=1.12
   source_files:
     - tests
     - docs/examples

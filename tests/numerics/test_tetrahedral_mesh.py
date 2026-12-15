@@ -1,6 +1,7 @@
 """Unstructured connectivity, conforming refinement, and field provenance."""
 
 import numpy as np
+import OptiFEM
 import pytest
 import MomentRT
 
@@ -167,20 +168,6 @@ def test_refine_near_respects_contact_footprint(sample):
     np.testing.assert_array_equal(mesh.points.magnitude, before.magnitude)
 
 
-def test_external_gmsh_session_is_preserved(sample):
-    gmsh = MomentRT.mesh.gmsh
-    gmsh.initialize(interruptible=False)
-    gmsh.model.add("external")
-    terminal = gmsh.option.getNumber("General.Terminal")
-    try:
-        MomentRT.TetrahedralMesh.from_sample(sample=sample, resolution=0.4 * u.mm)
-        assert gmsh.isInitialized()
-        assert gmsh.model.getCurrent() == "external"
-        assert gmsh.option.getNumber("General.Terminal") == terminal
-    finally:
-        gmsh.finalize()
-
-
 def test_tetrahedral_plot_and_explicit_display_resolution(imported):
     mesh, _ = imported
     field = MomentRT.ScalarField(mesh=mesh, values=np.ones(mesh.shape) * u.W / u.m**2, name="Fluence")
@@ -239,18 +226,17 @@ def test_unstructured_sweep_preserves_mesh_and_coefficients(sample, imported):
     np.testing.assert_array_equal(mesh.points.magnitude, original.magnitude)
 
 
-def test_generation_failure_preserves_mesh_and_releases_session(sample, monkeypatch):
+def test_generation_failure_preserves_mesh(sample, monkeypatch):
     mesh = MomentRT.TetrahedralMesh.from_sample(sample=sample, resolution=0.4 * u.mm)
     before = mesh.tetrahedra.copy()
 
-    def fail(dimension):
+    def fail(self, *, resolution):
         raise RuntimeError("mesher failed")
 
-    monkeypatch.setattr(MomentRT.mesh.gmsh.model.mesh, "generate", fail)
+    monkeypatch.setattr(OptiFEM.Sample, "mesh", fail)
     with pytest.raises(RuntimeError, match="mesher failed"):
         mesh.refine_region(name="Epidermis", resolution=0.2 * u.mm)
     np.testing.assert_array_equal(mesh.tetrahedra, before)
-    assert not MomentRT.mesh.gmsh.isInitialized()
 
 
 def test_log_display_checks_original_tetrahedral_values(imported):
@@ -310,3 +296,26 @@ def test_contact_groups_and_repeated_refinement(sample):
     first = len(mesh.points)
     mesh.refine_near(objects=sources, resolution=0.04 * u.mm, distance=0.08 * u.mm)
     assert len(mesh.points) > first
+
+
+def test_optifem_mesher_and_refinement(sample):
+    """Exercise native generation, region refinement and the contact neighborhood."""
+    mesh = MomentRT.TetrahedralMesh.from_sample(
+        sample=sample,
+        resolution=0.25 * u.mm,
+    )
+    count = len(mesh.tetrahedra)
+    mesh.refine_region(name="Epidermis", resolution=0.125 * u.mm)
+    assert len(mesh.tetrahedra) > count
+    source = MomentRT.SurfaceSource.on_face(
+        sample=sample,
+        face="z_max",
+        coordinates=(0.5, 0.5) * u.mm,
+        radius=0.15 * u.mm,
+        wavelength=850 * u.nm,
+        optical_power=1 * u.mW,
+    )
+    mesh.refine_near(objects=[source], resolution=0.08 * u.mm, distance=0.1 * u.mm)
+    geometry = MomentRT.fem.FiniteElementGeometry(mesh=mesh)
+    assert geometry.volumes.sum() == pytest.approx(1e-9, rel=1e-10, abs=0)
+    assert geometry.volumes[geometry.centers[:, 2] < 0.25e-3].sum() == pytest.approx(0.25e-9, rel=1e-9, abs=0)

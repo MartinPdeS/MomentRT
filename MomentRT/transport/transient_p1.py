@@ -1,13 +1,12 @@
 """Time-dependent P1 finite elements with elementwise current relaxation."""
 
 from __future__ import annotations
-from collections.abc import Callable, Mapping
+from collections.abc import Mapping
 import numpy as np
 import TypedUnit
 from numpy.typing import ArrayLike
 from pint import Quantity
-from scipy import sparse
-from scipy.sparse import linalg as sparse_linalg
+import OptiFEM
 import MomentRT
 
 
@@ -149,14 +148,8 @@ class TransientP1:
         transport = np.array([(material.absorption + material.reduced_scattering).to("1/m").magnitude for material in materials])
         geometry = preparation.geometry
         matrices = preparation.region_matrices
-        mass = sum(
-            (mass for _, mass in matrices.values()),
-            start=sparse.csr_matrix(preparation.boundary_matrix.shape),
-        )
-        absorption_matrix = sum(
-            (absorption[label] * pair[1] for label, pair in matrices.items()),
-            start=sparse.csr_matrix(preparation.boundary_matrix.shape),
-        )
+        mass = geometry.space.mass()
+        absorption_matrix = geometry.space.mass(coefficient=absorption[preparation.labels])
         velocity = float(self.energy_speed.to("m/s").magnitude)
         times = self.times.to("s").magnitude
         powers = self.power_profile * source.optical_power.to("W").magnitude
@@ -168,7 +161,7 @@ class TransientP1:
         escaping = []
         ones = np.ones(len(values))
         storage_weights = np.asarray(mass @ ones).ravel() / velocity
-        factors: dict[float, Callable[[np.ndarray], np.ndarray]] = {}
+        factors: dict[float, OptiFEM.SparseLU] = {}
         for index, power in enumerate(powers):
             relative_residual = 0.0
             if index:
@@ -178,15 +171,15 @@ class TransientP1:
                 operator = preparation.boundary_matrix + absorption_matrix
                 for label, (stiffness, _) in matrices.items():
                     operator = operator + diffusion[label] * stiffness
-                left = mass / (velocity * step) + operator / 2
-                right = (mass / (velocity * step) - operator / 2) @ values
+                left = mass * (1 / (velocity * step)) + operator * 0.5
+                right = (mass * (1 / (velocity * step)) - operator * 0.5) @ values
                 relaxed = current / (1 + coefficient[preparation.labels, None])
                 local = geometry.volumes[:, None] * np.einsum("tij,tj->ti", geometry.gradients, relaxed)
                 np.add.at(right, geometry.tetrahedra.ravel(), local.ravel())
                 right += preparation.unit_load * ((powers[index - 1] + power) / 2)
                 if step not in factors:
-                    factors[step] = sparse_linalg.factorized(left.tocsc())
-                new_values = factors[step](right)
+                    factors[step] = left.factorize()
+                new_values = factors[step].solve(rhs=right)
                 if not np.all(np.isfinite(new_values)):
                     raise RuntimeError("TransientP1 returned nonfinite fluence.")
                 residual_norm = np.linalg.norm(left @ new_values - right)
@@ -239,7 +232,7 @@ class TransientP1:
         current: np.ndarray,
         power: float,
         storage_weights: np.ndarray,
-        absorption_matrix: sparse.csr_matrix,
+        absorption_matrix: OptiFEM.SparseMatrix,
         time: float,
         relative_residual: float,
     ) -> tuple[MomentRT.results.SimulationResult, float, float, float]:
@@ -259,7 +252,7 @@ class TransientP1:
             Instantaneous incoming coupled optical power in watts.
         storage_weights : ndarray of float, shape (N,)
             Nodal integration weights divided by energy speed, in m² s.
-        absorption_matrix : scipy.sparse.csr_matrix
+        absorption_matrix : OptiFEM.SparseMatrix
             Absorption-weighted mass matrix, in m².
         time : float
             Snapshot time in seconds.
@@ -317,6 +310,8 @@ class TransientP1:
             boundary_fields=boundary_fields,
             outgoing_power_by_face={face: boundary.escaping_power for face, boundary in boundary_fields.items()},
             diagnostics={
+                "fem_backend": geometry.backend,
+                "linear_solver": "OptiFEM",
                 "time": time * unit.second,
                 "linear_relative_residual": relative_residual,
                 "source_quadrature_area": preparation.source_sampled_area * unit.meter**2,

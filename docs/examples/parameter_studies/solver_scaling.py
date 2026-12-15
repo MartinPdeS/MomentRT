@@ -51,7 +51,7 @@ for case in cases:
 # %%
 # Compare solve time and peak memory
 # ----------------------------------
-# Peak process RSS includes Python, NumPy, SciPy, and the mesh as well as the
+# Peak process RSS includes Python, NumPy, OptiFEM, and the mesh as well as the
 # solver. Compare growth across mesh sizes, and treat small differences near
 # the process baseline as approximate.
 

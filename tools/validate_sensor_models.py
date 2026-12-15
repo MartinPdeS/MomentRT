@@ -10,7 +10,7 @@ from pathlib import Path
 from typing import Any
 import matplotlib.pyplot as plt
 import numpy as np
-import scipy
+import OptiFEM
 from sensor_reference import (
     REFERENCE_REVISION,
     LayerOptics,
@@ -378,7 +378,7 @@ def main() -> None:
         "sample_width_mm": SAMPLE_WIDTH_MM,
         "python": platform.python_version(),
         "numpy": np.__version__,
-        "scipy": scipy.__version__,
+        "optifem": OptiFEM.__version__,
         "momentrt": MomentRT.__version__,
         "elapsed_seconds": time.perf_counter() - started,
         "cases": cases,

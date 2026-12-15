@@ -6,6 +6,11 @@ The compatibility and deprecation policy is in [CONTRIBUTING.rst](CONTRIBUTING.r
 
 ## [Unreleased]
 
+- Require Python 3.12+, NumPy 2+ and OptiFEM 0.3.0+. All finite models use
+  OptiFEM for sparse assembly and solves. SciPy is now a development extra.
+- Replace Gmsh generation and refinement with OptiFEM. Regenerate meshes and
+  check source and detector convergence when comparing with earlier results.
+
 ## [0.15.4] - 2026-12-15
 
 ## [0.15.3] - 2026-12-15

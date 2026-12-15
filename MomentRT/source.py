@@ -7,7 +7,6 @@ from typing import Any
 import numpy as np
 import TypedUnit
 from pint import Quantity
-from scipy import integrate
 import MomentRT
 
 
@@ -73,7 +72,7 @@ class SourceSpectrum:
             Total incoming optical power in watts.
         """
         return (
-            integrate.trapezoid(
+            np.trapezoid(
                 self.spectral_power.to("W/m").magnitude,
                 x=self.wavelengths.to("m").magnitude,
             )

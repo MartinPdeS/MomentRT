@@ -1,9 +1,11 @@
 """Prepared finite-element geometry and face-based calculations."""
 
 from __future__ import annotations
+from collections.abc import Mapping
+from functools import cached_property
 import numpy as np
 from numpy.typing import NDArray
-from scipy import sparse
+import OptiFEM
 import MomentRT
 
 
@@ -116,43 +118,68 @@ class FiniteElementGeometry:
 
         return local_load, sampled_area
 
-    def region_matrices(self, *, labels: NDArray[np.int64]) -> dict[int, tuple[sparse.csr_matrix, sparse.csr_matrix]]:
-        """Assemble unit diffusion and absorption matrices for each occupied region.
+    @cached_property
+    def space(self) -> OptiFEM.FunctionSpace:
+        """Return the native space in SI units, built only for matrix assembly."""
+        return OptiFEM.FunctionSpace(
+            points=self.points,
+            cells=self.tetrahedra,
+        )
+
+    @property
+    def backend(self) -> str:
+        """Return the scalar element assembly backend."""
+        return "OptiFEM"
+
+    def region_matrices(self, *, labels: NDArray[np.int64]) -> dict[int, tuple[OptiFEM.SparseMatrix, OptiFEM.SparseMatrix]]:
+        """Build the stiffness and mass operators used throughout a sweep.
 
         Parameters
         ----------
         labels : ndarray of int, shape (T,)
-            Resolved material label at each tetrahedral centroid.
+            Material label per tetrahedron, in input connectivity order.
 
         Returns
         -------
-        dict of int to tuple of scipy.sparse.csr_matrix
-            Unit-coefficient stiffness and mass matrices for each occupied region.
-            Multiply by diffusion length (m) and absorption (1/m), respectively.
+        dict
+            Stiffness in metres and mass in cubic metres per occupied label.
         """
-
-        stiffness = self.volumes[:, None, None] * np.einsum("tik,tjk->tij", self.gradients, self.gradients)
-
-        mass = self.volumes[:, None, None] * (np.ones((4, 4)) + np.eye(4)) / 20
-
-        shape = (len(self.points), len(self.points))
-
-        matrices = {}
+        operators = {}
 
         for label in np.unique(labels):
-            selected = labels == label
+            coefficient = (labels == label).astype(float)
 
-            tetrahedra = self.tetrahedra[selected]
-
-            local_shape = (len(tetrahedra), 4, 4)
-
-            rows = np.broadcast_to(tetrahedra[:, :, None], local_shape).ravel()
-
-            columns = np.broadcast_to(tetrahedra[:, None, :], local_shape).ravel()
-
-            matrices[int(label)] = (
-                sparse.coo_matrix((stiffness[selected].ravel(), (rows, columns)), shape=shape).tocsr(),
-                sparse.coo_matrix((mass[selected].ravel(), (rows, columns)), shape=shape).tocsr(),
+            operators[int(label)] = (
+                self.space.stiffness(coefficient=coefficient),
+                self.space.mass(coefficient=coefficient),
             )
 
-        return matrices
+        return operators
+
+    @cached_property
+    def _boundary_indices(self) -> dict[MomentRT.boundary.Face, NDArray[np.int64]]:
+        """Match exterior triangles by node identity, independent of orientation."""
+        indices = {tuple(nodes): index for index, nodes in enumerate(np.sort(self.space.boundary_facets, axis=1))}
+
+        return {face: np.array([indices[tuple(sorted(nodes))] for nodes in triangles], dtype=np.int64) for face, triangles in self.faces.items()}
+
+    def boundary_operator(self, *, coefficients: Mapping[MomentRT.boundary.Face, float]) -> OptiFEM.SparseMatrix:
+        """Assemble a weighted surface mass matrix on selected faces.
+
+        Parameters
+        ----------
+        coefficients : mapping of str to float
+            Dimensionless weights by sample face. Omitted faces have zero weight.
+
+        Returns
+        -------
+        OptiFEM.SparseMatrix
+            Nodal surface mass matrix in square metres.
+        """
+
+        values = np.zeros(len(self.space.boundary_facets))
+
+        for face, weight in coefficients.items():
+            values[self._boundary_indices[face]] = weight
+
+        return self.space.boundary_mass(coefficient=values)

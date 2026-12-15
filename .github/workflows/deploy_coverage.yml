@@ -15,13 +15,10 @@ jobs:
     name: Run tests and generate coverage data
     runs-on: ubuntu-latest
     steps:
-      - name: Install Gmsh runtime library
-        run: sudo apt-get update && sudo apt-get install -y libglu1-mesa
-
       - name: Set up Python and CI dependencies
         uses: MartinPdeS/MPSActions/actions/setup-python@v2
         with:
-          python-version: "3.11"
+          python-version: "3.12"
           install-command: >-
             python -m pip install --upgrade pip "martinpdes-maintenance[packaging]==0.2.5" && python -m pip install -e ".[testing]"
           fetch-depth: 0

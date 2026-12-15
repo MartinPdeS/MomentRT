@@ -2,6 +2,7 @@
 
 import numpy as np
 import pytest
+from scipy.integrate import quad
 import MomentRT
 from MomentRT import (
     CartesianMesh,
@@ -42,6 +43,21 @@ def test_projected_acceptance_for_aligned_and_tilted_cones():
     aperture = detector(face="z_max", axis=[1, 0, 1], angle=90)
 
     assert aperture.angular_fraction == pytest.approx((1 + np.cos(np.pi / 4)) / 2, abs=1e-10)
+
+
+@pytest.mark.parametrize("tilt, half_angle", [(45, 50), (70, 30), (80, 85)])
+def test_partial_cone_projection(tilt, half_angle):
+    """Compare the clipped projected area with direct angular integration."""
+    angle = np.deg2rad(tilt)
+    opening = np.deg2rad(half_angle)
+    aperture = detector(face="z_max", axis=[np.sin(angle), 0, np.cos(angle)], angle=half_angle)
+
+    def integrand(cosine):
+        threshold = (np.cos(opening) - np.cos(angle) * cosine) / (np.sin(angle) * np.sqrt(1 - cosine**2))
+        return 2 * cosine * np.arccos(np.clip(threshold, -1, 1)) / np.pi
+
+    reference, _ = quad(integrand, 0, 1, points=[np.cos(angle - opening)], epsabs=1e-12, epsrel=1e-12)
+    assert aperture.angular_fraction == pytest.approx(reference, rel=1e-10, abs=1e-12)
 
 
 def test_contact_collection_in_exact_nonabsorbing_slab():

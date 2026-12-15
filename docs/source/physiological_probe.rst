@@ -158,7 +158,7 @@ to the simulation still illuminates all its members simultaneously.
 The adjoint batch size bounds temporary transpose loads. The returned study
 still stores the per-detector derivatives and fields. Different wavelengths
 require separate solves. Timing depends on the mesh, batch size, memory
-and CPU. This path uses the existing SciPy sparse solver.
+and CPU. This path uses OptiFEM sparse LU.
 
 Run ``python tools/benchmark_source_scan.py`` to compare eight independent
 launches with two blocks of four. It checks all 24 accepted powers at a

@@ -2,11 +2,11 @@
 
 from __future__ import annotations
 from collections.abc import Mapping
+from functools import cached_property
 from math import factorial
 import numpy as np
 import TypedUnit
-from scipy import sparse, special
-from scipy.sparse import linalg as sparse_linalg
+import OptiFEM
 import MomentRT
 from MomentRT.transport.p1 import _PreparedDiffusion
 
@@ -52,7 +52,8 @@ class P3:
 
             scale = np.sqrt((2 * degree + 1) / (4 * np.pi) * factorial(degree - absolute) / factorial(degree + absolute))
 
-            legendre = special.lpmv(absolute, degree, z)
+            # Include the Condon–Shortley phase in the associated polynomial.
+            legendre = (-np.sqrt(1 - z**2)) ** absolute * np.polynomial.Legendre.basis(degree).deriv(absolute)(z)
 
             if order < 0:
                 values.append(np.sqrt(2) * scale * legendre * np.sin(absolute * phi))
@@ -66,6 +67,8 @@ class P3:
     @staticmethod
     def _angular_quadrature(*, normal: np.ndarray | None = None) -> tuple[np.ndarray, np.ndarray]:
         """Integrate the sphere or the outward hemisphere about an axis-aligned normal."""
+        nodes: np.ndarray
+        weights: np.ndarray
         nodes, weights = np.polynomial.legendre.leggauss(8)
 
         if normal is not None:
@@ -204,6 +207,11 @@ class P3:
 class _PreparedP3(_PreparedDiffusion):
     """Prepare physical geometry once for one solve or wavelength sweep."""
 
+    @cached_property
+    def _face_masses(self) -> dict[MomentRT.boundary.Face, OptiFEM.SparseMatrix]:
+        """Reuse the six half-range surface integrals across wavelengths."""
+        return {face: self.geometry.boundary_operator(coefficients={face: 1.0}) for face in self.geometry.faces}
+
     def solve(
         self,
         *,
@@ -245,9 +253,8 @@ class _PreparedP3(_PreparedDiffusion):
         local_shape = (element_count, 4, 4)
         rows = np.broadcast_to(elements[:, :, None], local_shape).ravel()
         columns = np.broadcast_to(elements[:, None, :], local_shape).ravel()
-        mass_template = (np.ones((4, 4)) + np.eye(4)) / 20
 
-        blocks = [[sparse.csr_matrix((count, count)) for _ in MomentRT.transport.p3.P3._EVEN] for _ in MomentRT.transport.p3.P3._EVEN]
+        blocks: list[list[OptiFEM.SparseMatrix]] = []
 
         region_operators = {}
 
@@ -263,14 +270,11 @@ class _PreparedP3(_PreparedDiffusion):
             region_operators[label] = (selection, diffusion, even_sigma)
 
         for a in range(len(MomentRT.transport.p3.P3._EVEN)):
+            blocks.append([])
             for b in range(len(MomentRT.transport.p3.P3._EVEN)):
                 local = np.zeros(local_shape)
 
-                for label, (
-                    selection,
-                    diffusion,
-                    even_sigma,
-                ) in region_operators.items():
+                for selection, diffusion, _ in region_operators.values():
                     gradients = geometry.gradients[selection]
                     volumes = geometry.volumes[selection]
 
@@ -281,38 +285,24 @@ class _PreparedP3(_PreparedDiffusion):
                         gradients,
                     )
 
-                    if a == b:
-                        local[selection] += even_sigma[a] * volumes[:, None, None] * mass_template
+                blocks[a].append(OptiFEM.SparseMatrix.from_coo(size=count, rows=rows, columns=columns, values=local.ravel()))
 
-                blocks[a][b] = sparse.coo_matrix((local.ravel(), (rows, columns)), shape=(count, count)).tocsr()
+                if a == b:
+                    for label, (_, _, even_sigma) in region_operators.items():
+                        blocks[a][b] += even_sigma[a] * self.region_matrices[label][1]
 
-        for face, triangles in geometry.faces.items():
-            areas = geometry.quadrature[face][2].sum(axis=1)
-
-            face_mass = areas[:, None, None] * (np.ones((3, 3)) + np.eye(3)) / 12
-
-            rows = np.broadcast_to(triangles[:, :, None], face_mass.shape).ravel()
-
-            columns = np.broadcast_to(triangles[:, None, :], face_mass.shape).ravel()
-
-            matrix = sparse.coo_matrix((face_mass.ravel(), (rows, columns)), shape=(count, count)).tocsr()
-
+        for face, matrix in self._face_masses.items():
             for a in range(len(MomentRT.transport.p3.P3._EVEN)):
                 for b in range(len(MomentRT.transport.p3.P3._EVEN)):
                     blocks[a][b] += face_matrices[face][a, b] * matrix
 
-        operator = sparse.bmat(blocks, format="csr")
+        operator = OptiFEM.SparseMatrix.from_blocks(blocks=blocks)
 
         power = source.optical_power.to("W").magnitude
 
         load = np.concatenate([self.unit_load * power * coefficient for coefficient in face_source[self.source.face]])
 
-        # Symmetrized graph ordering reduces fill in the coupled P3 blocks.
-        solution = sparse_linalg.spsolve(
-            operator,
-            load,
-            permc_spec="MMD_AT_PLUS_A",
-        )
+        solution = operator.solve(rhs=load)
 
         if not np.all(np.isfinite(solution)):
             raise RuntimeError("The P3 solve returned nonfinite moments.")
@@ -418,6 +408,8 @@ class _PreparedP3(_PreparedDiffusion):
             energy_balance=energy_balance,
             outgoing_power_by_face=outgoing_power_by_face,
             diagnostics={
+                "fem_backend": geometry.backend,
+                "linear_solver": "OptiFEM",
                 "linear_relative_residual": residual,
                 "source_quadrature_area": self.source_sampled_area * MomentRT.units.ureg.meter**2,
                 "source_geometric_area": self.source_geometric_area * MomentRT.units.ureg.meter**2,

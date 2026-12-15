@@ -8,8 +8,7 @@ import numpy as np
 import TypedUnit
 from numpy.typing import NDArray
 from pint import Quantity
-from scipy import sparse
-from scipy.sparse import linalg as sparse_linalg
+import OptiFEM
 import MomentRT
 
 
@@ -270,18 +269,14 @@ class _PreparedDiffusion:
 
         self.geometry = MomentRT.fem.FiniteElementGeometry(mesh=self.mesh)
 
-        self.labels = self.medium.material_labels(points=self.geometry.centers * MomentRT.units.ureg.meter)
+        self.labels: NDArray[np.int64] = self.medium.material_labels(points=self.geometry.centers * MomentRT.units.ureg.meter)
 
-        self.region_matrices = self.geometry.region_matrices(labels=self.labels)
+        self.region_matrices: dict[int, tuple[OptiFEM.SparseMatrix, OptiFEM.SparseMatrix]] = self.geometry.region_matrices(labels=self.labels)
+        self.boundary_matrix: OptiFEM.SparseMatrix = self.geometry.boundary_operator(
+            coefficients={face: condition.leakage_coefficient for face, condition in self.boundaries.items()},
+        )
 
         node_count = len(self.geometry.points)
-
-        rows = []
-
-        columns = []
-
-        data = []
-
         self.nodal_leakage = {}
 
         for face, triangles in self.geometry.faces.items():
@@ -291,24 +286,11 @@ class _PreparedDiffusion:
 
             beta = self.boundaries[face].leakage_coefficient
 
-            boundary_mass = beta * areas[:, None, None] * (np.ones((3, 3)) + np.eye(3)) / 12
-
-            rows.append(np.broadcast_to(triangles[:, :, None], boundary_mass.shape).ravel())
-
-            columns.append(np.broadcast_to(triangles[:, None, :], boundary_mass.shape).ravel())
-
-            data.append(boundary_mass.ravel())
-
             leakage = np.zeros(node_count)
 
             np.add.at(leakage, triangles.ravel(), np.repeat(beta * areas / 3, 3))
 
             self.nodal_leakage[face] = leakage
-
-        self.boundary_matrix = sparse.coo_matrix(
-            (np.concatenate(data), (np.concatenate(rows), np.concatenate(columns))),
-            shape=(node_count, node_count),
-        ).tocsr()
 
         self.solve_count = 0
         self._sample_source()
@@ -427,13 +409,12 @@ class _PreparedDiffusion:
 
         load = self.unit_load * power
 
-        factors = sparse_linalg.splu(matrix.tocsc()) if self.retain_adjoint else None
-
-        values = factors.solve(load) if factors is not None else sparse_linalg.spsolve(matrix, load)
+        factors = matrix.factorize() if self.retain_adjoint else None
+        values = (factors if factors is not None else matrix).solve(rhs=load)
 
         return self._result(source=source, values=values, load=load, matrix=matrix, factors=factors, absorption_by_region=absorption_by_region, diffusion_by_region=diffusion_by_region)
 
-    def _assemble(self, *, wavelength: Quantity) -> tuple[sparse.csr_matrix, NDArray[np.float64], NDArray[np.float64]]:
+    def _assemble(self, *, wavelength: Quantity) -> tuple[OptiFEM.SparseMatrix, NDArray[np.float64], NDArray[np.float64]]:
         """Build the source-independent operator once per wavelength."""
         materials = _finite_materials_at(medium=self.medium, wavelength=wavelength)
 
@@ -443,17 +424,17 @@ class _PreparedDiffusion:
 
         diffusion_by_region = 1 / (3 * (absorption_by_region + scattering_by_region))
 
-        matrix = self.boundary_matrix.copy()
+        matrix = self.boundary_matrix
 
         for label, (stiffness, mass) in self.region_matrices.items():
-            matrix += diffusion_by_region[label] * stiffness + absorption_by_region[label] * mass
+            matrix = matrix + stiffness * diffusion_by_region[label] + mass * absorption_by_region[label]
 
         return matrix, absorption_by_region, diffusion_by_region
 
     def solve_sources(self, *, sources: Mapping[str, MomentRT.source.UniformSurfaceSource], batch_size: int) -> Iterator[tuple[str, MomentRT.results.SimulationResult]]:
         """Reuse one LU across named, independently illuminated right-hand sides."""
         matrix, absorption, diffusion = self._assemble(wavelength=self.source.wavelength)
-        factors = sparse_linalg.splu(matrix.tocsc())
+        factors = matrix.factorize()
         entries = list(sources.items())
         for start in range(0, len(entries), batch_size):
             batch = entries[start : start + batch_size]
@@ -466,12 +447,20 @@ class _PreparedDiffusion:
                 problem.solve_count = start + offset
                 problems.append(problem)
             loads = np.column_stack([problem.unit_load * problem.source.optical_power.to("W").magnitude for problem in problems])
-            solutions = factors.solve(loads)
+            solutions = factors.solve(rhs=loads)
             for column, ((name, _), problem) in enumerate(zip(batch, problems)):
                 yield name, problem._result(source=problem.source, values=solutions[:, column].copy(), load=loads[:, column], matrix=matrix, factors=factors if self.retain_adjoint else None, absorption_by_region=absorption, diffusion_by_region=diffusion)
 
     def _result(
-        self, *, source: MomentRT.source.UniformSurfaceSource, values: NDArray[np.float64], load: NDArray[np.float64], matrix: sparse.csr_matrix, factors: sparse_linalg.SuperLU | None, absorption_by_region: NDArray[np.float64], diffusion_by_region: NDArray[np.float64]
+        self,
+        *,
+        source: MomentRT.source.UniformSurfaceSource,
+        values: NDArray[np.float64],
+        load: NDArray[np.float64],
+        matrix: OptiFEM.SparseMatrix,
+        factors: OptiFEM.SparseLU | None,
+        absorption_by_region: NDArray[np.float64],
+        diffusion_by_region: NDArray[np.float64],
     ) -> MomentRT.results.SimulationResult:
         """Recover fields and energy accounting for one independent illumination."""
         power = source.optical_power.to("W").magnitude
@@ -554,6 +543,8 @@ class _PreparedDiffusion:
             energy_balance=energy_balance,
             outgoing_power_by_face=outgoing_power_by_face,
             diagnostics={
+                "fem_backend": geometry.backend,
+                "linear_solver": "OptiFEM",
                 "linear_relative_residual": relative_residual,
                 "source_quadrature_area": self.source_sampled_area * MomentRT.units.ureg.meter**2,
                 "source_geometric_area": self.source_geometric_area * MomentRT.units.ureg.meter**2,
@@ -587,8 +578,8 @@ class _P1Adjoint:
     source: MomentRT.source.UniformSurfaceSource
     medium: MomentRT.medium.StructuredMedium
     labels: NDArray[np.int64]
-    factors: sparse_linalg.SuperLU
-    matrix: sparse.csr_matrix
+    factors: OptiFEM.SparseLU
+    matrix: OptiFEM.SparseMatrix
     geometry: MomentRT.fem.FiniteElementGeometry
     values: NDArray[np.float64]
     diffusion: NDArray[np.float64]
@@ -630,7 +621,8 @@ class _P1Adjoint:
             batch = entries[start : start + batch_size]
             columns, powers = zip(*(self._load(result=result, detector=detector) for _, detector in batch))
             loads = np.column_stack(columns)
-            adjoints = self.factors.solve(loads, trans="T")
+            # Scalar diffusion, absorption and Robin terms are symmetric.
+            adjoints = self.factors.solve(rhs=loads)
             for column, (name, _) in enumerate(batch):
                 outputs[name] = self._derivative(load=loads[:, column], adjoint=adjoints[:, column], power=powers[column], forward=forward, forward_gradient=forward_gradient, result=result)
         return outputs
@@ -638,7 +630,7 @@ class _P1Adjoint:
     def _derivative(self, *, load: NDArray[np.float64], adjoint: NDArray[np.float64], power: Quantity, forward: NDArray[np.float64], forward_gradient: NDArray[np.float64], result: MomentRT.results.SimulationResult) -> MomentRT.results.DetectorSensitivity:
         """Contract an individual adjoint with the shared forward field."""
         geometry = self.geometry
-        residual = np.linalg.norm(self.matrix.T @ adjoint - load)
+        residual = np.linalg.norm(adjoint @ self.matrix - load)
         if np.any(load):
             residual /= np.linalg.norm(load)
         if not np.isfinite(residual) or residual > 1e-8:

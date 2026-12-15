@@ -5,7 +5,7 @@ from dataclasses import replace
 from unittest.mock import patch
 import numpy as np
 import pytest
-from scipy.sparse import linalg
+import OptiFEM
 import MomentRT as rt
 
 ureg = rt.ureg
@@ -96,7 +96,7 @@ def test_layer_derivative(parameter: str) -> None:
 @pytest.mark.parametrize("tetrahedral", [False, True])
 def test_reuse_and_angular_acceptance(*, tetrahedral: bool) -> None:
     """Check one factorization, centroid order, and Lambertian cone scaling."""
-    with patch.object(linalg, "splu", wraps=linalg.splu) as factorize:
+    with patch.object(OptiFEM.SparseMatrix, "factorize", autospec=True, side_effect=OptiFEM.SparseMatrix.factorize) as factorize:
         result, detector = solve_layer(retain=True, tetrahedral=tetrahedral)
         cone = result.sensitivity(detector=detector)
         detector.acceptance_angle = 90 * ureg.degree

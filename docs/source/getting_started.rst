@@ -15,6 +15,32 @@ editable project:
 
    python -m pip install -e .
 
+MomentRT requires Python 3.12 or newer, NumPy 2 and OptiFEM 0.3.0 or
+newer. Pip installs OptiFEM with MomentRT. For adjacent local checkouts,
+run ``python -m pip install -e ../OptiFEM -e .``. See :doc:`finite_element`
+for the division of work and :doc:`meshes` for local mesh refinement.
+
+Upgrading from 0.15
+~~~~~~~~~~~~~~~~~~~
+
+Use a Python 3.12 or newer environment and upgrade with
+``python -m pip install --upgrade MomentRT``. Existing
+``TetrahedralMesh.from_sample(sample=sample, resolution=resolution)`` calls
+now use OptiFEM in place of Gmsh. Resolution still takes a length quantity.
+To compare solvers on the same mesh, pass the saved unit-bearing points
+and integer connectivity to ``TetrahedralMesh(points=points, tetrahedra=cells)``.
+
+For low-level assembly, ``FiniteElementGeometry.region_matrices()`` now
+returns OptiFEM sparse matrices. Call ``matrix.to_scipy()`` with SciPy
+installed if you need the previous CSR representation.
+
+Fluence rate remains nodal in W/m² and flux remains element-centered in
+W/m². Regenerating a mesh can change node order, source sampling and
+detector power. Repeat convergence checks before comparing measurements.
+
+Documentation
+~~~~~~~~~~~~~
+
 For the executable documentation gallery, install the documentation extra and
 build the docs:
 

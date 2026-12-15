@@ -8,7 +8,6 @@ import numpy as np
 import TypedUnit
 from numpy.typing import ArrayLike, NDArray
 from pint import Quantity
-from scipy import integrate
 import MomentRT
 
 
@@ -522,23 +521,14 @@ class SurfaceDetector:
         if sine_tilt < 1e-14:
             return float(np.sin(half_angle) ** 2)
 
-        def integrand(cosine: float) -> float:
-            denominator = sine_tilt * np.sqrt(max(0.0, 1 - cosine**2))
-
-            threshold = (np.cos(half_angle) - cosine_tilt * cosine) / denominator
-
-            azimuth = 2 * np.arccos(np.clip(threshold, -1, 1))
-
-            return cosine * azimuth / np.pi
-
-        transitions = [
-            np.cos(tilt + half_angle),
-            np.cos(tilt - half_angle),
-        ]
-
-        transitions = sorted({value for value in transitions if 0 < value < 1})
-
-        fraction, _ = integrate.quad(integrand, 0, 1, points=transitions, epsabs=1e-10, epsrel=1e-10)
+        # Project the visible cone onto the face. The horizon cuts the
+        # projected ellipse, leaving an elliptical arc and a unit circle arc.
+        cosine_half = np.cos(half_angle)
+        sine_half = np.sin(half_angle)
+        horizon = np.arccos(np.clip(cosine_half / sine_tilt, 0, 1))
+        arc = np.arccos(np.clip(-cosine_tilt * cosine_half / (sine_tilt * sine_half), -1, 0))
+        chord = np.sqrt(max(0.0, sine_tilt**2 - cosine_half**2))
+        fraction = (horizon + cosine_tilt * sine_half**2 * arc - cosine_half * chord) / np.pi
 
         return float(fraction)
 

@@ -6,6 +6,30 @@ used by ``P1``. It starts from the P1 transport model in
 :doc:`theory`, explains the meaning of every boundary quantity, and follows
 the weak equation through tetrahedral assembly and power accounting.
 
+Which backend ran?
+------------------
+
+After a finite solve, inspect the result for the scalar matrix assembly
+backend and the linear solver.
+
+.. code-block:: python
+
+   print(result.diagnostics["fem_backend"])
+   print(result.diagnostics["linear_solver"])
+
+MomentRT passes the original linear tetrahedra
+and metre coordinates to OptiFEM’s C++ engine. It matches boundary triangles
+by their three node indices. This preserves the source and detector
+quadrature order even if the two libraries enumerate faces differently.
+MomentRT integrates the illumination and passes the assembled nodal
+load in watts to the OptiFEM sparse LU solver for steady P1.
+
+OptiFEM reuses sparse LU factors across source batches and adjoint loads.
+Transient P1 reuses a factorization for repeated time-step sizes. For SP3
+and P3, OptiFEM assembles and solves the coupled block systems. MomentRT keeps
+the directional P3 streaming terms and all angular and boundary physics.
+The infinite-medium solution is analytical.
+
 What problem does the finite solver solve?
 ------------------------------------------
 
@@ -402,7 +426,7 @@ contributions of every element and Robin triangle containing those nodes:
 
 The sum notation here assumes local entries are placed at the corresponding
 global node indices. A reflecting triangle has no :math:`B^{(f)}` or source
-load. MomentRT solves the sparse system with SciPy and checks the relative
+load. MomentRT solves the sparse system with OptiFEM and checks the relative
 residual :math:`\lVert\mathbf A\boldsymbol\Phi-\mathbf b\rVert/
 \lVert\mathbf b\rVert` before returning the field.
 

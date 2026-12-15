@@ -173,7 +173,13 @@ def test_layer_overlay_does_not_mutate_sample_bounds(field):
 
     original_size = field.metadata["sample_size"].copy()
 
-    field.plot(overlays=[layer], show=False)
+    figure = field.plot(overlays=[layer], show=False)
+
+    surface, outline = figure.data[-2:]
+    assert surface.legendgroup == outline.legendgroup
+    assert outline.showlegend is False
+    assert np.nanmin(outline.z) == pytest.approx(0.5)
+    assert np.nanmax(outline.z) == pytest.approx(1.5)
 
     np.testing.assert_array_equal(
         field.metadata["sample_origin"].magnitude,

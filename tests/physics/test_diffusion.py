@@ -84,7 +84,6 @@ def test_explicit_units_and_singularity():
 
 @pytest.mark.parametrize("view", ["slices", "volume", "isosurfaces"])
 def test_plotly_fields(view, tmp_path):
-
     simulation = configuration()
 
     field = simulation.run().fluence
@@ -129,7 +128,6 @@ def test_plotly_fields(view, tmp_path):
 
 
 def test_plotly_system():
-
     simulation = configuration()
 
     figure = simulation.plot_system(show=False, length_unit="m")

@@ -152,14 +152,31 @@ def test_unconfigured_sample_and_unsupported_solver():
 
 
 def test_example_and_geometry_plot():
-
     example = runpy.run_path("docs/examples/getting_started/structured_sample.py")
+
+    comparison = example["profile_figure"]
+    profiles = [trace for trace in comparison.data if trace.type == "scatter"]
+    paths = [trace for trace in comparison.data if trace.type == "scatter3d" and trace.legendgroup in {"Absorber", "Center", "Scatterer"}]
+    assert len(profiles) == len(paths) == 3
+    assert comparison.layout.yaxis.type == "log"
+
+    for path, profile in zip(paths, profiles, strict=True):
+        assert path.legendgroup == profile.legendgroup
+        np.testing.assert_allclose(path.z, [profile.x[0], profile.x[-1]])
+        assert len(profile.y) == 251
+        assert np.all(np.isfinite(profile.y)) and np.all(profile.y > 0)
+
+    for button in comparison.layout.updatemenus[0].buttons:
+        assert comparison.data[button.args[1][0]].type == "volume"
 
     sample = example["sample"]
 
     figure = sample.plot(show=False, length_unit="um")
 
-    assert [trace.name for trace in figure.data] == [
+    surfaces = figure.data[:7]
+    outlines = figure.data[7:]
+
+    assert [trace.name for trace in surfaces] == [
         "Background / sample extent",
         "Epidermis",
         "Papillary layer",
@@ -169,12 +186,85 @@ def test_example_and_geometry_plot():
         "Rectangular heterogeneity",
     ]
 
+    assert len(outlines) == len(surfaces)
+    assert len({surface.legendgroup for surface in surfaces}) == len(surfaces)
+
+    for surface, outline in zip(surfaces, outlines, strict=True):
+        assert surface.lighting.specular == 0
+        assert surface.lighting.fresnel == 0
+        assert outline.legendgroup == surface.legendgroup
+        assert outline.showlegend is False
+        assert outline.hoverinfo == "skip"
+        assert outline.mode == "lines"
+
+        points = np.column_stack((outline.x, outline.y, outline.z))
+
+        if surface.type == "mesh3d":
+            assert surface.flatshading is True
+            segments = points.reshape(12, 3, 3)
+            assert np.isnan(segments[:, 2]).all()
+            assert np.all(np.count_nonzero(segments[:, 0] != segments[:, 1], axis=1) == 1)
+        else:
+            assert np.isnan(points[:, 0]).sum() == 3
+
+        for axis, coordinates in enumerate((surface.x, surface.y, surface.z)):
+            assert np.nanmin(points[:, axis]) == pytest.approx(np.min(coordinates))
+            assert np.nanmax(points[:, axis]) == pytest.approx(np.max(coordinates))
+
+    assert figure.data[0].opacity == 0.08
+    assert all(trace.opacity == 0.45 for trace in surfaces[1:])
+
+    for opacity in (0, 0.5, 1):
+        explicit = sample.plot(
+            show=False,
+            opacity=opacity,
+        )
+
+        assert all(trace.opacity == opacity for trace in explicit.data[:7])
+        if opacity == 0:
+            assert len(explicit.data) == 7
+
     assert max(figure.data[1].z) == pytest.approx(200)
 
     assert figure.layout.scene.xaxis.title.text == "x [um]"
 
     with pytest.raises(ValueError, match="opacity"):
         sample.plot(show=False, opacity=2)
+
+
+def test_shared_face_area_is_drawn_once() -> None:
+    """
+    Check exposed areas in square millimeters for a layer and a flush box.
+    """
+
+    sample = sample_configuration()
+
+    sample.add_structures(
+        Box(
+            name="Flush box",
+            origin=np.array([1, 1, 3]) * ureg.mm,
+            size=np.array([2, 2, 1]) * ureg.mm,
+            material=material(absorption=0.1),
+        )
+    )
+
+    for opacity in (0.45, 1):
+        figure = sample.plot(
+            opacity=opacity,
+            show=False,
+        )
+
+        # A 4 mm cube loses its top, half of each side and a 2 x 2 mm patch.
+        for index, area in ((0, 44), (1, 64), (3, 16)):
+            trace = figure.data[index]
+            vertices = np.column_stack((trace.x, trace.y, trace.z))
+            triangles = vertices[np.column_stack((trace.i, trace.j, trace.k))]
+            edges = triangles[:, 1:] - triangles[:, :1]
+            normals = np.cross(edges[:, 0], edges[:, 1])
+
+            assert np.linalg.norm(normals, axis=1).sum() / 2 == pytest.approx(area)
+
+        np.testing.assert_array_equal(np.max(figure.data[0].z), 4)
 
 
 def test_layer_stacking_mixed_units_and_atomic_failure():
@@ -283,7 +373,6 @@ def test_sections_resolve_material_precedence(normal, axes):
 
 
 def test_section_plots_and_validation():
-
     sample = sample_configuration()
 
     section = sample.section(normal="y", position=1 * ureg.mm, resolution=(9, 7))

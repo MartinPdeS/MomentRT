@@ -6,6 +6,10 @@ The compatibility and deprecation policy is in [CONTRIBUTING.rst](CONTRIBUTING.r
 
 ## [Unreleased]
 
+- `StructuredMedium.plot(opacity=1)` now renders a solid sample. Explicit opacity applies to the background and every region. Omitting it keeps the translucent defaults.
+- Matte faces and grouped outlines distinguish layers, boxes and spheres. Later regions draw shared rectangular patches once, so hiding a region also hides its shared patch.
+- The layered sample gallery now compares the 3D fluence rate with three depth profiles through the sample.
+
 ## [0.15.1] - 2026-12-14
 
 - The README and documentation now share the same light and dark SVG logos.

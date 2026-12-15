@@ -43,10 +43,12 @@ def plotly_scraper(block, block_vars, gallery_conf):
 
         title = html.escape(figure.layout.title.text or "Interactive view", quote=True)
 
+        height = max(600, (figure.layout.height or 0) + 20)
+
         markup.append(
             "\n.. raw:: html\n\n"
             f'   <iframe src="{relative}" title="{title}" width="100%" '
-            'height="600" loading="lazy" style="border:0;"></iframe>\n'
+            f'height="{height}" loading="lazy" style="border:0;"></iframe>\n'
         )
 
     return "".join(markup)

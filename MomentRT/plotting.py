@@ -88,63 +88,22 @@ def plot_medium(
 
     upper = points[-1, -1, -1]
 
-    vertices = np.array([[x, y, z] for x in (lower[0], upper[0]) for y in (lower[1], upper[1]) for z in (lower[2], upper[2])])
-
-    triangles = np.array(
-        [
-            [0, 1, 3],
-            [0, 3, 2],
-            [4, 6, 7],
-            [4, 7, 5],
-            [0, 4, 5],
-            [0, 5, 1],
-            [2, 3, 7],
-            [2, 7, 6],
-            [0, 2, 6],
-            [0, 6, 4],
-            [1, 5, 7],
-            [1, 7, 3],
-        ]
-    )
-
     figure = make_figure(length_unit=length_unit)
 
     figure.add_trace(
-        go.Mesh3d(
-            x=vertices[:, 0],
-            y=vertices[:, 1],
-            z=vertices[:, 2],
-            i=triangles[:, 0],
-            j=triangles[:, 1],
-            k=triangles[:, 2],
+        _box_surface(
+            origin=lower,
+            size=upper - lower,
+            name="Observation window",
             color="lightsteelblue",
             opacity=0.15,
-            name="Observation window",
-            showlegend=True,
-            hovertemplate="Observation window (infinite medium)<extra></extra>",
+            hover="Observation window (infinite medium)<extra></extra>",
         )
     )
 
-    edge_points = []
+    figure.data[0].legendgroup = "momentrt-window"
 
-    for a in range(8):
-        for b in range(a + 1, 8):
-            if np.count_nonzero(vertices[a] != vertices[b]) == 1:
-                edge_points.extend([vertices[a], vertices[b], [None, None, None]])
-
-    edges = np.asarray(edge_points, dtype=object)
-
-    figure.add_trace(
-        go.Scatter3d(
-            x=edges[:, 0],
-            y=edges[:, 1],
-            z=edges[:, 2],
-            mode="lines",
-            line={"color": "slategray", "width": 3},
-            showlegend=False,
-            hoverinfo="skip",
-        )
-    )
+    figure.add_trace(_box_outline(surface=figure.data[0]))
 
     if show:
         figure.show()
@@ -598,6 +557,45 @@ def plot_field(
     return figure
 
 
+def _box_outline(*, surface: Mesh3d) -> go.Scatter3d:
+    """
+    Trace the twelve edges of a rectangular construction surface.
+
+    Parameters
+    ----------
+    surface : plotly.graph_objects.Mesh3d
+        The first eight vertices are the corners in Cartesian product order.
+
+    Returns
+    -------
+    plotly.graph_objects.Scatter3d
+        Disconnected edge segments sharing the surface legend entry.
+    """
+
+    vertices = np.column_stack((surface.x, surface.y, surface.z))
+
+    # Each bit of a corner index selects one coordinate's lower or upper bound.
+    pairs = [(corner, corner + bit) for corner in range(8) for bit in (1, 2, 4) if not corner & bit]
+
+    segments = np.full((12, 3, 3), np.nan)
+
+    segments[:, :2] = vertices[np.asarray(pairs)]
+
+    points = segments.reshape(-1, 3)
+
+    return go.Scatter3d(
+        x=points[:, 0],
+        y=points[:, 1],
+        z=points[:, 2],
+        mode="lines",
+        line={"color": "#334155", "width": 2},
+        name=f"{surface.name} outline",
+        legendgroup=surface.legendgroup,
+        showlegend=False,
+        hoverinfo="skip",
+    )
+
+
 def _box_surface(
     *,
     origin: NDArray[np.float64],
@@ -606,6 +604,7 @@ def _box_surface(
     color: str,
     opacity: float,
     hover: str,
+    later_bounds: Iterable[NDArray[np.float64]] = (),
 ) -> MomentRT.plotting.Mesh3d:
     """Create a triangulated axis-aligned box surface.
 
@@ -623,6 +622,9 @@ def _box_surface(
         Construction-surface opacity in [0, 1].
     hover : str
         Hover text for the construction surface.
+    later_bounds : iterable of ndarray, optional
+        Lower and upper corners of higher-priority boxes, each of shape
+        (2, 3) in display units. They own any coplanar shared patches.
 
     Returns
     -------
@@ -630,24 +632,72 @@ def _box_surface(
         Triangulated box construction trace.
     """
 
-    vertices = np.array([[x, y, z] for x in (origin[0], origin[0] + size[0]) for y in (origin[1], origin[1] + size[1]) for z in (origin[2], origin[2] + size[2])])
+    bounds = np.array([origin, origin + size])
 
-    triangles = np.array(
-        [
-            [0, 1, 3],
-            [0, 3, 2],
-            [4, 6, 7],
-            [4, 7, 5],
-            [0, 4, 5],
-            [0, 5, 1],
-            [2, 3, 7],
-            [2, 7, 6],
-            [0, 2, 6],
-            [0, 6, 4],
-            [1, 5, 7],
-            [1, 7, 3],
-        ]
-    )
+    # Keep the original corners first for the outline, even on clipped faces.
+    corners = [(x, y, z) for x in bounds[:, 0] for y in bounds[:, 1] for z in bounds[:, 2]]
+
+    indices: dict[tuple[float, ...], int] = {corner: index for index, corner in enumerate(corners)}
+
+    faces: list[list[int]] = []
+
+    occluders = tuple(later_bounds)
+
+    tolerance = 16 * np.finfo(float).eps * np.max(np.abs(bounds), axis=0)
+
+    for axis in range(3):
+        horizontal = (axis + 1) % 3
+        vertical = (axis + 2) % 3
+
+        for side, plane in enumerate(bounds[:, axis]):
+            patches = [(*bounds[:, horizontal], *bounds[:, vertical])]
+
+            for other in occluders:
+                if np.min(np.abs(other[:, axis] - plane)) > tolerance[axis]:
+                    continue
+
+                # Subtract a coplanar rectangle as at most four disjoint strips.
+                remaining = []
+
+                for left, right, bottom, top in patches:
+                    x0 = max(left, other[0, horizontal])
+                    x1 = min(right, other[1, horizontal])
+                    y0 = max(bottom, other[0, vertical])
+                    y1 = min(top, other[1, vertical])
+
+                    if x0 >= x1 or y0 >= y1:
+                        remaining.append((left, right, bottom, top))
+                        continue
+
+                    if x0 - left > tolerance[horizontal]:
+                        remaining.append((left, x0, bottom, top))
+                    if right - x1 > tolerance[horizontal]:
+                        remaining.append((x1, right, bottom, top))
+                    if y0 - bottom > tolerance[vertical]:
+                        remaining.append((x0, x1, bottom, y0))
+                    if top - y1 > tolerance[vertical]:
+                        remaining.append((x0, x1, y1, top))
+
+                patches = remaining
+
+            for left, right, bottom, top in patches:
+                quad = []
+
+                for x, y in ((left, bottom), (right, bottom), (right, top), (left, top)):
+                    coordinates = [0.0, 0.0, 0.0]
+                    coordinates[axis] = plane
+                    coordinates[horizontal] = x
+                    coordinates[vertical] = y
+                    quad.append(indices.setdefault(tuple(coordinates), len(indices)))
+
+                if side == 0:
+                    quad.reverse()
+
+                faces.extend((quad[:3], [quad[0], quad[2], quad[3]]))
+
+    vertices = np.asarray(list(indices))
+
+    triangles = np.asarray(faces, dtype=np.intp).reshape(-1, 3)
 
     return go.Mesh3d(
         x=vertices[:, 0],
@@ -659,6 +709,8 @@ def _box_surface(
         name=name,
         color=color,
         opacity=opacity,
+        flatshading=True,
+        lighting={"ambient": 0.8, "diffuse": 0.45, "specular": 0, "fresnel": 0},
         showlegend=True,
         hovertemplate=hover,
     )
@@ -668,7 +720,7 @@ def plot_sample(
     *,
     sample: MomentRT.medium.StructuredMedium,
     length_unit: str,
-    opacity: float,
+    opacity: float | None,
     overlays: Iterable[object] | None,
     show: bool,
 ) -> MomentRT.plotting.Figure:
@@ -680,8 +732,9 @@ def plot_sample(
         Finite rectangular sample with an explicit background.
     length_unit : str
         Length unit used for displayed or exported coordinates.
-    opacity : float
-        Construction-surface opacity in [0, 1].
+    opacity : float or None
+        Opacity in [0, 1] for all surfaces. None uses 0.08 for the sample
+        boundary and 0.45 for structures.
     overlays : iterable of objects or None, optional
         Sources and detectors to draw on top of the sample geometry. Their
         ``name`` and ``color`` attributes set legend labels and plotting colors.
@@ -691,10 +744,10 @@ def plot_sample(
     Returns
     -------
     plotly.graph_objects.Figure
-        Transparent primitive construction surfaces; overlaps are not CSG subtraction.
+        Primitive construction surfaces; overlaps are not CSG subtraction.
     """
 
-    if not np.isscalar(opacity) or not np.isfinite(opacity) or not 0 <= opacity <= 1:
+    if opacity is not None and (not isinstance(opacity, (int, float, np.integer, np.floating)) or not 0 <= opacity <= 1):
         raise ValueError("opacity must be between zero and one.")
 
     figure = make_figure(length_unit=length_unit)
@@ -705,8 +758,31 @@ def plot_sample(
 
     colors = ["#E5AD79", "#CB7582", "#EDCC71", "#65B3AD", "#7C93C3"]
 
-    for region_number, region in enumerate((None, *sample.structures)):
+    outlines = []
+
+    regions = (None, *sample.structures)
+
+    box_bounds = {0: np.array([origin, origin + size])}
+
+    for index, structure in enumerate(sample.structures, start=1):
+        if isinstance(structure, MomentRT.geometry.Box):
+            lower = structure.origin.to(length_unit).magnitude
+            upper = lower + structure.size.to(length_unit).magnitude
+            box_bounds[index] = np.array([lower, upper])
+        elif isinstance(structure, MomentRT.geometry.Layer):
+            bounds = box_bounds[0].copy()
+            bounds[0, 2] = structure.depth.to(length_unit).magnitude
+            bounds[1, 2] = bounds[0, 2] + structure.thickness.to(length_unit).magnitude
+            box_bounds[index] = bounds
+
+    for region_number, region in enumerate(regions):
+        default_opacity = 0.08 if region is None else 0.45
+
+        surface_opacity = default_opacity if opacity is None else opacity
+
         material = cast(MomentRT.material.Material, sample.background) if region is None else region.material
+
+        group = f"momentrt-region-{region_number}"
 
         name = "Background / sample extent" if region is None else region.name
 
@@ -716,29 +792,26 @@ def plot_sample(
         color = "#A7B5C8" if region is None else colors[(region_number - 1) % len(colors)]
 
         if region is None or isinstance(region, (MomentRT.geometry.Box, MomentRT.geometry.Layer)):
-            region_origin = origin.copy()
-
-            region_size = size.copy()
-
-            if isinstance(region, MomentRT.geometry.Box):
-                region_origin = region.origin.to(length_unit).magnitude
-
-                region_size = region.size.to(length_unit).magnitude
-            elif isinstance(region, MomentRT.geometry.Layer):
-                region_origin[2] = region.depth.to(length_unit).magnitude
-
-                region_size[2] = region.thickness.to(length_unit).magnitude
+            lower, upper = box_bounds[region_number]
 
             figure.add_trace(
                 _box_surface(
-                    origin=region_origin,
-                    size=region_size,
+                    origin=lower,
+                    size=upper - lower,
+                    later_bounds=(bounds for index, bounds in box_bounds.items() if index > region_number),
                     name=name,
                     color=color,
-                    opacity=min(opacity, 0.08) if region is None else opacity,
+                    opacity=surface_opacity,
                     hover=hover,
                 )
             )
+
+            surface = figure.data[-1]
+
+            surface.legendgroup = group
+
+            if surface_opacity > 0:
+                outlines.append(_box_outline(surface=surface))
         else:
             azimuth, polar = np.meshgrid(np.linspace(0, 2 * np.pi, 49), np.linspace(0, np.pi, 25))
 
@@ -752,13 +825,47 @@ def plot_sample(
                     y=center[1] + radius * np.sin(polar) * np.sin(azimuth),
                     z=center[2] + radius * np.cos(polar),
                     colorscale=[[0, color], [1, color]],
+                    lighting={"ambient": 0.8, "diffuse": 0.45, "specular": 0, "fresnel": 0},
                     showscale=False,
                     name=name,
-                    opacity=opacity,
+                    opacity=surface_opacity,
+                    legendgroup=group,
                     showlegend=True,
                     hovertemplate=hover,
                 )
             )
+
+            if surface_opacity > 0:
+                faces: tuple[MomentRT.boundary.Face, ...] = ("x_min", "y_min", "z_min")
+
+                rings: list[NDArray[np.float64]] = []
+
+                for face in faces:
+                    ring = _circle_points(
+                        position=center,
+                        radius=radius,
+                        face=face,
+                    )
+
+                    rings.extend((ring, np.full((1, 3), np.nan)))
+
+                points = np.vstack(rings)
+
+                outlines.append(
+                    go.Scatter3d(
+                        x=points[:, 0],
+                        y=points[:, 1],
+                        z=points[:, 2],
+                        mode="lines",
+                        line={"color": "#334155", "width": 2},
+                        name=f"{name} outline",
+                        legendgroup=group,
+                        showlegend=False,
+                        hoverinfo="skip",
+                    )
+                )
+
+    figure.add_traces(outlines)
 
     figure.update_layout(
         title="Sample geometry",

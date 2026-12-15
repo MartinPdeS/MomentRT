@@ -328,3 +328,11 @@ class Layer:
                 hover=hover,
             )
         )
+
+        # Sensitivity plots provide their own interface lines and legend.
+        if "legendgroup" in context:
+            surface = figure.data[-1]
+
+            surface.legendgroup = context["legendgroup"]
+
+            figure.add_trace(MomentRT.plotting._box_outline(surface=surface))

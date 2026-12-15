@@ -35,7 +35,7 @@ sample.add_background(material=material)
 source = rt.SurfaceSource.on_face(
     sample=sample,
     face="z_min",
-    coordinates=(-1, 0) * ureg.mm,
+    coordinates={"x": -1 * ureg.mm, "y": 0 * ureg.mm},
     radius=0.6 * ureg.mm,
     wavelength=850 * ureg.nm,
     optical_power=1 * ureg.mW,
@@ -43,7 +43,7 @@ source = rt.SurfaceSource.on_face(
 detector = rt.SurfaceDetector.full_hemisphere_on_face(
     sample=sample,
     face="z_min",
-    coordinates=(1, 0) * ureg.mm,
+    coordinates={"x": 1 * ureg.mm, "y": 0 * ureg.mm},
     radius=0.6 * ureg.mm,
 )
 mesh = rt.CartesianMesh.from_sample(sample=sample, shape=(25, 25, 13))

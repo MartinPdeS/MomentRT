@@ -9,6 +9,7 @@ import MomentRT.detector
 import MomentRT.fem as fem  # noqa: F401 -- public submodule
 import MomentRT.fields
 import MomentRT.geometry
+import MomentRT.instrumentation
 import MomentRT.material
 import MomentRT.materials
 import MomentRT.medium
@@ -37,6 +38,9 @@ Boundaries = MomentRT.boundary.Boundaries
 DetectorResolutionError = MomentRT.detector.DetectorResolutionError
 NegativeDetectorPowerError = MomentRT.detector.NegativeDetectorPowerError
 SurfaceDetector = MomentRT.detector.SurfaceDetector
+Photodiode = MomentRT.instrumentation.Photodiode
+PhotodiodeReading = MomentRT.instrumentation.PhotodiodeReading
+OpticalFilter = MomentRT.instrumentation.OpticalFilter
 DetectorResponsivity = MomentRT.detector.DetectorResponsivity
 SourceSpectrum = MomentRT.source.SourceSpectrum
 BroadbandDetectorResult = MomentRT.results.BroadbandDetectorResult
@@ -58,6 +62,7 @@ Water = MomentRT.materials.Water
 Intralipid = MomentRT.materials.Intralipid
 Epidermis = MomentRT.materials.Epidermis
 Dermis = MomentRT.materials.Dermis
+PerfusedDermis = MomentRT.materials.PerfusedDermis
 HomogeneousMedium = MomentRT.medium.HomogeneousMedium
 StructuredMedium = MomentRT.medium.StructuredMedium
 CartesianMesh = MomentRT.mesh.CartesianMesh
@@ -94,6 +99,9 @@ __all__ = [
     "TransientResult",
     "SpectralConvergenceResult",
     "SourceSpectrum",
+    "Photodiode",
+    "PhotodiodeReading",
+    "OpticalFilter",
     "DetectorResponsivity",
     "BroadbandDetectorResult",
     "BroadbandSimulationResult",
@@ -139,6 +147,7 @@ __all__ = [
     "Intralipid",
     "Epidermis",
     "Dermis",
+    "PerfusedDermis",
     "PointSource",
     "SampleSection",
     "ScalarField",

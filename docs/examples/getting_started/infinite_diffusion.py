@@ -10,16 +10,9 @@ window, not a tissue boundary. Optical properties apply at 970 nm.
 import os
 import matplotlib.pyplot as plt
 import numpy as np
-import MomentRT
-from MomentRT import (
-    CartesianMesh,
-    HomogeneousMedium,
-    InfiniteP1,
-    Material,
-    PointSource,
-    Simulation,
-    ureg,
-)
+import MomentRT as rt
+
+ureg = rt.ureg
 
 show_figures = os.environ.get("MOMENTRT_SPHINX_GALLERY") != "1"
 
@@ -28,14 +21,14 @@ show_figures = os.environ.get("MOMENTRT_SPHINX_GALLERY") != "1"
 # ------------------
 # Define illustrative absorption and reduced scattering at 970 nm.
 
-material = Material(
-    phase_function=MomentRT.phase_function.HenyeyGreenstein(),
+material = rt.Material(
+    phase_function=rt.HenyeyGreenstein(),
     absorption=0.02 / ureg.millimeter,
     reduced_scattering=1 / ureg.millimeter,
     refractive_index=1.4,
 )
 
-medium = HomogeneousMedium(
+medium = rt.HomogeneousMedium(
     material=material,
 )
 
@@ -45,7 +38,7 @@ medium = HomogeneousMedium(
 # This grid samples an infinite medium; its edges are not physical boundaries.
 # The even node counts avoid sampling the singular point source.
 
-mesh = CartesianMesh(
+mesh = rt.CartesianMesh(
     shape=(50, 50, 50),
     spacing=np.array([0.4, 0.4, 0.4]) * ureg.millimeter,
     origin=(-9.8, -9.8, -9.8) * ureg.millimeter,
@@ -56,7 +49,7 @@ mesh = CartesianMesh(
 # ---------------------
 # Place an isotropic point source at the center of the observation window.
 
-source = PointSource(
+source = rt.PointSource(
     position=np.zeros(3) * ureg.millimeter,
     wavelength=970 * ureg.nanometer,
     optical_power=1 * ureg.milliwatt,
@@ -67,14 +60,14 @@ source = PointSource(
 # -------------------
 # Keep the numerical model separate from the physical configuration.
 
-solver = InfiniteP1()
+solver = rt.InfiniteP1()
 
 # %%
 # Compose the experiment
 # ----------------------
 # Combine the medium, illumination, observation mesh, and solver.
 
-simulation = Simulation(
+simulation = rt.Simulation(
     medium=medium,
     source=source,
     mesh=mesh,

@@ -68,14 +68,15 @@ extraction of magnitudes happen explicitly after validation.
 
 .. code-block:: python
 
-   import MomentRT
-   from MomentRT import Material, ureg
+   import MomentRT as rt
 
-   material = Material(
+   ureg = rt.ureg
+
+   material = rt.Material(
        absorption=0.02 / ureg.millimeter,
        reduced_scattering=1.0 / ureg.millimeter,
        refractive_index=1.4,
-       phase_function=MomentRT.phase_function.HenyeyGreenstein(),
+       phase_function=rt.HenyeyGreenstein(),
    )
 
 MomentRT converts quantities at numerical boundaries as required and keeps
@@ -94,42 +95,34 @@ center, so that no mesh node coincides with the point-source singularity.
 .. code-block:: python
 
    import numpy as np
-   import MomentRT
+   import MomentRT as rt
 
-   from MomentRT import (
-       CartesianMesh,
-       HomogeneousMedium,
-       InfiniteP1,
-       Material,
-       PointSource,
-       Simulation,
-       ureg,
-   )
+   ureg = rt.ureg
 
-   material = Material(
+   material = rt.Material(
        absorption=0.02 / ureg.millimeter,
        reduced_scattering=1.0 / ureg.millimeter,
        refractive_index=1.4,
-       phase_function=MomentRT.phase_function.HenyeyGreenstein(),
+       phase_function=rt.HenyeyGreenstein(),
    )
 
-   medium = HomogeneousMedium(material=material)
+   medium = rt.HomogeneousMedium(material=material)
 
-   mesh = CartesianMesh(
+   mesh = rt.CartesianMesh(
        shape=(40, 40, 40),
        spacing=np.full(3, 0.4) * ureg.millimeter,
        origin=np.full(3, -7.8) * ureg.millimeter,
    )
 
-   source = PointSource(
+   source = rt.PointSource(
        position=np.zeros(3) * ureg.millimeter,
        wavelength=970 * ureg.nanometer,
        optical_power=1 * ureg.milliwatt,
    )
 
-   solver = InfiniteP1()
+   solver = rt.InfiniteP1()
 
-   simulation = Simulation(
+   simulation = rt.Simulation(
        medium=medium,
        source=source,
        mesh=mesh,
@@ -154,7 +147,7 @@ of operations; the gallery example contains a complete runnable configuration.
 
 .. code-block:: python
 
-   sample = StructuredMedium(
+   sample = rt.StructuredMedium(
        origin=(-4, -4, 0) * ureg.millimeter,
        size=(8, 8, 4) * ureg.millimeter,
    )
@@ -167,36 +160,36 @@ of operations; the gallery example contains a complete runnable configuration.
        material=upper_material,
    )
 
-   mesh = CartesianMesh.from_sample(
+   mesh = rt.CartesianMesh.from_sample(
        sample=sample,
        shape=(25, 25, 17),
    )
 
-   source = SurfaceSource.on_face(
+   source = rt.SurfaceSource.on_face(
        sample=sample,
        face="z_min",
-       coordinates=np.array([-1, 0]) * ureg.millimeter,
+       coordinates={"x": -1 * ureg.mm, "y": 0 * ureg.mm},
        radius=0.5 * ureg.millimeter,
        wavelength=970 * ureg.nanometer,
        optical_power=1 * ureg.milliwatt,
    )
 
-   detector = SurfaceDetector.full_hemisphere_on_face(
+   detector = rt.SurfaceDetector.full_hemisphere_on_face(
        sample=sample,
        face="z_min",
-       coordinates=np.array([1, 0]) * ureg.millimeter,
+       coordinates={"x": 1 * ureg.mm, "y": 0 * ureg.mm},
        radius=0.5 * ureg.millimeter,
    )
 
-   boundaries = Boundaries.uniform(
-       condition=RobinBoundary(effective_reflectance=0.5),
+   boundaries = rt.Boundaries.uniform(
+       condition=rt.RobinBoundary(effective_reflectance=0.5),
    )
 
-   simulation = Simulation(
+   simulation = rt.Simulation(
        medium=sample,
        source=source,
        mesh=mesh,
-       solver=P1(boundaries=boundaries),
+       solver=rt.P1(boundaries=boundaries),
        detectors={"reflection": detector},
    )
 
@@ -214,8 +207,6 @@ of operations; the gallery example contains a complete runnable configuration.
    measurement = result.detectors["reflection"]
 
    print(f"Collected power: {measurement.collected_power:~P}")
-   print(f"Sampled aperture area: {measurement.sampled_area:~P}")
-   print(f"Geometric aperture area: {measurement.geometric_area:~P}")
 
 The finite sample, source footprint, mesh, and boundary coefficients must all
 be compatible. The source face must use a Robin boundary, the source disk must

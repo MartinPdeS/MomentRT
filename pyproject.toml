@@ -56,10 +56,10 @@ keywords = [
 ]
 
 [project.optional-dependencies]
-release = ["martinpdes-maintenance"]
-testing = ["martinpdes-maintenance[testing]"]
+release = ["martinpdes-maintenance==0.2.5"]
+testing = ["martinpdes-maintenance[testing]==0.2.5"]
 documentation = ["MartinPdeS-docs>=0.11.0"]
-dev = ["martinpdes-maintenance[quality]"]
+dev = ["martinpdes-maintenance[dev]==0.2.5"]
 
 [project.urls]
 Homepage = "https://github.com/MartinPdeS/MomentRT"
@@ -92,4 +92,4 @@ ignore_missing_imports = true
 disallow_untyped_defs = true
 
 [dependency-groups]
-readme = ["martinpdes-maintenance"]
+readme = ["martinpdes-maintenance==0.2.9"]

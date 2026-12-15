@@ -7,10 +7,24 @@ introduction: |-
   See the `usage guide <https://github.com/MartinPdeS/MomentRT/blob/HEAD/USAGE.rst>`__ for further examples and implementation details.
 quickstart:
   title: Model a contact sensor on layered skin
-  source: docs/examples/getting_started/skin_contact.py
+  source: docs/quickstart.py
   figure:
     path: docs/images/readme-skin-fluence.png
     caption: Simulated fluence in the layered-skin contact-sensor model.
 sections:
+- title: Check the setup
+  content: |-
+    Before a run, inspect the solver assumptions and sampled contact areas.
+
+    .. code-block:: python
+
+       print(simulation.validate().summary())
+- title: Inspect the solution
+  content: |-
+    After a run, review the detector measurements, energy balance, and diagnostics.
+
+    .. code-block:: python
+
+       print(result.summary())
 - title: Citation
   content: Cite the version used in your calculations with the `software citation metadata <https://github.com/MartinPdeS/MomentRT/blob/HEAD/CITATION.cff>`__.

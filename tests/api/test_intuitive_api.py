@@ -86,6 +86,41 @@ def test_face_coordinates_and_outward_axis(face, coordinates, position, axis):
     np.testing.assert_array_equal(detector.collection_axis, axis)
 
 
+@pytest.mark.parametrize("face", MomentRT.boundary.FACES)
+def test_named_face_coordinates_match_ordered_pair(face):
+    """Mixed-unit named coordinates place both contacts on the selected face."""
+    sample = configuration().medium
+    axes = [axis for axis in "xyz" if axis != face[0]]
+    named = {axes[1]: 0.2 * MomentRT.ureg.cm, axes[0]: 0.5 * MomentRT.ureg.mm}
+    pair = [0.5, 2] * MomentRT.ureg.mm
+    for factory, options in [
+        (
+            MomentRT.SurfaceSource.on_face,
+            {
+                "wavelength": 850 * MomentRT.ureg.nm,
+                "optical_power": 1 * MomentRT.ureg.mW,
+            },
+        ),
+        (MomentRT.SurfaceDetector.full_hemisphere_on_face, {}),
+    ]:
+        arguments = dict(sample=sample, face=face, radius=0.1 * MomentRT.ureg.mm, **options)
+        expected = factory(coordinates=pair, **arguments)
+        actual = factory(coordinates=named, **arguments)
+        np.testing.assert_allclose(actual.position.to("mm").magnitude, expected.position.to("mm").magnitude)
+
+
+@pytest.mark.parametrize("axes", [("x",), ("x", "z"), ("x", "y", "z")])
+def test_named_coordinates_require_both_in_plane_axes(axes):
+    """Missing, normal, or extra axes identify the expected face coordinates."""
+    with pytest.raises(ValueError, match=r"z_min.*x.*y"):
+        MomentRT.SurfaceDetector.full_hemisphere_on_face(
+            sample=configuration().medium,
+            face="z_min",
+            radius=0.1 * MomentRT.ureg.mm,
+            coordinates={axis: 0 * MomentRT.ureg.mm for axis in axes},
+        )
+
+
 def test_boundaries_override_is_a_snapshot():
     condition = MomentRT.RobinBoundary(effective_reflectance=0)
 

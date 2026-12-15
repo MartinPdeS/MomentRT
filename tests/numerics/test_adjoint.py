@@ -191,6 +191,10 @@ def test_study_plots() -> None:
     for plot in (study.plot_banana, study.plot_adjoint):
         figure = plot(show=False)
         assert figure.data[-1].legend == "legend2"
+        for slider in figure.layout.sliders:
+            for step in slider.steps:
+                assert set(step.args[0]) in ({"surface.count"}, {"opacity"})
+                assert all(figure.data[index].type == "volume" for index in step.args[1])
         buttons = figure.layout.updatemenus[0].buttons
         assert [button.label for button in buttons] == ["contact", "second"]
         for button in buttons:

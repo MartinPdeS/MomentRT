@@ -291,9 +291,15 @@ class SimulationResult:
 
         return self._adjoint.sensitivity(result=self, detector=detector)
 
-    def sensitivities(self) -> MomentRT.results.SensitivityStudy:
+    def sensitivities(self, *, batch_size: int = 8) -> MomentRT.results.SensitivityStudy:
         """
-        Compute one adjoint per named detector using the retained P1 factors.
+        Compute named adjoints in blocks using the retained P1 factors.
+
+        Parameters
+        ----------
+        batch_size : int, optional
+            Maximum simultaneous transpose loads. Default is eight.
+            This bounds temporary storage, not the returned fields.
 
         Returns
         -------
@@ -312,7 +318,7 @@ class SimulationResult:
             raise ValueError("Configure at least one named detector before running the simulation.")
 
         return MomentRT.results.SensitivityStudy(
-            sensitivities={name: self.sensitivity(detector=name) for name in self.detectors},
+            sensitivities=self._adjoint.sensitivities(result=self, detectors={name: item.detector for name, item in self.detectors.items()}, batch_size=batch_size),
             detectors={name: copy.deepcopy(item.detector) for name, item in self.detectors.items()},
             medium=copy.deepcopy(self._adjoint.medium),
             source=copy.deepcopy(self._adjoint.source),

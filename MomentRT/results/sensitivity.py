@@ -94,6 +94,44 @@ class SensitivityStudy:
 
         return np.asarray(rows) * MomentRT.units.ureg.meter
 
+    def physiological_sensitivities(
+        self,
+        *,
+        parameter: Literal["oxygen_saturation", "blood_volume_fraction", "hydration"],
+    ) -> Quantity:
+        """
+        Compute negative log-power derivatives for perfused dermal regions.
+
+        Parameters
+        ----------
+        parameter : str
+            Oxygen saturation, blood volume fraction or hydration field name.
+            Other parameters, scattering, geometry and illumination stay fixed.
+
+        Returns
+        -------
+        pint.Quantity
+            Dimensionless signed derivatives per unit fraction, shape
+            (detectors, regions). Non-perfused materials contribute zero.
+            Multiply by 0.01 for a one percentage point increase.
+
+        Raises
+        ------
+        ValueError
+            If the parameter is unknown or no region uses PerfusedDermis.
+        """
+        materials = [region.material for region in self.medium.structures]
+        if self.medium.background is not None and np.any(self.labels == 0):
+            materials.insert(0, self.medium.background)
+        if not any(isinstance(material, MomentRT.materials.PerfusedDermis) for material in materials):
+            raise ValueError("Physiological sensitivities require PerfusedDermis.")
+        derivatives = np.zeros(len(materials))
+        for column, material in enumerate(materials):
+            if isinstance(material, MomentRT.materials.PerfusedDermis):
+                coefficient = material.absorption_derivative(wavelength=self.source.wavelength, parameter=parameter)
+                derivatives[column] = coefficient.to("1/m").magnitude
+        return (self.region_sensitivities() * derivatives / MomentRT.units.ureg.m).to("dimensionless")
+
     def plot_regions(
         self,
         *,

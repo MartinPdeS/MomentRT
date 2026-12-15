@@ -318,7 +318,7 @@ class SurfaceDetector:
         *,
         sample: MomentRT.medium.StructuredMedium,
         face: MomentRT.boundary.Face,
-        coordinates: Quantity,
+        coordinates: Quantity | Mapping[str, Quantity],
         radius: Quantity,
         acceptance_angle: Quantity | None = None,
         orientation: str = "outward_normal",
@@ -335,9 +335,9 @@ class SurfaceDetector:
             Physical sample used to determine the face position.
         face : str
             Cartesian face name, such as ``z_min``.
-        coordinates : pint.Quantity
-            Two absolute in-plane coordinates, ordered by Cartesian axis
-            (y, z for x faces; x, z for y faces; x, y for z faces).
+        coordinates : pint.Quantity or mapping of str to pint.Quantity
+            Absolute in-plane lengths as a pair in Cartesian order or a mapping
+            keyed by both in-plane axes (for example, x and z on a y face).
         radius : pint.Quantity
             Positive aperture radius with length units.
         acceptance_angle : pint.Quantity or None, optional
@@ -396,12 +396,56 @@ class SurfaceDetector:
         return detector
 
     @classmethod
-    def full_hemisphere_on_face(
+    def fiber_on_face(
         cls,
         *,
         sample: MomentRT.medium.StructuredMedium,
         face: MomentRT.boundary.Face,
         coordinates: Quantity,
+        core_diameter: Quantity,
+        numerical_aperture: float,
+        coupling_index: float,
+        name: str = "Collection fiber",
+    ) -> SurfaceDetector:
+        """
+        Place a normal multimode fiber with a geometric acceptance cone.
+
+        Parameters
+        ----------
+        sample : StructuredMedium
+            Finite medium defining the contact plane.
+        face : str
+            Sample face carrying the fiber.
+        coordinates : pint.Quantity
+            Two absolute in-plane coordinates in length units.
+        core_diameter : pint.Quantity
+            Positive active diameter in length units.
+        numerical_aperture : float
+            Positive dimensionless fiber NA, at most the coupling index.
+        coupling_index : float
+            Positive index immediately outside the fiber.
+        name : str, optional
+            Display label. Default is Collection fiber.
+
+        Returns
+        -------
+        SurfaceDetector
+            Lambertian disk detector with half-angle arcsin(NA / index).
+            Assumes direct coupling without Fresnel or mode-overlap losses.
+        """
+        for key, value in (("numerical_aperture", numerical_aperture), ("coupling_index", coupling_index)):
+            TypedUnit.validate_annotation(value, annotation=TypedUnit.NoUnit[TypedUnit.Scalar, TypedUnit.Finite], name=key)
+        if not 0 < numerical_aperture <= coupling_index:
+            raise ValueError("Fiber numerical aperture must be positive and no greater than the coupling index.")
+        return cls.on_face(sample=sample, face=face, coordinates=coordinates, radius=core_diameter / 2, acceptance_angle=np.arcsin(numerical_aperture / coupling_index) * MomentRT.units.ureg.radian, name=name)
+
+    @classmethod
+    def full_hemisphere_on_face(
+        cls,
+        *,
+        sample: MomentRT.medium.StructuredMedium,
+        face: MomentRT.boundary.Face,
+        coordinates: Quantity | Mapping[str, Quantity],
         radius: Quantity,
         responsivity: DetectorResponsivity | None = None,
         name: str = "Surface detector",
@@ -415,9 +459,9 @@ class SurfaceDetector:
             Physical sample used to determine and validate the face position.
         face : {'x_min', 'x_max', 'y_min', 'y_max', 'z_min', 'z_max'}
             Axis-aligned sample face.
-        coordinates : pint.Quantity
-            Absolute in-plane coordinates, shape (2,), with length units, ordered
-            by Cartesian axis.
+        coordinates : pint.Quantity or mapping of str to pint.Quantity
+            Absolute in-plane lengths as a pair in Cartesian order or a mapping
+            keyed by both in-plane axes (for example, x and z on a y face).
         radius : pint.Quantity
             Positive aperture radius with length units.
         responsivity : DetectorResponsivity or None, optional

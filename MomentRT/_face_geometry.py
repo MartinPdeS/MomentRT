@@ -1,6 +1,7 @@
 """Shared internal geometry for positions and footprints on sample faces."""
 
 from __future__ import annotations
+from collections.abc import Mapping
 import numpy as np
 import TypedUnit
 from pint import Quantity
@@ -11,7 +12,7 @@ def face_position(
     *,
     sample: MomentRT.medium.StructuredMedium,
     face: MomentRT.boundary.Face,
-    coordinates: Quantity,
+    coordinates: Quantity | Mapping[str, Quantity],
 ) -> Quantity:
     """Convert absolute in-plane coordinates to a sample-face position.
 
@@ -21,9 +22,9 @@ def face_position(
         Finite rectangular sample providing face bounds.
     face : Face
         Selected Cartesian sample face.
-    coordinates : pint.Quantity
-        Absolute in-plane coordinates, shape (2,), with length units, ordered
-        by the remaining Cartesian axes.
+    coordinates : pint.Quantity or mapping of str to pint.Quantity
+        Absolute in-plane lengths as a pair in Cartesian order or a mapping
+        keyed by both in-plane axes (for example, x and z on a y face).
 
     Returns
     -------
@@ -36,9 +37,28 @@ def face_position(
     if face not in MomentRT.boundary.FACES:
         raise ValueError(f"face must be one of {MomentRT.boundary.FACES}.")
 
+    if isinstance(coordinates, Mapping):
+        axes = [axis_name for axis_name in "xyz" if axis_name != face[0]]
+        if set(coordinates) != set(axes):
+            raise ValueError(f"coordinates on {face} must have exactly the axes {axes}.")
+
+        for axis_name in axes:
+            TypedUnit.validate_quantity(
+                registry=MomentRT.units.ureg,
+                value=coordinates[axis_name],
+                unit="m",
+                name=f"coordinates[{axis_name!r}]",
+                shape=(),
+            )
+        unit = coordinates[axes[0]].units
+        values = [coordinates[key].to(unit).magnitude for key in axes]
+        in_plane_coordinates: Quantity = MomentRT.ureg.Quantity(values, unit)
+    else:
+        in_plane_coordinates = coordinates
+
     TypedUnit.validate_quantity(
         registry=MomentRT.units.ureg,
-        value=coordinates,
+        value=in_plane_coordinates,
         unit="m",
         name="coordinates",
         shape=(2,),
@@ -46,14 +66,14 @@ def face_position(
 
     axis = "xyz".index(face[0])
 
-    position = np.asarray(sample.origin.to(coordinates.units).magnitude, dtype=float).copy()
+    position = np.asarray(sample.origin.to(in_plane_coordinates.units).magnitude, dtype=float).copy()
 
-    position[[i for i in range(3) if i != axis]] = coordinates.magnitude
+    position[[i for i in range(3) if i != axis]] = in_plane_coordinates.magnitude
 
     if face.endswith("max"):
-        position[axis] += sample.size.to(coordinates.units).magnitude[axis]
+        position[axis] += sample.size.to(in_plane_coordinates.units).magnitude[axis]
 
-    return position * coordinates.units
+    return position * in_plane_coordinates.units
 
 
 def validate_face_disk(

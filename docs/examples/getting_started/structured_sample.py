@@ -11,69 +11,59 @@ and inspect the finite-sample P1 fluence volume.
 # sphinx_gallery_thumbnail_path = '_static/images/gallery_systems/structured_sample.png'
 import numpy as np
 import plotly.graph_objects as go
-import MomentRT
-from MomentRT import (
-    P1,
-    Box,
-    Material,
-    RobinBoundary,
-    Simulation,
-    Sphere,
-    StructuredMedium,
-    TetrahedralMesh,
-    UniformSurfaceSource,
-    ureg,
-)
+import MomentRT as rt
+
+ureg = rt.ureg
 
 # %%
 # Optical materials
 # -----------------
 # Use explicit unit-bearing optical coefficients. These values are illustrative.
 
-background = Material(
-    phase_function=MomentRT.phase_function.HenyeyGreenstein(),
+background = rt.Material(
+    phase_function=rt.HenyeyGreenstein(),
     absorption=0.01 / ureg.millimeter,
     reduced_scattering=0.8 / ureg.millimeter,
     refractive_index=1.4,
 )
 
-epidermal_material = Material(
-    phase_function=MomentRT.phase_function.HenyeyGreenstein(),
+epidermal_material = rt.Material(
+    phase_function=rt.HenyeyGreenstein(),
     absorption=0.1 / ureg.millimeter,
     reduced_scattering=1.5 / ureg.millimeter,
     refractive_index=1.4,
 )
 
-papillary_material = Material(
-    phase_function=MomentRT.phase_function.HenyeyGreenstein(),
+papillary_material = rt.Material(
+    phase_function=rt.HenyeyGreenstein(),
     absorption=0.04 / ureg.millimeter,
     reduced_scattering=1.3 / ureg.millimeter,
     refractive_index=1.4,
 )
 
-reticular_material = Material(
-    phase_function=MomentRT.phase_function.HenyeyGreenstein(),
+reticular_material = rt.Material(
+    phase_function=rt.HenyeyGreenstein(),
     absorption=0.02 / ureg.millimeter,
     reduced_scattering=0.9 / ureg.millimeter,
     refractive_index=1.4,
 )
 
-inclusion_material = Material(
-    phase_function=MomentRT.phase_function.HenyeyGreenstein(),
+inclusion_material = rt.Material(
+    phase_function=rt.HenyeyGreenstein(),
     absorption=0.18 / ureg.millimeter,
     reduced_scattering=1.6 / ureg.millimeter,
     refractive_index=1.4,
 )
 
-second_inclusion_material = Material(
-    phase_function=MomentRT.phase_function.HenyeyGreenstein(),
+second_inclusion_material = rt.Material(
+    phase_function=rt.HenyeyGreenstein(),
     absorption=0.08 / ureg.millimeter,
     reduced_scattering=2.0 / ureg.millimeter,
     refractive_index=1.4,
 )
 
-box_material = Material(
-    phase_function=MomentRT.phase_function.HenyeyGreenstein(),
+box_material = rt.Material(
+    phase_function=rt.HenyeyGreenstein(),
     absorption=0.06 / ureg.millimeter,
     reduced_scattering=0.6 / ureg.millimeter,
     refractive_index=1.4,
@@ -84,7 +74,7 @@ box_material = Material(
 # --------------------
 # Set the lower corner and full dimensions. Positive z points into the sample.
 
-sample = StructuredMedium(
+sample = rt.StructuredMedium(
     origin=(-5, -5, 0) * ureg.millimeter,
     size=(10, 10, 5) * ureg.millimeter,
 )
@@ -123,21 +113,21 @@ sample.add_layer(
     material=reticular_material,
 )
 
-absorbing_inclusion = Sphere(
+absorbing_inclusion = rt.Sphere(
     name="Absorbing inclusion",
     center=np.array([-1.3, 0, 1.8]) * ureg.millimeter,
     radius=0.65 * ureg.millimeter,
     material=inclusion_material,
 )
 
-scattering_inclusion = Sphere(
+scattering_inclusion = rt.Sphere(
     name="Scattering inclusion",
     center=np.array([1.5, 0, 2.5]) * ureg.millimeter,
     radius=0.5 * ureg.millimeter,
     material=second_inclusion_material,
 )
 
-rectangular_region = Box(
+rectangular_region = rt.Box(
     name="Rectangular heterogeneity",
     origin=(-4, -1.25, 3.3) * ureg.millimeter,
     size=(1.5, 2.5, 0.9) * ureg.millimeter,
@@ -166,26 +156,26 @@ figure = sample.plot(
 # Use equal refractive indices across all regions because internal refraction
 # at refractive-index jumps is outside the current continuous-fluence FEM model.
 
-mesh = TetrahedralMesh.from_sample(
+mesh = rt.TetrahedralMesh.from_sample(
     sample=sample,
     resolution=0.6 * ureg.millimeter,
 )
 
-source = UniformSurfaceSource(
+source = rt.UniformSurfaceSource(
     face="z_min",
     wavelength=970 * ureg.nanometer,
     optical_power=1 * ureg.milliwatt,
 )
 
-boundary = RobinBoundary(
+boundary = rt.RobinBoundary(
     effective_reflectance=0.5,
 )
 
-solver = P1(
-    boundaries=MomentRT.Boundaries.uniform(condition=boundary),
+solver = rt.P1(
+    boundaries=rt.Boundaries.uniform(condition=boundary),
 )
 
-simulation = Simulation(
+simulation = rt.Simulation(
     medium=sample,
     source=source,
     mesh=mesh,
@@ -200,7 +190,6 @@ simulation = Simulation(
 
 result = simulation.run()
 
-# %%
 fluence_figure = result.fluence.plot(
     view="volume",
     scale="log",

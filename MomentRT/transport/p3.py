@@ -308,7 +308,11 @@ class _PreparedP3(_PreparedDiffusion):
         load = np.concatenate([self.unit_load * power * coefficient for coefficient in face_source[self.source.face]])
 
         # Symmetrized graph ordering reduces fill in the coupled P3 blocks.
-        solution = sparse_linalg.spsolve(operator, load, permc_spec="MMD_AT_PLUS_A")
+        solution = sparse_linalg.spsolve(
+            operator,
+            load,
+            permc_spec="MMD_AT_PLUS_A",
+        )
 
         if not np.all(np.isfinite(solution)):
             raise RuntimeError("The P3 solve returned nonfinite moments.")

@@ -12,35 +12,33 @@ illustrative rather than patient-specific.
 
 .. code-block:: python
 
-   import MomentRT
+   import MomentRT as rt
    from MomentRT.models.skin import ShimojoThreeLayer850nm
 
-   ureg = MomentRT.ureg
+   ureg = rt.ureg
 
    sample = ShimojoThreeLayer850nm(
        origin=(-3, -3, 0) * ureg.mm,
        size=(6, 6, 4) * ureg.mm,
    )
 
-   source = MomentRT.source.SurfaceSource.on_face(
+   source = rt.SurfaceSource.on_face(
        sample=sample,
        face="z_min",
-       coordinates=(-1, 0) * ureg.mm,
+       coordinates={"x": -1 * ureg.mm, "y": 0 * ureg.mm},
        radius=0.8 * ureg.mm,
        wavelength=850 * ureg.nm,
        optical_power=1 * ureg.mW,
    )
 
-   detector = MomentRT.detector.SurfaceDetector.on_face(
+   detector = rt.SurfaceDetector.full_hemisphere_on_face(
        sample=sample,
        face="z_min",
-       coordinates=(1, 0) * ureg.mm,
+       coordinates={"x": 1 * ureg.mm, "y": 0 * ureg.mm},
        radius=0.8 * ureg.mm,
-       orientation="outward_normal",
-       acceptance_angle=90 * ureg.degree,
    )
 
-   mesh = MomentRT.mesh.TetrahedralMesh.from_sample(
+   mesh = rt.TetrahedralMesh.from_sample(
        sample=sample,
        resolution=0.4 * ureg.mm,
    )
@@ -50,12 +48,12 @@ illustrative rather than patient-specific.
        distance=0.3 * ureg.mm,
    )
 
-   solver = MomentRT.transport.P1(
-       boundaries=MomentRT.boundary.Boundaries.uniform(
-           condition=MomentRT.boundary.RobinBoundary(effective_reflectance=0),
+   solver = rt.P1(
+       boundaries=rt.Boundaries.uniform(
+           condition=rt.RobinBoundary(effective_reflectance=0),
        ),
    )
-   simulation = MomentRT.simulation.Simulation(
+   simulation = rt.Simulation(
        medium=sample,
        source=source,
        mesh=mesh,
@@ -67,11 +65,26 @@ illustrative rather than patient-specific.
    measurement = result.detectors["contact"]
 
    print(f"Collected power: {measurement.collected_power.to('uW'):~P}")
-   print(f"Sampled source area: {result.source_sampled_area.to('mm^2'):~P}")
-   print(f"Geometric source area: {result.source_geometric_area.to('mm^2'):~P}")
-   print(f"Sampled detector area: {measurement.sampled_area.to('mm^2'):~P}")
-   print(f"Geometric detector area: {measurement.geometric_area.to('mm^2'):~P}")
-   print(f"Minimum nodal fluence: {result.fluence.values.min().to('W/m^2'):~P}")
+
+Check the setup
+---------------
+
+Before a run, inspect the solver assumptions and sampled contact areas.
+
+.. code-block:: python
+
+   print(simulation.validate().summary())
+
+Inspect the solution
+--------------------
+
+After a run, review the detector measurements, energy balance, and diagnostics.
+
+.. code-block:: python
+
+   print(result.summary())
+
+.. code-block:: python
 
    system_figure = simulation.plot_system(show=False)
    mesh_figure = mesh.plot(max_edges=4000, show=False)

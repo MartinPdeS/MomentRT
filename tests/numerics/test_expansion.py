@@ -119,3 +119,28 @@ def test_design_nuisance_rejection():
     assert study.optimize(count=2, target=0)[1] == pytest.approx(1)
     with pytest.raises(ValueError):
         study.optimize(count=1)
+
+
+def test_reconstruct_against_forward(slab):
+    study = slab.run().sensitivities()
+    slab.medium.background.absorption += 0.01 / u.m
+    measured = slab.run().detector_power["probe"]
+    problem = rt.Reconstruction(studies=[study], labels=np.zeros_like(study.labels), measurements=np.array([measured.to("W").magnitude]) * u.W, noise=np.ones(1) * u.pW, scale=1 / u.m)
+    result = problem.solve(strength=0, positive=True)
+    assert result.change.magnitude[0] == pytest.approx(0.01, rel=1e-3)
+    assert result.rank == 1 and result.converged
+    assert result.objectives[-1] < result.objectives[0]
+
+
+@pytest.mark.parametrize("method", ["lm", "gauss_newton"])
+def test_nonlinear_recovery(slab, method):
+    study = slab.run().sensitivities()
+    problem = rt.Reconstruction(studies=[study], labels=(study.sensitivities["probe"].positions.magnitude[:, 2] > 0.001).astype(int), measurements=np.array([4.0]) * u.W, noise=np.ones(1) * u.W, scale=1 / u.m)
+
+    def forward(change):
+        shifted = 1 + change.magnitude.sum()
+        return np.array([shifted**2]) * u.W, np.full((1, 2), 2 * shifted) * u.W * u.m
+
+    result = problem.solve(strength=0, positive=True, model=forward, method=method, edges=[[0, 1]], tv_strength=0.001)
+    assert result.rank == 1
+    np.testing.assert_allclose(result.change.magnitude, 0.5, atol=1e-6)

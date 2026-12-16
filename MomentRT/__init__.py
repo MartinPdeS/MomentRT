@@ -19,6 +19,7 @@ import MomentRT.models
 import MomentRT.phase_function
 import MomentRT.plotting as plotting  # noqa: F401 -- public submodule
 import MomentRT.results
+import MomentRT.reconstruction
 import MomentRT.sections
 import MomentRT.simulation
 import MomentRT.source
@@ -41,6 +42,7 @@ Boundaries = MomentRT.boundary.Boundaries
 DetectorResolutionError = MomentRT.detector.DetectorResolutionError
 NegativeDetectorPowerError = MomentRT.detector.NegativeDetectorPowerError
 SurfaceDetector = MomentRT.detector.SurfaceDetector
+Reconstruction = MomentRT.reconstruction.Reconstruction
 SensorOptimization = MomentRT.design.SensorOptimization
 Photodiode = MomentRT.instrumentation.Photodiode
 PhotodiodeReading = MomentRT.instrumentation.PhotodiodeReading
@@ -106,6 +108,7 @@ UniformSurfaceSource = MomentRT.source.UniformSurfaceSource
 ureg = MomentRT.units.ureg
 
 __all__ = [
+    "Reconstruction",
     "SensorOptimization",
     "SpectralTissue",
     "InterfaceStack",

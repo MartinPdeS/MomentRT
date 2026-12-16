@@ -151,7 +151,7 @@ for shape, result in zip(mesh_shapes, results):
 # Recorded FEM timing benchmark
 # -----------------------------
 # The table separates geometry preparation, sparse matrix combination, LU
-# factorization, and the production ``spsolve`` call. It records one P1 solve
+# factorization, and the former SciPy ``spsolve`` call. It records one P1 solve
 # per mesh on an Apple M3 (arm64), macOS 26.6.2, Python 3.14.7, NumPy 2.5.4,
 # and SciPy 1.18.1. The benchmark used a homogeneous 4 mm cube with
 # absorption 0.02 mm⁻¹, reduced scattering 1 mm⁻¹, anisotropy 0.8, refractive

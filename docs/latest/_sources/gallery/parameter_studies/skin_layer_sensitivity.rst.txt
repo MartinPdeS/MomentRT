@@ -161,7 +161,7 @@ Hypodermis includes both its named region and the background below that region.
 
         mesh.refine_region(
             name="Epidermis",
-            resolution=contact_resolution * ureg.mm,
+            resolution=0.5 * bulk_resolution * ureg.mm,
         )
 
         mesh.refine_near(
@@ -220,14 +220,14 @@ Hypodermis includes both its named region and the background below that region.
 
  .. code-block:: none
 
-    Mesh 1, Baseline: 106032 tetrahedra, maximum source/aperture area error = 2.55%, energy residual / input = 7.59e-16, minimum fluence = 0.0001669419103598155 W/m²
-    Mesh 1, Epidermis + absorption: 106032 tetrahedra, maximum source/aperture area error = 2.55%, energy residual / input = -7.59e-16, minimum fluence = 0.00014146978518641122 W/m²
-    Mesh 1, Dermis + absorption: 106032 tetrahedra, maximum source/aperture area error = 2.55%, energy residual / input = 2.17e-16, minimum fluence = 3.789834992244188×10⁻⁵ W/m²
-    Mesh 1, Hypodermis + absorption: 106032 tetrahedra, maximum source/aperture area error = 2.55%, energy residual / input = 1.84e-15, minimum fluence = 4.729851290097273×10⁻⁵ W/m²
-    Mesh 2, Baseline: 314343 tetrahedra, maximum source/aperture area error = 1.14%, energy residual / input = 4.34e-16, minimum fluence = 0.00025003351746666596 W/m²
-    Mesh 2, Epidermis + absorption: 314343 tetrahedra, maximum source/aperture area error = 1.14%, energy residual / input = 1.52e-15, minimum fluence = 0.000219096903957989 W/m²
-    Mesh 2, Dermis + absorption: 314343 tetrahedra, maximum source/aperture area error = 1.14%, energy residual / input = 1.84e-15, minimum fluence = 6.141462303361964×10⁻⁵ W/m²
-    Mesh 2, Hypodermis + absorption: 314343 tetrahedra, maximum source/aperture area error = 1.14%, energy residual / input = 7.59e-16, minimum fluence = 6.927423313854673×10⁻⁵ W/m²
+    Mesh 1, Baseline: 124706 tetrahedra, maximum source/aperture area error = 3.54%, energy residual / input = 7.81e-15, minimum fluence = -0.00034297119695625574 W/m²
+    Mesh 1, Epidermis + absorption: 124706 tetrahedra, maximum source/aperture area error = 3.54%, energy residual / input = 9.22e-15, minimum fluence = -0.0013608315997397325 W/m²
+    Mesh 1, Dermis + absorption: 124706 tetrahedra, maximum source/aperture area error = 3.54%, energy residual / input = 6.72e-15, minimum fluence = -0.0005110248939701671 W/m²
+    Mesh 1, Hypodermis + absorption: 124706 tetrahedra, maximum source/aperture area error = 3.54%, energy residual / input = 8.13e-15, minimum fluence = -0.0003430257663157718 W/m²
+    Mesh 2, Baseline: 275366 tetrahedra, maximum source/aperture area error = 0.97%, energy residual / input = 2.93e-14, minimum fluence = 0.00014450971107051984 W/m²
+    Mesh 2, Epidermis + absorption: 275366 tetrahedra, maximum source/aperture area error = 0.97%, energy residual / input = 2.69e-14, minimum fluence = 0.00011931103468600075 W/m²
+    Mesh 2, Dermis + absorption: 275366 tetrahedra, maximum source/aperture area error = 0.97%, energy residual / input = 2.34e-14, minimum fluence = 3.5803177350390744×10⁻⁵ W/m²
+    Mesh 2, Hypodermis + absorption: 275366 tetrahedra, maximum source/aperture area error = 0.97%, energy residual / input = 2.91e-14, minimum fluence = 1.23083877805178×10⁻⁵ W/m²
 
 
 
@@ -266,11 +266,11 @@ a radiative-transfer or Monte Carlo reference, especially near the source.
 
  .. code-block:: none
 
-    Maximum collected-power change on refinement: 3.19%
-    Baseline: finest-mesh power at 0.8 / 4 mm = 4.714 / 0.02392 uW
-    Epidermis + absorption: finest-mesh power at 0.8 / 4 mm = 4.373 / 0.02153 uW
-    Dermis + absorption: finest-mesh power at 0.8 / 4 mm = 4.363 / 0.009122 uW
-    Hypodermis + absorption: finest-mesh power at 0.8 / 4 mm = 4.696 / 0.01796 uW
+    Maximum collected-power change on refinement: 1.70%
+    Baseline: finest-mesh power at 0.8 / 4 mm = 4.666 / 0.02426 uW
+    Epidermis + absorption: finest-mesh power at 0.8 / 4 mm = 4.327 / 0.02186 uW
+    Dermis + absorption: finest-mesh power at 0.8 / 4 mm = 4.317 / 0.009345 uW
+    Hypodermis + absorption: finest-mesh power at 0.8 / 4 mm = 4.649 / 0.01829 uW
 
 
 
@@ -351,9 +351,9 @@ distance scan alone does not establish a unique depth or absorption profile.
 
  .. code-block:: none
 
-    Epidermis + absorption: signal suppression at 0.8 / 4 mm = 7.23% / 9.98%
-    Dermis + absorption: signal suppression at 0.8 / 4 mm = 7.43% / 61.86%
-    Hypodermis + absorption: signal suppression at 0.8 / 4 mm = 0.38% / 24.91%
+    Epidermis + absorption: signal suppression at 0.8 / 4 mm = 7.28% / 9.89%
+    Dermis + absorption: signal suppression at 0.8 / 4 mm = 7.49% / 61.48%
+    Hypodermis + absorption: signal suppression at 0.8 / 4 mm = 0.38% / 24.62%
 
 
 
@@ -391,7 +391,7 @@ the interpolated field; sampled layer surfaces are construction overlays.
 
 .. rst-class:: sphx-glr-timing
 
-   **Total running time of the script:** (0 minutes 57.814 seconds)
+   **Total running time of the script:** (0 minutes 35.414 seconds)
 
 
 .. _sphx_glr_download_gallery_parameter_studies_skin_layer_sensitivity.py:

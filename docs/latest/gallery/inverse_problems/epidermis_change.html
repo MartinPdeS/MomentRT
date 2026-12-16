@@ -7,7 +7,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
-    <title>Recover an epidermis change &#8212; MomentRT 0.15.4 documentation</title>
+    <title>Recover an epidermis change &#8212; MomentRT 0.16.1 documentation</title>
   
   
   
@@ -45,7 +45,7 @@
   <link rel="preload" as="script" href="../../_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08" />
 <link rel="preload" as="script" href="../../_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08" />
 
-    <script src="../../_static/documentation_options.js?v=9a478221"></script>
+    <script src="../../_static/documentation_options.js?v=56c55dd0"></script>
     <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../_static/sg-tags.js?v=d80f6fa4"></script>
@@ -54,7 +54,7 @@
     <script>
         DOCUMENTATION_OPTIONS.theme_version = '0.25.0';
         DOCUMENTATION_OPTIONS.theme_switcher_json_url = 'https://raw.githubusercontent.com/MartinPdeS/MomentRT/documentation_page/version_switcher.json';
-        DOCUMENTATION_OPTIONS.theme_switcher_version_match = '0.15.4';
+        DOCUMENTATION_OPTIONS.theme_switcher_version_match = '0.16.1';
         DOCUMENTATION_OPTIONS.show_version_warning_banner =
             true;
         </script>
@@ -64,11 +64,11 @@
     <link rel="index" title="Index" href="../../genindex.html" />
     <link rel="search" title="Search" href="../../search.html" />
     <link rel="next" title="Check detector mesh convergence" href="mesh_convergence.html" />
-    <link rel="prev" title="How does detector spacing change layer sensitivity?" href="adjoint_spacing.html" />
+    <link rel="prev" title="Explore the sensitivity banana in 3D" href="banana_depth.html" />
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.15.4" />
+  <meta name="docsearch:version" content="0.16.1" />
   
     
     <script src="../../_static/searchtools.js"></script>
@@ -553,6 +553,8 @@
 <li class="toctree-l2"><a class="reference internal" href="adjoint_banana.html">Map the sensitivity banana in three-layer skin</a></li>
 <li class="toctree-l2"><a class="reference internal" href="adjoint_sensitivity.html">Which depths affect a contact detector?</a></li>
 <li class="toctree-l2"><a class="reference internal" href="adjoint_spacing.html">How does detector spacing change layer sensitivity?</a></li>
+<li class="toctree-l2"><a class="reference internal" href="banana_absorber.html">Move a small absorber through the banana</a></li>
+<li class="toctree-l2"><a class="reference internal" href="banana_depth.html">Explore the sensitivity banana in 3D</a></li>
 <li class="toctree-l2 current active"><a aria-current="page" class="current reference internal" href="#">Recover an epidermis change</a></li>
 <li class="toctree-l2"><a class="reference internal" href="mesh_convergence.html">Check detector mesh convergence</a></li>
 <li class="toctree-l2"><a class="reference internal" href="objective_landscape.html">Explore a synthetic objective landscape</a></li>
@@ -791,17 +793,19 @@ establish P1 model accuracy.</p>
 <div class="sphx-glr-script-out highlight-none notranslate"><div class="highlight"><pre><span></span>Detector mesh convergence at 650.0 nm
          Mesh      Nodes   Time (s)  Source err        near µW    Δ power   Area err         far µW    Δ power   Area err
 -------------------------------------------------------------------------------------------------------------------------
-       0.8 mm        479       0.05      0.93%          6.284          —     2.18%         0.9677          —     6.79%
+       0.8 mm        486       0.02     16.07%          6.401          —     0.80%         0.7696          —     4.51%
+  detector:near: Negative escaping irradiance in the aperture.
   fluence: Negative nodal fluence.
-       0.4 mm      2,086       0.20      0.80%          5.149     22.05%     1.98%         0.8497     13.88%     1.39%
-       0.2 mm     12,462       1.86      0.76%          4.319     19.22%     1.66%         0.9363      9.24%     1.62%
-      0.15 mm     27,861       8.69      0.31%          4.317      0.03%     0.03%         0.9669      3.16%     0.03%
-       0.1 mm     87,318     101.00      0.36%          4.398      1.83%     0.11%         0.9851      1.86%     0.38%
+       0.4 mm      2,560       0.08      2.12%          4.032     58.75%     1.91%         0.9213     16.46%     1.91%
+  fluence: Negative nodal fluence.
+       0.2 mm     16,337       1.19      0.53%          4.502     10.44%     0.35%         0.9803      6.02%     0.35%
+      0.15 mm     36,982       5.85      0.40%          4.337      3.81%     0.48%         0.9773      0.30%     0.26%
+       0.1 mm    115,351      67.14      0.03%          4.438      2.29%     0.54%         0.9885      1.13%     0.54%
 Converged: True
 Consecutive passing refinements at the fine end: 2 of 2 required.
 Tolerances: power 5.00% relative + 0 µW absolute; footprint area 5.00% relative.
 Recommended mesh: 0.1 mm target resolution.
-Total time: 111.81 s
+Total time: 74.28 s
 </pre></div>
 </div>
 <div class="highlight-Python notranslate"><div class="highlight"><pre><span class="n">convergence_figure</span> <span class="o">=</span> <a class="sphx-glr-backref-module-MomentRT sphx-glr-backref-type-py-method reference internal" href="../../python_api.html#MomentRT.results.DetectorConvergenceResult.plot" title="MomentRT.DetectorConvergenceResult.plot"><span class="n">convergence_result</span><span class="o">.</span><span class="n">plot</span></a><span class="p">(</span><span class="w">
@@ -884,7 +888,7 @@ model. Each optimizer evaluation performs a new wavelength sweep.</p>
 <div class="sphx-glr-script-out highlight-none notranslate"><div class="highlight"><pre><span></span>Baseline melanin fraction: 0.0100
 True melanin fraction change: +0.0040
 Fitted melanin fraction change: +0.0040
-Sum of squared relative residuals: 8.31e-08
+Sum of squared relative residuals: 8.39e-08
 </pre></div>
 </div>
 </section>
@@ -957,7 +961,7 @@ only useful outside the documentation build.</p>
 </span>    <span class="n">gallery_system_figure</span><span class="o">.</span><span class="n">show</span><span class="p">(</span><span class="p">)</span><span class="w">
 </span>    <span class="n">plt</span><span class="o">.</span><span class="n">show</span><span class="p">(</span><span class="p">)</span><span class="w">
 </span></pre></div></div>
-<p class="sphx-glr-timing"><strong>Total running time of the script:</strong> (3 minutes 14.074 seconds)</p>
+<p class="sphx-glr-timing"><strong>Total running time of the script:</strong> (2 minutes 46.446 seconds)</p>
 <div class="sphx-glr-footer sphx-glr-footer-example docutils container" id="sphx-glr-download-gallery-inverse-problems-epidermis-change-py">
 <div class="sphx-glr-download sphx-glr-download-jupyter docutils container">
 <p><a class="reference download internal" download="" href="../../_downloads/d7c5742ce55ef4eb7650949fb8c48732/epidermis_change.ipynb"><code class="xref download docutils literal notranslate"><span class="pre">Download</span> <span class="pre">Jupyter</span> <span class="pre">notebook:</span> <span class="pre">epidermis_change.ipynb</span></code></a></p>

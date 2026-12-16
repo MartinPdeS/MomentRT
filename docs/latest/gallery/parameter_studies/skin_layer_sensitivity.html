@@ -7,7 +7,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
-    <title>Which skin layer changes the fiber signal? &#8212; MomentRT 0.15.4 documentation</title>
+    <title>Which skin layer changes the fiber signal? &#8212; MomentRT 0.16.1 documentation</title>
   
   
   
@@ -45,7 +45,7 @@
   <link rel="preload" as="script" href="../../_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08" />
 <link rel="preload" as="script" href="../../_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08" />
 
-    <script src="../../_static/documentation_options.js?v=9a478221"></script>
+    <script src="../../_static/documentation_options.js?v=56c55dd0"></script>
     <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../_static/sg-tags.js?v=d80f6fa4"></script>
@@ -54,7 +54,7 @@
     <script>
         DOCUMENTATION_OPTIONS.theme_version = '0.25.0';
         DOCUMENTATION_OPTIONS.theme_switcher_json_url = 'https://raw.githubusercontent.com/MartinPdeS/MomentRT/documentation_page/version_switcher.json';
-        DOCUMENTATION_OPTIONS.theme_switcher_version_match = '0.15.4';
+        DOCUMENTATION_OPTIONS.theme_switcher_version_match = '0.16.1';
         DOCUMENTATION_OPTIONS.show_version_warning_banner =
             true;
         </script>
@@ -68,7 +68,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.15.4" />
+  <meta name="docsearch:version" content="0.16.1" />
   
     
     <script src="../../_static/searchtools.js"></script>
@@ -553,6 +553,8 @@
 <li class="toctree-l2"><a class="reference internal" href="../inverse_problems/adjoint_banana.html">Map the sensitivity banana in three-layer skin</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../inverse_problems/adjoint_sensitivity.html">Which depths affect a contact detector?</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../inverse_problems/adjoint_spacing.html">How does detector spacing change layer sensitivity?</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../inverse_problems/banana_absorber.html">Move a small absorber through the banana</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../inverse_problems/banana_depth.html">Explore the sensitivity banana in 3D</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../inverse_problems/epidermis_change.html">Recover an epidermis change</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../inverse_problems/mesh_convergence.html">Check detector mesh convergence</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../inverse_problems/objective_landscape.html">Explore a synthetic objective landscape</a></li>
@@ -735,7 +737,7 @@ Hypodermis includes both its named region and the background below that region.<
 </span><span class="w">
 </span>    <a class="sphx-glr-backref-module-MomentRT sphx-glr-backref-type-py-method reference internal" href="../../python_api.html#MomentRT.mesh.TetrahedralMesh.refine_region" title="MomentRT.TetrahedralMesh.refine_region"><span class="n">mesh</span><span class="o">.</span><span class="n">refine_region</span></a><span class="p">(</span><span class="w">
 </span>        <span class="n">name</span><span class="o">=</span><span class="s2">&quot;</span><span class="s2">Epidermis</span><span class="s2">&quot;</span><span class="p">,</span><span class="w">
-</span>        <span class="n">resolution</span><span class="o">=</span><span class="n">contact_resolution</span> <span class="o">*</span> <span class="n">ureg</span><span class="o">.</span><span class="n">mm</span><span class="p">,</span><span class="w">
+</span>        <span class="n">resolution</span><span class="o">=</span><span class="mf">0.5</span> <span class="o">*</span> <span class="n">bulk_resolution</span> <span class="o">*</span> <span class="n">ureg</span><span class="o">.</span><span class="n">mm</span><span class="p">,</span><span class="w">
 </span>    <span class="p">)</span><span class="w">
 </span><span class="w">
 </span>    <a class="sphx-glr-backref-module-MomentRT sphx-glr-backref-type-py-method reference internal" href="../../python_api.html#MomentRT.mesh.TetrahedralMesh.refine_near" title="MomentRT.TetrahedralMesh.refine_near"><span class="n">mesh</span><span class="o">.</span><span class="n">refine_near</span></a><span class="p">(</span><span class="w">
@@ -786,14 +788,14 @@ Hypodermis includes both its named region and the background below that region.<
 </span><span class="w">
 </span>        <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;</span><span class="s2">Mesh </span><span class="si">{</span><span class="n">level</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="mi">1</span><span class="si">}</span><span class="s2">, </span><span class="si">{</span><span class="n">case_names</span><span class="p">[</span><span class="n">case</span><span class="p">]</span><span class="si">}</span><span class="s2">: </span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><a class="sphx-glr-backref-module-MomentRT sphx-glr-backref-type-py-property reference internal" href="../../python_api.html#MomentRT.mesh.TetrahedralMesh.tetrahedra" title="MomentRT.TetrahedralMesh.tetrahedra"><span class="n">mesh</span><span class="o">.</span><span class="n">tetrahedra</span></a><span class="p">)</span><span class="si">}</span><span class="s2"> tetrahedra, maximum source/aperture area error = </span><span class="si">{</span><span class="n">area_errors</span><span class="p">[</span><span class="n">level</span><span class="p">,</span><span class="w"> </span><span class="n">case</span><span class="p">]</span><span class="si">:</span><span class="s2">.2%</span><span class="si">}</span><span class="s2">, energy residual / input = </span><span class="si">{</span><span class="n">residual_fraction</span><span class="si">:</span><span class="s2">.2e</span><span class="si">}</span><span class="s2">, minimum fluence = </span><span class="si">{</span><a class="sphx-glr-backref-module-MomentRT sphx-glr-backref-type-py-class sphx-glr-backref-instance reference internal" href="../../python_api.html#MomentRT.results.SimulationResult" title="MomentRT.SimulationResult"><span class="n">result</span></a><span class="o">.</span><span class="n">fluence</span><span class="o">.</span><span class="n">values</span><span class="o">.</span><span class="n">min</span><span class="p">(</span><span class="p">)</span><span class="o">.</span><span class="n">to</span><span class="p">(</span><span class="s1">'</span><span class="s1">W/m^2</span><span class="s1">'</span><span class="p">)</span><span class="si">:</span><span class="s2">~P</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span><span class="w">
 </span></pre></div></div>
-<div class="sphx-glr-script-out highlight-none notranslate"><div class="highlight"><pre><span></span>Mesh 1, Baseline: 106032 tetrahedra, maximum source/aperture area error = 2.55%, energy residual / input = 7.59e-16, minimum fluence = 0.0001669419103598155 W/m²
-Mesh 1, Epidermis + absorption: 106032 tetrahedra, maximum source/aperture area error = 2.55%, energy residual / input = -7.59e-16, minimum fluence = 0.00014146978518641122 W/m²
-Mesh 1, Dermis + absorption: 106032 tetrahedra, maximum source/aperture area error = 2.55%, energy residual / input = 2.17e-16, minimum fluence = 3.789834992244188×10⁻⁵ W/m²
-Mesh 1, Hypodermis + absorption: 106032 tetrahedra, maximum source/aperture area error = 2.55%, energy residual / input = 1.84e-15, minimum fluence = 4.729851290097273×10⁻⁵ W/m²
-Mesh 2, Baseline: 314343 tetrahedra, maximum source/aperture area error = 1.14%, energy residual / input = 4.34e-16, minimum fluence = 0.00025003351746666596 W/m²
-Mesh 2, Epidermis + absorption: 314343 tetrahedra, maximum source/aperture area error = 1.14%, energy residual / input = 1.52e-15, minimum fluence = 0.000219096903957989 W/m²
-Mesh 2, Dermis + absorption: 314343 tetrahedra, maximum source/aperture area error = 1.14%, energy residual / input = 1.84e-15, minimum fluence = 6.141462303361964×10⁻⁵ W/m²
-Mesh 2, Hypodermis + absorption: 314343 tetrahedra, maximum source/aperture area error = 1.14%, energy residual / input = 7.59e-16, minimum fluence = 6.927423313854673×10⁻⁵ W/m²
+<div class="sphx-glr-script-out highlight-none notranslate"><div class="highlight"><pre><span></span>Mesh 1, Baseline: 124706 tetrahedra, maximum source/aperture area error = 3.54%, energy residual / input = 7.81e-15, minimum fluence = -0.00034297119695625574 W/m²
+Mesh 1, Epidermis + absorption: 124706 tetrahedra, maximum source/aperture area error = 3.54%, energy residual / input = 9.22e-15, minimum fluence = -0.0013608315997397325 W/m²
+Mesh 1, Dermis + absorption: 124706 tetrahedra, maximum source/aperture area error = 3.54%, energy residual / input = 6.72e-15, minimum fluence = -0.0005110248939701671 W/m²
+Mesh 1, Hypodermis + absorption: 124706 tetrahedra, maximum source/aperture area error = 3.54%, energy residual / input = 8.13e-15, minimum fluence = -0.0003430257663157718 W/m²
+Mesh 2, Baseline: 275366 tetrahedra, maximum source/aperture area error = 0.97%, energy residual / input = 2.93e-14, minimum fluence = 0.00014450971107051984 W/m²
+Mesh 2, Epidermis + absorption: 275366 tetrahedra, maximum source/aperture area error = 0.97%, energy residual / input = 2.69e-14, minimum fluence = 0.00011931103468600075 W/m²
+Mesh 2, Dermis + absorption: 275366 tetrahedra, maximum source/aperture area error = 0.97%, energy residual / input = 2.34e-14, minimum fluence = 3.5803177350390744×10⁻⁵ W/m²
+Mesh 2, Hypodermis + absorption: 275366 tetrahedra, maximum source/aperture area error = 0.97%, energy residual / input = 2.91e-14, minimum fluence = 1.23083877805178×10⁻⁵ W/m²
 </pre></div>
 </div>
 </section>
@@ -815,11 +817,11 @@ a radiative-transfer or Monte Carlo reference, especially near the source.</p>
 </span><span class="k">for</span> <span class="n">case</span><span class="p">,</span> <span class="n">name</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">case_names</span><span class="p">)</span><span class="p">:</span><span class="w">
 </span>    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;</span><span class="si">{</span><span class="n">name</span><span class="si">}</span><span class="s2">: finest-mesh power at 0.8 / 4 mm = </span><span class="si">{</span><span class="n">collected_power_uw</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="n">case</span><span class="p">,</span><span class="w"> </span><span class="mi">0</span><span class="p">]</span><span class="si">:</span><span class="s2">.4g</span><span class="si">}</span><span class="s2"> / </span><span class="si">{</span><span class="n">collected_power_uw</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="n">case</span><span class="p">,</span><span class="w"> </span><span class="o">-</span><span class="mi">1</span><span class="p">]</span><span class="si">:</span><span class="s2">.4g</span><span class="si">}</span><span class="s2"> uW</span><span class="s2">&quot;</span><span class="p">)</span><span class="w">
 </span></pre></div></div>
-<div class="sphx-glr-script-out highlight-none notranslate"><div class="highlight"><pre><span></span>Maximum collected-power change on refinement: 3.19%
-Baseline: finest-mesh power at 0.8 / 4 mm = 4.714 / 0.02392 uW
-Epidermis + absorption: finest-mesh power at 0.8 / 4 mm = 4.373 / 0.02153 uW
-Dermis + absorption: finest-mesh power at 0.8 / 4 mm = 4.363 / 0.009122 uW
-Hypodermis + absorption: finest-mesh power at 0.8 / 4 mm = 4.696 / 0.01796 uW
+<div class="sphx-glr-script-out highlight-none notranslate"><div class="highlight"><pre><span></span>Maximum collected-power change on refinement: 1.70%
+Baseline: finest-mesh power at 0.8 / 4 mm = 4.666 / 0.02426 uW
+Epidermis + absorption: finest-mesh power at 0.8 / 4 mm = 4.327 / 0.02186 uW
+Dermis + absorption: finest-mesh power at 0.8 / 4 mm = 4.317 / 0.009345 uW
+Hypodermis + absorption: finest-mesh power at 0.8 / 4 mm = 4.649 / 0.01829 uW
 </pre></div>
 </div>
 </section>
@@ -878,9 +880,9 @@ distance scan alone does not establish a unique depth or absorption profile.</p>
 </span><span class="w">
 </span><span class="n">figure</span><span class="o">.</span><span class="n">tight_layout</span><span class="p">(</span><span class="p">)</span><span class="w">
 </span></pre></div></div>
-<img src="../../_images/sphx_glr_skin_layer_sensitivity_001.png" srcset="../../_images/sphx_glr_skin_layer_sensitivity_001.png" alt="Same absorption increment, different layer, Absorption contrast by layer" class = "sphx-glr-single-img"/><div class="sphx-glr-script-out highlight-none notranslate"><div class="highlight"><pre><span></span>Epidermis + absorption: signal suppression at 0.8 / 4 mm = 7.23% / 9.98%
-Dermis + absorption: signal suppression at 0.8 / 4 mm = 7.43% / 61.86%
-Hypodermis + absorption: signal suppression at 0.8 / 4 mm = 0.38% / 24.91%
+<img src="../../_images/sphx_glr_skin_layer_sensitivity_001.png" srcset="../../_images/sphx_glr_skin_layer_sensitivity_001.png" alt="Same absorption increment, different layer, Absorption contrast by layer" class = "sphx-glr-single-img"/><div class="sphx-glr-script-out highlight-none notranslate"><div class="highlight"><pre><span></span>Epidermis + absorption: signal suppression at 0.8 / 4 mm = 7.28% / 9.89%
+Dermis + absorption: signal suppression at 0.8 / 4 mm = 7.49% / 61.48%
+Hypodermis + absorption: signal suppression at 0.8 / 4 mm = 0.38% / 24.62%
 </pre></div>
 </div>
 </section>
@@ -896,7 +898,7 @@ the interpolated field; sampled layer surfaces are construction overlays.</p>
 </span>    <span class="n">show</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span><span class="w">
 </span><span class="p">)</span><span class="w">
 </span></pre></div></div>
-<iframe src="../../_static/gallery/skin_layer_sensitivity-1.html" title="Fluence rate — volume (linear scale) — interpolated display" width="100%" height="600" loading="lazy" style="border:0;"></iframe><p class="sphx-glr-timing"><strong>Total running time of the script:</strong> (0 minutes 57.814 seconds)</p>
+<iframe src="../../_static/gallery/skin_layer_sensitivity-1.html" title="Fluence rate — volume (linear scale) — interpolated display" width="100%" height="600" loading="lazy" style="border:0;"></iframe><p class="sphx-glr-timing"><strong>Total running time of the script:</strong> (0 minutes 35.414 seconds)</p>
 <div class="sphx-glr-footer sphx-glr-footer-example docutils container" id="sphx-glr-download-gallery-parameter-studies-skin-layer-sensitivity-py">
 <div class="sphx-glr-download sphx-glr-download-jupyter docutils container">
 <p><a class="reference download internal" download="" href="../../_downloads/a7204113f632ad7d461c117538d7998d/skin_layer_sensitivity.ipynb"><code class="xref download docutils literal notranslate"><span class="pre">Download</span> <span class="pre">Jupyter</span> <span class="pre">notebook:</span> <span class="pre">skin_layer_sensitivity.ipynb</span></code></a></p>

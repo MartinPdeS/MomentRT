@@ -7,7 +7,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
-    <title>Meshes and local refinement &#8212; MomentRT 0.15.4 documentation</title>
+    <title>Meshes and local refinement &#8212; MomentRT 0.16.1 documentation</title>
   
   
   
@@ -45,7 +45,7 @@
   <link rel="preload" as="script" href="_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08" />
 <link rel="preload" as="script" href="_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08" />
 
-    <script src="_static/documentation_options.js?v=9a478221"></script>
+    <script src="_static/documentation_options.js?v=56c55dd0"></script>
     <script src="_static/doctools.js?v=fd6eb6e6"></script>
     <script src="_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="_static/sg-tags.js?v=d80f6fa4"></script>
@@ -54,7 +54,7 @@
     <script>
         DOCUMENTATION_OPTIONS.theme_version = '0.25.0';
         DOCUMENTATION_OPTIONS.theme_switcher_json_url = 'https://raw.githubusercontent.com/MartinPdeS/MomentRT/documentation_page/version_switcher.json';
-        DOCUMENTATION_OPTIONS.theme_switcher_version_match = '0.15.4';
+        DOCUMENTATION_OPTIONS.theme_switcher_version_match = '0.16.1';
         DOCUMENTATION_OPTIONS.show_version_warning_banner =
             true;
         </script>
@@ -68,7 +68,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.15.4" />
+  <meta name="docsearch:version" content="0.16.1" />
   
     
     <script src="_static/searchtools.js"></script>
@@ -590,10 +590,8 @@ configurations remain supported; supply exactly one of shape or resolution.</p>
 </section>
 <section id="tetrahedral-generation">
 <h2>Tetrahedral generation<a class="headerlink" href="#tetrahedral-generation" title="Link to this heading">#</a></h2>
-<p>Gmsh is installed as a core MomentRT dependency. Its native runtime libraries
-must also be available; on Ubuntu these can require <code class="docutils literal notranslate"><span class="pre">libglu1-mesa</span></code>. Numerical
-calculations with an existing tetrahedral mesh still require the Gmsh package
-to import MomentRT, but do not invoke the mesher.</p>
+<p>OptiFEM generates and refines the tetrahedra. You can also supply node
+coordinates and connectivity directly.</p>
 <p>The sample, its layers, boxes, and spheres are meshed together so internal
 interfaces share nodes. Curved interfaces are represented by planar triangles.
 Material assignment retains the sample’s rule that later structures replace
@@ -616,12 +614,12 @@ requirements, still apply.</p>
 <span class="p">)</span>
 </pre></div>
 </div>
+<p>OptiFEM refines a ball centered on each contact with radius equal to the disk
+radius plus the requested distance. This may refine extra tetrahedra
+below the disk. Check the sampled contact area on the regenerated mesh.</p>
 <p>For tetrahedra, resolution is a <strong>scalar target element size</strong>, not a strict
 maximum edge length. A region rule refines that shape’s geometric support,
-including portions overridden by later regions. A contact rule measures distance
-from the complete circular disk, including its radius and interior. The fine
-target applies within <code class="docutils literal notranslate"><span class="pre">distance</span></code>; the size field transitions toward the global
-target over another <code class="docutils literal notranslate"><span class="pre">distance</span></code>. Source groups are accepted and expanded into
+including portions overridden by later regions. Source groups are accepted and expanded into
 their member disks. Contacts must fit on their configured sample faces.</p>
 <p>Each refinement call regenerates the mesh and applies all accumulated rules.
 Only a successful generation replaces the previous mesh. The sample and contact

@@ -92,9 +92,15 @@ print(result.summary())
 system_figure = simulation.plot_system(show=False)
 mesh_figure = mesh.plot(max_edges=4000, show=False)
 
+# %%
+# A few nodes in the weak tail can have negative values on this mesh.
+# These are discretization errors. Use a linear scale to preserve the
+# computed range and inspect the minimum before interpreting the tail.
+
+print(f"Minimum nodal fluence rate: {result.fluence.values.min():~P}")
 gallery_system_figure = result.fluence.plot(
     view="volume",
-    scale="log",
+    scale="linear",
     display_resolution=0.3 * ureg.mm,
     opacity=0.3,
     overlays=[source, detector],

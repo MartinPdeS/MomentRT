@@ -130,7 +130,7 @@ source/detector sampling need a separate mesh-convergence study.
 
  .. code-block:: none
 
-    Collected power: 12.429363580972788 µW
+    Collected power: 12.668243320750666 µW
 
 
 
@@ -158,13 +158,15 @@ footprints with this independent check.
  .. code-block:: none
 
     Configuration valid
+    Warning: Source sampled area differs from geometric area by more than 2%; refine the mesh.
+    Warning: Detector 'contact' sampled area differs from geometric area by more than 2%; refine the mesh.
     Warning: Footprint sampling alone does not establish mesh convergence or transport accuracy.
     Model note: Diffusion is a steady-state P1 approximation on a finite sample, using linear tetrahedra and centroid-sampled material coefficients.
     Model note: Fluence is continuous across internal interfaces; refractive-index jumps are unsupported, while absorption and reduced scattering may vary.
     Model note: P1 diffusion is least reliable close to illumination and in weakly scattering regions; mesh refinement does not remove this model error.
     Model note: Robin effective_reflectance is supplied explicitly and is not inferred from refractive index.
-    Source sampled area: 1.991106326872481×10⁻⁶ m²
-    Detector contact sampled area: 1.991106326872481×10⁻⁶ m²
+    Source sampled area: 2.0533333333333333×10⁻⁶ m²
+    Detector contact sampled area: 2.0533333333333333×10⁻⁶ m²
 
 
 
@@ -176,7 +178,7 @@ Inspect the solution
 Review detector measurements, energy balance, and numerical diagnostics.
 Check mesh convergence separately when interpreting a detector prediction.
 
-.. GENERATED FROM PYTHON SOURCE LINES 90-103
+.. GENERATED FROM PYTHON SOURCE LINES 90-95
 
 .. code-block:: Python
 
@@ -185,9 +187,56 @@ Check mesh convergence separately when interpreting a detector prediction.
     system_figure = simulation.plot_system(show=False)
     mesh_figure = mesh.plot(max_edges=4000, show=False)
 
+
+
+
+.. raw:: html
+
+   <iframe src="../../_static/gallery/skin_contact-1.html" title="Sample geometry" width="100%" height="600" loading="lazy" style="border:0;"></iframe>
+
+.. raw:: html
+
+   <iframe src="../../_static/gallery/skin_contact-2.html" title="7086 nodes, 37406 tetrahedra; 4000/45870 edges shown" width="100%" height="600" loading="lazy" style="border:0;"></iframe>
+
+
+.. rst-class:: sphx-glr-script-out
+
+ .. code-block:: none
+
+    Transport result
+    Model: steady-state tetrahedral P1 FEM diffusion
+    Wavelength: 850 nm
+    Mesh shape: (7086,)
+    Convergence study: not supplied; convergence is not established.
+    Detector contact: 1.2668243320750665×10⁻⁵ W (sampled area 2.0533333333333333×10⁻⁶ m²; geometric area 2.0106192982974678 mm²)
+    Warning: detector contact sampled area differs from geometric area by 2.1%.
+    Source sampled area: 2.0533333333333333×10⁻⁶ m²; geometric area: 2.0106192982974676×10⁻⁶ m²
+    Warning: source sampled area differs from geometric area by 2.1%.
+    Incoming power: 1 mW
+    Absorbed power: 0.0003055662126852028 W
+    Escaping power: 0.0006944337873147873 W
+    Residual power: 9.974659986866641×10⁻¹⁸ W
+    Linear relative residual: 4.03e-15
+    Warning: minimum fluence is negative: -0.20025722869193446 W/m²
+
+
+
+
+.. GENERATED FROM PYTHON SOURCE LINES 96-99
+
+A few nodes in the weak tail can have negative values on this mesh.
+These are discretization errors. Use a linear scale to preserve the
+computed range and inspect the minimum before interpreting the tail.
+
+.. GENERATED FROM PYTHON SOURCE LINES 99-109
+
+.. code-block:: Python
+
+
+    print(f"Minimum nodal fluence rate: {result.fluence.values.min():~P}")
     gallery_system_figure = result.fluence.plot(
         view="volume",
-        scale="log",
+        scale="linear",
         display_resolution=0.3 * ureg.mm,
         opacity=0.3,
         overlays=[source, detector],
@@ -198,33 +247,14 @@ Check mesh convergence separately when interpreting a detector prediction.
 
 .. raw:: html
 
-   <iframe src="../../_static/gallery/skin_contact-1.html" title="Sample geometry" width="100%" height="600" loading="lazy" style="border:0;"></iframe>
-
-.. raw:: html
-
-   <iframe src="../../_static/gallery/skin_contact-2.html" title="3249 nodes, 14841 tetrahedra; 4000/19663 edges shown" width="100%" height="600" loading="lazy" style="border:0;"></iframe>
-
-.. raw:: html
-
-   <iframe src="../../_static/gallery/skin_contact-3.html" title="Fluence rate — volume (log scale) — interpolated display" width="100%" height="600" loading="lazy" style="border:0;"></iframe>
+   <iframe src="../../_static/gallery/skin_contact-3.html" title="Fluence rate — volume (linear scale) — interpolated display" width="100%" height="600" loading="lazy" style="border:0;"></iframe>
 
 
 .. rst-class:: sphx-glr-script-out
 
  .. code-block:: none
 
-    Transport result
-    Model: steady-state tetrahedral P1 FEM diffusion
-    Wavelength: 850 nm
-    Mesh shape: (3249,)
-    Convergence study: not supplied; convergence is not established.
-    Detector contact: 1.2429363580972789×10⁻⁵ W (sampled area 1.991106326872481×10⁻⁶ m²; geometric area 2.0106192982974678 mm²)
-    Source sampled area: 1.991106326872481×10⁻⁶ m²; geometric area: 2.0106192982974676×10⁻⁶ m²
-    Incoming power: 1 mW
-    Absorbed power: 0.00030745386478857036 W
-    Escaping power: 0.0006925461352114289 W
-    Residual power: 7.589415207398531×10⁻¹⁹ W
-    Linear relative residual: 1.98e-15
+    Minimum nodal fluence rate: -0.20025722869193446 W/m²
 
 
 
@@ -232,7 +262,7 @@ Check mesh convergence separately when interpreting a detector prediction.
 
 .. rst-class:: sphx-glr-timing
 
-   **Total running time of the script:** (0 minutes 1.074 seconds)
+   **Total running time of the script:** (0 minutes 1.230 seconds)
 
 
 .. _sphx_glr_download_gallery_getting_started_skin_contact.py:

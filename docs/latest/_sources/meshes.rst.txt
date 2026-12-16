@@ -28,10 +28,8 @@ configurations remain supported; supply exactly one of shape or resolution.
 Tetrahedral generation
 ----------------------
 
-Gmsh is installed as a core MomentRT dependency. Its native runtime libraries
-must also be available; on Ubuntu these can require ``libglu1-mesa``. Numerical
-calculations with an existing tetrahedral mesh still require the Gmsh package
-to import MomentRT, but do not invoke the mesher.
+OptiFEM generates and refines the tetrahedra. You can also supply node
+coordinates and connectivity directly.
 
 The sample, its layers, boxes, and spheres are meshed together so internal
 interfaces share nodes. Curved interfaces are represented by planar triangles.
@@ -57,12 +55,13 @@ requirements, still apply.
        distance=300 * MomentRT.ureg.um,
    )
 
+OptiFEM refines a ball centered on each contact with radius equal to the disk
+radius plus the requested distance. This may refine extra tetrahedra
+below the disk. Check the sampled contact area on the regenerated mesh.
+
 For tetrahedra, resolution is a **scalar target element size**, not a strict
 maximum edge length. A region rule refines that shape's geometric support,
-including portions overridden by later regions. A contact rule measures distance
-from the complete circular disk, including its radius and interior. The fine
-target applies within ``distance``; the size field transitions toward the global
-target over another ``distance``. Source groups are accepted and expanded into
+including portions overridden by later regions. Source groups are accepted and expanded into
 their member disks. Contacts must fit on their configured sample faces.
 
 Each refinement call regenerates the mesh and applies all accumulated rules.

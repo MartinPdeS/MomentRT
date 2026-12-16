@@ -182,7 +182,7 @@ residuals use the midpoint rule.
 
  .. code-block:: none
 
-    Frames with rejected detector power: 1
+    Frames with rejected detector power: 0
 
 
 
@@ -223,7 +223,7 @@ residuals use the midpoint rule.
 
  .. code-block:: none
 
-    Maximum midpoint energy residual: 3.686287386450715×10⁻¹⁸ W
+    Maximum midpoint energy residual: 5.5429836068321414×10⁻¹⁸ W
 
 
 
@@ -278,7 +278,7 @@ reference before interpreting early-time or near-source predictions.
 
 .. rst-class:: sphx-glr-timing
 
-   **Total running time of the script:** (0 minutes 0.761 seconds)
+   **Total running time of the script:** (0 minutes 0.702 seconds)
 
 
 .. _sphx_glr_download_gallery_transport_models_transient_p1.py:

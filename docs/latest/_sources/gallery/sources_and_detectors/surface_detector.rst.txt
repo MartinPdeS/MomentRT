@@ -206,10 +206,10 @@ Legend entries toggle each object; the opacity slider controls only fluence.
 
  .. code-block:: none
 
-    reflection collected power: 0.0023266510337788663 mW
+    reflection collected power: 0.0023266510337788203 mW
     reflection sampled area: 1.8333333333333337 mm²
     reflection geometric area: 1.7671458676442586 mm²
-    transmission collected power: 0.006764921136876683 mW
+    transmission collected power: 0.006764921136876589 mW
     transmission sampled area: 2.416666666666667 mm²
     transmission geometric area: 2.5446900494077327 mm²
 
@@ -265,7 +265,7 @@ This view shows the configured geometry and instrument footprints.
 
 .. rst-class:: sphx-glr-timing
 
-   **Total running time of the script:** (0 minutes 0.201 seconds)
+   **Total running time of the script:** (0 minutes 0.141 seconds)
 
 
 .. _sphx_glr_download_gallery_sources_and_detectors_surface_detector.py:

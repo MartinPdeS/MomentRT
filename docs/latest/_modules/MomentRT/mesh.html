@@ -6,7 +6,7 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>MomentRT.mesh &#8212; MomentRT 0.15.4 documentation</title>
+    <title>MomentRT.mesh &#8212; MomentRT 0.16.1 documentation</title>
   
   
   
@@ -44,7 +44,7 @@
   <link rel="preload" as="script" href="../../_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08" />
 <link rel="preload" as="script" href="../../_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08" />
 
-    <script src="../../_static/documentation_options.js?v=9a478221"></script>
+    <script src="../../_static/documentation_options.js?v=56c55dd0"></script>
     <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../_static/sg-tags.js?v=d80f6fa4"></script>
@@ -53,7 +53,7 @@
     <script>
         DOCUMENTATION_OPTIONS.theme_version = '0.25.0';
         DOCUMENTATION_OPTIONS.theme_switcher_json_url = 'https://raw.githubusercontent.com/MartinPdeS/MomentRT/documentation_page/version_switcher.json';
-        DOCUMENTATION_OPTIONS.theme_switcher_version_match = '0.15.4';
+        DOCUMENTATION_OPTIONS.theme_switcher_version_match = '0.16.1';
         DOCUMENTATION_OPTIONS.show_version_warning_banner =
             true;
         </script>
@@ -65,7 +65,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.15.4" />
+  <meta name="docsearch:version" content="0.16.1" />
   
     
     <script src="../../_static/searchtools.js"></script>
@@ -531,10 +531,8 @@
 <span class="kn">from</span><span class="w"> </span><span class="nn">__future__</span><span class="w"> </span><span class="kn">import</span> <span class="n">annotations</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">copy</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">collections.abc</span><span class="w"> </span><span class="kn">import</span> <span class="n">Iterable</span><span class="p">,</span> <span class="n">Mapping</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">threading</span><span class="w"> </span><span class="kn">import</span> <span class="n">RLock</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">Any</span><span class="p">,</span> <span class="n">cast</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">uuid</span><span class="w"> </span><span class="kn">import</span> <span class="n">uuid4</span>
-<span class="kn">import</span><span class="w"> </span><span class="nn">gmsh</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">OptiFEM</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">TypedUnit</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">numpy.typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">ArrayLike</span><span class="p">,</span> <span class="n">NDArray</span>
@@ -952,8 +950,7 @@
 <span class="k">class</span><span class="w"> </span><span class="nc">TetrahedralMesh</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">"""Conforming linear tetrahedra filling a finite rectangular sample.</span>
 
-<span class="sd">    Generation and local refinement use the required Gmsh dependency.</span>
-<span class="sd">    Imported connectivity and numerical solves do not require Gmsh. Resolution</span>
+<span class="sd">    Generation and local refinement use OptiFEM. Resolution</span>
 <span class="sd">    is a target element size, not a guaranteed upper bound on every edge.</span>
 
 <span class="sd">    Parameters</span>
@@ -964,8 +961,6 @@
 <span class="sd">        Tetrahedral node indices with shape (T, 4). Cells must fill the bounding</span>
 <span class="sd">        rectangle without cavities, duplicate cells, or nonmanifold faces.</span>
 <span class="sd">    """</span>
-
-    <span class="n">_lock</span> <span class="o">=</span> <span class="n">RLock</span><span class="p">()</span>
 
     <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">points</span><span class="p">:</span> <span class="n">Quantity</span><span class="p">,</span> <span class="n">tetrahedra</span><span class="p">:</span> <span class="n">ArrayLike</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
 <span class="w">        </span><span class="sd">"""Validate and snapshot a tetrahedral discretization.</span>
@@ -1175,11 +1170,16 @@
 <div class="viewcode-block" id="TetrahedralMesh.from_sample">
 <a class="viewcode-back" href="../../python_api.html#MomentRT.mesh.TetrahedralMesh.from_sample">[docs]</a>
     <span class="nd">@classmethod</span>
-    <span class="k">def</span><span class="w"> </span><span class="nf">from_sample</span><span class="p">(</span><span class="bp">cls</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">sample</span><span class="p">:</span> <span class="n">MomentRT</span><span class="o">.</span><span class="n">medium</span><span class="o">.</span><span class="n">StructuredMedium</span><span class="p">,</span> <span class="n">resolution</span><span class="p">:</span> <span class="n">Quantity</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">MomentRT</span><span class="o">.</span><span class="n">mesh</span><span class="o">.</span><span class="n">TetrahedralMesh</span><span class="p">:</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">from_sample</span><span class="p">(</span>
+        <span class="bp">cls</span><span class="p">,</span>
+        <span class="o">*</span><span class="p">,</span>
+        <span class="n">sample</span><span class="p">:</span> <span class="n">MomentRT</span><span class="o">.</span><span class="n">medium</span><span class="o">.</span><span class="n">StructuredMedium</span><span class="p">,</span>
+        <span class="n">resolution</span><span class="p">:</span> <span class="n">Quantity</span><span class="p">,</span>
+    <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">MomentRT</span><span class="o">.</span><span class="n">mesh</span><span class="o">.</span><span class="n">TetrahedralMesh</span><span class="p">:</span>
 <span class="w">        </span><span class="sd">"""Generate a mesh conforming to the sample and all region interfaces.</span>
 
-<span class="sd">        Box, layer, and sphere surfaces are fragmented together by Gmsh. Final</span>
-<span class="sd">        material assignment retains the sample's insertion precedence.</span>
+<span class="sd">        Material assignment retains the sample's insertion precedence.</span>
+<span class="sd">        The mesh generator is independent of the transport solver.</span>
 
 <span class="sd">        Parameters</span>
 <span class="sd">        ----------</span>
@@ -1253,7 +1253,9 @@
 
 <span class="sd">        The fine target applies within distance of each disk, including its</span>
 <span class="sd">        interior and radius. It transitions to the global size over another</span>
-<span class="sd">        distance. This changes the mesh, not source or detector quadrature.</span>
+<span class="sd">        distance. OptiFEM uses a ball enclosing this neighborhood and</span>
+<span class="sd">        can refine additional elements beneath the disk. Source and detector</span>
+<span class="sd">        quadrature stay unchanged.</span>
 
 <span class="sd">        Parameters</span>
 <span class="sd">        ----------</span>
@@ -1357,164 +1359,54 @@
             <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"Sample geometry changed after mesh generation; regenerate the fitted mesh."</span><span class="p">)</span>
 
     <span class="k">def</span><span class="w"> </span><span class="nf">_generate</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""Build a private Gmsh model and adopt its validated connectivity."""</span>
+<span class="w">        </span><span class="sd">"""Regenerate the sample and adopt only validated connectivity."""</span>
         <span class="k">assert</span> <span class="bp">self</span><span class="o">.</span><span class="n">_sample</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="ow">and</span> <span class="bp">self</span><span class="o">.</span><span class="n">_resolution</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span>
         <span class="n">lower</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_sample</span><span class="o">.</span><span class="n">origin</span><span class="o">.</span><span class="n">to</span><span class="p">(</span><span class="s2">"m"</span><span class="p">)</span><span class="o">.</span><span class="n">magnitude</span>
         <span class="n">size</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_sample</span><span class="o">.</span><span class="n">size</span><span class="o">.</span><span class="n">to</span><span class="p">(</span><span class="s2">"m"</span><span class="p">)</span><span class="o">.</span><span class="n">magnitude</span>
-        <span class="n">scale</span> <span class="o">=</span> <span class="nb">float</span><span class="p">(</span><span class="n">size</span><span class="o">.</span><span class="n">max</span><span class="p">())</span>
-        <span class="n">base</span> <span class="o">=</span> <span class="nb">float</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_resolution</span><span class="o">.</span><span class="n">to</span><span class="p">(</span><span class="s2">"m"</span><span class="p">)</span><span class="o">.</span><span class="n">magnitude</span> <span class="o">/</span> <span class="n">scale</span><span class="p">)</span>
+        <span class="n">sample</span> <span class="o">=</span> <span class="n">OptiFEM</span><span class="o">.</span><span class="n">Sample</span><span class="p">(</span>
+            <span class="n">origin</span><span class="o">=</span><span class="n">lower</span><span class="p">,</span>
+            <span class="n">size</span><span class="o">=</span><span class="n">size</span><span class="p">,</span>
+        <span class="p">)</span>
 
-        <span class="k">with</span> <span class="bp">self</span><span class="o">.</span><span class="n">_lock</span><span class="p">:</span>
-            <span class="n">owned</span> <span class="o">=</span> <span class="ow">not</span> <span class="n">gmsh</span><span class="o">.</span><span class="n">isInitialized</span><span class="p">()</span>
+        <span class="k">for</span> <span class="n">region</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">_sample</span><span class="o">.</span><span class="n">structures</span><span class="p">:</span>
+            <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">region</span><span class="p">,</span> <span class="n">MomentRT</span><span class="o">.</span><span class="n">geometry</span><span class="o">.</span><span class="n">Sphere</span><span class="p">):</span>
+                <span class="n">sample</span><span class="o">.</span><span class="n">add_sphere</span><span class="p">(</span>
+                    <span class="n">name</span><span class="o">=</span><span class="n">region</span><span class="o">.</span><span class="n">name</span><span class="p">,</span>
+                    <span class="n">center</span><span class="o">=</span><span class="n">region</span><span class="o">.</span><span class="n">center</span><span class="o">.</span><span class="n">to</span><span class="p">(</span><span class="s2">"m"</span><span class="p">)</span><span class="o">.</span><span class="n">magnitude</span><span class="p">,</span>
+                    <span class="n">radius</span><span class="o">=</span><span class="n">region</span><span class="o">.</span><span class="n">radius</span><span class="o">.</span><span class="n">to</span><span class="p">(</span><span class="s2">"m"</span><span class="p">)</span><span class="o">.</span><span class="n">magnitude</span><span class="p">,</span>
+                <span class="p">)</span>
+            <span class="k">else</span><span class="p">:</span>
+                <span class="n">origin</span><span class="p">,</span> <span class="n">region_extent</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_region_bounds</span><span class="p">(</span><span class="n">region</span><span class="o">=</span><span class="n">region</span><span class="p">)</span>
+                <span class="n">sample</span><span class="o">.</span><span class="n">add_box</span><span class="p">(</span>
+                    <span class="n">name</span><span class="o">=</span><span class="n">region</span><span class="o">.</span><span class="n">name</span><span class="p">,</span>
+                    <span class="n">origin</span><span class="o">=</span><span class="n">origin</span><span class="p">,</span>
+                    <span class="n">size</span><span class="o">=</span><span class="n">region_extent</span><span class="p">,</span>
+                <span class="p">)</span>
 
-            <span class="k">if</span> <span class="n">owned</span><span class="p">:</span>
-                <span class="n">gmsh</span><span class="o">.</span><span class="n">initialize</span><span class="p">(</span><span class="n">readConfigFiles</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span> <span class="n">interruptible</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
+        <span class="k">for</span> <span class="n">name</span><span class="p">,</span> <span class="n">resolution</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">_region_refinements</span><span class="o">.</span><span class="n">items</span><span class="p">():</span>
+            <span class="n">sample</span><span class="o">.</span><span class="n">refine_region</span><span class="p">(</span>
+                <span class="n">name</span><span class="o">=</span><span class="n">name</span><span class="p">,</span>
+                <span class="n">resolution</span><span class="o">=</span><span class="n">resolution</span><span class="o">.</span><span class="n">to</span><span class="p">(</span><span class="s2">"m"</span><span class="p">)</span><span class="o">.</span><span class="n">magnitude</span><span class="p">,</span>
+                <span class="n">transition</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">_resolution</span><span class="o">.</span><span class="n">to</span><span class="p">(</span><span class="s2">"m"</span><span class="p">)</span><span class="o">.</span><span class="n">magnitude</span><span class="p">,</span>
+            <span class="p">)</span>
 
-            <span class="n">previous</span> <span class="o">=</span> <span class="n">gmsh</span><span class="o">.</span><span class="n">model</span><span class="o">.</span><span class="n">getCurrent</span><span class="p">()</span>
-            <span class="n">options</span> <span class="o">=</span> <span class="p">{</span>
-                <span class="s2">"General.Terminal"</span><span class="p">:</span> <span class="mi">0</span><span class="p">,</span>
-                <span class="s2">"Mesh.MeshSizeMax"</span><span class="p">:</span> <span class="n">base</span><span class="p">,</span>
-                <span class="s2">"Mesh.MeshSizeMin"</span><span class="p">:</span> <span class="mi">0</span><span class="p">,</span>
-                <span class="s2">"Mesh.MeshSizeFromPoints"</span><span class="p">:</span> <span class="mi">0</span><span class="p">,</span>
-                <span class="s2">"Mesh.MeshSizeFromCurvature"</span><span class="p">:</span> <span class="mi">0</span><span class="p">,</span>
-                <span class="s2">"Mesh.MeshSizeExtendFromBoundary"</span><span class="p">:</span> <span class="mi">0</span><span class="p">,</span>
-                <span class="s2">"Mesh.MeshSizeFactor"</span><span class="p">:</span> <span class="mi">1</span><span class="p">,</span>
-                <span class="s2">"Mesh.ElementOrder"</span><span class="p">:</span> <span class="mi">1</span><span class="p">,</span>
-                <span class="s2">"Mesh.Algorithm3D"</span><span class="p">:</span> <span class="mi">1</span><span class="p">,</span>
-            <span class="p">}</span>
-            <span class="n">saved</span> <span class="o">=</span> <span class="p">{</span><span class="n">key</span><span class="p">:</span> <span class="n">gmsh</span><span class="o">.</span><span class="n">option</span><span class="o">.</span><span class="n">getNumber</span><span class="p">(</span><span class="n">key</span><span class="p">)</span> <span class="k">for</span> <span class="n">key</span> <span class="ow">in</span> <span class="n">options</span><span class="p">}</span>
-            <span class="n">gmsh</span><span class="o">.</span><span class="n">model</span><span class="o">.</span><span class="n">add</span><span class="p">(</span><span class="sa">f</span><span class="s2">"MomentRT-</span><span class="si">{</span><span class="n">uuid4</span><span class="p">()</span><span class="o">.</span><span class="n">hex</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+        <span class="k">for</span> <span class="n">contact</span><span class="p">,</span> <span class="n">resolution</span><span class="p">,</span> <span class="n">distance</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">_contact_refinements</span><span class="p">:</span>
+            <span class="n">sample</span><span class="o">.</span><span class="n">refine_point</span><span class="p">(</span>
+                <span class="n">position</span><span class="o">=</span><span class="n">contact</span><span class="o">.</span><span class="n">position</span><span class="o">.</span><span class="n">to</span><span class="p">(</span><span class="s2">"m"</span><span class="p">)</span><span class="o">.</span><span class="n">magnitude</span><span class="p">,</span>
+                <span class="n">radius</span><span class="o">=</span><span class="p">(</span><span class="n">contact</span><span class="o">.</span><span class="n">radius</span> <span class="o">+</span> <span class="n">distance</span><span class="p">)</span><span class="o">.</span><span class="n">to</span><span class="p">(</span><span class="s2">"m"</span><span class="p">)</span><span class="o">.</span><span class="n">magnitude</span><span class="p">,</span>
+                <span class="n">resolution</span><span class="o">=</span><span class="n">resolution</span><span class="o">.</span><span class="n">to</span><span class="p">(</span><span class="s2">"m"</span><span class="p">)</span><span class="o">.</span><span class="n">magnitude</span><span class="p">,</span>
+                <span class="n">transition</span><span class="o">=</span><span class="n">distance</span><span class="o">.</span><span class="n">to</span><span class="p">(</span><span class="s2">"m"</span><span class="p">)</span><span class="o">.</span><span class="n">magnitude</span><span class="p">,</span>
+            <span class="p">)</span>
 
-            <span class="k">try</span><span class="p">:</span>
-                <span class="k">for</span> <span class="n">key</span><span class="p">,</span> <span class="n">value</span> <span class="ow">in</span> <span class="n">options</span><span class="o">.</span><span class="n">items</span><span class="p">():</span>
-                    <span class="n">gmsh</span><span class="o">.</span><span class="n">option</span><span class="o">.</span><span class="n">setNumber</span><span class="p">(</span><span class="n">key</span><span class="p">,</span> <span class="n">value</span><span class="p">)</span>
+        <span class="n">space</span> <span class="o">=</span> <span class="n">sample</span><span class="o">.</span><span class="n">mesh</span><span class="p">(</span><span class="n">resolution</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">_resolution</span><span class="o">.</span><span class="n">to</span><span class="p">(</span><span class="s2">"m"</span><span class="p">)</span><span class="o">.</span><span class="n">magnitude</span><span class="p">)</span>
 
-                <span class="n">domain</span> <span class="o">=</span> <span class="n">gmsh</span><span class="o">.</span><span class="n">model</span><span class="o">.</span><span class="n">occ</span><span class="o">.</span><span class="n">addBox</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="o">*</span><span class="p">(</span><span class="n">size</span> <span class="o">/</span> <span class="n">scale</span><span class="p">))</span>
-                <span class="n">tools</span> <span class="o">=</span> <span class="p">[]</span>
-
-                <span class="k">for</span> <span class="n">region</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">_sample</span><span class="o">.</span><span class="n">structures</span><span class="p">:</span>
-                    <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">region</span><span class="p">,</span> <span class="n">MomentRT</span><span class="o">.</span><span class="n">geometry</span><span class="o">.</span><span class="n">Sphere</span><span class="p">):</span>
-                        <span class="n">center</span> <span class="o">=</span> <span class="p">(</span><span class="n">region</span><span class="o">.</span><span class="n">center</span><span class="o">.</span><span class="n">to</span><span class="p">(</span><span class="s2">"m"</span><span class="p">)</span><span class="o">.</span><span class="n">magnitude</span> <span class="o">-</span> <span class="n">lower</span><span class="p">)</span> <span class="o">/</span> <span class="n">scale</span>
-                        <span class="n">tag</span> <span class="o">=</span> <span class="n">gmsh</span><span class="o">.</span><span class="n">model</span><span class="o">.</span><span class="n">occ</span><span class="o">.</span><span class="n">addSphere</span><span class="p">(</span><span class="o">*</span><span class="n">center</span><span class="p">,</span> <span class="nb">float</span><span class="p">(</span><span class="n">region</span><span class="o">.</span><span class="n">radius</span><span class="o">.</span><span class="n">to</span><span class="p">(</span><span class="s2">"m"</span><span class="p">)</span><span class="o">.</span><span class="n">magnitude</span> <span class="o">/</span> <span class="n">scale</span><span class="p">))</span>
-                    <span class="k">else</span><span class="p">:</span>
-                        <span class="n">region_lower</span><span class="p">,</span> <span class="n">region_size</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_region_bounds</span><span class="p">(</span><span class="n">region</span><span class="o">=</span><span class="n">region</span><span class="p">)</span>
-                        <span class="n">tag</span> <span class="o">=</span> <span class="n">gmsh</span><span class="o">.</span><span class="n">model</span><span class="o">.</span><span class="n">occ</span><span class="o">.</span><span class="n">addBox</span><span class="p">(</span><span class="o">*</span><span class="p">((</span><span class="n">region_lower</span> <span class="o">-</span> <span class="n">lower</span><span class="p">)</span> <span class="o">/</span> <span class="n">scale</span><span class="p">),</span> <span class="o">*</span><span class="p">(</span><span class="n">region_size</span> <span class="o">/</span> <span class="n">scale</span><span class="p">))</span>
-
-                    <span class="n">tools</span><span class="o">.</span><span class="n">append</span><span class="p">((</span><span class="mi">3</span><span class="p">,</span> <span class="n">tag</span><span class="p">))</span>
-
-                <span class="k">if</span> <span class="n">tools</span><span class="p">:</span>
-                    <span class="n">gmsh</span><span class="o">.</span><span class="n">model</span><span class="o">.</span><span class="n">occ</span><span class="o">.</span><span class="n">fragment</span><span class="p">([(</span><span class="mi">3</span><span class="p">,</span> <span class="n">domain</span><span class="p">)],</span> <span class="n">tools</span><span class="p">)</span>
-
-                <span class="n">disks</span> <span class="o">=</span> <span class="p">[]</span>
-                <span class="n">contact_geometries</span> <span class="o">=</span> <span class="nb">set</span><span class="p">()</span>
-
-                <span class="k">for</span> <span class="n">contact</span><span class="p">,</span> <span class="n">_</span><span class="p">,</span> <span class="n">_</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">_contact_refinements</span><span class="p">:</span>
-                    <span class="n">center</span> <span class="o">=</span> <span class="p">(</span><span class="n">contact</span><span class="o">.</span><span class="n">position</span><span class="o">.</span><span class="n">to</span><span class="p">(</span><span class="s2">"m"</span><span class="p">)</span><span class="o">.</span><span class="n">magnitude</span> <span class="o">-</span> <span class="n">lower</span><span class="p">)</span> <span class="o">/</span> <span class="n">scale</span>
-                    <span class="n">radius</span> <span class="o">=</span> <span class="nb">float</span><span class="p">(</span><span class="n">contact</span><span class="o">.</span><span class="n">radius</span><span class="o">.</span><span class="n">to</span><span class="p">(</span><span class="s2">"m"</span><span class="p">)</span><span class="o">.</span><span class="n">magnitude</span> <span class="o">/</span> <span class="n">scale</span><span class="p">)</span>
-                    <span class="n">contact_key</span> <span class="o">=</span> <span class="p">(</span><span class="n">contact</span><span class="o">.</span><span class="n">face</span><span class="p">,</span> <span class="nb">tuple</span><span class="p">(</span><span class="n">center</span><span class="p">),</span> <span class="n">radius</span><span class="p">)</span>
-
-                    <span class="k">if</span> <span class="n">contact_key</span> <span class="ow">in</span> <span class="n">contact_geometries</span><span class="p">:</span>
-                        <span class="k">continue</span>
-
-                    <span class="n">contact_geometries</span><span class="o">.</span><span class="n">add</span><span class="p">(</span><span class="n">contact_key</span><span class="p">)</span>
-                    <span class="n">disk</span> <span class="o">=</span> <span class="n">gmsh</span><span class="o">.</span><span class="n">model</span><span class="o">.</span><span class="n">occ</span><span class="o">.</span><span class="n">addDisk</span><span class="p">(</span><span class="o">*</span><span class="n">center</span><span class="p">,</span> <span class="n">radius</span><span class="p">,</span> <span class="n">radius</span><span class="p">)</span>
-
-                    <span class="k">if</span> <span class="n">contact</span><span class="o">.</span><span class="n">face</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">==</span> <span class="s2">"x"</span><span class="p">:</span>
-                        <span class="n">gmsh</span><span class="o">.</span><span class="n">model</span><span class="o">.</span><span class="n">occ</span><span class="o">.</span><span class="n">rotate</span><span class="p">([(</span><span class="mi">2</span><span class="p">,</span> <span class="n">disk</span><span class="p">)],</span> <span class="o">*</span><span class="n">center</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">pi</span> <span class="o">/</span> <span class="mi">2</span><span class="p">)</span>
-                    <span class="k">elif</span> <span class="n">contact</span><span class="o">.</span><span class="n">face</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">==</span> <span class="s2">"y"</span><span class="p">:</span>
-                        <span class="n">gmsh</span><span class="o">.</span><span class="n">model</span><span class="o">.</span><span class="n">occ</span><span class="o">.</span><span class="n">rotate</span><span class="p">([(</span><span class="mi">2</span><span class="p">,</span> <span class="n">disk</span><span class="p">)],</span> <span class="o">*</span><span class="n">center</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">pi</span> <span class="o">/</span> <span class="mi">2</span><span class="p">)</span>
-
-                    <span class="n">disks</span><span class="o">.</span><span class="n">append</span><span class="p">((</span><span class="mi">2</span><span class="p">,</span> <span class="n">disk</span><span class="p">))</span>
-
-                <span class="k">if</span> <span class="n">disks</span><span class="p">:</span>
-                    <span class="n">gmsh</span><span class="o">.</span><span class="n">model</span><span class="o">.</span><span class="n">occ</span><span class="o">.</span><span class="n">fragment</span><span class="p">(</span><span class="n">gmsh</span><span class="o">.</span><span class="n">model</span><span class="o">.</span><span class="n">occ</span><span class="o">.</span><span class="n">getEntities</span><span class="p">(</span><span class="mi">3</span><span class="p">),</span> <span class="n">disks</span><span class="p">)</span>
-
-                <span class="n">gmsh</span><span class="o">.</span><span class="n">model</span><span class="o">.</span><span class="n">occ</span><span class="o">.</span><span class="n">synchronize</span><span class="p">()</span>
-                <span class="n">fields</span> <span class="o">=</span> <span class="p">[]</span>
-
-                <span class="k">for</span> <span class="n">region</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">_sample</span><span class="o">.</span><span class="n">structures</span><span class="p">:</span>
-                    <span class="k">if</span> <span class="n">region</span><span class="o">.</span><span class="n">name</span> <span class="ow">not</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">_region_refinements</span><span class="p">:</span>
-                        <span class="k">continue</span>
-
-                    <span class="n">fine</span> <span class="o">=</span> <span class="nb">float</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_region_refinements</span><span class="p">[</span><span class="n">region</span><span class="o">.</span><span class="n">name</span><span class="p">]</span><span class="o">.</span><span class="n">to</span><span class="p">(</span><span class="s2">"m"</span><span class="p">)</span><span class="o">.</span><span class="n">magnitude</span> <span class="o">/</span> <span class="n">scale</span><span class="p">)</span>
-
-                    <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">region</span><span class="p">,</span> <span class="n">MomentRT</span><span class="o">.</span><span class="n">geometry</span><span class="o">.</span><span class="n">Sphere</span><span class="p">):</span>
-                        <span class="n">field</span> <span class="o">=</span> <span class="n">gmsh</span><span class="o">.</span><span class="n">model</span><span class="o">.</span><span class="n">mesh</span><span class="o">.</span><span class="n">field</span><span class="o">.</span><span class="n">add</span><span class="p">(</span><span class="s2">"Ball"</span><span class="p">)</span>
-                        <span class="n">center</span> <span class="o">=</span> <span class="p">(</span><span class="n">region</span><span class="o">.</span><span class="n">center</span><span class="o">.</span><span class="n">to</span><span class="p">(</span><span class="s2">"m"</span><span class="p">)</span><span class="o">.</span><span class="n">magnitude</span> <span class="o">-</span> <span class="n">lower</span><span class="p">)</span> <span class="o">/</span> <span class="n">scale</span>
-
-                        <span class="k">for</span> <span class="n">axis</span><span class="p">,</span> <span class="n">coordinate</span> <span class="ow">in</span> <span class="nb">zip</span><span class="p">(</span><span class="s2">"XYZ"</span><span class="p">,</span> <span class="n">center</span><span class="p">):</span>
-                            <span class="n">gmsh</span><span class="o">.</span><span class="n">model</span><span class="o">.</span><span class="n">mesh</span><span class="o">.</span><span class="n">field</span><span class="o">.</span><span class="n">setNumber</span><span class="p">(</span><span class="n">field</span><span class="p">,</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">axis</span><span class="si">}</span><span class="s2">Center"</span><span class="p">,</span> <span class="n">coordinate</span><span class="p">)</span>
-
-                        <span class="n">gmsh</span><span class="o">.</span><span class="n">model</span><span class="o">.</span><span class="n">mesh</span><span class="o">.</span><span class="n">field</span><span class="o">.</span><span class="n">setNumber</span><span class="p">(</span>
-                            <span class="n">field</span><span class="p">,</span>
-                            <span class="s2">"Radius"</span><span class="p">,</span>
-                            <span class="nb">float</span><span class="p">(</span><span class="n">region</span><span class="o">.</span><span class="n">radius</span><span class="o">.</span><span class="n">to</span><span class="p">(</span><span class="s2">"m"</span><span class="p">)</span><span class="o">.</span><span class="n">magnitude</span> <span class="o">/</span> <span class="n">scale</span><span class="p">),</span>
-                        <span class="p">)</span>
-                    <span class="k">else</span><span class="p">:</span>
-                        <span class="n">field</span> <span class="o">=</span> <span class="n">gmsh</span><span class="o">.</span><span class="n">model</span><span class="o">.</span><span class="n">mesh</span><span class="o">.</span><span class="n">field</span><span class="o">.</span><span class="n">add</span><span class="p">(</span><span class="s2">"Box"</span><span class="p">)</span>
-                        <span class="n">region_lower</span><span class="p">,</span> <span class="n">region_size</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_region_bounds</span><span class="p">(</span><span class="n">region</span><span class="o">=</span><span class="n">region</span><span class="p">)</span>
-
-                        <span class="k">for</span> <span class="n">axis</span><span class="p">,</span> <span class="n">start</span><span class="p">,</span> <span class="n">extent</span> <span class="ow">in</span> <span class="nb">zip</span><span class="p">(</span><span class="s2">"XYZ"</span><span class="p">,</span> <span class="p">(</span><span class="n">region_lower</span> <span class="o">-</span> <span class="n">lower</span><span class="p">)</span> <span class="o">/</span> <span class="n">scale</span><span class="p">,</span> <span class="n">region_size</span> <span class="o">/</span> <span class="n">scale</span><span class="p">):</span>
-                            <span class="n">gmsh</span><span class="o">.</span><span class="n">model</span><span class="o">.</span><span class="n">mesh</span><span class="o">.</span><span class="n">field</span><span class="o">.</span><span class="n">setNumber</span><span class="p">(</span><span class="n">field</span><span class="p">,</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">axis</span><span class="si">}</span><span class="s2">Min"</span><span class="p">,</span> <span class="n">start</span><span class="p">)</span>
-                            <span class="n">gmsh</span><span class="o">.</span><span class="n">model</span><span class="o">.</span><span class="n">mesh</span><span class="o">.</span><span class="n">field</span><span class="o">.</span><span class="n">setNumber</span><span class="p">(</span><span class="n">field</span><span class="p">,</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">axis</span><span class="si">}</span><span class="s2">Max"</span><span class="p">,</span> <span class="n">start</span> <span class="o">+</span> <span class="n">extent</span><span class="p">)</span>
-
-                    <span class="n">gmsh</span><span class="o">.</span><span class="n">model</span><span class="o">.</span><span class="n">mesh</span><span class="o">.</span><span class="n">field</span><span class="o">.</span><span class="n">setNumber</span><span class="p">(</span><span class="n">field</span><span class="p">,</span> <span class="s2">"VIn"</span><span class="p">,</span> <span class="n">fine</span><span class="p">)</span>
-                    <span class="n">gmsh</span><span class="o">.</span><span class="n">model</span><span class="o">.</span><span class="n">mesh</span><span class="o">.</span><span class="n">field</span><span class="o">.</span><span class="n">setNumber</span><span class="p">(</span><span class="n">field</span><span class="p">,</span> <span class="s2">"VOut"</span><span class="p">,</span> <span class="n">base</span><span class="p">)</span>
-                    <span class="n">gmsh</span><span class="o">.</span><span class="n">model</span><span class="o">.</span><span class="n">mesh</span><span class="o">.</span><span class="n">field</span><span class="o">.</span><span class="n">setNumber</span><span class="p">(</span><span class="n">field</span><span class="p">,</span> <span class="s2">"Thickness"</span><span class="p">,</span> <span class="n">base</span><span class="p">)</span>
-                    <span class="n">fields</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">field</span><span class="p">)</span>
-
-                <span class="k">for</span> <span class="n">contact</span><span class="p">,</span> <span class="n">resolution</span><span class="p">,</span> <span class="n">distance</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">_contact_refinements</span><span class="p">:</span>
-                    <span class="n">center</span> <span class="o">=</span> <span class="p">(</span><span class="n">contact</span><span class="o">.</span><span class="n">position</span><span class="o">.</span><span class="n">to</span><span class="p">(</span><span class="s2">"m"</span><span class="p">)</span><span class="o">.</span><span class="n">magnitude</span> <span class="o">-</span> <span class="n">lower</span><span class="p">)</span> <span class="o">/</span> <span class="n">scale</span>
-                    <span class="n">radius</span> <span class="o">=</span> <span class="nb">float</span><span class="p">(</span><span class="n">contact</span><span class="o">.</span><span class="n">radius</span><span class="o">.</span><span class="n">to</span><span class="p">(</span><span class="s2">"m"</span><span class="p">)</span><span class="o">.</span><span class="n">magnitude</span> <span class="o">/</span> <span class="n">scale</span><span class="p">)</span>
-                    <span class="n">normal</span> <span class="o">=</span> <span class="s2">"xyz"</span><span class="o">.</span><span class="n">index</span><span class="p">(</span><span class="n">contact</span><span class="o">.</span><span class="n">face</span><span class="p">[</span><span class="mi">0</span><span class="p">])</span>
-                    <span class="n">radial</span> <span class="o">=</span> <span class="s2">"+"</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="sa">f</span><span class="s2">"(</span><span class="si">{</span><span class="n">axis</span><span class="si">}</span><span class="s2">-</span><span class="si">{</span><span class="n">center</span><span class="p">[</span><span class="n">index</span><span class="p">]</span><span class="si">:</span><span class="s2">.17g</span><span class="si">}</span><span class="s2">)^2"</span> <span class="k">for</span> <span class="n">index</span><span class="p">,</span> <span class="n">axis</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="s2">"xyz"</span><span class="p">)</span> <span class="k">if</span> <span class="n">index</span> <span class="o">!=</span> <span class="n">normal</span><span class="p">)</span>
-                    <span class="n">gap</span> <span class="o">=</span> <span class="sa">f</span><span class="s2">"Sqrt(Max(0,Sqrt(</span><span class="si">{</span><span class="n">radial</span><span class="si">}</span><span class="s2">)-</span><span class="si">{</span><span class="n">radius</span><span class="si">:</span><span class="s2">.17g</span><span class="si">}</span><span class="s2">)^2+(</span><span class="si">{</span><span class="s1">'xyz'</span><span class="p">[</span><span class="n">normal</span><span class="p">]</span><span class="si">}</span><span class="s2">-</span><span class="si">{</span><span class="n">center</span><span class="p">[</span><span class="n">normal</span><span class="p">]</span><span class="si">:</span><span class="s2">.17g</span><span class="si">}</span><span class="s2">)^2)"</span>
-                    <span class="n">fine</span> <span class="o">=</span> <span class="nb">float</span><span class="p">(</span><span class="n">resolution</span><span class="o">.</span><span class="n">to</span><span class="p">(</span><span class="s2">"m"</span><span class="p">)</span><span class="o">.</span><span class="n">magnitude</span> <span class="o">/</span> <span class="n">scale</span><span class="p">)</span>
-                    <span class="n">band</span> <span class="o">=</span> <span class="nb">float</span><span class="p">(</span><span class="n">distance</span><span class="o">.</span><span class="n">to</span><span class="p">(</span><span class="s2">"m"</span><span class="p">)</span><span class="o">.</span><span class="n">magnitude</span> <span class="o">/</span> <span class="n">scale</span><span class="p">)</span>
-                    <span class="n">field</span> <span class="o">=</span> <span class="n">gmsh</span><span class="o">.</span><span class="n">model</span><span class="o">.</span><span class="n">mesh</span><span class="o">.</span><span class="n">field</span><span class="o">.</span><span class="n">add</span><span class="p">(</span><span class="s2">"MathEval"</span><span class="p">)</span>
-                    <span class="n">gmsh</span><span class="o">.</span><span class="n">model</span><span class="o">.</span><span class="n">mesh</span><span class="o">.</span><span class="n">field</span><span class="o">.</span><span class="n">setString</span><span class="p">(</span>
-                        <span class="n">field</span><span class="p">,</span>
-                        <span class="s2">"F"</span><span class="p">,</span>
-                        <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">fine</span><span class="si">:</span><span class="s2">.17g</span><span class="si">}</span><span class="s2">+(</span><span class="si">{</span><span class="n">base</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="n">fine</span><span class="si">:</span><span class="s2">.17g</span><span class="si">}</span><span class="s2">)*Min(1,Max(0,(</span><span class="si">{</span><span class="n">gap</span><span class="si">}</span><span class="s2">-</span><span class="si">{</span><span class="n">band</span><span class="si">:</span><span class="s2">.17g</span><span class="si">}</span><span class="s2">)/</span><span class="si">{</span><span class="n">band</span><span class="si">:</span><span class="s2">.17g</span><span class="si">}</span><span class="s2">))"</span><span class="p">,</span>
-                    <span class="p">)</span>
-                    <span class="n">fields</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">field</span><span class="p">)</span>
-
-                <span class="k">if</span> <span class="n">fields</span><span class="p">:</span>
-                    <span class="n">field</span> <span class="o">=</span> <span class="n">gmsh</span><span class="o">.</span><span class="n">model</span><span class="o">.</span><span class="n">mesh</span><span class="o">.</span><span class="n">field</span><span class="o">.</span><span class="n">add</span><span class="p">(</span><span class="s2">"Min"</span><span class="p">)</span>
-                    <span class="n">gmsh</span><span class="o">.</span><span class="n">model</span><span class="o">.</span><span class="n">mesh</span><span class="o">.</span><span class="n">field</span><span class="o">.</span><span class="n">setNumbers</span><span class="p">(</span><span class="n">field</span><span class="p">,</span> <span class="s2">"FieldsList"</span><span class="p">,</span> <span class="n">fields</span><span class="p">)</span>
-                    <span class="n">gmsh</span><span class="o">.</span><span class="n">model</span><span class="o">.</span><span class="n">mesh</span><span class="o">.</span><span class="n">field</span><span class="o">.</span><span class="n">setAsBackgroundMesh</span><span class="p">(</span><span class="n">field</span><span class="p">)</span>
-
-                <span class="n">gmsh</span><span class="o">.</span><span class="n">model</span><span class="o">.</span><span class="n">mesh</span><span class="o">.</span><span class="n">generate</span><span class="p">(</span><span class="mi">3</span><span class="p">)</span>
-                <span class="n">tags</span><span class="p">,</span> <span class="n">coordinates</span><span class="p">,</span> <span class="n">_</span> <span class="o">=</span> <span class="n">gmsh</span><span class="o">.</span><span class="n">model</span><span class="o">.</span><span class="n">mesh</span><span class="o">.</span><span class="n">getNodes</span><span class="p">()</span>
-                <span class="n">_</span><span class="p">,</span> <span class="n">element_tags</span> <span class="o">=</span> <span class="n">gmsh</span><span class="o">.</span><span class="n">model</span><span class="o">.</span><span class="n">mesh</span><span class="o">.</span><span class="n">getElementsByType</span><span class="p">(</span><span class="mi">4</span><span class="p">)</span>
-                <span class="n">used</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">unique</span><span class="p">(</span><span class="n">element_tags</span><span class="p">)</span>
-                <span class="n">order</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">argsort</span><span class="p">(</span><span class="n">tags</span><span class="p">)</span>
-                <span class="n">points</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">coordinates</span><span class="p">)</span><span class="o">.</span><span class="n">reshape</span><span class="p">(</span><span class="o">-</span><span class="mi">1</span><span class="p">,</span> <span class="mi">3</span><span class="p">)[</span><span class="n">order</span><span class="p">][</span><span class="n">np</span><span class="o">.</span><span class="n">searchsorted</span><span class="p">(</span><span class="n">tags</span><span class="p">[</span><span class="n">order</span><span class="p">],</span> <span class="n">used</span><span class="p">)]</span>
-                <span class="n">cells</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">searchsorted</span><span class="p">(</span><span class="n">used</span><span class="p">,</span> <span class="n">element_tags</span><span class="p">)</span><span class="o">.</span><span class="n">reshape</span><span class="p">(</span><span class="o">-</span><span class="mi">1</span><span class="p">,</span> <span class="mi">4</span><span class="p">)</span>
-                <span class="n">points</span> <span class="o">=</span> <span class="n">lower</span> <span class="o">+</span> <span class="n">points</span> <span class="o">*</span> <span class="n">scale</span>
-
-                <span class="k">if</span> <span class="n">np</span><span class="o">.</span><span class="n">any</span><span class="p">(</span><span class="n">points</span> <span class="o">&lt;</span> <span class="n">lower</span> <span class="o">-</span> <span class="n">scale</span> <span class="o">*</span> <span class="mf">1e-10</span><span class="p">)</span> <span class="ow">or</span> <span class="n">np</span><span class="o">.</span><span class="n">any</span><span class="p">(</span><span class="n">points</span> <span class="o">&gt;</span> <span class="n">lower</span> <span class="o">+</span> <span class="n">size</span> <span class="o">+</span> <span class="n">scale</span> <span class="o">*</span> <span class="mf">1e-10</span><span class="p">):</span>
-                    <span class="k">raise</span> <span class="ne">RuntimeError</span><span class="p">(</span><span class="s2">"Gmsh generated nodes outside the sample."</span><span class="p">)</span>
-
-                <span class="c1"># Remove only coordinate roundoff at the exact physical faces.</span>
-                <span class="n">points</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">clip</span><span class="p">(</span><span class="n">points</span><span class="p">,</span> <span class="n">lower</span><span class="p">,</span> <span class="n">lower</span> <span class="o">+</span> <span class="n">size</span><span class="p">)</span>
-                <span class="n">validated</span> <span class="o">=</span> <span class="nb">type</span><span class="p">(</span><span class="bp">self</span><span class="p">)(</span><span class="n">points</span><span class="o">=</span><span class="n">points</span> <span class="o">*</span> <span class="n">MomentRT</span><span class="o">.</span><span class="n">ureg</span><span class="o">.</span><span class="n">m</span><span class="p">,</span> <span class="n">tetrahedra</span><span class="o">=</span><span class="n">cells</span><span class="p">)</span>
-                <span class="bp">self</span><span class="o">.</span><span class="n">_points</span> <span class="o">=</span> <span class="n">validated</span><span class="o">.</span><span class="n">_points</span>
-                <span class="bp">self</span><span class="o">.</span><span class="n">_tetrahedra</span> <span class="o">=</span> <span class="n">validated</span><span class="o">.</span><span class="n">_tetrahedra</span>
-                <span class="bp">self</span><span class="o">.</span><span class="n">_faces</span> <span class="o">=</span> <span class="n">validated</span><span class="o">.</span><span class="n">_faces</span>
-            <span class="k">except</span> <span class="ne">Exception</span> <span class="k">as</span> <span class="n">error</span><span class="p">:</span>
-                <span class="k">raise</span> <span class="ne">RuntimeError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Gmsh mesh generation failed: </span><span class="si">{</span><span class="n">error</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span> <span class="kn">from</span><span class="w"> </span><span class="nn">error</span>
-            <span class="k">finally</span><span class="p">:</span>
-                <span class="n">gmsh</span><span class="o">.</span><span class="n">model</span><span class="o">.</span><span class="n">remove</span><span class="p">()</span>
-
-                <span class="k">for</span> <span class="n">key</span><span class="p">,</span> <span class="n">value</span> <span class="ow">in</span> <span class="n">saved</span><span class="o">.</span><span class="n">items</span><span class="p">():</span>
-                    <span class="n">gmsh</span><span class="o">.</span><span class="n">option</span><span class="o">.</span><span class="n">setNumber</span><span class="p">(</span><span class="n">key</span><span class="p">,</span> <span class="n">value</span><span class="p">)</span>
-
-                <span class="k">if</span> <span class="n">previous</span> <span class="ow">in</span> <span class="n">gmsh</span><span class="o">.</span><span class="n">model</span><span class="o">.</span><span class="n">list</span><span class="p">():</span>
-                    <span class="n">gmsh</span><span class="o">.</span><span class="n">model</span><span class="o">.</span><span class="n">setCurrent</span><span class="p">(</span><span class="n">previous</span><span class="p">)</span>
-
-                <span class="k">if</span> <span class="n">owned</span><span class="p">:</span>
-                    <span class="n">gmsh</span><span class="o">.</span><span class="n">finalize</span><span class="p">()</span>
+        <span class="n">validated</span> <span class="o">=</span> <span class="nb">type</span><span class="p">(</span><span class="bp">self</span><span class="p">)(</span>
+            <span class="n">points</span><span class="o">=</span><span class="n">space</span><span class="o">.</span><span class="n">points</span> <span class="o">*</span> <span class="n">MomentRT</span><span class="o">.</span><span class="n">ureg</span><span class="o">.</span><span class="n">m</span><span class="p">,</span>
+            <span class="n">tetrahedra</span><span class="o">=</span><span class="n">space</span><span class="o">.</span><span class="n">cells</span><span class="p">,</span>
+        <span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_points</span> <span class="o">=</span> <span class="n">validated</span><span class="o">.</span><span class="n">_points</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_tetrahedra</span> <span class="o">=</span> <span class="n">validated</span><span class="o">.</span><span class="n">_tetrahedra</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_faces</span> <span class="o">=</span> <span class="n">validated</span><span class="o">.</span><span class="n">_faces</span>
 
     <span class="k">def</span><span class="w"> </span><span class="nf">_region_bounds</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">region</span><span class="p">:</span> <span class="n">MomentRT</span><span class="o">.</span><span class="n">geometry</span><span class="o">.</span><span class="n">Box</span> <span class="o">|</span> <span class="n">MomentRT</span><span class="o">.</span><span class="n">geometry</span><span class="o">.</span><span class="n">Layer</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">tuple</span><span class="p">[</span><span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">]:</span>
 <span class="w">        </span><span class="sd">"""Return SI box bounds for a layer or box in the sample."""</span>
@@ -1649,7 +1541,7 @@
         <span class="n">lower</span><span class="p">,</span> <span class="n">upper</span> <span class="o">=</span> <span class="n">vertices</span><span class="o">.</span><span class="n">min</span><span class="p">(</span><span class="n">axis</span><span class="o">=</span><span class="mi">1</span><span class="p">),</span> <span class="n">vertices</span><span class="o">.</span><span class="n">max</span><span class="p">(</span><span class="n">axis</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>
         <span class="n">centers</span> <span class="o">=</span> <span class="n">vertices</span><span class="o">.</span><span class="n">mean</span><span class="p">(</span><span class="n">axis</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>
         <span class="n">tolerance</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">max</span><span class="p">(</span><span class="n">coordinates</span><span class="o">.</span><span class="n">max</span><span class="p">(</span><span class="n">axis</span><span class="o">=</span><span class="mi">0</span><span class="p">)</span> <span class="o">-</span> <span class="n">coordinates</span><span class="o">.</span><span class="n">min</span><span class="p">(</span><span class="n">axis</span><span class="o">=</span><span class="mi">0</span><span class="p">))</span> <span class="o">*</span> <span class="mf">1e-10</span>
-        <span class="n">stack</span> <span class="o">=</span> <span class="p">[(</span><span class="n">np</span><span class="o">.</span><span class="n">arange</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">vertices</span><span class="p">)),</span> <span class="n">np</span><span class="o">.</span><span class="n">arange</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">flat</span><span class="p">)))]</span>
+        <span class="n">stack</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="nb">tuple</span><span class="p">[</span><span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">]]</span> <span class="o">=</span> <span class="p">[(</span><span class="n">np</span><span class="o">.</span><span class="n">arange</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">vertices</span><span class="p">)),</span> <span class="n">np</span><span class="o">.</span><span class="n">arange</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">flat</span><span class="p">)))]</span>
 
         <span class="k">while</span> <span class="n">stack</span><span class="p">:</span>
             <span class="n">elements</span><span class="p">,</span> <span class="n">indices</span> <span class="o">=</span> <span class="n">stack</span><span class="o">.</span><span class="n">pop</span><span class="p">()</span>

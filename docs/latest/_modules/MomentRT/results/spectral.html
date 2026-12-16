@@ -6,7 +6,7 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>MomentRT.results.spectral &#8212; MomentRT 0.15.4 documentation</title>
+    <title>MomentRT.results.spectral &#8212; MomentRT 0.16.1 documentation</title>
   
   
   
@@ -44,7 +44,7 @@
   <link rel="preload" as="script" href="../../../_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08" />
 <link rel="preload" as="script" href="../../../_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08" />
 
-    <script src="../../../_static/documentation_options.js?v=9a478221"></script>
+    <script src="../../../_static/documentation_options.js?v=56c55dd0"></script>
     <script src="../../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../../_static/sg-tags.js?v=d80f6fa4"></script>
@@ -53,7 +53,7 @@
     <script>
         DOCUMENTATION_OPTIONS.theme_version = '0.25.0';
         DOCUMENTATION_OPTIONS.theme_switcher_json_url = 'https://raw.githubusercontent.com/MartinPdeS/MomentRT/documentation_page/version_switcher.json';
-        DOCUMENTATION_OPTIONS.theme_switcher_version_match = '0.15.4';
+        DOCUMENTATION_OPTIONS.theme_switcher_version_match = '0.16.1';
         DOCUMENTATION_OPTIONS.show_version_warning_banner =
             true;
         </script>
@@ -65,7 +65,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.15.4" />
+  <meta name="docsearch:version" content="0.16.1" />
   
     
     <script src="../../../_static/searchtools.js"></script>
@@ -534,7 +534,6 @@
 <span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">TypedUnit</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">pint</span><span class="w"> </span><span class="kn">import</span> <span class="n">Quantity</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">scipy</span><span class="w"> </span><span class="kn">import</span> <span class="n">integrate</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">MomentRT</span>
 
 
@@ -654,13 +653,13 @@
             <span class="bp">self</span><span class="o">.</span><span class="n">geometric_area</span> <span class="o">=</span> <span class="n">first</span><span class="o">.</span><span class="n">geometric_area</span><span class="o">.</span><span class="n">copy</span><span class="p">()</span>
             <span class="bp">self</span><span class="o">.</span><span class="n">angular_fraction</span> <span class="o">=</span> <span class="n">first</span><span class="o">.</span><span class="n">angular_fraction</span>
             <span class="bp">self</span><span class="o">.</span><span class="n">detector</span> <span class="o">=</span> <span class="n">copy</span><span class="o">.</span><span class="n">deepcopy</span><span class="p">(</span><span class="n">first</span><span class="o">.</span><span class="n">detector</span><span class="p">)</span>
-        <span class="bp">self</span><span class="o">.</span><span class="n">collected_power</span> <span class="o">=</span> <span class="n">integrate</span><span class="o">.</span><span class="n">trapezoid</span><span class="p">(</span><span class="n">spectral_power</span><span class="o">.</span><span class="n">to</span><span class="p">(</span><span class="s2">"W/m"</span><span class="p">)</span><span class="o">.</span><span class="n">magnitude</span><span class="p">,</span> <span class="n">x</span><span class="o">=</span><span class="n">grid</span><span class="p">)</span> <span class="o">*</span> <span class="n">MomentRT</span><span class="o">.</span><span class="n">units</span><span class="o">.</span><span class="n">ureg</span><span class="o">.</span><span class="n">watt</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">collected_power</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">trapezoid</span><span class="p">(</span><span class="n">spectral_power</span><span class="o">.</span><span class="n">to</span><span class="p">(</span><span class="s2">"W/m"</span><span class="p">)</span><span class="o">.</span><span class="n">magnitude</span><span class="p">,</span> <span class="n">x</span><span class="o">=</span><span class="n">grid</span><span class="p">)</span> <span class="o">*</span> <span class="n">MomentRT</span><span class="o">.</span><span class="n">units</span><span class="o">.</span><span class="n">ureg</span><span class="o">.</span><span class="n">watt</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">spectral_photocurrent</span><span class="p">:</span> <span class="n">Quantity</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">photocurrent</span><span class="p">:</span> <span class="n">Quantity</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span>
         <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">responsivity</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
             <span class="bp">self</span><span class="o">.</span><span class="n">spectral_photocurrent</span> <span class="o">=</span> <span class="n">spectral_power</span> <span class="o">*</span> <span class="bp">self</span><span class="o">.</span><span class="n">responsivity</span><span class="o">.</span><span class="n">at</span><span class="p">(</span><span class="n">wavelength</span><span class="o">=</span><span class="n">wavelengths</span><span class="p">)</span>
             <span class="bp">self</span><span class="o">.</span><span class="n">photocurrent</span> <span class="o">=</span> <span class="p">(</span>
-                <span class="n">integrate</span><span class="o">.</span><span class="n">trapezoid</span><span class="p">(</span>
+                <span class="n">np</span><span class="o">.</span><span class="n">trapezoid</span><span class="p">(</span>
                     <span class="bp">self</span><span class="o">.</span><span class="n">spectral_photocurrent</span><span class="o">.</span><span class="n">to</span><span class="p">(</span><span class="s2">"A/m"</span><span class="p">)</span><span class="o">.</span><span class="n">magnitude</span><span class="p">,</span>
                     <span class="n">x</span><span class="o">=</span><span class="n">grid</span><span class="p">,</span>
                 <span class="p">)</span>

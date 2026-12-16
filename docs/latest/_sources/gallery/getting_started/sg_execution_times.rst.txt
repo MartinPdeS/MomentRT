@@ -6,7 +6,7 @@
 
 Computation times
 =================
-**00:04.326** total execution time for 4 files **from gallery/getting_started**:
+**00:04.392** total execution time for 4 files **from gallery/getting_started**:
 
 .. container::
 
@@ -32,15 +32,15 @@ Computation times
    * - Example
      - Time
      - Mem (MB)
-   * - :ref:`sphx_glr_gallery_getting_started_infinite_diffusion.py` (``infinite_diffusion.py``)
-     - 00:01.329
+   * - :ref:`sphx_glr_gallery_getting_started_structured_sample.py` (``structured_sample.py``)
+     - 00:01.855
      - 0.0
    * - :ref:`sphx_glr_gallery_getting_started_skin_contact.py` (``skin_contact.py``)
-     - 00:01.074
+     - 00:01.230
      - 0.0
-   * - :ref:`sphx_glr_gallery_getting_started_structured_sample.py` (``structured_sample.py``)
-     - 00:00.997
+   * - :ref:`sphx_glr_gallery_getting_started_infinite_diffusion.py` (``infinite_diffusion.py``)
+     - 00:00.698
      - 0.0
    * - :ref:`sphx_glr_gallery_getting_started_surface_diffusion.py` (``surface_diffusion.py``)
-     - 00:00.926
+     - 00:00.611
      - 0.0

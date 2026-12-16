@@ -238,10 +238,10 @@ SP3 is not the full 3D P3 system.
 
  .. code-block:: none
 
-    Combined sampled source area: 0.17841146976034716 mm²; geometric area: 0.18849555921538758 mm²
+    Combined sampled source area: 0.18833333333333332 mm²; geometric area: 0.18849555921538758 mm²
     Total coupled illumination power: 1 mW
-    Central fiber collected power: 0.009094797876313263 mW
-    Collection sampled area: 0.029735244960057857 mm²
+    Central fiber collected power: 0.008769359872337882 mW
+    Collection sampled area: 0.03 mm²
     Collection geometric area: 0.031415926535897934 mm²
 
 
@@ -296,7 +296,7 @@ validation against a suitable radiative-transfer or Monte Carlo reference.
 
 .. rst-class:: sphx-glr-timing
 
-   **Total running time of the script:** (0 minutes 1.154 seconds)
+   **Total running time of the script:** (0 minutes 1.101 seconds)
 
 
 .. _sphx_glr_download_gallery_sources_and_detectors_seven_fiber_skin.py:

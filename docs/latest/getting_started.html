@@ -7,7 +7,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
-    <title>Getting started &#8212; MomentRT 0.15.4 documentation</title>
+    <title>Getting started &#8212; MomentRT 0.16.1 documentation</title>
   
   
   
@@ -45,7 +45,7 @@
   <link rel="preload" as="script" href="_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08" />
 <link rel="preload" as="script" href="_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08" />
 
-    <script src="_static/documentation_options.js?v=9a478221"></script>
+    <script src="_static/documentation_options.js?v=56c55dd0"></script>
     <script src="_static/doctools.js?v=fd6eb6e6"></script>
     <script src="_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="_static/sg-tags.js?v=d80f6fa4"></script>
@@ -54,7 +54,7 @@
     <script>
         DOCUMENTATION_OPTIONS.theme_version = '0.25.0';
         DOCUMENTATION_OPTIONS.theme_switcher_json_url = 'https://raw.githubusercontent.com/MartinPdeS/MomentRT/documentation_page/version_switcher.json';
-        DOCUMENTATION_OPTIONS.theme_switcher_version_match = '0.15.4';
+        DOCUMENTATION_OPTIONS.theme_switcher_version_match = '0.16.1';
         DOCUMENTATION_OPTIONS.show_version_warning_banner =
             true;
         </script>
@@ -68,7 +68,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.15.4" />
+  <meta name="docsearch:version" content="0.16.1" />
   
     
     <script src="_static/searchtools.js"></script>
@@ -569,6 +569,8 @@
 <li class="toctree-l3"><a class="reference internal" href="gallery/inverse_problems/adjoint_banana.html">Map the sensitivity banana in three-layer skin</a></li>
 <li class="toctree-l3"><a class="reference internal" href="gallery/inverse_problems/adjoint_sensitivity.html">Which depths affect a contact detector?</a></li>
 <li class="toctree-l3"><a class="reference internal" href="gallery/inverse_problems/adjoint_spacing.html">How does detector spacing change layer sensitivity?</a></li>
+<li class="toctree-l3"><a class="reference internal" href="gallery/inverse_problems/banana_absorber.html">Move a small absorber through the banana</a></li>
+<li class="toctree-l3"><a class="reference internal" href="gallery/inverse_problems/banana_depth.html">Explore the sensitivity banana in 3D</a></li>
 <li class="toctree-l3"><a class="reference internal" href="gallery/inverse_problems/epidermis_change.html">Recover an epidermis change</a></li>
 <li class="toctree-l3"><a class="reference internal" href="gallery/inverse_problems/mesh_convergence.html">Check detector mesh convergence</a></li>
 <li class="toctree-l3"><a class="reference internal" href="gallery/inverse_problems/objective_landscape.html">Explore a synthetic objective landscape</a></li>
@@ -666,6 +668,27 @@ editable project:</p>
 <div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="go">python -m pip install -e .</span>
 </pre></div>
 </div>
+<p>MomentRT requires Python 3.12 or newer, NumPy 2 and OptiFEM 0.3.0 or
+newer. Pip installs OptiFEM with MomentRT. For adjacent local checkouts,
+run <code class="docutils literal notranslate"><span class="pre">python</span> <span class="pre">-m</span> <span class="pre">pip</span> <span class="pre">install</span> <span class="pre">-e</span> <span class="pre">../OptiFEM</span> <span class="pre">-e</span> <span class="pre">.</span></code>. See <a class="reference internal" href="finite_element.html"><span class="doc">Finite-sample P1 solver</span></a>
+for the division of work and <a class="reference internal" href="meshes.html"><span class="doc">Meshes and local refinement</span></a> for local mesh refinement.</p>
+<section id="upgrading-from-0-15">
+<h3>Upgrading from 0.15<a class="headerlink" href="#upgrading-from-0-15" title="Link to this heading">#</a></h3>
+<p>Use a Python 3.12 or newer environment and upgrade with
+<code class="docutils literal notranslate"><span class="pre">python</span> <span class="pre">-m</span> <span class="pre">pip</span> <span class="pre">install</span> <span class="pre">--upgrade</span> <span class="pre">MomentRT</span></code>. Existing
+<code class="docutils literal notranslate"><span class="pre">TetrahedralMesh.from_sample(sample=sample,</span> <span class="pre">resolution=resolution)</span></code> calls
+now use OptiFEM in place of Gmsh. Resolution still takes a length quantity.
+To compare solvers on the same mesh, pass the saved unit-bearing points
+and integer connectivity to <code class="docutils literal notranslate"><span class="pre">TetrahedralMesh(points=points,</span> <span class="pre">tetrahedra=cells)</span></code>.</p>
+<p>For low-level assembly, <code class="docutils literal notranslate"><span class="pre">FiniteElementGeometry.region_matrices()</span></code> now
+returns OptiFEM sparse matrices. Call <code class="docutils literal notranslate"><span class="pre">matrix.to_scipy()</span></code> with SciPy
+installed if you need the previous CSR representation.</p>
+<p>Fluence rate remains nodal in W/m² and flux remains element-centered in
+W/m². Regenerating a mesh can change node order, source sampling and
+detector power. Repeat convergence checks before comparing measurements.</p>
+</section>
+<section id="documentation">
+<h3>Documentation<a class="headerlink" href="#documentation" title="Link to this heading">#</a></h3>
 <p>For the executable documentation gallery, install the documentation extra and
 build the docs:</p>
 <div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="go">python -m pip install -e '.[documentation]'</span>
@@ -673,6 +696,7 @@ build the docs:</p>
 </pre></div>
 </div>
 <p>The base package includes Plotly for interactive figures.</p>
+</section>
 </section>
 <section id="choose-the-physical-model-first">
 <h2>Choose the physical model first<a class="headerlink" href="#choose-the-physical-model-first" title="Link to this heading">#</a></h2>
@@ -894,7 +918,11 @@ opacity slider. Use <code class="docutils literal notranslate"><span class="pre"
   </div>
   <nav id="pst-page-toc-nav" class="page-toc" aria-labelledby="pst-page-navigation-heading-2">
     <ul class="pst-show_toc_level nav section-nav flex-column">
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#install">Install</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#install">Install</a><ul class="pst-show_toc_level nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#upgrading-from-0-15">Upgrading from 0.15</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#documentation">Documentation</a></li>
+</ul>
+</li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#choose-the-physical-model-first">Choose the physical model first</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#units-and-optical-properties">Units and optical properties</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#infinite-medium-workflow">Infinite-medium workflow</a></li>

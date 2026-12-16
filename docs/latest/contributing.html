@@ -7,7 +7,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
-    <title>Contributing to MomentRT &#8212; MomentRT 0.15.4 documentation</title>
+    <title>Contributing to MomentRT &#8212; MomentRT 0.16.1 documentation</title>
   
   
   
@@ -45,7 +45,7 @@
   <link rel="preload" as="script" href="_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08" />
 <link rel="preload" as="script" href="_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08" />
 
-    <script src="_static/documentation_options.js?v=9a478221"></script>
+    <script src="_static/documentation_options.js?v=56c55dd0"></script>
     <script src="_static/doctools.js?v=fd6eb6e6"></script>
     <script src="_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="_static/sg-tags.js?v=d80f6fa4"></script>
@@ -54,7 +54,7 @@
     <script>
         DOCUMENTATION_OPTIONS.theme_version = '0.25.0';
         DOCUMENTATION_OPTIONS.theme_switcher_json_url = 'https://raw.githubusercontent.com/MartinPdeS/MomentRT/documentation_page/version_switcher.json';
-        DOCUMENTATION_OPTIONS.theme_switcher_version_match = '0.15.4';
+        DOCUMENTATION_OPTIONS.theme_switcher_version_match = '0.16.1';
         DOCUMENTATION_OPTIONS.show_version_warning_banner =
             true;
         </script>
@@ -67,7 +67,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.15.4" />
+  <meta name="docsearch:version" content="0.16.1" />
   
     
     <script src="_static/searchtools.js"></script>
@@ -573,7 +573,7 @@ meaning. Follow the repository’s
 for module ownership, units, Python style, and model conventions.</p>
 <section id="development-environment">
 <h2>Development environment<a class="headerlink" href="#development-environment" title="Link to this heading">#</a></h2>
-<p>Use Python 3.11 or newer. From a checkout, reuse <code class="docutils literal notranslate"><span class="pre">.venv</span></code> if it already exists;
+<p>Use Python 3.12 or newer. From a checkout, reuse <code class="docutils literal notranslate"><span class="pre">.venv</span></code> if it already exists;
 otherwise create it with <code class="docutils literal notranslate"><span class="pre">python3</span> <span class="pre">-m</span> <span class="pre">venv</span> <span class="pre">.venv</span></code>. Install the declared extras
 with that environment’s interpreter:</p>
 <div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="go">.venv/bin/python -m pip install --upgrade pip</span>
@@ -583,8 +583,8 @@ with that environment’s interpreter:</p>
 <p><code class="docutils literal notranslate"><span class="pre">testing</span></code>, <code class="docutils literal notranslate"><span class="pre">dev</span></code>, and <code class="docutils literal notranslate"><span class="pre">release</span></code> use the shared
 <code class="docutils literal notranslate"><span class="pre">martinpdes-maintenance</span></code> tooling; <code class="docutils literal notranslate"><span class="pre">documentation</span></code> supplies the Sphinx
 configuration. Plotly is a runtime dependency, so no <code class="docutils literal notranslate"><span class="pre">viz</span></code> extra is needed.
-On Debian or Ubuntu, the Gmsh wheel also needs the system runtime library
-<code class="docutils literal notranslate"><span class="pre">libglu1-mesa</span></code>, installed with <code class="docutils literal notranslate"><span class="pre">sudo</span> <span class="pre">apt-get</span> <span class="pre">install</span> <span class="pre">libglu1-mesa</span></code>.</p>
+The testing and documentation extras include SciPy for reference solutions
+and optimization examples. The installed transport models use OptiFEM.</p>
 <p>On Windows, use <code class="docutils literal notranslate"><span class="pre">py</span> <span class="pre">-m</span> <span class="pre">venv</span> <span class="pre">.venv</span></code> when creating the environment, then replace
 <code class="docutils literal notranslate"><span class="pre">.venv/bin/python</span></code> with <code class="docutils literal notranslate"><span class="pre">.venv\Scripts\python.exe</span></code> in these commands.
 GNU Make is optional: the module commands below can be run directly.</p>

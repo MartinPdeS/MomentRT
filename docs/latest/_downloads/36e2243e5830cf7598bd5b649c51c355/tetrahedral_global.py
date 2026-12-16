@@ -38,7 +38,7 @@ mesh = TetrahedralMesh.from_sample(
 )
 
 # %%
-figure = mesh.plot(
+gallery_system_figure = mesh.plot(
     length_unit="mm",
     show=False,
 )

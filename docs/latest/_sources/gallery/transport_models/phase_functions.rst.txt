@@ -169,8 +169,8 @@ reduced scattering coefficient and would therefore give the same result.
 
  .. code-block:: none
 
-    Isotropic collected power: 0.0357041406354237 mW
-    Rayleigh collected power: 0.03568999878088787 mW
+    Isotropic collected power: 0.035704140635423806 mW
+    Rayleigh collected power: 0.03568999878088796 mW
 
 
 
@@ -237,7 +237,7 @@ shows the sample, source, and detector rather than the phase-function result.
 
 .. rst-class:: sphx-glr-timing
 
-   **Total running time of the script:** (0 minutes 0.163 seconds)
+   **Total running time of the script:** (0 minutes 0.118 seconds)
 
 
 .. _sphx_glr_download_gallery_transport_models_phase_functions.py:

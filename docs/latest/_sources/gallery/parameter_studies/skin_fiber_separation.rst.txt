@@ -154,7 +154,7 @@ source power, aperture radius, or angular acceptance.
 
         mesh.refine_region(
             name="Epidermis",
-            resolution=contact_resolution * ureg.mm,
+            resolution=0.5 * bulk_resolution * ureg.mm,
         )
 
         mesh.refine_near(
@@ -206,15 +206,15 @@ source power, aperture radius, or angular acceptance.
 
  .. code-block:: none
 
-    Mesh 1, dermal absorption 0.055 1/mm: 66567 tetrahedra, energy residual / input = -6.51e-16, minimum fluence = 0.00019216384890993497 W/m²
-    Mesh 1, dermal absorption 0.165 1/mm: 66567 tetrahedra, energy residual / input = 8.67e-16, minimum fluence = 3.834208949550389×10⁻⁵ W/m²
-    Mesh 1, dermal absorption 0.55 1/mm: 66567 tetrahedra, energy residual / input = 1.30e-15, minimum fluence = -0.00014262926747394308 W/m²
-    Mesh 2, dermal absorption 0.055 1/mm: 185030 tetrahedra, energy residual / input = 3.58e-15, minimum fluence = 0.00023214791383783048 W/m²
-    Mesh 2, dermal absorption 0.165 1/mm: 185030 tetrahedra, energy residual / input = 2.93e-15, minimum fluence = 4.771892524420297×10⁻⁵ W/m²
-    Mesh 2, dermal absorption 0.55 1/mm: 185030 tetrahedra, energy residual / input = 2.39e-15, minimum fluence = 5.93918733159886×10⁻⁷ W/m²
-    Mesh 3, dermal absorption 0.055 1/mm: 369812 tetrahedra, energy residual / input = 5.75e-15, minimum fluence = 0.00024393400551073183 W/m²
-    Mesh 3, dermal absorption 0.165 1/mm: 369812 tetrahedra, energy residual / input = 5.75e-15, minimum fluence = 5.2148601660035835×10⁻⁵ W/m²
-    Mesh 3, dermal absorption 0.55 1/mm: 369812 tetrahedra, energy residual / input = 4.12e-15, minimum fluence = 9.390573640814808×10⁻⁷ W/m²
+    Mesh 1, dermal absorption 0.055 1/mm: 85042 tetrahedra, energy residual / input = 4.34e-15, minimum fluence = -0.0058379258324288575 W/m²
+    Mesh 1, dermal absorption 0.165 1/mm: 85042 tetrahedra, energy residual / input = 5.75e-15, minimum fluence = -0.0026126032450482567 W/m²
+    Mesh 1, dermal absorption 0.55 1/mm: 85042 tetrahedra, energy residual / input = 1.63e-15, minimum fluence = -0.00015845945299866008 W/m²
+    Mesh 2, dermal absorption 0.055 1/mm: 163504 tetrahedra, energy residual / input = 3.25e-16, minimum fluence = -9.737267292371185e-05 W/m²
+    Mesh 2, dermal absorption 0.165 1/mm: 163504 tetrahedra, energy residual / input = -5.31e-15, minimum fluence = -4.617862217324045e-05 W/m²
+    Mesh 2, dermal absorption 0.55 1/mm: 163504 tetrahedra, energy residual / input = -6.34e-15, minimum fluence = -0.004894388832035483 W/m²
+    Mesh 3, dermal absorption 0.055 1/mm: 299578 tetrahedra, energy residual / input = 3.61e-14, minimum fluence = 0.00014452158968066622 W/m²
+    Mesh 3, dermal absorption 0.165 1/mm: 299578 tetrahedra, energy residual / input = 1.31e-14, minimum fluence = 3.1572531888213075×10⁻⁵ W/m²
+    Mesh 3, dermal absorption 0.55 1/mm: 299578 tetrahedra, energy residual / input = 1.22e-14, minimum fluence = -0.0006351799751422014 W/m²
 
 
 
@@ -258,11 +258,11 @@ before logarithmic plotting; they are never clipped to make a smooth curve.
 
  .. code-block:: none
 
-    Mesh 1: maximum source/aperture area error = 3.85%
-    Mesh 2: maximum source/aperture area error = 1.81%
-    Mesh 2: maximum collected-power change = 8.89%
+    Mesh 1: maximum source/aperture area error = 5.50%
+    Mesh 2: maximum source/aperture area error = 0.53%
+    Mesh 2: maximum collected-power change = 4.66%
     Mesh 3: maximum source/aperture area error = 0.97%
-    Mesh 3: maximum collected-power change = 6.17%
+    Mesh 3: maximum collected-power change = 2.57%
 
 
 
@@ -353,9 +353,9 @@ enlarge the sample as well as refining the mesh for a quantitative study.
 
  .. code-block:: none
 
-    Dermis 1x: power at first/last separation = 4.702 / 0.02409 uW; ratio to baseline = 1.000 / 1.000
-    Dermis 3x: power at first/last separation = 4.322 / 0.008395 uW; ratio to baseline = 0.919 / 0.349
-    Dermis 10x: power at first/last separation = 3.563 / 0.000367 uW; ratio to baseline = 0.758 / 0.015
+    Dermis 1x: power at first/last separation = 4.685 / 0.02427 uW; ratio to baseline = 1.000 / 1.000
+    Dermis 3x: power at first/last separation = 4.307 / 0.008546 uW; ratio to baseline = 0.919 / 0.352
+    Dermis 10x: power at first/last separation = 3.554 / 0.0004066 uW; ratio to baseline = 0.759 / 0.017
 
 
 
@@ -394,7 +394,7 @@ preserves any negative nodal artifacts reported in the diagnostics above.
 
 .. rst-class:: sphx-glr-timing
 
-   **Total running time of the script:** (1 minutes 13.084 seconds)
+   **Total running time of the script:** (0 minutes 39.655 seconds)
 
 
 .. _sphx_glr_download_gallery_parameter_studies_skin_fiber_separation.py:

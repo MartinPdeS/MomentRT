@@ -7,7 +7,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
-    <title>Two-fiber reflectance and dermal absorption &#8212; MomentRT 0.15.4 documentation</title>
+    <title>Two-fiber reflectance and dermal absorption &#8212; MomentRT 0.16.1 documentation</title>
   
   
   
@@ -45,7 +45,7 @@
   <link rel="preload" as="script" href="../../_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08" />
 <link rel="preload" as="script" href="../../_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08" />
 
-    <script src="../../_static/documentation_options.js?v=9a478221"></script>
+    <script src="../../_static/documentation_options.js?v=56c55dd0"></script>
     <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../_static/sg-tags.js?v=d80f6fa4"></script>
@@ -54,7 +54,7 @@
     <script>
         DOCUMENTATION_OPTIONS.theme_version = '0.25.0';
         DOCUMENTATION_OPTIONS.theme_switcher_json_url = 'https://raw.githubusercontent.com/MartinPdeS/MomentRT/documentation_page/version_switcher.json';
-        DOCUMENTATION_OPTIONS.theme_switcher_version_match = '0.15.4';
+        DOCUMENTATION_OPTIONS.theme_switcher_version_match = '0.16.1';
         DOCUMENTATION_OPTIONS.show_version_warning_banner =
             true;
         </script>
@@ -68,7 +68,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.15.4" />
+  <meta name="docsearch:version" content="0.16.1" />
   
     
     <script src="../../_static/searchtools.js"></script>
@@ -553,6 +553,8 @@
 <li class="toctree-l2"><a class="reference internal" href="../inverse_problems/adjoint_banana.html">Map the sensitivity banana in three-layer skin</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../inverse_problems/adjoint_sensitivity.html">Which depths affect a contact detector?</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../inverse_problems/adjoint_spacing.html">How does detector spacing change layer sensitivity?</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../inverse_problems/banana_absorber.html">Move a small absorber through the banana</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../inverse_problems/banana_depth.html">Explore the sensitivity banana in 3D</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../inverse_problems/epidermis_change.html">Recover an epidermis change</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../inverse_problems/mesh_convergence.html">Check detector mesh convergence</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../inverse_problems/objective_landscape.html">Explore a synthetic objective landscape</a></li>
@@ -728,7 +730,7 @@ source power, aperture radius, or angular acceptance.</p>
 </span><span class="w">
 </span>    <a class="sphx-glr-backref-module-MomentRT sphx-glr-backref-type-py-method reference internal" href="../../python_api.html#MomentRT.mesh.TetrahedralMesh.refine_region" title="MomentRT.TetrahedralMesh.refine_region"><span class="n">mesh</span><span class="o">.</span><span class="n">refine_region</span></a><span class="p">(</span><span class="w">
 </span>        <span class="n">name</span><span class="o">=</span><span class="s2">&quot;</span><span class="s2">Epidermis</span><span class="s2">&quot;</span><span class="p">,</span><span class="w">
-</span>        <span class="n">resolution</span><span class="o">=</span><span class="n">contact_resolution</span> <span class="o">*</span> <span class="n">ureg</span><span class="o">.</span><span class="n">mm</span><span class="p">,</span><span class="w">
+</span>        <span class="n">resolution</span><span class="o">=</span><span class="mf">0.5</span> <span class="o">*</span> <span class="n">bulk_resolution</span> <span class="o">*</span> <span class="n">ureg</span><span class="o">.</span><span class="n">mm</span><span class="p">,</span><span class="w">
 </span>    <span class="p">)</span><span class="w">
 </span><span class="w">
 </span>    <a class="sphx-glr-backref-module-MomentRT sphx-glr-backref-type-py-method reference internal" href="../../python_api.html#MomentRT.mesh.TetrahedralMesh.refine_near" title="MomentRT.TetrahedralMesh.refine_near"><span class="n">mesh</span><span class="o">.</span><span class="n">refine_near</span></a><span class="p">(</span><span class="w">
@@ -772,15 +774,15 @@ source power, aperture radius, or angular acceptance.</p>
 </span><span class="w">
 </span>        <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;</span><span class="s2">Mesh </span><span class="si">{</span><span class="n">level</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="mi">1</span><span class="si">}</span><span class="s2">, dermal absorption </span><span class="si">{</span><a class="sphx-glr-backref-module-MomentRT sphx-glr-backref-type-py-class sphx-glr-backref-instance reference internal" href="../../python_api.html#MomentRT.material.Material" title="MomentRT.Material"><span class="n">dermis</span><span class="o">.</span><span class="n">material</span></a><span class="o">.</span><span class="n">absorption</span><span class="si">:</span><span class="s2">~P</span><span class="si">}</span><span class="s2">: </span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><a class="sphx-glr-backref-module-MomentRT sphx-glr-backref-type-py-property reference internal" href="../../python_api.html#MomentRT.mesh.TetrahedralMesh.tetrahedra" title="MomentRT.TetrahedralMesh.tetrahedra"><span class="n">mesh</span><span class="o">.</span><span class="n">tetrahedra</span></a><span class="p">)</span><span class="si">}</span><span class="s2"> tetrahedra, energy residual / input = </span><span class="si">{</span><span class="n">residual_fraction</span><span class="si">:</span><span class="s2">.2e</span><span class="si">}</span><span class="s2">, minimum fluence = </span><span class="si">{</span><a class="sphx-glr-backref-module-MomentRT sphx-glr-backref-type-py-class sphx-glr-backref-instance reference internal" href="../../python_api.html#MomentRT.results.SimulationResult" title="MomentRT.SimulationResult"><span class="n">result</span></a><span class="o">.</span><span class="n">fluence</span><span class="o">.</span><span class="n">values</span><span class="o">.</span><span class="n">min</span><span class="p">(</span><span class="p">)</span><span class="o">.</span><span class="n">to</span><span class="p">(</span><span class="s1">'</span><span class="s1">W/m^2</span><span class="s1">'</span><span class="p">)</span><span class="si">:</span><span class="s2">~P</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span><span class="w">
 </span></pre></div></div>
-<div class="sphx-glr-script-out highlight-none notranslate"><div class="highlight"><pre><span></span>Mesh 1, dermal absorption 0.055 1/mm: 66567 tetrahedra, energy residual / input = -6.51e-16, minimum fluence = 0.00019216384890993497 W/m²
-Mesh 1, dermal absorption 0.165 1/mm: 66567 tetrahedra, energy residual / input = 8.67e-16, minimum fluence = 3.834208949550389×10⁻⁵ W/m²
-Mesh 1, dermal absorption 0.55 1/mm: 66567 tetrahedra, energy residual / input = 1.30e-15, minimum fluence = -0.00014262926747394308 W/m²
-Mesh 2, dermal absorption 0.055 1/mm: 185030 tetrahedra, energy residual / input = 3.58e-15, minimum fluence = 0.00023214791383783048 W/m²
-Mesh 2, dermal absorption 0.165 1/mm: 185030 tetrahedra, energy residual / input = 2.93e-15, minimum fluence = 4.771892524420297×10⁻⁵ W/m²
-Mesh 2, dermal absorption 0.55 1/mm: 185030 tetrahedra, energy residual / input = 2.39e-15, minimum fluence = 5.93918733159886×10⁻⁷ W/m²
-Mesh 3, dermal absorption 0.055 1/mm: 369812 tetrahedra, energy residual / input = 5.75e-15, minimum fluence = 0.00024393400551073183 W/m²
-Mesh 3, dermal absorption 0.165 1/mm: 369812 tetrahedra, energy residual / input = 5.75e-15, minimum fluence = 5.2148601660035835×10⁻⁵ W/m²
-Mesh 3, dermal absorption 0.55 1/mm: 369812 tetrahedra, energy residual / input = 4.12e-15, minimum fluence = 9.390573640814808×10⁻⁷ W/m²
+<div class="sphx-glr-script-out highlight-none notranslate"><div class="highlight"><pre><span></span>Mesh 1, dermal absorption 0.055 1/mm: 85042 tetrahedra, energy residual / input = 4.34e-15, minimum fluence = -0.0058379258324288575 W/m²
+Mesh 1, dermal absorption 0.165 1/mm: 85042 tetrahedra, energy residual / input = 5.75e-15, minimum fluence = -0.0026126032450482567 W/m²
+Mesh 1, dermal absorption 0.55 1/mm: 85042 tetrahedra, energy residual / input = 1.63e-15, minimum fluence = -0.00015845945299866008 W/m²
+Mesh 2, dermal absorption 0.055 1/mm: 163504 tetrahedra, energy residual / input = 3.25e-16, minimum fluence = -9.737267292371185e-05 W/m²
+Mesh 2, dermal absorption 0.165 1/mm: 163504 tetrahedra, energy residual / input = -5.31e-15, minimum fluence = -4.617862217324045e-05 W/m²
+Mesh 2, dermal absorption 0.55 1/mm: 163504 tetrahedra, energy residual / input = -6.34e-15, minimum fluence = -0.004894388832035483 W/m²
+Mesh 3, dermal absorption 0.055 1/mm: 299578 tetrahedra, energy residual / input = 3.61e-14, minimum fluence = 0.00014452158968066622 W/m²
+Mesh 3, dermal absorption 0.165 1/mm: 299578 tetrahedra, energy residual / input = 1.31e-14, minimum fluence = 3.1572531888213075×10⁻⁵ W/m²
+Mesh 3, dermal absorption 0.55 1/mm: 299578 tetrahedra, energy residual / input = 1.22e-14, minimum fluence = -0.0006351799751422014 W/m²
 </pre></div>
 </div>
 </section>
@@ -807,11 +809,11 @@ before logarithmic plotting; they are never clipped to make a smooth curve.</p>
 </span><span class="w">
 </span>        <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;</span><span class="s2">Mesh </span><span class="si">{</span><span class="n">level</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="mi">1</span><span class="si">}</span><span class="s2">: maximum collected-power change = </span><span class="si">{</span><span class="n">relative_change</span><span class="si">:</span><span class="s2">.2%</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span><span class="w">
 </span></pre></div></div>
-<div class="sphx-glr-script-out highlight-none notranslate"><div class="highlight"><pre><span></span>Mesh 1: maximum source/aperture area error = 3.85%
-Mesh 2: maximum source/aperture area error = 1.81%
-Mesh 2: maximum collected-power change = 8.89%
+<div class="sphx-glr-script-out highlight-none notranslate"><div class="highlight"><pre><span></span>Mesh 1: maximum source/aperture area error = 5.50%
+Mesh 2: maximum source/aperture area error = 0.53%
+Mesh 2: maximum collected-power change = 4.66%
 Mesh 3: maximum source/aperture area error = 0.97%
-Mesh 3: maximum collected-power change = 6.17%
+Mesh 3: maximum collected-power change = 2.57%
 </pre></div>
 </div>
 </section>
@@ -880,9 +882,9 @@ enlarge the sample as well as refining the mesh for a quantitative study.</p>
 </span><span class="w">
 </span><span class="n">figure</span><span class="o">.</span><span class="n">tight_layout</span><span class="p">(</span><span class="p">)</span><span class="w">
 </span></pre></div></div>
-<img src="../../_images/sphx_glr_skin_fiber_separation_001.png" srcset="../../_images/sphx_glr_skin_fiber_separation_001.png" alt="One illumination fiber, one scanning collection fiber, Sensitivity to middle-layer absorption" class = "sphx-glr-single-img"/><div class="sphx-glr-script-out highlight-none notranslate"><div class="highlight"><pre><span></span>Dermis 1x: power at first/last separation = 4.702 / 0.02409 uW; ratio to baseline = 1.000 / 1.000
-Dermis 3x: power at first/last separation = 4.322 / 0.008395 uW; ratio to baseline = 0.919 / 0.349
-Dermis 10x: power at first/last separation = 3.563 / 0.000367 uW; ratio to baseline = 0.758 / 0.015
+<img src="../../_images/sphx_glr_skin_fiber_separation_001.png" srcset="../../_images/sphx_glr_skin_fiber_separation_001.png" alt="One illumination fiber, one scanning collection fiber, Sensitivity to middle-layer absorption" class = "sphx-glr-single-img"/><div class="sphx-glr-script-out highlight-none notranslate"><div class="highlight"><pre><span></span>Dermis 1x: power at first/last separation = 4.685 / 0.02427 uW; ratio to baseline = 1.000 / 1.000
+Dermis 3x: power at first/last separation = 4.307 / 0.008546 uW; ratio to baseline = 0.919 / 0.352
+Dermis 10x: power at first/last separation = 3.554 / 0.0004066 uW; ratio to baseline = 0.759 / 0.017
 </pre></div>
 </div>
 </section>
@@ -899,7 +901,7 @@ preserves any negative nodal artifacts reported in the diagnostics above.</p>
 </span>    <span class="n">show</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span><span class="w">
 </span><span class="p">)</span><span class="w">
 </span></pre></div></div>
-<iframe src="../../_static/gallery/skin_fiber_separation-1.html" title="Fluence rate — volume (linear scale) — interpolated display" width="100%" height="600" loading="lazy" style="border:0;"></iframe><p class="sphx-glr-timing"><strong>Total running time of the script:</strong> (1 minutes 13.084 seconds)</p>
+<iframe src="../../_static/gallery/skin_fiber_separation-1.html" title="Fluence rate — volume (linear scale) — interpolated display" width="100%" height="600" loading="lazy" style="border:0;"></iframe><p class="sphx-glr-timing"><strong>Total running time of the script:</strong> (0 minutes 39.655 seconds)</p>
 <div class="sphx-glr-footer sphx-glr-footer-example docutils container" id="sphx-glr-download-gallery-parameter-studies-skin-fiber-separation-py">
 <div class="sphx-glr-download sphx-glr-download-jupyter docutils container">
 <p><a class="reference download internal" download="" href="../../_downloads/aabbcc10c0ea3b4d5267b5e4f7d9c2ce/skin_fiber_separation.ipynb"><code class="xref download docutils literal notranslate"><span class="pre">Download</span> <span class="pre">Jupyter</span> <span class="pre">notebook:</span> <span class="pre">skin_fiber_separation.ipynb</span></code></a></p>

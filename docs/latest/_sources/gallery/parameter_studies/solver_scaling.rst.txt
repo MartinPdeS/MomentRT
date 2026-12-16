@@ -91,15 +91,15 @@ still showing how the six-field P3 system begins to cost more than P1/SP3.
 
  .. code-block:: none
 
-     P1 |    166 tetrahedra | solve 0.0080 s | peak process RSS 215.1 MiB
-     P1 |    812 tetrahedra | solve 0.0112 s | peak process RSS 216.6 MiB
-     P1 |   1767 tetrahedra | solve 0.0152 s | peak process RSS 217.9 MiB
-    SP3 |    166 tetrahedra | solve 0.0089 s | peak process RSS 215.6 MiB
-    SP3 |    812 tetrahedra | solve 0.0150 s | peak process RSS 217.9 MiB
-    SP3 |   1767 tetrahedra | solve 0.0219 s | peak process RSS 220.1 MiB
-     P3 |    166 tetrahedra | solve 0.0407 s | peak process RSS 217.1 MiB
-     P3 |    812 tetrahedra | solve 0.0814 s | peak process RSS 225.3 MiB
-     P3 |   1767 tetrahedra | solve 0.1471 s | peak process RSS 237.9 MiB
+     P1 |    108 tetrahedra | solve 0.0038 s | peak process RSS 107.5 MiB
+     P1 |    864 tetrahedra | solve 0.0058 s | peak process RSS 108.4 MiB
+     P1 |   2304 tetrahedra | solve 0.0095 s | peak process RSS 110.2 MiB
+    SP3 |    108 tetrahedra | solve 0.0042 s | peak process RSS 109.7 MiB
+    SP3 |    864 tetrahedra | solve 0.0073 s | peak process RSS 111.4 MiB
+    SP3 |   2304 tetrahedra | solve 0.0140 s | peak process RSS 114.7 MiB
+     P3 |    108 tetrahedra | solve 0.0135 s | peak process RSS 111.7 MiB
+     P3 |    864 tetrahedra | solve 0.0456 s | peak process RSS 120.9 MiB
+     P3 |   2304 tetrahedra | solve 0.1503 s | peak process RSS 142.2 MiB
 
 
 
@@ -108,7 +108,7 @@ still showing how the six-field P3 system begins to cost more than P1/SP3.
 
 Compare solve time and peak memory
 ----------------------------------
-Peak process RSS includes Python, NumPy, SciPy, and the mesh as well as the
+Peak process RSS includes Python, NumPy, OptiFEM, and the mesh as well as the
 solver. Compare growth across mesh sizes, and treat small differences near
 the process baseline as approximate.
 
@@ -200,7 +200,7 @@ and total memory; a lower memory estimate alone is not enough.
 
  .. code-block:: none
 
-    At 1,767 tetrahedra, P3 took 9.7× the P1 solve time in this run.
+    At 2,304 tetrahedra, P3 took 15.9× the P1 solve time in this run.
 
 
 
@@ -208,7 +208,7 @@ and total memory; a lower memory estimate alone is not enough.
 
 .. rst-class:: sphx-glr-timing
 
-   **Total running time of the script:** (0 minutes 10.288 seconds)
+   **Total running time of the script:** (0 minutes 5.196 seconds)
 
 
 .. _sphx_glr_download_gallery_parameter_studies_solver_scaling.py:

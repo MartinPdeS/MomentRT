@@ -70,6 +70,40 @@ Explore synthetic inverse calculations and their numerical and model limitations
 
 .. raw:: html
 
+    <div class="sphx-glr-thumbcontainer" tooltip="How much power would a detector lose if a small patch became more absorbing? Compare three offsets from the source–detector axis using a single sensitivity calculation. The three-layer skin properties are illustrative. This steady-state P1 model estimates a local derivative at 850 nm.">
+
+.. only:: html
+
+  .. image:: /gallery/inverse_problems/images/thumb/sphx_glr_banana_absorber_thumb.png
+    :alt:
+
+  :doc:`/gallery/inverse_problems/banana_absorber`
+
+.. raw:: html
+
+      <div class="sphx-glr-thumbnail-title">Move a small absorber through the banana</div>
+    </div>
+
+
+.. raw:: html
+
+    <div class="sphx-glr-thumbcontainer" tooltip="Rotate a 6 mm source–detector pair and change the lowest visible sensitivity. Then slice the same volume parallel to the skin surface. The three-layer skin properties are illustrative. This steady-state P1 model estimates a local derivative at 850 nm.">
+
+.. only:: html
+
+  .. image:: /gallery/inverse_problems/images/thumb/sphx_glr_banana_depth_thumb.png
+    :alt:
+
+  :doc:`/gallery/inverse_problems/banana_depth`
+
+.. raw:: html
+
+      <div class="sphx-glr-thumbnail-title">Explore the sensitivity banana in 3D</div>
+    </div>
+
+
+.. raw:: html
+
     <div class="sphx-glr-thumbcontainer" tooltip="Fit a change in the epidermis preset&#x27;s melanin fraction to noiseless, simulated multispectral detector powers. The same P1 model generates and fits the data, so this example checks the workflow under ideal assumptions; it does not establish recovery accuracy for real skin or a particular instrument.">
 
 .. only:: html
@@ -132,6 +166,8 @@ Explore synthetic inverse calculations and their numerical and model limitations
    /gallery/inverse_problems/adjoint_banana
    /gallery/inverse_problems/adjoint_sensitivity
    /gallery/inverse_problems/adjoint_spacing
+   /gallery/inverse_problems/banana_absorber
+   /gallery/inverse_problems/banana_depth
    /gallery/inverse_problems/epidermis_change
    /gallery/inverse_problems/mesh_convergence
    /gallery/inverse_problems/objective_landscape

@@ -207,19 +207,19 @@ need investigation, rather than automatic acceptance of the last mesh.
  .. code-block:: none
 
     Mesh shape: (9, 7, 7)
-    Reflection power: 0.006115150694112389 mW
+    Reflection power: 0.006115150694112356 mW
     Detector area error: 13.18%
     Source area error: 0.53%
     Mesh shape: (13, 10, 10)
-    Reflection power: 0.0043455866554655215 mW
+    Reflection power: 0.00434558665546551 mW
     Detector area error: 7.78%
     Source area error: 0.53%
     Mesh shape: (17, 13, 13)
-    Reflection power: 0.004653302067557733 mW
+    Reflection power: 0.004653302067557641 mW
     Detector area error: 3.75%
     Source area error: 0.53%
     Mesh shape: (25, 19, 19)
-    Reflection power: 0.00432318018288807 mW
+    Reflection power: 0.004323180182887969 mW
     Detector area error: 1.49%
     Source area error: 1.31%
     Recommended shape: None
@@ -298,7 +298,7 @@ This view shows the configured geometry and instrument footprints.
 
 .. rst-class:: sphx-glr-timing
 
-   **Total running time of the script:** (0 minutes 0.862 seconds)
+   **Total running time of the script:** (0 minutes 0.612 seconds)
 
 
 .. _sphx_glr_download_gallery_sources_and_detectors_detector_convergence.py:

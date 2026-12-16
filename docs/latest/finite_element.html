@@ -7,7 +7,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
-    <title>Finite-sample P1 solver &#8212; MomentRT 0.15.4 documentation</title>
+    <title>Finite-sample P1 solver &#8212; MomentRT 0.16.1 documentation</title>
   
   
   
@@ -45,7 +45,7 @@
   <link rel="preload" as="script" href="_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08" />
 <link rel="preload" as="script" href="_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08" />
 
-    <script src="_static/documentation_options.js?v=9a478221"></script>
+    <script src="_static/documentation_options.js?v=56c55dd0"></script>
     <script src="_static/doctools.js?v=fd6eb6e6"></script>
     <script src="_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="_static/sg-tags.js?v=d80f6fa4"></script>
@@ -55,7 +55,7 @@
     <script>
         DOCUMENTATION_OPTIONS.theme_version = '0.25.0';
         DOCUMENTATION_OPTIONS.theme_switcher_json_url = 'https://raw.githubusercontent.com/MartinPdeS/MomentRT/documentation_page/version_switcher.json';
-        DOCUMENTATION_OPTIONS.theme_switcher_version_match = '0.15.4';
+        DOCUMENTATION_OPTIONS.theme_switcher_version_match = '0.16.1';
         DOCUMENTATION_OPTIONS.show_version_warning_banner =
             true;
         </script>
@@ -69,7 +69,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.15.4" />
+  <meta name="docsearch:version" content="0.16.1" />
   
     
     <script src="_static/searchtools.js"></script>
@@ -567,6 +567,26 @@
 used by <code class="docutils literal notranslate"><span class="pre">P1</span></code>. It starts from the P1 transport model in
 <a class="reference internal" href="theory.html"><span class="doc">Transport theory and approximations</span></a>, explains the meaning of every boundary quantity, and follows
 the weak equation through tetrahedral assembly and power accounting.</p>
+<section id="which-backend-ran">
+<h2>Which backend ran?<a class="headerlink" href="#which-backend-ran" title="Link to this heading">#</a></h2>
+<p>After a finite solve, inspect the result for the scalar matrix assembly
+backend and the linear solver.</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="nb">print</span><span class="p">(</span><span class="n">result</span><span class="o">.</span><span class="n">diagnostics</span><span class="p">[</span><span class="s2">"fem_backend"</span><span class="p">])</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">result</span><span class="o">.</span><span class="n">diagnostics</span><span class="p">[</span><span class="s2">"linear_solver"</span><span class="p">])</span>
+</pre></div>
+</div>
+<p>MomentRT passes the original linear tetrahedra
+and metre coordinates to OptiFEM’s C++ engine. It matches boundary triangles
+by their three node indices. This preserves the source and detector
+quadrature order even if the two libraries enumerate faces differently.
+MomentRT integrates the illumination and passes the assembled nodal
+load in watts to the OptiFEM sparse LU solver for steady P1.</p>
+<p>OptiFEM reuses sparse LU factors across source batches and adjoint loads.
+Transient P1 reuses a factorization for repeated time-step sizes. For SP3
+and P3, OptiFEM assembles and solves the coupled block systems. MomentRT keeps
+the directional P3 streaming terms and all angular and boundary physics.
+The infinite-medium solution is analytical.</p>
+</section>
 <section id="what-problem-does-the-finite-solver-solve">
 <h2>What problem does the finite solver solve?<a class="headerlink" href="#what-problem-does-the-finite-solver-solve" title="Link to this heading">#</a></h2>
 <p>The unknown <span class="math notranslate nohighlight">\(\Phi(\mathbf r)\)</span> is steady fluence rate inside a finite
@@ -893,7 +913,7 @@ b_i=\sum_{f\subset\partial\Omega_R}
 \int_f c_RN_iI_{\mathrm{in}}\,dA.\]</div>
 <p>The sum notation here assumes local entries are placed at the corresponding
 global node indices. A reflecting triangle has no <span class="math notranslate nohighlight">\(B^{(f)}\)</span> or source
-load. MomentRT solves the sparse system with SciPy and checks the relative
+load. MomentRT solves the sparse system with OptiFEM and checks the relative
 residual <span class="math notranslate nohighlight">\(\lVert\mathbf A\boldsymbol\Phi-\mathbf b\rVert/
 \lVert\mathbf b\rVert\)</span> before returning the field.</p>
 <p>For uniform illumination, <span class="math notranslate nohighlight">\(I_{\mathrm{in}}\)</span> is constant over each
@@ -1203,6 +1223,7 @@ cannot remove those physical and discretization limits.</p>
   </div>
   <nav id="pst-page-toc-nav" class="page-toc" aria-labelledby="pst-page-navigation-heading-2">
     <ul class="pst-show_toc_level nav section-nav flex-column">
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#which-backend-ran">Which backend ran?</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#what-problem-does-the-finite-solver-solve">What problem does the finite solver solve?</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#what-a-robin-face-represents">What a Robin face represents</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#where-the-robin-coefficients-come-from">Where the Robin coefficients come from</a></li>

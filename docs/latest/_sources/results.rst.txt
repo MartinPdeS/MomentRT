@@ -299,6 +299,23 @@ The :doc:`detector spacing example <gallery/inverse_problems/adjoint_spacing>`
 instead sums derivatives over whole layers and checks the dermal response
 against two additional forward solves.
 
+Explore the banana in 3D
+~~~~~~~~~~~~~~~~~~~~~~~~
+
+Start with the :doc:`interactive 3D banana <gallery/inverse_problems/banana_depth>`.
+Rotate it to see the width perpendicular to the source–detector axis.
+At a lower threshold of 0.26 mm⁻² the two ends are connected. Raise
+it to 0.50 mm⁻² to see the bridge disappear. The central cells peak
+near 0.45 mm⁻² in this particular 6 mm geometry. The missing bridge
+still contributes to the measured response.
+
+Use the depth slider below the 3D view to inspect horizontal sections
+through the same cells. The dotted circles project the contacts onto
+each slice. For a quantitative comparison, :doc:`move a small absorber
+<gallery/inverse_problems/banana_absorber>` along three depth scans.
+That example integrates the signed density over a fixed volume and
+reports the predicted power loss in picowatts.
+
 Compare named detectors and layers
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 

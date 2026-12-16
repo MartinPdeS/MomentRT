@@ -163,7 +163,7 @@ Add layer and contact refinement
 
 .. code-block:: Python
 
-    figure = mesh.plot(
+    gallery_system_figure = mesh.plot(
         length_unit="mm",
         max_edges=4000,
         show=False,
@@ -174,7 +174,7 @@ Add layer and contact refinement
 
 .. raw:: html
 
-   <iframe src="../../_static/gallery/tetrahedral_local-1.html" title="1804 nodes, 7807 tetrahedra; 4000/10540 edges shown" width="100%" height="600" loading="lazy" style="border:0;"></iframe>
+   <iframe src="../../_static/gallery/tetrahedral_local-1.html" title="6489 nodes, 31348 tetrahedra; 4000/39018 edges shown" width="100%" height="600" loading="lazy" style="border:0;"></iframe>
 
 
 
@@ -194,8 +194,8 @@ Add layer and contact refinement
 
  .. code-block:: none
 
-    Locally refined mesh nodes: 1804
-    Locally refined tetrahedra: 7807
+    Locally refined mesh nodes: 6489
+    Locally refined tetrahedra: 31348
 
 
 
@@ -203,7 +203,7 @@ Add layer and contact refinement
 
 .. rst-class:: sphx-glr-timing
 
-   **Total running time of the script:** (0 minutes 0.364 seconds)
+   **Total running time of the script:** (0 minutes 0.356 seconds)
 
 
 .. _sphx_glr_download_gallery_samples_and_meshes_tetrahedral_local.py:

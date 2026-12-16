@@ -178,10 +178,10 @@ quadrature on the stated grid, over its endpoints without extrapolation.
  .. code-block:: none
 
     Incoming optical power: 312.2816362777524 µW
-    Collected optical power: 11.638661057773822 µW
-    Photocurrent: 5.897252415371464 µA
+    Collected optical power: 11.265842540457303 µW
+    Photocurrent: 5.708705968667686 µA
     Geometry preparations: 1
-    Sampled detector area: 1.518538481375306 mm²
+    Sampled detector area: 1.5000000000000004 mm²
     Geometric detector area: 1.5393804002589984 mm²
 
 
@@ -253,8 +253,8 @@ wavelength convergence before interpreting a sensor prediction.
  .. code-block:: none
 
     Reference excitation: 1 W
-    Sampled source area: 0.7653668647301795 mm²
-    Sampled detector area: 1.518538481375306 mm²
+    Sampled source area: 0.7799999999999999 mm²
+    Sampled detector area: 1.5000000000000004 mm²
 
 
 
@@ -352,14 +352,14 @@ by default. Inspect its actual grids and failures before using a recommendation.
 
  .. code-block:: none
 
-    Level 0: 31 wavelengths; meets tolerances: False; errors: {'fluence': 'Negative nodal fluence in a reference solve.'}
-      sensor: collected power 1.1638661057773823×10⁻⁵ W; relative change nan; photocurrent 5.897252415371464×10⁻⁶ A; relative change nan
-    Level 1: 61 wavelengths; meets tolerances: False; errors: {'fluence': 'Negative nodal fluence in a reference solve.'}
-      sensor: collected power 1.1638688668153448×10⁻⁵ W; relative change 2.37e-06; photocurrent 5.896978713011571×10⁻⁶ A; relative change 4.64e-05
-    Level 2: 121 wavelengths; meets tolerances: False; errors: {'fluence': 'Negative nodal fluence in a reference solve.'}
-      sensor: collected power 1.1638695570813915×10⁻⁵ W; relative change 5.93e-07; photocurrent 5.896910287226638×10⁻⁶ A; relative change 1.16e-05
-    Converged: False; recommended index: None
-    Recommended wavelength samples: None
+    Level 0: 31 wavelengths; meets tolerances: False; errors: {}
+      sensor: collected power 1.1265842540457303×10⁻⁵ W; relative change nan; photocurrent 5.708705968667686×10⁻⁶ A; relative change nan
+    Level 1: 61 wavelengths; meets tolerances: True; errors: {}
+      sensor: collected power 1.1265870357628914×10⁻⁵ W; relative change 2.47e-06; photocurrent 5.708443133939243×10⁻⁶ A; relative change 4.6e-05
+    Level 2: 121 wavelengths; meets tolerances: True; errors: {}
+      sensor: collected power 1.1265877311989232×10⁻⁵ W; relative change 6.17e-07; photocurrent 5.708377425067464×10⁻⁶ A; relative change 1.15e-05
+    Converged: True; recommended index: 2
+    Recommended wavelength samples: 121
 
 
 
@@ -367,7 +367,7 @@ by default. Inspect its actual grids and failures before using a recommendation.
 
 .. rst-class:: sphx-glr-timing
 
-   **Total running time of the script:** (0 minutes 1.991 seconds)
+   **Total running time of the script:** (0 minutes 9.780 seconds)
 
 
 .. _sphx_glr_download_gallery_spectral_broadband_detector.py:

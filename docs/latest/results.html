@@ -7,7 +7,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
-    <title>Results and visualization &#8212; MomentRT 0.15.4 documentation</title>
+    <title>Results and visualization &#8212; MomentRT 0.16.1 documentation</title>
   
   
   
@@ -45,7 +45,7 @@
   <link rel="preload" as="script" href="_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08" />
 <link rel="preload" as="script" href="_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08" />
 
-    <script src="_static/documentation_options.js?v=9a478221"></script>
+    <script src="_static/documentation_options.js?v=56c55dd0"></script>
     <script src="_static/doctools.js?v=fd6eb6e6"></script>
     <script src="_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="_static/sg-tags.js?v=d80f6fa4"></script>
@@ -55,7 +55,7 @@
     <script>
         DOCUMENTATION_OPTIONS.theme_version = '0.25.0';
         DOCUMENTATION_OPTIONS.theme_switcher_json_url = 'https://raw.githubusercontent.com/MartinPdeS/MomentRT/documentation_page/version_switcher.json';
-        DOCUMENTATION_OPTIONS.theme_switcher_version_match = '0.15.4';
+        DOCUMENTATION_OPTIONS.theme_switcher_version_match = '0.16.1';
         DOCUMENTATION_OPTIONS.show_version_warning_banner =
             true;
         </script>
@@ -69,7 +69,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.15.4" />
+  <meta name="docsearch:version" content="0.16.1" />
   
     
     <script src="_static/searchtools.js"></script>
@@ -821,6 +821,20 @@ markers trace the depth of peak sensitivity within a central strip.
 The <a class="reference internal" href="gallery/inverse_problems/adjoint_spacing.html"><span class="doc">detector spacing example</span></a>
 instead sums derivatives over whole layers and checks the dermal response
 against two additional forward solves.</p>
+<section id="explore-the-banana-in-3d">
+<h3>Explore the banana in 3D<a class="headerlink" href="#explore-the-banana-in-3d" title="Link to this heading">#</a></h3>
+<p>Start with the <a class="reference internal" href="gallery/inverse_problems/banana_depth.html"><span class="doc">interactive 3D banana</span></a>.
+Rotate it to see the width perpendicular to the source–detector axis.
+At a lower threshold of 0.26 mm⁻² the two ends are connected. Raise
+it to 0.50 mm⁻² to see the bridge disappear. The central cells peak
+near 0.45 mm⁻² in this particular 6 mm geometry. The missing bridge
+still contributes to the measured response.</p>
+<p>Use the depth slider below the 3D view to inspect horizontal sections
+through the same cells. The dotted circles project the contacts onto
+each slice. For a quantitative comparison, <a class="reference internal" href="gallery/inverse_problems/banana_absorber.html"><span class="doc">move a small absorber</span></a> along three depth scans.
+That example integrates the signed density over a fixed volume and
+reports the predicted power loss in picowatts.</p>
+</section>
 <section id="compare-named-detectors-and-layers">
 <h3>Compare named detectors and layers<a class="headerlink" href="#compare-named-detectors-and-layers" title="Link to this heading">#</a></h3>
 <p>Pass a dictionary of detectors to the simulation and use
@@ -906,6 +920,7 @@ also depends on the forward field. Compare all three adjoints in the
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#energy-and-solver-diagnostics">Energy and solver diagnostics</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#interpreting-a-result-summary">Interpreting a result summary</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#detector-sensitivity-on-a-fixed-mesh">Detector sensitivity on a fixed mesh</a><ul class="pst-show_toc_level nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#explore-the-banana-in-3d">Explore the banana in 3D</a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#compare-named-detectors-and-layers">Compare named detectors and layers</a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#inspect-the-detector-adjoint">Inspect the detector adjoint</a></li>
 </ul>

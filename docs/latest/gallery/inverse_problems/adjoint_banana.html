@@ -7,7 +7,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
-    <title>Map the sensitivity banana in three-layer skin &#8212; MomentRT 0.15.4 documentation</title>
+    <title>Map the sensitivity banana in three-layer skin &#8212; MomentRT 0.16.1 documentation</title>
   
   
   
@@ -45,7 +45,7 @@
   <link rel="preload" as="script" href="../../_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08" />
 <link rel="preload" as="script" href="../../_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08" />
 
-    <script src="../../_static/documentation_options.js?v=9a478221"></script>
+    <script src="../../_static/documentation_options.js?v=56c55dd0"></script>
     <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../_static/sg-tags.js?v=d80f6fa4"></script>
@@ -54,7 +54,7 @@
     <script>
         DOCUMENTATION_OPTIONS.theme_version = '0.25.0';
         DOCUMENTATION_OPTIONS.theme_switcher_json_url = 'https://raw.githubusercontent.com/MartinPdeS/MomentRT/documentation_page/version_switcher.json';
-        DOCUMENTATION_OPTIONS.theme_switcher_version_match = '0.15.4';
+        DOCUMENTATION_OPTIONS.theme_switcher_version_match = '0.16.1';
         DOCUMENTATION_OPTIONS.show_version_warning_banner =
             true;
         </script>
@@ -68,7 +68,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.15.4" />
+  <meta name="docsearch:version" content="0.16.1" />
   
     
     <script src="../../_static/searchtools.js"></script>
@@ -553,6 +553,8 @@
 <li class="toctree-l2 current active"><a aria-current="page" class="current reference internal" href="#">Map the sensitivity banana in three-layer skin</a></li>
 <li class="toctree-l2"><a class="reference internal" href="adjoint_sensitivity.html">Which depths affect a contact detector?</a></li>
 <li class="toctree-l2"><a class="reference internal" href="adjoint_spacing.html">How does detector spacing change layer sensitivity?</a></li>
+<li class="toctree-l2"><a class="reference internal" href="banana_absorber.html">Move a small absorber through the banana</a></li>
+<li class="toctree-l2"><a class="reference internal" href="banana_depth.html">Explore the sensitivity banana in 3D</a></li>
 <li class="toctree-l2"><a class="reference internal" href="epidermis_change.html">Recover an epidermis change</a></li>
 <li class="toctree-l2"><a class="reference internal" href="mesh_convergence.html">Check detector mesh convergence</a></li>
 <li class="toctree-l2"><a class="reference internal" href="objective_landscape.html">Explore a synthetic objective landscape</a></li>
@@ -681,22 +683,30 @@ transposed solve reuses the forward factorization.</p>
 </span>    <span class="n">detectors</span><span class="o">=</span><span class="p">{</span><span class="s2">&quot;</span><span class="s2">contact</span><span class="s2">&quot;</span><span class="p">:</span> <a class="sphx-glr-backref-module-MomentRT sphx-glr-backref-type-py-class sphx-glr-backref-instance reference internal" href="../../python_api.html#MomentRT.detector.SurfaceDetector" title="MomentRT.SurfaceDetector"><span class="n">detector</span></a><span class="p">}</span><span class="p">,</span><span class="w">
 </span><span class="p">)</span><span class="o">.</span><span class="n">run</span><span class="p">(</span><span class="p">)</span><span class="w">
 </span><span class="n">power</span> <span class="o">=</span> <a class="sphx-glr-backref-module-MomentRT sphx-glr-backref-type-py-class sphx-glr-backref-instance reference internal" href="../../python_api.html#MomentRT.results.SimulationResult" title="MomentRT.SimulationResult"><span class="n">result</span></a><span class="o">.</span><span class="n">detectors</span><span class="p">[</span><span class="s2">&quot;</span><span class="s2">contact</span><span class="s2">&quot;</span><span class="p">]</span><span class="o">.</span><span class="n">collected_power</span><span class="w">
-</span><a class="sphx-glr-backref-module-MomentRT sphx-glr-backref-type-py-class sphx-glr-backref-instance reference internal" href="../../python_api.html#MomentRT.results.DetectorSensitivity" title="MomentRT.DetectorSensitivity"><span class="n">sensitivity</span></a> <span class="o">=</span> <a class="sphx-glr-backref-module-MomentRT sphx-glr-backref-type-py-method reference internal" href="../../python_api.html#MomentRT.results.SimulationResult.sensitivity" title="MomentRT.SimulationResult.sensitivity"><span class="n">result</span><span class="o">.</span><span class="n">sensitivity</span></a><span class="p">(</span><a class="sphx-glr-backref-module-MomentRT sphx-glr-backref-type-py-class sphx-glr-backref-instance reference internal" href="../../python_api.html#MomentRT.detector.SurfaceDetector" title="MomentRT.SurfaceDetector"><span class="n">detector</span></a><span class="o">=</span><span class="s2">&quot;</span><span class="s2">contact</span><span class="s2">&quot;</span><span class="p">)</span><span class="w">
+</span><a class="sphx-glr-backref-module-MomentRT sphx-glr-backref-type-py-class sphx-glr-backref-instance reference internal" href="../../python_api.html#MomentRT.results.SensitivityStudy" title="MomentRT.SensitivityStudy"><span class="n">study</span></a> <span class="o">=</span> <a class="sphx-glr-backref-module-MomentRT sphx-glr-backref-type-py-method reference internal" href="../../python_api.html#MomentRT.results.SimulationResult.sensitivities" title="MomentRT.SimulationResult.sensitivities"><span class="n">result</span><span class="o">.</span><span class="n">sensitivities</span></a><span class="p">(</span><span class="p">)</span><span class="w">
+</span><a class="sphx-glr-backref-module-MomentRT sphx-glr-backref-type-py-class sphx-glr-backref-instance reference internal" href="../../python_api.html#MomentRT.results.DetectorSensitivity" title="MomentRT.DetectorSensitivity"><span class="n">sensitivity</span></a> <span class="o">=</span> <a class="sphx-glr-backref-module-MomentRT sphx-glr-backref-type-py-class sphx-glr-backref-instance reference internal" href="../../python_api.html#MomentRT.results.SensitivityStudy" title="MomentRT.SensitivityStudy"><span class="n">study</span></a><span class="o">.</span><span class="n">sensitivities</span><span class="p">[</span><span class="s2">&quot;</span><span class="s2">contact</span><span class="s2">&quot;</span><span class="p">]</span><span class="w">
 </span><span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;</span><span class="s2">Collected power = </span><span class="si">{</span><span class="n">power</span><span class="o">.</span><span class="n">to</span><span class="p">(</span><span class="s1">'</span><span class="s1">nW</span><span class="s1">'</span><span class="p">)</span><span class="si">:</span><span class="s2">.3f~P</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span><span class="w">
 </span><span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;</span><span class="s2">Adjoint residual = </span><span class="si">{</span><a class="sphx-glr-backref-module-MomentRT sphx-glr-backref-type-py-class sphx-glr-backref-instance reference internal" href="../../python_api.html#MomentRT.results.DetectorSensitivity" title="MomentRT.DetectorSensitivity"><span class="n">sensitivity</span></a><span class="o">.</span><span class="n">linear_relative_residual</span><span class="si">:</span><span class="s2">.2e</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span><span class="w">
-</span><span class="n">gallery_system_figure</span> <span class="o">=</span> <a class="sphx-glr-backref-module-MomentRT sphx-glr-backref-type-py-method reference internal" href="../../python_api.html#MomentRT.fields.ScalarField.plot" title="MomentRT.ScalarField.plot"><span class="n">result</span><span class="o">.</span><span class="n">fluence</span><span class="o">.</span><span class="n">plot</span></a><span class="p">(</span><span class="w">
-</span>    <span class="n">view</span><span class="o">=</span><span class="s2">&quot;</span><span class="s2">volume</span><span class="s2">&quot;</span><span class="p">,</span><span class="w">
-</span>    <span class="n">scale</span><span class="o">=</span><span class="s2">&quot;</span><span class="s2">log</span><span class="s2">&quot;</span><span class="p">,</span><span class="w">
-</span>    <span class="n">overlays</span><span class="o">=</span><span class="p">[</span><a class="sphx-glr-backref-module-MomentRT sphx-glr-backref-type-py-class sphx-glr-backref-instance reference internal" href="../../python_api.html#MomentRT.source.SurfaceSource" title="MomentRT.SurfaceSource"><span class="n">source</span></a><span class="p">,</span> <a class="sphx-glr-backref-module-MomentRT sphx-glr-backref-type-py-class sphx-glr-backref-instance reference internal" href="../../python_api.html#MomentRT.detector.SurfaceDetector" title="MomentRT.SurfaceDetector"><span class="n">detector</span></a><span class="p">]</span><span class="p">,</span><span class="w">
-</span>    <span class="n">opacity</span><span class="o">=</span><span class="mf">0.25</span><span class="p">,</span><span class="w">
-</span>    <span class="n">show</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span><span class="w">
-</span><span class="p">)</span><span class="w">
 </span></pre></div></div>
-<iframe src="../../_static/gallery/adjoint_banana-1.html" title="Fluence rate — volume (log scale)" width="100%" height="600" loading="lazy" style="border:0;"></iframe><div class="sphx-glr-script-out highlight-none notranslate"><div class="highlight"><pre><span></span>Collected power = 31.730 nW
-Adjoint residual = 2.98e-15
+<div class="sphx-glr-script-out highlight-none notranslate"><div class="highlight"><pre><span></span>Collected power = 31.730 nW
+Adjoint residual = 2.54e-15
 </pre></div>
 </div>
 </section>
+<section id="rotate-the-sensitivity-banana">
+<h2>Rotate the sensitivity banana<a class="headerlink" href="#rotate-the-sensitivity-banana" title="Link to this heading">#</a></h2>
+<p>Drag to rotate and use the layer legend to look through the skin.
+The shells connect cells with equal sensitivity. The white dots
+trace the central ridge. Positive levels show where adding absorption
+reduces the signal. The signed calculation below includes all cells.</p>
+<p>Try <a class="reference internal" href="banana_depth.html"><span class="doc">Explore the sensitivity banana in 3D</span></a> to change the shell threshold and slice the
+volume, or <a class="reference internal" href="banana_absorber.html"><span class="doc">Move a small absorber through the banana</span></a> to predict a detector response.</p>
+<div class="highlight-Python notranslate"><div class="highlight"><pre><span class="n">gallery_system_figure</span> <span class="o">=</span> <a class="sphx-glr-backref-module-MomentRT sphx-glr-backref-type-py-method reference internal" href="../../python_api.html#MomentRT.results.SensitivityStudy.plot_banana" title="MomentRT.SensitivityStudy.plot_banana"><span class="n">study</span><span class="o">.</span><span class="n">plot_banana</span></a><span class="p">(</span><span class="w">
+</span>    <span class="n">levels</span><span class="o">=</span><span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">(</span><span class="p">[</span><span class="mf">0.26</span><span class="p">,</span> <span class="mf">1.06</span><span class="p">]</span><span class="p">)</span> <span class="o">/</span> <span class="n">ureg</span><span class="o">.</span><span class="n">mm</span><span class="o">*</span><span class="o">*</span><span class="mi">2</span><span class="p">,</span><span class="w">
+</span>    <span class="n">show</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span><span class="w">
+</span><span class="p">)</span><span class="w">
+</span></pre></div></div>
+<iframe src="../../_static/gallery/adjoint_banana-1.html" title="Absorption sensitivity · 850 nm" width="100%" height="600" loading="lazy" style="border:0;"></iframe></section>
 <section id="turn-element-derivatives-into-a-section">
 <h2>Turn element derivatives into a section<a class="headerlink" href="#turn-element-derivatives-into-a-section" title="Link to this heading">#</a></h2>
 <p>For a small uniform absorption change in one bin, its fractional loss
@@ -817,7 +827,7 @@ contrast to weak signals. Hover for signed values before interpolation.</p>
 below the peak. For the response of a complete layer, sum over all y as
 in <a class="reference internal" href="adjoint_spacing.html"><span class="doc">How does detector spacing change layer sensitivity?</span></a>. Contact discretization, boundary conditions and
 the P1 approximation limit the interpretation of near-surface values.</p>
-<p class="sphx-glr-timing"><strong>Total running time of the script:</strong> (0 minutes 16.222 seconds)</p>
+<p class="sphx-glr-timing"><strong>Total running time of the script:</strong> (0 minutes 11.399 seconds)</p>
 <div class="sphx-glr-footer sphx-glr-footer-example docutils container" id="sphx-glr-download-gallery-inverse-problems-adjoint-banana-py">
 <div class="sphx-glr-download sphx-glr-download-jupyter docutils container">
 <p><a class="reference download internal" download="" href="../../_downloads/f6c13453a38245bfdc42db0ca4fb960f/adjoint_banana.ipynb"><code class="xref download docutils literal notranslate"><span class="pre">Download</span> <span class="pre">Jupyter</span> <span class="pre">notebook:</span> <span class="pre">adjoint_banana.ipynb</span></code></a></p>
@@ -858,6 +868,7 @@ the P1 approximation limit the interpretation of near-surface values.</p>
   <nav id="pst-page-toc-nav" class="page-toc" aria-labelledby="pst-page-navigation-heading-2">
     <ul class="pst-show_toc_level nav section-nav flex-column">
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#solve-on-an-interface-aligned-grid">Solve on an interface-aligned grid</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#rotate-the-sensitivity-banana">Rotate the sensitivity banana</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#turn-element-derivatives-into-a-section">Turn element derivatives into a section</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#trace-the-most-sensitive-depth-between-the-contacts">Trace the most sensitive depth between the contacts</a></li>
 </ul>

@@ -800,7 +800,7 @@ class Simulation:
             },
         )
 
-    def run_adaptive(self, *, detector: str, tolerance: float = 0.005, max_iterations: int = 6, fraction: float = 0.5, area_tolerance: float = 0.05) -> MomentRT.convergence.AdaptiveScan:
+    def run_adaptive(self, *, detector: str, tolerance: float = 0.005, max_iterations: int = 6, fraction: float = 0.5, area_tolerance: float = 0.05, retain_meshes: bool = False) -> MomentRT.convergence.AdaptiveScan:
         """
         Refine using products of forward and adjoint residual indicators.
 
@@ -816,13 +816,15 @@ class Simulation:
             Fraction of total marking weight to refine.
         area_tolerance : float
             Maximum relative source and detector area error.
+        retain_meshes : bool
+            Store each mesh for the optional refinement slider.
 
         Returns
         -------
         AdaptiveScan
             Mesh sizes, powers and final result. Stability is a heuristic.
         """
-        return MomentRT.convergence.AdaptiveScan(simulation=self, detector=detector, tolerance=tolerance, max_iterations=max_iterations, fraction=fraction, area_tolerance=area_tolerance)
+        return MomentRT.convergence.AdaptiveScan(simulation=self, detector=detector, tolerance=tolerance, max_iterations=max_iterations, fraction=fraction, area_tolerance=area_tolerance, retain_meshes=retain_meshes)
 
     def mesh_convergence(
         self,

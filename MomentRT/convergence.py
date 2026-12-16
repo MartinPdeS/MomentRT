@@ -663,7 +663,7 @@ class AdaptiveScan:
         Two successive stable power changes with resolved sampled areas.
     """
 
-    def __init__(self, *, simulation: MomentRT.simulation.Simulation, detector: str, tolerance: float, max_iterations: int, fraction: float, area_tolerance: float) -> None:
+    def __init__(self, *, simulation: MomentRT.simulation.Simulation, detector: str, tolerance: float, max_iterations: int, fraction: float, area_tolerance: float, retain_meshes: bool = False) -> None:
         """Run the detector-specific refinement requested by Simulation.run_adaptive."""
         if not isinstance(simulation.solver, MomentRT.transport.P1) or simulation.source.spectrum is not None:
             raise ValueError("Adaptive scans require steady monochromatic P1.")
@@ -674,6 +674,7 @@ class AdaptiveScan:
         current.solver.retain_adjoint = True
         sensor = current.detectors[detector]
         assert isinstance(current.source, MomentRT.source.UniformSurfaceSource) and isinstance(current.medium, MomentRT.medium.StructuredMedium)
+        self.meshes: list[MomentRT.mesh.CartesianMesh | MomentRT.mesh.TetrahedralMesh] = []
         history: list[float] = []
         sizes = []
         stable = 0
@@ -691,6 +692,8 @@ class AdaptiveScan:
             stable = stable + 1 if history and abs(power - history[-1]) <= tolerance * power and area_error <= area_tolerance else 0
             history.append(power)
             sizes.append(result.diagnostics["tetrahedron_count"])
+            if retain_meshes:
+                self.meshes.append(result.fluence.mesh)
             if stable >= 2 or iteration + 1 == max_iterations:
                 break
             context = result._adjoint
@@ -728,3 +731,34 @@ class AdaptiveScan:
         self.converged = stable >= 2
         self.powers = np.array(history) * units.W
         self.cells = tuple(sizes)
+
+    def plot(self, *, max_edges: int = 20000, show: bool = True) -> MomentRT.plotting.Figure:
+        """
+        Inspect successive meshes with a shared camera.
+
+        Parameters
+        ----------
+        max_edges : int
+            Maximum displayed edges per step.
+        show : bool
+            Open the figure.
+
+        Returns
+        -------
+        Figure
+            Slider labelled by cell count and collected power.
+        """
+        if not self.meshes:
+            raise ValueError("Run with retain_meshes=True to inspect refinement.")
+        figure = MomentRT.plotting.make_figure(length_unit="mm")
+        owners = []
+        for index, mesh in enumerate(self.meshes):
+            for trace in mesh.plot(max_edges=max_edges, show=False).data:
+                trace.visible = index == 0
+                figure.add_trace(trace)
+                owners.append(index)
+        steps = [dict(label=f"{count} cells · {power:.4g} µW", method="update", args=[{"visible": [owner == index for owner in owners]}]) for index, (count, power) in enumerate(zip(self.cells, self.powers.to("uW").magnitude))]
+        figure.update_layout(scene_uirevision="mesh", scene_zaxis_autorange="reversed", sliders=[dict(steps=steps)])
+        if show:
+            figure.show()
+        return figure

@@ -1688,3 +1688,48 @@ def plot_streamlines(*, result: MomentRT.results.SimulationResult, seeds: Quanti
     if show:
         figure.show()
     return figure
+
+
+def plot_clip(*, field: MomentRT.fields.ScalarField, lower: Quantity, upper: Quantity, show: bool = True) -> Figure:
+    """
+    Expose the six surfaces of a Cartesian subvolume.
+
+    Parameters
+    ----------
+    field : ScalarField
+        Real nodal values on a Cartesian mesh.
+    lower, upper : pint.Quantity
+        Absolute corners (3,) in length units. Faces snap inward to grid nodes.
+    show : bool
+        Open the figure.
+
+    Returns
+    -------
+    Figure
+        Opaque surfaces with the original field's full color range.
+    """
+    mesh = field.mesh
+    values = field.values.magnitude
+    if not isinstance(mesh, MomentRT.mesh.CartesianMesh) or np.iscomplexobj(values):
+        raise ValueError("Clipping requires a real Cartesian field.")
+    corners = np.array([lower.to("mm").magnitude, upper.to("mm").magnitude])
+    if corners.shape != (2, 3) or not np.isfinite(corners).all():
+        raise ValueError("Specify finite XYZ corners.")
+    indices = (corners - mesh.origin.to("mm").magnitude) / mesh.spacing.to("mm").magnitude
+    start = np.ceil(indices[0] - 1e-10).astype(int)
+    end = np.floor(indices[1] + 1e-10).astype(int)
+    if np.any(start < 0) or np.any(end >= mesh.shape) or np.any(start >= end):
+        raise ValueError("Choose in-domain corners spanning a full cell on every axis.")
+    axes = [origin + np.arange(a, b + 1) * step for a, b, origin, step in zip(start, end, mesh.origin.to("mm").magnitude, mesh.spacing.to("mm").magnitude)]
+    grid = np.meshgrid(*axes, indexing="ij", sparse=False, copy=False)
+    region = values[tuple(slice(a, b + 1) for a, b in zip(start, end))]
+    figure = make_figure(length_unit="mm")
+    for axis in range(3):
+        for side in (0, -1):
+            face = tuple(side if i == axis else slice(None) for i in range(3))
+            x, y, z = (coordinates[face] for coordinates in grid)
+            figure.add_surface(x=x, y=y, z=z, surfacecolor=region[face], colorscale="Inferno", cmin=values.min(), cmax=values.max(), showscale=axis == 0 and side == 0, colorbar_title=f"{field.values.units:~}", lighting=dict(ambient=1, diffuse=0, specular=0, fresnel=0))
+    figure.update_layout(scene_zaxis_autorange="reversed")
+    if show:
+        figure.show()
+    return figure

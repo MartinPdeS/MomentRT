@@ -28,7 +28,8 @@ def test_prepared_solver(slab, method, preconditioner):
 
 
 def test_detector_adaptation(slab):
-    scan = slab.run_adaptive(detector="probe", max_iterations=3, tolerance=1e-8)
+    scan = slab.run_adaptive(detector="probe", max_iterations=3, tolerance=1e-8, retain_meshes=True)
+    assert len(scan.plot(show=False).layout.sliders[0].steps) == 3
     assert np.all(np.diff(scan.cells) > 0)
     assert not scan.converged and scan.powers.check("W")
     assert slab.mesh.shape == (7, 7, 5)
@@ -149,6 +150,9 @@ def test_nonlinear_recovery(slab, method):
 def test_field_views_and_vtk(slab, tmp_path):
     result = slab.run()
     fields = {"first": result.fluence, "second": result.fluence}
+    clipped = rt.plotting.plot_clip(field=result.fluence, lower=(-2, -2, 0) * u.mm, upper=(0, 2, 1) * u.mm, show=False)
+    assert len(clipped.data) == 6
+    np.testing.assert_allclose(clipped.data[1].surfacecolor, result.fluence.values.magnitude[3, :, :3])
     view = rt.plotting.plot_planes(fields=fields, normal=[0, 0, 1], positions=np.array([0, 0.5]) * u.mm, resolution=7, show=False)
     np.testing.assert_allclose(view.data[0].z, result.fluence.values.magnitude[:, :, 2].T, atol=1e-10)
     assert len(rt.plotting.plot_sequence(fields=fields, show=False).data) == 2

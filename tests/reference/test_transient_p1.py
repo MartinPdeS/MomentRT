@@ -247,3 +247,21 @@ def test_refracting_interface_against_planar_transfer():
         errors.append(abs(result.outgoing_power_by_face["z_max"].to("mW").magnitude / expected - 1))
     assert errors[2] < errors[1] < errors[0]
     assert errors[2] < 1e-4
+
+
+def test_simplified_orders_against_ballistic_limit():
+    """Integrate Beer attenuation over an isotropic incident hemisphere."""
+    u = MomentRT.ureg
+    problem = configuration()
+    problem.medium.background = MomentRT.Material(absorption=0.5 / u.mm, reduced_scattering=1e-10 / u.mm, refractive_index=1.4, phase_function=MomentRT.Isotropic())
+    problem.mesh = MomentRT.CartesianMesh.from_sample(sample=problem.medium, shape=(3, 3, 65))
+    nodes, weights = np.polynomial.legendre.leggauss(100)
+    mu = (nodes + 1) / 2
+    exact = weights @ (mu * np.exp(-1 / mu))
+    errors = {}
+    for order in (1, 3, 5, 7):
+        problem.solver = MomentRT.SPN(boundaries=problem.solver.boundaries, order=order)
+        transmitted = problem.run().outgoing_power_by_face["z_max"].to("mW").magnitude
+        errors[order] = abs(transmitted / exact - 1)
+    # A finite angular expansion need not converge monotonically.
+    assert max(errors[5], errors[7]) < 0.003 < errors[3] < errors[1]

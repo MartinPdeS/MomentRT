@@ -171,3 +171,13 @@ def test_small_power_change_converges(slab):
     result = problem.solve(strength=1, positive=True)
     assert result.converged and result.change.magnitude[0] > 0
     assert result.objectives[-1] < 1
+
+
+def test_disk_reciprocity(slab):
+    responses = []
+    for a, b in [(-0.8, 1.0), (1.0, -0.8)]:
+        slab.source = rt.SurfaceSource.on_face(sample=slab.medium, face="z_min", coordinates=(a, 0) * u.mm, radius=0.65 * u.mm, wavelength=850 * u.nm, optical_power=1 * u.mW)
+        slab.detectors["probe"] = rt.SurfaceDetector.full_hemisphere_on_face(sample=slab.medium, face="z_min", coordinates=(b, 0) * u.mm, radius=0.65 * u.mm)
+        result = slab.run()
+        responses.append((result.detector_power["probe"] / result.detectors["probe"].sampled_area).to("W/m**2").magnitude)
+    np.testing.assert_allclose(*responses, rtol=1e-11)

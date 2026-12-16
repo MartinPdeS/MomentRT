@@ -11,8 +11,8 @@ diffusion equation.
 
    ``TransientP1`` solves the coupled time-dependent P1 equations on finite
    samples. It supports monochromatic surface sources, a sampled pulse, and
-   time-resolved contact-detector output. Frequency-domain modulation and a
-   time-dependent diffusion solver are not implemented.
+   time-resolved contact-detector output. For a sinusoidal drive at a single
+   frequency, use ``FrequencyDomainP1`` to obtain the phasor directly.
 
 Adding time to radiative transfer
 ---------------------------------
@@ -294,9 +294,10 @@ Its fluence equation is
 
 The approximation :math:`|\omega|\tau_J\ll1` replaces :math:`D_\omega`
 by the real steady coefficient :math:`D`. This is the distinction between
-frequency-domain P1 and frequency-domain diffusion. These complex equations
-are explanatory; the current real-valued steady solver does not implement
-them.
+frequency-domain P1 and frequency-domain diffusion. ``FrequencyDomainP1`` retains the
+complex coefficient for a surface drive with zero bulk source. See
+:doc:`theory/transport_extensions` for the phase convention, balance
+diagnostic and complex power derivative.
 
 The :doc:`modulated slab example <gallery/transport_models/telegrapher_slab>`
 evaluates this analytical solution and compares its exit fluence and phase

@@ -10,6 +10,7 @@ The compatibility and deprecation policy is in [CONTRIBUTING.rst](CONTRIBUTING.r
 - Add frequency-domain P1 and experimental higher angular orders, dielectric stacks and internal partial-current interfaces.
 - Add tissue mixtures, signed sensitivity metrics, sensor subset selection and grouped absorption inversion.
 - Add Cartesian cuts, field and mesh sliders, layer views, flux lines, VTK export and a four-illumination reconstruction tutorial.
+- Derive harmonic transport, angular order, interface currents, adjoint refinement, noise-weighted sensor selection and regularized inversion in the theory guide.
 
 ## [0.16.1] - 2026-12-16
 

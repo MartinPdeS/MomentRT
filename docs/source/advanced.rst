@@ -7,6 +7,10 @@ The same small model can answer three different questions. Is the measured
 power numerically stable? Which tissue contributes to it? Which changes can
 the chosen channels distinguish?
 
+For the mathematics behind the examples, see
+:doc:`theory/detector_math`, :doc:`theory/inference` and
+:doc:`theory/transport_extensions`.
+
 Check the detector first
 ------------------------
 

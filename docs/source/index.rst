@@ -14,10 +14,13 @@ MomentRT
 Before interpreting a field
 ---------------------------
 
-MomentRT solves steady-state P1 diffusion, SP3, and full P3, and a
-time-dependent P1 moment model. These are approximations to radiative transfer.
-Their fields are model predictions;
-they are not measurements or automatically validated tissue properties. Read
-the assumptions in :doc:`theory`, :doc:`sp3`, :doc:`p3`, and
-:doc:`finite_element` before interpreting fine structure, near-source values,
-or boundary behavior.
+Choose a :doc:`transport model <model_selection>` for steady, pulsed or
+modulated light. The :doc:`advanced guide <advanced>` follows a detector
+signal through adaptive refinement and reconstruction. The
+:doc:`theory chapters <theory/index>` derive the equations and explain how
+to check the results.
+
+These approximations predict fields and detector powers for the specified
+materials and boundaries. Check the mesh, contact sampling and model
+assumptions before interpreting near-source fields or inferring tissue
+properties.

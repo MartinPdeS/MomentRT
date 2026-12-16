@@ -1,9 +1,9 @@
 Theory and finite element method
 ================================
 
-MomentRT's two solvers share the P1 diffusion approximation but apply it to
-different domains. Start with the transport model, then follow its
-finite-sample weak form and numerical discretization.
+Start with P1 and its finite-element formulation. The later chapters
+follow a measured signal from the forward equations through detector
+sensitivity, sensor selection and absorption reconstruction.
 
 .. grid:: 1 2 2 2
    :gutter: 3
@@ -28,6 +28,24 @@ finite-sample weak form and numerical discretization.
       Current relaxation, transient diffusion, finite propagation speed,
       initial conditions, and the steady-state limit.
 
+   .. grid-item-card:: Modulation, angular order and interfaces
+      :link: transport_extensions
+      :link-type: doc
+
+      Derive harmonic P1, count angular unknowns and match current across an index jump.
+
+   .. grid-item-card:: Detector sensitivity and refinement
+      :link: detector_math
+      :link-type: doc
+
+      Follow the transpose solve into signed banana maps and adaptive cell selection.
+
+   .. grid-item-card:: Sensor design and reconstruction
+      :link: inference
+      :link-type: doc
+
+      Connect tissue spectra, noise, identifiability and the four-site inverse problem.
+
 .. toctree::
    :maxdepth: 1
    :hidden:
@@ -35,3 +53,6 @@ finite-sample weak form and numerical discretization.
    P1 transport model <../theory>
    Finite-sample FEM <../finite_element>
    Time-dependent P1 and telegrapher equation <../time_dependent>
+   transport_extensions
+   detector_math
+   inference

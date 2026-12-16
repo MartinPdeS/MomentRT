@@ -15,10 +15,18 @@ editable project:
 
    python -m pip install -e .
 
-MomentRT requires Python 3.12 or newer, NumPy 2 and OptiFEM 0.3.0 or
+MomentRT requires Python 3.12 or newer, NumPy 2 and OptiFEM 0.4.0 or
 newer. Pip installs OptiFEM with MomentRT. For adjacent local checkouts,
 run ``python -m pip install -e ../OptiFEM -e .``. See :doc:`finite_element`
 for the division of work and :doc:`meshes` for local mesh refinement.
+
+Upgrading from 0.16
+~~~~~~~~~~~~~~~~~~~
+
+Upgrade with ``python -m pip install --upgrade MomentRT``. Version 0.17
+uses OptiFEM assembly plans and adds solver choices. Existing ``P1``
+calls keep sparse LU as the default. See :doc:`advanced` for the new
+workflows and :doc:`theory/index` for the equations.
 
 Upgrading from 0.15
 ~~~~~~~~~~~~~~~~~~~

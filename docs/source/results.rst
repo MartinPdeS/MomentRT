@@ -250,8 +250,8 @@ Detector sensitivity on a fixed mesh
 Use the :doc:`adjoint example <gallery/inverse_problems/adjoint_sensitivity>`
 to estimate how changes in absorption or reduced scattering affect collected
 optical power. Set ``retain_adjoint=True`` on the steady-state P1 solver before
-running the simulation. Each monochromatic result then retains its own LU
-factors and finite-element data. Leave this option off to save memory when
+running the simulation. Each monochromatic result then retains its own solver
+state and finite-element data. Leave this option off to save memory when
 running large sweeps.
 
 .. code-block:: python
@@ -372,3 +372,26 @@ term, :math:`\Delta P = \lambda^T \Delta b`. The adjoint shows which
 nodal sources contribute most to the detector. The absorption sensitivity
 also depends on the forward field. Compare all three adjoints in the
 :doc:`detector spacing example <gallery/inverse_problems/adjoint_spacing>`.
+
+Compare fields and inspect the interior
+---------------------------------------
+
+Use :doc:`theory/detector_math` for the sign and units of sensitivity
+density. See :doc:`advanced` for runnable plotting examples.
+
+* ``plot_planes`` samples real Cartesian nodal fields by trilinear
+  interpolation on parallel planes. Positions are signed offsets from
+  the common grid center. The interpolated view can differ from the
+  piecewise linear tetrahedral solution.
+* ``plot_clip`` draws six opaque faces. Corners are absolute coordinates
+  and snap inward to grid nodes. The full-field color range stays fixed,
+  so changes in brightness reflect the exposed values.
+* ``plot_sequence`` uses one color scale over all frames. A faint late
+  frame can reflect an actual drop in signal. ``plot_layers`` adds a
+  display gap between planar layers without changing the solved geometry.
+* ``plot_streamlines`` takes Euler steps along normalized cell currents,
+  each one tenth of the smallest Cartesian spacing. Line density depends
+  on the seeds. It cannot quantify power or individual photon paths.
+* ``result.export_vtk`` writes the tetrahedra, nodal fluence and cell
+  currents in SI units. A refracting interface uses averaged nodal values
+  for display. Inspect ``diagnostics["element_fluence"]`` for each trace.

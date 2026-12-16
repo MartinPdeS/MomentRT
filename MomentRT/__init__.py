@@ -65,6 +65,7 @@ Intralipid = MomentRT.materials.Intralipid
 Epidermis = MomentRT.materials.Epidermis
 Dermis = MomentRT.materials.Dermis
 PerfusedDermis = MomentRT.materials.PerfusedDermis
+SpectralTissue = MomentRT.materials.SpectralTissue
 HomogeneousMedium = MomentRT.medium.HomogeneousMedium
 StructuredMedium = MomentRT.medium.StructuredMedium
 CartesianMesh = MomentRT.mesh.CartesianMesh
@@ -103,6 +104,7 @@ UniformSurfaceSource = MomentRT.source.UniformSurfaceSource
 ureg = MomentRT.units.ureg
 
 __all__ = [
+    "SpectralTissue",
     "InterfaceStack",
     "InterfaceP1",
     "PN",

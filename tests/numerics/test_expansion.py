@@ -101,3 +101,12 @@ def test_interface_stack_and_split_traces(slab):
     result = slab.run()
     assert result.diagnostics["interface_faces"] == 72
     assert abs(result.energy_balance["residual_power"].to("W").magnitude) < 1e-14
+
+
+def test_spectral_mixture():
+    options = dict(tissue="muscle", wavelengths=np.array([500, 850]) * u.nm, water_fraction=0.6, blood_fraction=0.02, oxygen_saturation=0.8, hemoglobin_concentration=150 * u.g / u.L, refractive_index=1.4, anisotropy=0.9)
+    material = rt.SpectralTissue(**options, contributions={"myoglobin": np.array([0.01, 0.02]) / u.mm}, provenance={"myoglobin": "synthetic"})
+    assert material.reduced_scattering[0].to("1/mm").magnitude == pytest.approx(1.3)
+    assert material.at(wavelength=850 * u.nm).absorption.to("1/mm").magnitude > 0.02
+    with pytest.raises(ValueError):
+        rt.SpectralTissue(**options, contributions={"myoglobin": np.array([0.01, 0.02]) / u.mm}, provenance={})

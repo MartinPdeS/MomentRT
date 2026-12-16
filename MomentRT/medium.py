@@ -387,7 +387,7 @@ class StructuredMedium:
 
             fields[name] = MomentRT.fields.ScalarField(
                 mesh=mesh,
-                values=values[labels] * MomentRT.units.ureg(unit),
+                values=MomentRT.units.ureg.Quantity(values[labels], unit),
                 name=name,
                 metadata={"association": "node", "overlap": "last structure wins"},
             )

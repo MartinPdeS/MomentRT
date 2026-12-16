@@ -495,9 +495,11 @@ class Simulation:
         """
 
         if isinstance(self.solver, MomentRT.transport.frequency.FrequencyDomainP1):
+            if not isinstance(self.medium, MomentRT.medium.StructuredMedium) or not isinstance(self.source, MomentRT.source.UniformSurfaceSource):
+                raise TypeError("FrequencyDomainP1 requires a finite sample and surface illumination.")
             return self.solver.solve(medium=self.medium, source=self.source, mesh=self.mesh, detectors=self.detectors)
 
-        if isinstance(self.solver, (MomentRT.transport.transient_p1.TransientP1, MomentRT.transport.frequency.FrequencyDomainP1)):
+        if isinstance(self.solver, MomentRT.transport.transient_p1.TransientP1):
             if not isinstance(self.medium, MomentRT.medium.StructuredMedium):
                 raise TypeError("TransientP1 requires a finite StructuredMedium.")
             if not isinstance(self.source, MomentRT.source.UniformSurfaceSource):

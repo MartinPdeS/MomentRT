@@ -115,7 +115,13 @@ class DetectorSensitivity:
         return (-derivative / self.collected_power).to("m")
 
     def absorption_density(self) -> Quantity:
-        """Return signed absorption density in inverse square metres on Cartesian cells."""
+        """Return signed absorption density in inverse square metres on Cartesian cells.
+
+        Returns
+        -------
+        pint.Quantity
+            Cell averages with shape (nx-1, ny-1, nz-1).
+        """
         return self.density(parameter="absorption")
 
     def density(self, *, parameter: Literal["absorption", "reduced_scattering"] = "absorption") -> Quantity:

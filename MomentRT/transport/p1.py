@@ -57,15 +57,15 @@ class P1:
     boundaries : mapping of str to RobinBoundary or ReflectingBoundary
         Conditions for exactly all six sample faces. Reflecting faces cannot
         carry illumination.
-    linear_solver : str, optional
-        lu (default), ldlt, cg, auto (CG), or matrix_free (unpreconditioned CG).
-    preconditioner : str, optional
-        auto, none, jacobi, incomplete_cholesky or amg for assembled CG.
-    workers : int, optional
-        Native worker limit from 1 to 64 for planned assembly.
     retain_adjoint : bool, optional
         Keep the prepared solver and FEM data for detector sensitivities.
         Default is False. Each retained wavelength needs its own factors.
+    linear_solver : str, optional
+        Choose lu (default), ldlt, cg, auto (CG), or matrix_free (unpreconditioned CG).
+    preconditioner : str, optional
+        Choose auto, none, jacobi, incomplete_cholesky or amg for assembled CG.
+    workers : int, optional
+        Native worker limit from 1 to 64 for planned assembly.
 
     Notes
     -----
@@ -103,15 +103,15 @@ class P1:
         boundaries : mapping of str to RobinBoundary or ReflectingBoundary
             Conditions for exactly all six sample faces. Reflecting faces cannot
             carry illumination.
-        linear_solver : str, optional
-            lu (default), ldlt, cg, auto (CG), or matrix_free (unpreconditioned CG).
-        preconditioner : str, optional
-            auto, none, jacobi, incomplete_cholesky or amg for assembled CG.
-        workers : int, optional
-            Native worker limit from 1 to 64 for planned assembly.
         retain_adjoint : bool, optional
             Keep the prepared solver and FEM data for detector sensitivities.
             Default is False. Each retained wavelength needs its own factors.
+        linear_solver : str, optional
+            Choose lu (default), ldlt, cg, auto (CG), or matrix_free (unpreconditioned CG).
+        preconditioner : str, optional
+            Choose auto, none, jacobi, incomplete_cholesky or amg for assembled CG.
+        workers : int, optional
+            Native worker limit from 1 to 64 for planned assembly.
         """
 
         if set(boundaries) != set(MomentRT.boundary.FACES):

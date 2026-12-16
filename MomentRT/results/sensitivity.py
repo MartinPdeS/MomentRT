@@ -233,7 +233,7 @@ class SensitivityStudy:
 
         Returns
         -------
-        overlap, volumes : ndarray, pint.Quantity
+        tuple
             Volume-weighted cosine matrix (D,D) and participation volumes
             (D,) in cubic metres, using squared L1 over squared L2 norms.
         """
@@ -260,12 +260,14 @@ class SensitivityStudy:
 
         Returns
         -------
-        depths, loss : pint.Quantity, pint.Quantity
+        tuple
             Lower edges measured into the sample (Z,) and signed loss per
             unit coefficient increase (D,Z), both in metres.
         """
         data = np.stack([item.density(parameter=parameter).magnitude for item in self.sensitivities.values()])
-        mesh = next(iter(self.sensitivities.values())).adjoint.mesh
+        adjoint = next(iter(self.sensitivities.values())).adjoint
+        assert adjoint is not None and isinstance(adjoint.mesh, MomentRT.mesh.CartesianMesh)
+        mesh = adjoint.mesh
         spacing = mesh.spacing.to("m").magnitude
         loss = data.sum(axis=(1, 2)) * np.prod(spacing)
         if cumulative:

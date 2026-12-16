@@ -82,7 +82,7 @@ class BroadbandDetectorResult:
             name="spectral_power",
             shape=wavelengths.shape,
         )
-        self.wavelengths = wavelengths.copy()
+        self.wavelengths: Quantity = wavelengths.copy()
         self.spectral_power = spectral_power.copy()
         self.responsivity = copy.deepcopy(responsivity)
         self.reference_measurements = tuple(copy.deepcopy(reference_measurements or ()))
@@ -123,7 +123,7 @@ class BroadbandDetectorResult:
             self.geometric_area = first.geometric_area.copy()
             self.angular_fraction = first.angular_fraction
             self.detector = copy.deepcopy(first.detector)
-        self.collected_power = np.trapezoid(spectral_power.to("W/m").magnitude, x=grid) * MomentRT.units.ureg.watt
+        self.collected_power: Quantity = np.trapezoid(spectral_power.to("W/m").magnitude, x=grid) * MomentRT.units.ureg.watt
         self.spectral_photocurrent: Quantity | None = None
         self.photocurrent: Quantity | None = None
         if self.responsivity is not None:
@@ -184,11 +184,11 @@ class BroadbandSimulationResult:
             atol=0,
         ):
             raise ValueError("Reference wavelengths must match the source spectrum.")
-        self.wavelengths = spectrum.wavelengths.copy()
+        self.wavelengths: Quantity = spectrum.wavelengths.copy()
         self.source_spectrum = copy.deepcopy(spectrum)
-        self.reference_results = reference_results
+        self.reference_results: MomentRT.results.SpectralSimulationResult = reference_results
         self.reference_optical_power = reference_optical_power.copy()
-        self.detectors = {
+        self.detectors: dict[str, BroadbandDetectorResult] = {
             name: MomentRT.results.BroadbandDetectorResult(
                 wavelengths=self.wavelengths,
                 spectral_power=(power / reference_optical_power) * spectrum.spectral_power,
@@ -197,7 +197,7 @@ class BroadbandSimulationResult:
             )
             for name, power in reference_results.detector_power.items()
         }
-        self.diagnostics = {
+        self.diagnostics: dict[str, object] = {
             **reference_results.diagnostics,
             "integration_rule": "trapezoidal wavelength quadrature",
             "integration_interval": self.wavelengths[[0, -1]].copy(),
@@ -283,11 +283,11 @@ class SpectralSimulationResult:
         if any(set(result.detectors) != names for result in results):
             raise ValueError("All spectral results must contain the same detector names.")
 
-        self.wavelengths = wavelengths.copy()
+        self.wavelengths: Quantity = wavelengths.copy()
 
-        self.results = results
+        self.results: Sequence[MomentRT.results.SimulationResult] = results
 
-        self.diagnostics = dict(diagnostics or {})
+        self.diagnostics: dict[str, object] = dict(diagnostics or {})
 
     @property
     def detectors(self) -> dict[str, tuple[MomentRT.results.DetectorResult, ...]]:

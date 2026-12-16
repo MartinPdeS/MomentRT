@@ -50,7 +50,20 @@ class Reconstruction:
     """
 
     def __init__(self, *, studies: Sequence[MomentRT.results.SensitivityStudy], labels: ArrayLike, measurements: Quantity, noise: Quantity, scale: Quantity) -> None:
-        """Bin volume-integrated adjoints and prepare the reference observation."""
+        """
+        Bin volume-integrated adjoints and prepare the reference observation.
+
+        Parameters
+        ----------
+        studies : sequence of SensitivityStudy
+            Same mesh and element ordering. Rows follow study then detector order.
+        labels : array_like
+            Contiguous zero-based group for each element. Use -1 to exclude cells.
+        measurements, noise : pint.Quantity
+            Measured optical powers and independent RMS errors in W by row.
+        scale : pint.Quantity
+            Scalar or group prior scales for changes in inverse length.
+        """
         groups = np.asarray(labels)
         if groups.ndim != 1 or groups.dtype.kind not in "iu" or not groups.size or groups.min() < -1:
             raise ValueError("Expected integer group per element.")
@@ -69,6 +82,8 @@ class Reconstruction:
                 if positions.shape != (len(groups), 3) or not np.array_equal(reference, positions):
                     raise ValueError("All studies must share the mesh and element order.")
                 rows.append(np.bincount(groups[active], weights=item.absorption.to("W*m").magnitude[active], minlength=count))
+                if item.collected_power is None:
+                    raise ValueError("Detector power is required.")
                 powers.append(item.collected_power.to("W").magnitude)
         self.matrix = np.array(rows)
         self.baseline = np.array(powers)
@@ -86,7 +101,7 @@ class Reconstruction:
         strength : float
             Nonnegative squared-norm penalty weight in prior-scaled coordinates.
         method : str
-            tikhonov uses the fixed Jacobian. gauss_newton and lm optionally
+            Tikhonov uses the fixed Jacobian. gauss_newton and lm optionally
             re-evaluate a nonlinear model after each trial.
         positive : bool
             Constrain changes to be nonnegative.
@@ -115,7 +130,7 @@ class Reconstruction:
             if pairs.ndim != 2 or pairs.shape[1] != 2 or not pairs.size or pairs.dtype.kind not in "iu" or pairs.min() < 0 or pairs.max() >= count:
                 raise ValueError("Specify a graph of neighboring groups.")
             incidence = np.eye(count)[pairs[:, 0]] - np.eye(count)[pairs[:, 1]]
-        x = np.zeros(count)
+        x: NDArray[np.float64] = np.zeros(count)
         damping = 1e-3 if method == "lm" else 0.0
 
         def evaluate(*, candidate: NDArray[np.float64]) -> tuple[float, NDArray[np.float64], NDArray[np.float64], NDArray[np.float64]]:
@@ -151,7 +166,7 @@ class Reconstruction:
             step = np.zeros_like(x)
             step[free] = np.linalg.lstsq(hessian[np.ix_(free, free)], -gradient[free], rcond=None)[0]
             if positive and gradient @ (np.maximum(0, x + step) - x) >= 0:
-                step = -gradient / max(np.linalg.norm(hessian, np.inf), 1.0)
+                step = -gradient / max(float(np.linalg.norm(hessian, np.inf)), 1.0)
             for halving in range(24):
                 candidate = x + step * 2.0 ** (-halving)
                 if positive:

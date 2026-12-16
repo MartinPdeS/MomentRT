@@ -142,7 +142,7 @@ class SampleSection:
             *(shape.material for shape in sample.structures),
         ]
 
-        self.fields = {}
+        self.fields: dict[str, Quantity] = {}
 
         for name, unit in (
             ("absorption", "1/m"),
@@ -151,7 +151,7 @@ class SampleSection:
         ):
             values = np.array([getattr(material, name).to(unit).magnitude if name != "refractive_index" else material.refractive_index for material in materials])
 
-            self.fields[name] = values[self.labels] * MomentRT.units.ureg(unit)
+            self.fields[name] = MomentRT.units.ureg.Quantity(values[self.labels], unit)
 
     def plot(
         self,

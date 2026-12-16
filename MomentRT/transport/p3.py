@@ -224,7 +224,18 @@ class PN(P3):
     """
 
     def __init__(self, *, order: int, boundaries: Mapping[MomentRT.boundary.Face, MomentRT.boundary.RobinBoundary | MomentRT.boundary.ReflectingBoundary], linear_solver: str = "lu") -> None:
-        """Configure degree, boundary closure and sparse solution method."""
+        """
+        Configure degree, boundary closure and sparse solution method.
+
+        Parameters
+        ----------
+        order : int
+            Positive odd degree. Dense block assembly grows rapidly with order.
+        boundaries : mapping
+            Matched-index conditions on every face.
+        linear_solver : str
+            Direct lu or restarted gmres with block Jacobi.
+        """
         if type(order) is not int or order < 1 or order % 2 == 0:
             raise ValueError("Choose a positive odd angular order.")
         if linear_solver not in ("lu", "gmres"):
@@ -301,18 +312,18 @@ class _PreparedP3(_PreparedDiffusion):
             # Replicate the slab streaming coupling along the three spatial axes.
             even_modes = [(degree, 0) for degree in range(0, order, 2)]
             odd_modes = [(degree, axis) for degree in range(1, order + 1, 2) for axis in range(3)]
-            nodes, weights = np.polynomial.legendre.leggauss(order + 2)
+            nodes, angular_weights = np.polynomial.legendre.leggauss(order + 2)
             degrees = np.arange(order + 1)
             basis = np.sqrt((2 * degrees + 1) / (4 * np.pi))
             polynomials = np.polynomial.legendre.legvander(nodes, order) * basis
-            coupling = 2 * np.pi * polynomials[:, 1::2].T @ ((weights * nodes)[:, None] * polynomials[:, ::2])
+            coupling = 2 * np.pi * polynomials[:, 1::2].T @ ((angular_weights * nodes)[:, None] * polynomials[:, ::2])
             streaming = np.einsum("ij,oe->ioje", np.eye(3), coupling).reshape(3, len(odd_modes), len(even_modes))
             current = np.sqrt(4 * np.pi) * streaming[:, :, 0]
             mu = (nodes + 1) / 2
             half = (np.polynomial.legendre.legvander(mu, order) * basis)[:, ::2]
-            boundary = 2 * np.pi * half.T @ ((weights * mu)[:, None] * half)
+            boundary = 2 * np.pi * half.T @ ((angular_weights * mu)[:, None] * half)
             face_matrices = {face: boundary if isinstance(condition, MomentRT.boundary.RobinBoundary) else np.zeros_like(boundary) for face, condition in self.boundaries.items()}
-            face_source = {face: half.T @ (weights * mu) for face in self.boundaries}
+            face_source = {face: half.T @ (angular_weights * mu) for face in self.boundaries}
         else:
             even_modes = [(degree, m) for degree in range(0, order, 2) for m in range(-degree, degree + 1)]
             odd_modes = [(degree, m) for degree in range(1, order + 1, 2) for m in range(-degree, degree + 1)]

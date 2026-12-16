@@ -38,7 +38,7 @@ def tetrahedralize(*, mesh: MomentRT.mesh.CartesianMesh) -> NDArray[np.int64]:
 
         indices = cells[:, None, :] + offsets
 
-        tetrahedra.append(np.ravel_multi_index(indices.transpose(2, 0, 1), shape))
+        tetrahedra.append(np.ravel_multi_index(tuple(indices.transpose(2, 0, 1)), tuple(shape)))
 
     return np.concatenate(tetrahedra)
 

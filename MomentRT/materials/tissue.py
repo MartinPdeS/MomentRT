@@ -15,7 +15,7 @@ class SpectralTissue(MomentRT.material.SpectralMaterial):
     Parameters
     ----------
     tissue : str
-        epidermis, dermis, hypodermis, muscle, frontal_cortex, white_matter,
+        Choose epidermis, dermis, hypodermis, muscle, frontal_cortex, white_matter,
         bone or blood. Blood requires a user scattering law.
     wavelengths : pint.Quantity
         Increasing wavelengths in 400–1000 nm, shape (W,).
@@ -61,7 +61,34 @@ class SpectralTissue(MomentRT.material.SpectralMaterial):
         anisotropy: float,
         scattering: tuple[Quantity, float] | None = None,
     ) -> None:
-        """Combine supplied partial absorption with the packaged water and Hb tables."""
+        """
+        Combine supplied partial absorption with the packaged water and Hb tables.
+
+        Parameters
+        ----------
+        tissue : str
+            Choose epidermis, dermis, hypodermis, muscle, frontal_cortex, white_matter,
+            bone or blood. Blood requires a user scattering law.
+        wavelengths : pint.Quantity
+            Increasing wavelengths in 400–1000 nm, shape (W,).
+        water_fraction, blood_fraction : float
+            Absolute volume fractions, sum at most one.
+        oxygen_saturation : float
+            Oxygenated hemoglobin fraction.
+        hemoglobin_concentration : pint.Quantity
+            Total hemoglobin concentration within blood in g/L.
+        contributions : mapping
+            Additional already weighted absorption spectra, e.g. lipid,
+            mineral, myoglobin or melanin, in inverse length, shape (W,).
+        provenance : mapping
+            Source for each added spectrum and any custom scattering fit.
+        refractive_index : float
+            Constant tissue index.
+        anisotropy : float
+            Henyey–Greenstein first moment.
+        scattering : tuple, optional
+            Override with (reduced scattering at 500 nm, power exponent).
+        """
         units = MomentRT.units.ureg
         TypedUnit.validate_quantity(registry=units, value=hemoglobin_concentration, unit="g/L", shape=(), positive=True, name="hemoglobin_concentration")
         wave = wavelengths.to("nm").magnitude

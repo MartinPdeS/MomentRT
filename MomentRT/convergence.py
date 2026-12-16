@@ -187,7 +187,7 @@ class _SpectralConvergenceStudy:
         knots = [spectrum.wavelengths]
         if include_table_knots:
             medium = configuration.medium
-            materials = (
+            materials: list[MomentRT.material.Material | MomentRT.material.SpectralMaterial | None] = (
                 [medium.material]
                 if isinstance(medium, MomentRT.medium.HomogeneousMedium)
                 else [
@@ -670,7 +670,8 @@ class AdaptiveScan:
         current.solver = copy.copy(simulation.solver)
         current.solver.retain_adjoint = True
         sensor = current.detectors[detector]
-        history = []
+        assert isinstance(current.source, MomentRT.source.UniformSurfaceSource) and isinstance(current.medium, MomentRT.medium.StructuredMedium)
+        history: list[float] = []
         sizes = []
         stable = 0
         units = MomentRT.units.ureg
@@ -680,7 +681,10 @@ class AdaptiveScan:
             power = float(measurement.collected_power.to("W").magnitude)
             if power <= 0:
                 raise ValueError("Adaptive scans require positive detector power.")
-            area_error = max(abs(float(measurement.sampled_area / measurement.geometric_area) - 1), abs(float(result.diagnostics["source_quadrature_area"] / result.diagnostics["source_geometric_area"]) - 1))
+            sampled = result.diagnostics["source_quadrature_area"]
+            geometric = result.diagnostics["source_geometric_area"]
+            assert isinstance(sampled, Quantity) and isinstance(geometric, Quantity)
+            area_error = max(abs(float(measurement.sampled_area / measurement.geometric_area) - 1), abs(float(sampled / geometric) - 1))
             stable = stable + 1 if history and abs(power - history[-1]) <= tolerance * power and area_error <= area_tolerance else 0
             history.append(power)
             sizes.append(result.diagnostics["tetrahedron_count"])
@@ -688,6 +692,7 @@ class AdaptiveScan:
                 break
             context = result._adjoint
             sensitivity = result.sensitivity(detector=detector)
+            assert context is not None and sensitivity.adjoint is not None
             geometry = context.geometry
             space = geometry.space
             leakage = np.zeros(len(space.boundary_facets))
@@ -701,7 +706,9 @@ class AdaptiveScan:
                     aperture[indices] = context.leakage[face] * acceptance * (selected * weights).sum(axis=1) / weights.sum(axis=1)
                 if face == current.source.face:
                     incoming, _ = geometry.source_irradiance(source=current.source)
-                    drive[indices] = current.solver.boundaries[face].source_factor * (incoming * weights).sum(axis=1) / weights.sum(axis=1)
+                    condition = current.solver.boundaries[face]
+                    assert isinstance(condition, MomentRT.boundary.RobinBoundary)
+                    drive[indices] = condition.source_factor * (incoming * weights).sum(axis=1) / weights.sum(axis=1)
             materials = MomentRT.transport.p1._finite_materials_at(medium=current.medium, wavelength=current.source.wavelength)
             reaction = np.array([item.absorption.to("1/m").magnitude for item in materials])[context.labels]
             # Use facet means only for marking. Each solve resamples the exact disk quadrature.

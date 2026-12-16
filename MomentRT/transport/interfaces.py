@@ -20,7 +20,16 @@ class InterfaceStack:
     """
 
     def __init__(self, *, indices: Sequence[float]) -> None:
-        """Store the refractive indices in propagation order."""
+        """
+        Store the refractive indices in propagation order.
+
+        Parameters
+        ----------
+        indices : sequence of float
+            Positive real indices, from incident medium through optional
+            air or coupling gel layers to the final medium. No absorption,
+            lateral walk-off, thin-film interference or polarization mixing.
+        """
         self.indices = np.array(indices, dtype=float)
         if self.indices.ndim != 1 or len(self.indices) < 2 or np.any(self.indices <= 0) or not np.isfinite(self.indices).all():
             raise ValueError("Supply at least two positive real refractive indices.")
@@ -82,7 +91,13 @@ class InterfaceStack:
         return float(fraction * np.dot(weights * t, self.transmission(cosine=mu)))
 
     def boundary(self) -> MomentRT.boundary.RobinBoundary:
-        """Return a Lambertian partial-current boundary accepting all exit angles."""
+        """Return a Lambertian partial-current boundary accepting all exit angles.
+
+        Returns
+        -------
+        RobinBoundary
+            Condition derived from diffuse transmission.
+        """
         return MomentRT.boundary.RobinBoundary(effective_reflectance=1 - self.diffuse_fraction())
 
 
@@ -99,7 +114,15 @@ class InterfaceP1:
     model_notes = ("Internal interfaces exchange diffuse partial currents. Nodal fluence averages one-sided traces for display.",)
 
     def __init__(self, *, boundaries: Mapping[MomentRT.boundary.Face, MomentRT.boundary.RobinBoundary | MomentRT.boundary.ReflectingBoundary]) -> None:
-        """Validate all external face conditions."""
+        """
+        Validate all external face conditions.
+
+        Parameters
+        ----------
+        boundaries : mapping
+            Explicit external face conditions. Internal faces separate
+            centroid-assigned material indices. Align the mesh to interfaces.
+        """
         self.boundaries = MomentRT.transport.P1(boundaries=boundaries).boundaries
 
     def solve(self, *, medium: MomentRT.medium.StructuredMedium, source: MomentRT.source.UniformSurfaceSource, mesh: MomentRT.mesh.CartesianMesh | MomentRT.mesh.TetrahedralMesh) -> MomentRT.results.SimulationResult:
@@ -123,6 +146,7 @@ class InterfaceP1:
         prepared = MomentRT.transport.p1._PreparedDiffusion(medium=medium, mesh=mesh, source=source, boundaries=self.boundaries)
         geo = prepared.geometry
         units = MomentRT.units.ureg
+        assert medium.background is not None
         samples = [medium.background, *(shape.material for shape in medium.structures)]
         materials = [item.at(wavelength=source.wavelength) for item in samples]
         absorption = np.array([item.absorption.to("1/m").magnitude for item in materials])[prepared.labels]
@@ -171,7 +195,9 @@ class InterfaceP1:
                     operator += OptiFEM.SparseMatrix.from_coo(size=size, rows=np.broadcast_to(row[:, :, None], mass.shape).ravel(), columns=np.broadcast_to(column[:, None, :], mass.shape).ravel(), values=(mass * (sign * weight[:, None, None])).ravel())
         load = np.zeros(size)
         local_load, _ = geo.source_load(source=source)
-        np.add.at(load, split_faces[source.face].ravel(), local_load.ravel() * self.boundaries[source.face].source_factor)
+        condition = self.boundaries[source.face]
+        assert isinstance(condition, MomentRT.boundary.RobinBoundary)
+        np.add.at(load, split_faces[source.face].ravel(), local_load.ravel() * condition.source_factor)
         values = operator.solve(rhs=load)
         residual = float(np.linalg.norm(operator @ values - load) / np.linalg.norm(load))
         if not np.isfinite(residual) or residual > 1e-8:
@@ -180,7 +206,7 @@ class InterfaceP1:
         flux = -diffusion[:, None] * np.einsum("ti,tij->tj", local, geo.gradients)
         unit = units.W / units.m**2
         escaping = {}
-        fields = {}
+        fields: dict[str, MomentRT.fields.BoundaryField] = {}
         for face, triangles in split_faces.items():
             points, basis, weights = geo.quadrature[face]
             incident = prepared.unit_irradiance * source.optical_power.to("W").magnitude if face == source.face else 0

@@ -2,18 +2,16 @@
 
 from __future__ import annotations
 from collections.abc import Mapping
-from dataclasses import dataclass
 import numpy as np
 from pint import Quantity
 import TypedUnit
 import MomentRT
 
 
-@dataclass(kw_only=True)
 class FrequencyResult:
     """Complex phasors for the real part of exp(+i omega t).
 
-    Attributes
+    Parameters
     ----------
     frequency : pint.Quantity
         Modulation frequency in Hz.
@@ -29,13 +27,32 @@ class FrequencyResult:
         Complex incoming minus escaping, absorbed and stored power in W.
     """
 
-    frequency: Quantity
-    fluence: Quantity
-    flux: Quantity
-    detector_power: dict[str, Quantity]
-    absorption_derivative: dict[str, Quantity]
-    residual: float
-    balance: Quantity
+    def __init__(self, *, frequency: Quantity, fluence: Quantity, flux: Quantity, detector_power: dict[str, Quantity], absorption_derivative: dict[str, Quantity], residual: float, balance: Quantity) -> None:
+        """
+        Store harmonic fields and power diagnostics.
+
+        Parameters
+        ----------
+        frequency : pint.Quantity
+            Modulation frequency in Hz.
+        fluence, flux : pint.Quantity
+            Nodal fluence in mesh shape and cell currents (T,3) in W/m².
+        detector_power : dict
+            Complex accepted optical power by detector in W.
+        absorption_derivative : dict
+            Complex detector power derivative in W m per cell, shape (T,).
+        residual : float
+            Relative linear system residual.
+        balance : pint.Quantity
+            Complex incoming minus escaping, absorbed and stored power in W.
+        """
+        self.frequency = frequency
+        self.fluence = fluence
+        self.flux = flux
+        self.detector_power = detector_power
+        self.absorption_derivative = absorption_derivative
+        self.residual = residual
+        self.balance = balance
 
     @property
     def phase(self) -> dict[str, Quantity]:
@@ -45,7 +62,7 @@ class FrequencyResult:
     @property
     def amplitude(self) -> dict[str, Quantity]:
         """Return detector modulation amplitudes in watts."""
-        return {key: abs(value) for key, value in self.detector_power.items()}
+        return {key: MomentRT.units.ureg.Quantity(abs(value.magnitude), value.units) for key, value in self.detector_power.items()}
 
 
 class FrequencyDomainP1:
@@ -64,7 +81,18 @@ class FrequencyDomainP1:
     model_notes = ("Harmonic P1 uses a uniform speed and instantaneous Lambertian collection.",)
 
     def __init__(self, *, boundaries: Mapping[MomentRT.boundary.Face, MomentRT.boundary.RobinBoundary | MomentRT.boundary.ReflectingBoundary], modulation_frequency: Quantity, energy_speed: Quantity) -> None:
-        """Validate the frequency, speed and boundary conditions."""
+        """
+        Validate the frequency, speed and boundary conditions.
+
+        Parameters
+        ----------
+        boundaries : mapping
+            Explicit P1 conditions on all six faces.
+        modulation_frequency : pint.Quantity
+            Nonnegative frequency in Hz, distinct from optical frequency.
+        energy_speed : pint.Quantity
+            Positive energy transport speed in m/s.
+        """
         for value, unit, name in ((modulation_frequency, "Hz", "modulation_frequency"), (energy_speed, "m/s", "energy_speed")):
             TypedUnit.validate_quantity(value=value, unit=unit, name=name, registry=MomentRT.units.ureg, shape=())
             if not np.isfinite(value.magnitude) or value.magnitude < 0:

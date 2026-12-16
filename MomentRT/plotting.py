@@ -1465,6 +1465,7 @@ def plot_overlap(*, study: MomentRT.results.SensitivityStudy, parameter: Literal
     figure = make_figure(length_unit="mm")
     for index, (name, item) in enumerate(study.sensitivities.items()):
         density = item.density(parameter=parameter).to("1/mm**2").magnitude
+        assert item.adjoint is not None and isinstance(item.adjoint.mesh, MomentRT.mesh.CartesianMesh)
         mesh = item.adjoint.mesh
         centers = [start + (np.arange(count) + 0.5) * step for start, count, step in zip(mesh.origin.to("mm").magnitude, density.shape, mesh.spacing.to("mm").magnitude)]
         x, y, z = np.meshgrid(*centers, indexing="ij")
@@ -1624,7 +1625,7 @@ def plot_layers(*, medium: MomentRT.medium.StructuredMedium, gap: Quantity, show
     if np.ndim(spacing) or not np.isfinite(spacing) or spacing < 0 or not medium.structures or not all(isinstance(item, MomentRT.geometry.Layer) for item in medium.structures):
         raise ValueError("Supply a finite nonnegative gap and planar layers.")
     figure = make_figure(length_unit="mm")
-    for index, layer in enumerate(sorted(medium.structures, key=lambda item: item.depth)):
+    for index, layer in enumerate(sorted((item for item in medium.structures if isinstance(item, MomentRT.geometry.Layer)), key=lambda item: item.depth)):
         layer._add_to_figure(figure=figure, context=dict(sample_origin=medium.origin, sample_size=medium.size, length_unit="mm", name=layer.name, overlay_color=qualitative.Dark24[index % 24]))
         surface = figure.data[-1]
         surface.update(z=np.asarray(surface.z) + index * spacing, opacity=0.75, showlegend=True)

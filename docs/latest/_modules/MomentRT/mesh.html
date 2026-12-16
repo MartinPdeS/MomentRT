@@ -6,7 +6,7 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>MomentRT.mesh &#8212; MomentRT 0.16.1 documentation</title>
+    <title>MomentRT.mesh &#8212; MomentRT 0.17.0 documentation</title>
   
   
   
@@ -44,7 +44,7 @@
   <link rel="preload" as="script" href="../../_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08" />
 <link rel="preload" as="script" href="../../_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08" />
 
-    <script src="../../_static/documentation_options.js?v=56c55dd0"></script>
+    <script src="../../_static/documentation_options.js?v=9b4af9f2"></script>
     <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../_static/sg-tags.js?v=d80f6fa4"></script>
@@ -53,7 +53,7 @@
     <script>
         DOCUMENTATION_OPTIONS.theme_version = '0.25.0';
         DOCUMENTATION_OPTIONS.theme_switcher_json_url = 'https://raw.githubusercontent.com/MartinPdeS/MomentRT/documentation_page/version_switcher.json';
-        DOCUMENTATION_OPTIONS.theme_switcher_version_match = '0.16.1';
+        DOCUMENTATION_OPTIONS.theme_switcher_version_match = '0.17.0';
         DOCUMENTATION_OPTIONS.show_version_warning_banner =
             true;
         </script>
@@ -65,7 +65,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.16.1" />
+  <meta name="docsearch:version" content="0.17.0" />
   
     
     <script src="../../_static/searchtools.js"></script>
@@ -543,7 +543,8 @@
 <div class="viewcode-block" id="CartesianMesh">
 <a class="viewcode-back" href="../../python_api.html#MomentRT.mesh.CartesianMesh">[docs]</a>
 <span class="k">class</span><span class="w"> </span><span class="nc">CartesianMesh</span><span class="p">:</span>
-<span class="w">    </span><span class="sd">"""Cartesian node grid for observations or finite-element discretization.</span>
+<span class="w">    </span><span class="sd">"""</span>
+<span class="sd">    Cartesian node grid for observations or finite-element discretization.</span>
 
 <span class="sd">    Parameters</span>
 <span class="sd">    ----------</span>
@@ -568,7 +569,8 @@
 <span class="sd">    """</span>
 
     <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">shape</span><span class="p">:</span> <span class="nb">tuple</span><span class="p">[</span><span class="nb">int</span><span class="p">,</span> <span class="nb">int</span><span class="p">,</span> <span class="nb">int</span><span class="p">],</span> <span class="n">spacing</span><span class="p">:</span> <span class="n">Quantity</span><span class="p">,</span> <span class="n">origin</span><span class="p">:</span> <span class="n">Quantity</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""Initialize the CartesianMesh configuration.</span>
+<span class="w">        </span><span class="sd">"""</span>
+<span class="sd">        Initialize the CartesianMesh configuration.</span>
 
 <span class="sd">        Parameters</span>
 <span class="sd">        ----------</span>
@@ -610,7 +612,8 @@
 
     <span class="nd">@property</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">bounds</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Quantity</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""Return the lower and upper node coordinates.</span>
+<span class="w">        </span><span class="sd">"""</span>
+<span class="sd">        Return the lower and upper node coordinates.</span>
 
 <span class="sd">        Returns</span>
 <span class="sd">        -------</span>
@@ -630,7 +633,8 @@
 
     <span class="nd">@property</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">name</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""Return the default overlay name for this mesh.</span>
+<span class="w">        </span><span class="sd">"""</span>
+<span class="sd">        Return the default overlay name for this mesh.</span>
 
 <span class="sd">        Returns</span>
 <span class="sd">        -------</span>
@@ -641,7 +645,8 @@
 
     <span class="nd">@property</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">color</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""Return the default color used when this mesh is an overlay.</span>
+<span class="w">        </span><span class="sd">"""</span>
+<span class="sd">        Return the default color used when this mesh is an overlay.</span>
 
 <span class="sd">        Returns</span>
 <span class="sd">        -------</span>
@@ -652,7 +657,8 @@
 
     <span class="nd">@property</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">resolution</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Quantity</span> <span class="o">|</span> <span class="kc">None</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""Return the requested maximum spacing, when supplied to from_sample.</span>
+<span class="w">        </span><span class="sd">"""</span>
+<span class="sd">        Return the requested maximum spacing, when supplied to from_sample.</span>
 
 <span class="sd">        Returns</span>
 <span class="sd">        -------</span>
@@ -667,7 +673,8 @@
 <div class="viewcode-block" id="CartesianMesh.copy">
 <a class="viewcode-back" href="../../python_api.html#MomentRT.mesh.CartesianMesh.copy">[docs]</a>
     <span class="k">def</span><span class="w"> </span><span class="nf">copy</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">MomentRT</span><span class="o">.</span><span class="n">mesh</span><span class="o">.</span><span class="n">CartesianMesh</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""Copy the mesh coordinates and requested resolution independently.</span>
+<span class="w">        </span><span class="sd">"""</span>
+<span class="sd">        Copy the mesh coordinates and requested resolution independently.</span>
 
 <span class="sd">        Returns</span>
 <span class="sd">        -------</span>
@@ -689,7 +696,8 @@
 <div class="viewcode-block" id="CartesianMesh.plot">
 <a class="viewcode-back" href="../../python_api.html#MomentRT.mesh.CartesianMesh.plot">[docs]</a>
     <span class="k">def</span><span class="w"> </span><span class="nf">plot</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">length_unit</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">"mm"</span><span class="p">,</span> <span class="n">max_edges</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">20000</span><span class="p">,</span> <span class="n">show</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">True</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">MomentRT</span><span class="o">.</span><span class="n">plotting</span><span class="o">.</span><span class="n">Figure</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""Plot the Cartesian grid and its translucent bounding surface.</span>
+<span class="w">        </span><span class="sd">"""</span>
+<span class="sd">        Plot the Cartesian grid and its translucent bounding surface.</span>
 
 <span class="sd">        Parameters</span>
 <span class="sd">        ----------</span>
@@ -846,7 +854,8 @@
 
     <span class="nd">@property</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">points</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Quantity</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""Generate Cartesian node coordinates using ij array ordering.</span>
+<span class="w">        </span><span class="sd">"""</span>
+<span class="sd">        Generate Cartesian node coordinates using ij array ordering.</span>
 
 <span class="sd">        Returns</span>
 <span class="sd">        -------</span>
@@ -868,7 +877,8 @@
         <span class="n">resolution</span><span class="p">:</span> <span class="n">Quantity</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
         <span class="n">shape</span><span class="p">:</span> <span class="nb">tuple</span><span class="p">[</span><span class="nb">int</span><span class="p">,</span> <span class="nb">int</span><span class="p">,</span> <span class="nb">int</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
     <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">MomentRT</span><span class="o">.</span><span class="n">mesh</span><span class="o">.</span><span class="n">CartesianMesh</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""Create nodes spanning every face of the finite rectangular sample.</span>
+<span class="w">        </span><span class="sd">"""</span>
+<span class="sd">        Create nodes spanning every face of the finite rectangular sample.</span>
 
 <span class="sd">        Parameters</span>
 <span class="sd">        ----------</span>
@@ -948,7 +958,8 @@
 <div class="viewcode-block" id="TetrahedralMesh">
 <a class="viewcode-back" href="../../python_api.html#MomentRT.mesh.TetrahedralMesh">[docs]</a>
 <span class="k">class</span><span class="w"> </span><span class="nc">TetrahedralMesh</span><span class="p">:</span>
-<span class="w">    </span><span class="sd">"""Conforming linear tetrahedra filling a finite rectangular sample.</span>
+<span class="w">    </span><span class="sd">"""</span>
+<span class="sd">    Conforming linear tetrahedra filling a finite rectangular sample.</span>
 
 <span class="sd">    Generation and local refinement use OptiFEM. Resolution</span>
 <span class="sd">    is a target element size, not a guaranteed upper bound on every edge.</span>
@@ -963,7 +974,8 @@
 <span class="sd">    """</span>
 
     <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">points</span><span class="p">:</span> <span class="n">Quantity</span><span class="p">,</span> <span class="n">tetrahedra</span><span class="p">:</span> <span class="n">ArrayLike</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""Validate and snapshot a tetrahedral discretization.</span>
+<span class="w">        </span><span class="sd">"""</span>
+<span class="sd">        Validate and snapshot a tetrahedral discretization.</span>
 
 <span class="sd">        Parameters</span>
 <span class="sd">        ----------</span>
@@ -1023,7 +1035,8 @@
 
     <span class="nd">@property</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">points</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Quantity</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""Return an independent copy of the unstructured node positions.</span>
+<span class="w">        </span><span class="sd">"""</span>
+<span class="sd">        Return an independent copy of the unstructured node positions.</span>
 
 <span class="sd">        Returns</span>
 <span class="sd">        -------</span>
@@ -1034,7 +1047,8 @@
 
     <span class="nd">@property</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">name</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""Return the default overlay name for this mesh.</span>
+<span class="w">        </span><span class="sd">"""</span>
+<span class="sd">        Return the default overlay name for this mesh.</span>
 
 <span class="sd">        Returns</span>
 <span class="sd">        -------</span>
@@ -1045,7 +1059,8 @@
 
     <span class="nd">@property</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">color</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""Return the default color used when this mesh is an overlay.</span>
+<span class="w">        </span><span class="sd">"""</span>
+<span class="sd">        Return the default color used when this mesh is an overlay.</span>
 
 <span class="sd">        Returns</span>
 <span class="sd">        -------</span>
@@ -1056,7 +1071,8 @@
 
     <span class="nd">@property</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">tetrahedra</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">NDArray</span><span class="p">[</span><span class="n">np</span><span class="o">.</span><span class="n">int64</span><span class="p">]:</span>
-<span class="w">        </span><span class="sd">"""Return an independent copy of element connectivity.</span>
+<span class="w">        </span><span class="sd">"""</span>
+<span class="sd">        Return an independent copy of element connectivity.</span>
 
 <span class="sd">        Returns</span>
 <span class="sd">        -------</span>
@@ -1067,7 +1083,8 @@
 
     <span class="nd">@property</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">faces</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">[</span><span class="n">MomentRT</span><span class="o">.</span><span class="n">boundary</span><span class="o">.</span><span class="n">Face</span><span class="p">,</span> <span class="n">NDArray</span><span class="p">[</span><span class="n">np</span><span class="o">.</span><span class="n">int64</span><span class="p">]]:</span>
-<span class="w">        </span><span class="sd">"""Return exterior triangles grouped by the six physical sample faces.</span>
+<span class="w">        </span><span class="sd">"""</span>
+<span class="sd">        Return exterior triangles grouped by the six physical sample faces.</span>
 
 <span class="sd">        Returns</span>
 <span class="sd">        -------</span>
@@ -1078,7 +1095,8 @@
 
     <span class="nd">@property</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">shape</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">tuple</span><span class="p">[</span><span class="nb">int</span><span class="p">]:</span>
-<span class="w">        </span><span class="sd">"""Return the storage shape of an unstructured nodal scalar field.</span>
+<span class="w">        </span><span class="sd">"""</span>
+<span class="sd">        Return the storage shape of an unstructured nodal scalar field.</span>
 
 <span class="sd">        Returns</span>
 <span class="sd">        -------</span>
@@ -1089,7 +1107,8 @@
 
     <span class="nd">@property</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">bounds</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Quantity</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""Return the physical lower and upper node coordinates.</span>
+<span class="w">        </span><span class="sd">"""</span>
+<span class="sd">        Return the physical lower and upper node coordinates.</span>
 
 <span class="sd">        Returns</span>
 <span class="sd">        -------</span>
@@ -1100,7 +1119,8 @@
 
     <span class="nd">@property</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">resolution</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Quantity</span> <span class="o">|</span> <span class="kc">None</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""Return the requested global target element size, when generated.</span>
+<span class="w">        </span><span class="sd">"""</span>
+<span class="sd">        Return the requested global target element size, when generated.</span>
 
 <span class="sd">        Returns</span>
 <span class="sd">        -------</span>
@@ -1113,7 +1133,8 @@
 <div class="viewcode-block" id="TetrahedralMesh.copy">
 <a class="viewcode-back" href="../../python_api.html#MomentRT.mesh.TetrahedralMesh.copy">[docs]</a>
     <span class="k">def</span><span class="w"> </span><span class="nf">copy</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">MomentRT</span><span class="o">.</span><span class="n">mesh</span><span class="o">.</span><span class="n">TetrahedralMesh</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""Copy geometry and refinement rules without invoking the mesher.</span>
+<span class="w">        </span><span class="sd">"""</span>
+<span class="sd">        Copy geometry and refinement rules without invoking the mesher.</span>
 
 <span class="sd">        Returns</span>
 <span class="sd">        -------</span>
@@ -1176,7 +1197,8 @@
         <span class="n">sample</span><span class="p">:</span> <span class="n">MomentRT</span><span class="o">.</span><span class="n">medium</span><span class="o">.</span><span class="n">StructuredMedium</span><span class="p">,</span>
         <span class="n">resolution</span><span class="p">:</span> <span class="n">Quantity</span><span class="p">,</span>
     <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">MomentRT</span><span class="o">.</span><span class="n">mesh</span><span class="o">.</span><span class="n">TetrahedralMesh</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""Generate a mesh conforming to the sample and all region interfaces.</span>
+<span class="w">        </span><span class="sd">"""</span>
+<span class="sd">        Generate a mesh conforming to the sample and all region interfaces.</span>
 
 <span class="sd">        Material assignment retains the sample's insertion precedence.</span>
 <span class="sd">        The mesh generator is independent of the transport solver.</span>
@@ -1222,7 +1244,8 @@
 <div class="viewcode-block" id="TetrahedralMesh.refine_region">
 <a class="viewcode-back" href="../../python_api.html#MomentRT.mesh.TetrahedralMesh.refine_region">[docs]</a>
     <span class="k">def</span><span class="w"> </span><span class="nf">refine_region</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">name</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">resolution</span><span class="p">:</span> <span class="n">Quantity</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""Regenerate with a smaller target size in a named region; return None.</span>
+<span class="w">        </span><span class="sd">"""</span>
+<span class="sd">        Regenerate with a smaller target size in a named region; return None.</span>
 
 <span class="sd">        The rule covers the region's geometric support, including parts later</span>
 <span class="sd">        overridden by other regions. Generation succeeds before mutation.</span>
@@ -1249,7 +1272,8 @@
 <div class="viewcode-block" id="TetrahedralMesh.refine_near">
 <a class="viewcode-back" href="../../python_api.html#MomentRT.mesh.TetrahedralMesh.refine_near">[docs]</a>
     <span class="k">def</span><span class="w"> </span><span class="nf">refine_near</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">objects</span><span class="p">:</span> <span class="n">Iterable</span><span class="p">[</span><span class="nb">object</span><span class="p">],</span> <span class="n">resolution</span><span class="p">:</span> <span class="n">Quantity</span><span class="p">,</span> <span class="n">distance</span><span class="p">:</span> <span class="n">Quantity</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""Regenerate with refinement near physical contact footprints.</span>
+<span class="w">        </span><span class="sd">"""</span>
+<span class="sd">        Regenerate with refinement near physical contact footprints.</span>
 
 <span class="sd">        The fine target applies within distance of each disk, including its</span>
 <span class="sd">        interior and radius. It transitions to the global size over another</span>
@@ -1425,7 +1449,8 @@
 <div class="viewcode-block" id="TetrahedralMesh.plot">
 <a class="viewcode-back" href="../../python_api.html#MomentRT.mesh.TetrahedralMesh.plot">[docs]</a>
     <span class="k">def</span><span class="w"> </span><span class="nf">plot</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">length_unit</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">"mm"</span><span class="p">,</span> <span class="n">max_edges</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">20000</span><span class="p">,</span> <span class="n">show</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">True</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">MomentRT</span><span class="o">.</span><span class="n">plotting</span><span class="o">.</span><span class="n">Figure</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""Display tetrahedral edges to inspect local mesh resolution.</span>
+<span class="w">        </span><span class="sd">"""</span>
+<span class="sd">        Display tetrahedral edges to inspect local mesh resolution.</span>
 
 <span class="sd">        Parameters</span>
 <span class="sd">        ----------</span>

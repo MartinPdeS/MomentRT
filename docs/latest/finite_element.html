@@ -7,7 +7,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
-    <title>Finite-sample P1 solver &#8212; MomentRT 0.16.1 documentation</title>
+    <title>Finite-sample P1 solver &#8212; MomentRT 0.17.0 documentation</title>
   
   
   
@@ -45,7 +45,7 @@
   <link rel="preload" as="script" href="_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08" />
 <link rel="preload" as="script" href="_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08" />
 
-    <script src="_static/documentation_options.js?v=56c55dd0"></script>
+    <script src="_static/documentation_options.js?v=9b4af9f2"></script>
     <script src="_static/doctools.js?v=fd6eb6e6"></script>
     <script src="_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="_static/sg-tags.js?v=d80f6fa4"></script>
@@ -55,7 +55,7 @@
     <script>
         DOCUMENTATION_OPTIONS.theme_version = '0.25.0';
         DOCUMENTATION_OPTIONS.theme_switcher_json_url = 'https://raw.githubusercontent.com/MartinPdeS/MomentRT/documentation_page/version_switcher.json';
-        DOCUMENTATION_OPTIONS.theme_switcher_version_match = '0.16.1';
+        DOCUMENTATION_OPTIONS.theme_switcher_version_match = '0.17.0';
         DOCUMENTATION_OPTIONS.show_version_warning_banner =
             true;
         </script>
@@ -69,7 +69,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.16.1" />
+  <meta name="docsearch:version" content="0.17.0" />
   
     
     <script src="_static/searchtools.js"></script>
@@ -498,6 +498,9 @@
 <li class="toctree-l1"><a class="reference internal" href="theory.html">P1 transport model</a></li>
 <li class="toctree-l1 current active"><a aria-current="page" class="current reference internal" href="#">Finite-sample FEM</a></li>
 <li class="toctree-l1"><a class="reference internal" href="time_dependent.html">Time-dependent P1 and telegrapher equation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="theory/transport_extensions.html">Modulation, angular order and refracting interfaces</a></li>
+<li class="toctree-l1"><a class="reference internal" href="theory/detector_math.html">From a matrix solve to a sensitivity banana</a></li>
+<li class="toctree-l1"><a class="reference internal" href="theory/inference.html">Which tissue changes can a sensor distinguish?</a></li>
 </ul></div>
   
 </nav></div>
@@ -573,6 +576,7 @@ the weak equation through tetrahedral assembly and power accounting.</p>
 backend and the linear solver.</p>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="nb">print</span><span class="p">(</span><span class="n">result</span><span class="o">.</span><span class="n">diagnostics</span><span class="p">[</span><span class="s2">"fem_backend"</span><span class="p">])</span>
 <span class="nb">print</span><span class="p">(</span><span class="n">result</span><span class="o">.</span><span class="n">diagnostics</span><span class="p">[</span><span class="s2">"linear_solver"</span><span class="p">])</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">result</span><span class="o">.</span><span class="n">diagnostics</span><span class="p">[</span><span class="s2">"method"</span><span class="p">])</span>
 </pre></div>
 </div>
 <p>MomentRT passes the original linear tetrahedra
@@ -580,7 +584,9 @@ and metre coordinates to OptiFEM’s C++ engine. It matches boundary triangles
 by their three node indices. This preserves the source and detector
 quadrature order even if the two libraries enumerate faces differently.
 MomentRT integrates the illumination and passes the assembled nodal
-load in watts to the OptiFEM sparse LU solver for steady P1.</p>
+load in watts to OptiFEM. Steady P1 uses sparse LU by default.
+See <a class="reference internal" href="theory/detector_math.html"><span class="doc">From a matrix solve to a sensitivity banana</span></a> for LDLᵀ, CG, preconditioners and the
+matrix-free operator.</p>
 <p>OptiFEM reuses sparse LU factors across source batches and adjoint loads.
 Transient P1 reuses a factorization for repeated time-step sizes. For SP3
 and P3, OptiFEM assembles and solves the coupled block systems. MomentRT keeps
@@ -1070,10 +1076,11 @@ interface aligned with mesh planes is represented cleanly; an unaligned
 planar interface or curved sphere is approximated through the centroids of
 nearby elements. Refine the mesh and align important planar boundaries when
 possible.</p>
-<p>The formulation uses one continuous fluence field. MomentRT rejects internal
-refractive-index jumps because it does not model refraction or the associated
-interface jump conditions. Absorption and reduced scattering may still vary
-between structures.</p>
+<p>Standard <code class="docutils literal notranslate"><span class="pre">P1</span></code> uses one continuous fluence field and rejects internal
+refractive-index jumps. Absorption and reduced scattering may vary between
+structures. The experimental <code class="docutils literal notranslate"><span class="pre">InterfaceP1</span></code> solver instead allows a separate
+trace on either side of an index jump. See <a class="reference internal" href="theory/transport_extensions.html"><span class="doc">Modulation, angular order and refracting interfaces</span></a>
+for its partial-current closure and mesh requirements.</p>
 <p>For a perfectly contacted internal interface with equal refractive indices
 and no surface source, the continuous diffusion model uses</p>
 <div class="math notranslate nohighlight">

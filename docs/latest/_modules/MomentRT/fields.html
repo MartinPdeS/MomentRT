@@ -6,7 +6,7 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>MomentRT.fields &#8212; MomentRT 0.16.1 documentation</title>
+    <title>MomentRT.fields &#8212; MomentRT 0.17.0 documentation</title>
   
   
   
@@ -44,7 +44,7 @@
   <link rel="preload" as="script" href="../../_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08" />
 <link rel="preload" as="script" href="../../_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08" />
 
-    <script src="../../_static/documentation_options.js?v=56c55dd0"></script>
+    <script src="../../_static/documentation_options.js?v=9b4af9f2"></script>
     <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../_static/sg-tags.js?v=d80f6fa4"></script>
@@ -53,7 +53,7 @@
     <script>
         DOCUMENTATION_OPTIONS.theme_version = '0.25.0';
         DOCUMENTATION_OPTIONS.theme_switcher_json_url = 'https://raw.githubusercontent.com/MartinPdeS/MomentRT/documentation_page/version_switcher.json';
-        DOCUMENTATION_OPTIONS.theme_switcher_version_match = '0.16.1';
+        DOCUMENTATION_OPTIONS.theme_switcher_version_match = '0.17.0';
         DOCUMENTATION_OPTIONS.show_version_warning_banner =
             true;
         </script>
@@ -65,7 +65,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.16.1" />
+  <meta name="docsearch:version" content="0.17.0" />
   
     
     <script src="../../_static/searchtools.js"></script>
@@ -541,7 +541,8 @@
 <div class="viewcode-block" id="ScalarField">
 <a class="viewcode-back" href="../../python_api.html#MomentRT.fields.ScalarField">[docs]</a>
 <span class="k">class</span><span class="w"> </span><span class="nc">ScalarField</span><span class="p">:</span>
-<span class="w">    </span><span class="sd">"""Unit-bearing scalar samples at Cartesian or unstructured mesh nodes.</span>
+<span class="w">    </span><span class="sd">"""</span>
+<span class="sd">    Unit-bearing scalar samples at Cartesian or unstructured mesh nodes.</span>
 
 <span class="sd">    Parameters</span>
 <span class="sd">    ----------</span>
@@ -566,7 +567,8 @@
         <span class="n">name</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span>
         <span class="n">metadata</span><span class="p">:</span> <span class="n">Mapping</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">object</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
     <span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""Initialize the ScalarField configuration.</span>
+<span class="w">        </span><span class="sd">"""</span>
+<span class="sd">        Initialize the ScalarField configuration.</span>
 
 <span class="sd">        Parameters</span>
 <span class="sd">        ----------</span>
@@ -599,7 +601,8 @@
 <div class="viewcode-block" id="ScalarField.resample">
 <a class="viewcode-back" href="../../python_api.html#MomentRT.fields.ScalarField.resample">[docs]</a>
     <span class="k">def</span><span class="w"> </span><span class="nf">resample</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">resolution</span><span class="p">:</span> <span class="n">Quantity</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">MomentRT</span><span class="o">.</span><span class="n">fields</span><span class="o">.</span><span class="n">ScalarField</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""Interpolate a tetrahedral nodal field onto a Cartesian display grid.</span>
+<span class="w">        </span><span class="sd">"""</span>
+<span class="sd">        Interpolate a tetrahedral nodal field onto a Cartesian display grid.</span>
 
 <span class="sd">        Parameters</span>
 <span class="sd">        ----------</span>
@@ -650,7 +653,8 @@
         <span class="n">overlays</span><span class="p">:</span> <span class="n">Iterable</span><span class="p">[</span><span class="nb">object</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
         <span class="n">show</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">True</span><span class="p">,</span>
     <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">MomentRT</span><span class="o">.</span><span class="n">plotting</span><span class="o">.</span><span class="n">Figure</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""Plot the scalar field with optional physical geometry overlays.</span>
+<span class="w">        </span><span class="sd">"""</span>
+<span class="sd">        Plot the scalar field with optional physical geometry overlays.</span>
 
 <span class="sd">        Meshes, sources, detectors, and layers can be overlaid. Each object's</span>
 <span class="sd">        ``name`` sets its legend label. Full-face sources and layers require</span>
@@ -738,7 +742,8 @@
 <div class="viewcode-block" id="BoundaryField">
 <a class="viewcode-back" href="../../python_api.html#MomentRT.fields.BoundaryField">[docs]</a>
 <span class="k">class</span><span class="w"> </span><span class="nc">BoundaryField</span><span class="p">:</span>
-<span class="w">    </span><span class="sd">"""Snapshot of escaping irradiance at boundary triangle quadrature points.</span>
+<span class="w">    </span><span class="sd">"""</span>
+<span class="sd">    Snapshot of escaping irradiance at boundary triangle quadrature points.</span>
 
 <span class="sd">    positions, area_weights, and escaping_irradiance share a leading shape.</span>
 <span class="sd">    Escaping irradiance includes the incident-field correction on a source face.</span>
@@ -775,7 +780,8 @@
         <span class="n">sample_size</span><span class="p">:</span> <span class="n">Quantity</span><span class="p">,</span>
         <span class="n">wavelength</span><span class="p">:</span> <span class="n">Quantity</span><span class="p">,</span>
     <span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""Initialize the BoundaryField configuration.</span>
+<span class="w">        </span><span class="sd">"""</span>
+<span class="sd">        Initialize the BoundaryField configuration.</span>
 
 <span class="sd">        Parameters</span>
 <span class="sd">        ----------</span>
@@ -864,7 +870,8 @@
 
     <span class="nd">@property</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">escaping_power</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Quantity</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""Integrate the escaping irradiance over the complete boundary face.</span>
+<span class="w">        </span><span class="sd">"""</span>
+<span class="sd">        Integrate the escaping irradiance over the complete boundary face.</span>
 
 <span class="sd">        Returns</span>
 <span class="sd">        -------</span>
@@ -879,7 +886,8 @@
 <div class="viewcode-block" id="VectorField">
 <a class="viewcode-back" href="../../python_api.html#MomentRT.fields.VectorField">[docs]</a>
 <span class="k">class</span><span class="w"> </span><span class="nc">VectorField</span><span class="p">:</span>
-<span class="w">    </span><span class="sd">"""Element-centered vectors, without smoothing across material interfaces.</span>
+<span class="w">    </span><span class="sd">"""</span>
+<span class="sd">    Element-centered vectors, without smoothing across material interfaces.</span>
 
 <span class="sd">    Parameters</span>
 <span class="sd">    ----------</span>
@@ -893,7 +901,8 @@
 <span class="sd">    """</span>
 
     <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">positions</span><span class="p">:</span> <span class="n">Quantity</span><span class="p">,</span> <span class="n">values</span><span class="p">:</span> <span class="n">Quantity</span><span class="p">,</span> <span class="n">name</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""Initialize the VectorField configuration.</span>
+<span class="w">        </span><span class="sd">"""</span>
+<span class="sd">        Initialize the VectorField configuration.</span>
 
 <span class="sd">        Parameters</span>
 <span class="sd">        ----------</span>
@@ -923,7 +932,8 @@
 <div class="viewcode-block" id="VectorField.plot">
 <a class="viewcode-back" href="../../python_api.html#MomentRT.fields.VectorField.plot">[docs]</a>
     <span class="k">def</span><span class="w"> </span><span class="nf">plot</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">max_vectors</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">500</span><span class="p">,</span> <span class="n">length_unit</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">"mm"</span><span class="p">,</span> <span class="n">show</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">True</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">MomentRT</span><span class="o">.</span><span class="n">plotting</span><span class="o">.</span><span class="n">Figure</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""Create an interactive visualization of this object.</span>
+<span class="w">        </span><span class="sd">"""</span>
+<span class="sd">        Create an interactive visualization of this object.</span>
 
 <span class="sd">        Parameters</span>
 <span class="sd">        ----------</span>

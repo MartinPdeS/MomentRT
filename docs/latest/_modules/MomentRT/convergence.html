@@ -6,7 +6,7 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>MomentRT.convergence &#8212; MomentRT 0.16.1 documentation</title>
+    <title>MomentRT.convergence &#8212; MomentRT 0.17.0 documentation</title>
   
   
   
@@ -44,7 +44,7 @@
   <link rel="preload" as="script" href="../../_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08" />
 <link rel="preload" as="script" href="../../_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08" />
 
-    <script src="../../_static/documentation_options.js?v=56c55dd0"></script>
+    <script src="../../_static/documentation_options.js?v=9b4af9f2"></script>
     <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../_static/sg-tags.js?v=d80f6fa4"></script>
@@ -53,7 +53,7 @@
     <script>
         DOCUMENTATION_OPTIONS.theme_version = '0.25.0';
         DOCUMENTATION_OPTIONS.theme_switcher_json_url = 'https://raw.githubusercontent.com/MartinPdeS/MomentRT/documentation_page/version_switcher.json';
-        DOCUMENTATION_OPTIONS.theme_switcher_version_match = '0.16.1';
+        DOCUMENTATION_OPTIONS.theme_switcher_version_match = '0.17.0';
         DOCUMENTATION_OPTIONS.show_version_warning_banner =
             true;
         </script>
@@ -65,7 +65,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.16.1" />
+  <meta name="docsearch:version" content="0.17.0" />
   
     
     <script src="../../_static/searchtools.js"></script>
@@ -545,7 +545,8 @@
 <div class="viewcode-block" id="MeshConvergence">
 <a class="viewcode-back" href="../../python_api.html#MomentRT.convergence.MeshConvergence">[docs]</a>
 <span class="k">class</span><span class="w"> </span><span class="nc">MeshConvergence</span><span class="p">:</span>
-<span class="w">    </span><span class="sd">"""Configure a detector-power mesh-refinement study at one wavelength.</span>
+<span class="w">    </span><span class="sd">"""</span>
+<span class="sd">    Configure a detector-power mesh-refinement study at one wavelength.</span>
 
 <span class="sd">    Parameters</span>
 <span class="sd">    ----------</span>
@@ -596,7 +597,8 @@
         <span class="n">required_consecutive</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">2</span><span class="p">,</span>
         <span class="n">progress</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">True</span><span class="p">,</span>
     <span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""Store the simulation and the explicit coarse-to-fine study settings.</span>
+<span class="w">        </span><span class="sd">"""</span>
+<span class="sd">        Store the simulation and the explicit coarse-to-fine study settings.</span>
 
 <span class="sd">        Parameters</span>
 <span class="sd">        ----------</span>
@@ -638,7 +640,8 @@
 <div class="viewcode-block" id="MeshConvergence.run">
 <a class="viewcode-back" href="../../python_api.html#MomentRT.convergence.MeshConvergence.run">[docs]</a>
     <span class="k">def</span><span class="w"> </span><span class="nf">run</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">MomentRT</span><span class="o">.</span><span class="n">results</span><span class="o">.</span><span class="n">DetectorConvergenceResult</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""Run the mesh study with the current simulation configuration.</span>
+<span class="w">        </span><span class="sd">"""</span>
+<span class="sd">        Run the mesh study with the current simulation configuration.</span>
 
 <span class="sd">        Returns</span>
 <span class="sd">        -------</span>
@@ -721,7 +724,7 @@
         <span class="n">knots</span> <span class="o">=</span> <span class="p">[</span><span class="n">spectrum</span><span class="o">.</span><span class="n">wavelengths</span><span class="p">]</span>
         <span class="k">if</span> <span class="n">include_table_knots</span><span class="p">:</span>
             <span class="n">medium</span> <span class="o">=</span> <span class="n">configuration</span><span class="o">.</span><span class="n">medium</span>
-            <span class="n">materials</span> <span class="o">=</span> <span class="p">(</span>
+            <span class="n">materials</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="n">MomentRT</span><span class="o">.</span><span class="n">material</span><span class="o">.</span><span class="n">Material</span> <span class="o">|</span> <span class="n">MomentRT</span><span class="o">.</span><span class="n">material</span><span class="o">.</span><span class="n">SpectralMaterial</span> <span class="o">|</span> <span class="kc">None</span><span class="p">]</span> <span class="o">=</span> <span class="p">(</span>
                 <span class="p">[</span><span class="n">medium</span><span class="o">.</span><span class="n">material</span><span class="p">]</span>
                 <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">medium</span><span class="p">,</span> <span class="n">MomentRT</span><span class="o">.</span><span class="n">medium</span><span class="o">.</span><span class="n">HomogeneousMedium</span><span class="p">)</span>
                 <span class="k">else</span> <span class="p">[</span>
@@ -1177,6 +1180,129 @@
             <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Total time: </span><span class="si">{</span><span class="n">time</span><span class="o">.</span><span class="n">perf_counter</span><span class="p">()</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="n">study_started</span><span class="si">:</span><span class="s2">.2f</span><span class="si">}</span><span class="s2"> s"</span><span class="p">,</span> <span class="n">flush</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
 
         <span class="k">return</span> <span class="n">report</span>
+
+
+<div class="viewcode-block" id="AdaptiveScan">
+<a class="viewcode-back" href="../../python_api.html#MomentRT.convergence.AdaptiveScan">[docs]</a>
+<span class="k">class</span><span class="w"> </span><span class="nc">AdaptiveScan</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""Track detector power and mesh history during local P1 refinement.</span>
+
+<span class="sd">    Attributes</span>
+<span class="sd">    ----------</span>
+<span class="sd">    result : SimulationResult</span>
+<span class="sd">        Last solution including the detector adjoint context.</span>
+<span class="sd">    powers : pint.Quantity</span>
+<span class="sd">        Accepted power in watts on each mesh.</span>
+<span class="sd">    cells : tuple of int</span>
+<span class="sd">        Tetrahedron counts in solve order.</span>
+<span class="sd">    converged : bool</span>
+<span class="sd">        Two successive stable power changes with resolved sampled areas.</span>
+<span class="sd">    """</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">simulation</span><span class="p">:</span> <span class="n">MomentRT</span><span class="o">.</span><span class="n">simulation</span><span class="o">.</span><span class="n">Simulation</span><span class="p">,</span> <span class="n">detector</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">tolerance</span><span class="p">:</span> <span class="nb">float</span><span class="p">,</span> <span class="n">max_iterations</span><span class="p">:</span> <span class="nb">int</span><span class="p">,</span> <span class="n">fraction</span><span class="p">:</span> <span class="nb">float</span><span class="p">,</span> <span class="n">area_tolerance</span><span class="p">:</span> <span class="nb">float</span><span class="p">,</span> <span class="n">retain_meshes</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">False</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""Run the detector-specific refinement requested by Simulation.run_adaptive."""</span>
+        <span class="k">if</span> <span class="ow">not</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">simulation</span><span class="o">.</span><span class="n">solver</span><span class="p">,</span> <span class="n">MomentRT</span><span class="o">.</span><span class="n">transport</span><span class="o">.</span><span class="n">P1</span><span class="p">)</span> <span class="ow">or</span> <span class="n">simulation</span><span class="o">.</span><span class="n">source</span><span class="o">.</span><span class="n">spectrum</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"Adaptive scans require steady monochromatic P1."</span><span class="p">)</span>
+        <span class="k">if</span> <span class="n">detector</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">simulation</span><span class="o">.</span><span class="n">detectors</span> <span class="ow">or</span> <span class="ow">not</span> <span class="p">(</span><span class="mi">0</span> <span class="o">&lt;</span> <span class="n">tolerance</span> <span class="o">&lt;</span> <span class="mi">1</span> <span class="ow">and</span> <span class="mi">0</span> <span class="o">&lt;</span> <span class="n">fraction</span> <span class="o">&lt;=</span> <span class="mi">1</span> <span class="ow">and</span> <span class="mi">0</span> <span class="o">&lt;</span> <span class="n">area_tolerance</span> <span class="o">&lt;</span> <span class="mi">1</span><span class="p">)</span> <span class="ow">or</span> <span class="nb">type</span><span class="p">(</span><span class="n">max_iterations</span><span class="p">)</span> <span class="ow">is</span> <span class="ow">not</span> <span class="nb">int</span> <span class="ow">or</span> <span class="n">max_iterations</span> <span class="o">&lt;</span> <span class="mi">1</span><span class="p">:</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"Invalid detector or adaptive controls."</span><span class="p">)</span>
+        <span class="n">current</span> <span class="o">=</span> <span class="n">copy</span><span class="o">.</span><span class="n">copy</span><span class="p">(</span><span class="n">simulation</span><span class="p">)</span>
+        <span class="n">current</span><span class="o">.</span><span class="n">solver</span> <span class="o">=</span> <span class="n">copy</span><span class="o">.</span><span class="n">copy</span><span class="p">(</span><span class="n">simulation</span><span class="o">.</span><span class="n">solver</span><span class="p">)</span>
+        <span class="n">current</span><span class="o">.</span><span class="n">solver</span><span class="o">.</span><span class="n">retain_adjoint</span> <span class="o">=</span> <span class="kc">True</span>
+        <span class="n">sensor</span> <span class="o">=</span> <span class="n">current</span><span class="o">.</span><span class="n">detectors</span><span class="p">[</span><span class="n">detector</span><span class="p">]</span>
+        <span class="k">if</span> <span class="ow">not</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">current</span><span class="o">.</span><span class="n">source</span><span class="p">,</span> <span class="n">MomentRT</span><span class="o">.</span><span class="n">source</span><span class="o">.</span><span class="n">UniformSurfaceSource</span><span class="p">)</span> <span class="ow">or</span> <span class="ow">not</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">current</span><span class="o">.</span><span class="n">medium</span><span class="p">,</span> <span class="n">MomentRT</span><span class="o">.</span><span class="n">medium</span><span class="o">.</span><span class="n">StructuredMedium</span><span class="p">):</span>
+            <span class="k">raise</span> <span class="ne">TypeError</span><span class="p">(</span><span class="s2">"Refinement requires a finite sample with surface illumination."</span><span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">meshes</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="n">MomentRT</span><span class="o">.</span><span class="n">mesh</span><span class="o">.</span><span class="n">CartesianMesh</span> <span class="o">|</span> <span class="n">MomentRT</span><span class="o">.</span><span class="n">mesh</span><span class="o">.</span><span class="n">TetrahedralMesh</span><span class="p">]</span> <span class="o">=</span> <span class="p">[]</span>
+        <span class="n">history</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="nb">float</span><span class="p">]</span> <span class="o">=</span> <span class="p">[]</span>
+        <span class="n">sizes</span> <span class="o">=</span> <span class="p">[]</span>
+        <span class="n">stable</span> <span class="o">=</span> <span class="mi">0</span>
+        <span class="n">units</span> <span class="o">=</span> <span class="n">MomentRT</span><span class="o">.</span><span class="n">units</span><span class="o">.</span><span class="n">ureg</span>
+        <span class="k">for</span> <span class="n">iteration</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">max_iterations</span><span class="p">):</span>
+            <span class="n">result</span> <span class="o">=</span> <span class="n">current</span><span class="o">.</span><span class="n">_run_monochromatic</span><span class="p">()</span>
+            <span class="n">measurement</span> <span class="o">=</span> <span class="n">result</span><span class="o">.</span><span class="n">detectors</span><span class="p">[</span><span class="n">detector</span><span class="p">]</span>
+            <span class="n">power</span> <span class="o">=</span> <span class="nb">float</span><span class="p">(</span><span class="n">measurement</span><span class="o">.</span><span class="n">collected_power</span><span class="o">.</span><span class="n">to</span><span class="p">(</span><span class="s2">"W"</span><span class="p">)</span><span class="o">.</span><span class="n">magnitude</span><span class="p">)</span>
+            <span class="k">if</span> <span class="n">power</span> <span class="o">&lt;=</span> <span class="mi">0</span><span class="p">:</span>
+                <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"Adaptive scans require positive detector power."</span><span class="p">)</span>
+            <span class="n">sampled</span> <span class="o">=</span> <span class="n">result</span><span class="o">.</span><span class="n">diagnostics</span><span class="p">[</span><span class="s2">"source_quadrature_area"</span><span class="p">]</span>
+            <span class="n">geometric</span> <span class="o">=</span> <span class="n">result</span><span class="o">.</span><span class="n">diagnostics</span><span class="p">[</span><span class="s2">"source_geometric_area"</span><span class="p">]</span>
+            <span class="k">assert</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">sampled</span><span class="p">,</span> <span class="n">Quantity</span><span class="p">)</span> <span class="ow">and</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">geometric</span><span class="p">,</span> <span class="n">Quantity</span><span class="p">)</span>
+            <span class="n">area_error</span> <span class="o">=</span> <span class="nb">max</span><span class="p">(</span><span class="nb">abs</span><span class="p">(</span><span class="nb">float</span><span class="p">(</span><span class="n">measurement</span><span class="o">.</span><span class="n">sampled_area</span> <span class="o">/</span> <span class="n">measurement</span><span class="o">.</span><span class="n">geometric_area</span><span class="p">)</span> <span class="o">-</span> <span class="mi">1</span><span class="p">),</span> <span class="nb">abs</span><span class="p">(</span><span class="nb">float</span><span class="p">(</span><span class="n">sampled</span> <span class="o">/</span> <span class="n">geometric</span><span class="p">)</span> <span class="o">-</span> <span class="mi">1</span><span class="p">))</span>
+            <span class="n">stable</span> <span class="o">=</span> <span class="n">stable</span> <span class="o">+</span> <span class="mi">1</span> <span class="k">if</span> <span class="n">history</span> <span class="ow">and</span> <span class="nb">abs</span><span class="p">(</span><span class="n">power</span> <span class="o">-</span> <span class="n">history</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">])</span> <span class="o">&lt;=</span> <span class="n">tolerance</span> <span class="o">*</span> <span class="n">power</span> <span class="ow">and</span> <span class="n">area_error</span> <span class="o">&lt;=</span> <span class="n">area_tolerance</span> <span class="k">else</span> <span class="mi">0</span>
+            <span class="n">history</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">power</span><span class="p">)</span>
+            <span class="n">sizes</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">result</span><span class="o">.</span><span class="n">diagnostics</span><span class="p">[</span><span class="s2">"tetrahedron_count"</span><span class="p">])</span>
+            <span class="k">if</span> <span class="n">retain_meshes</span><span class="p">:</span>
+                <span class="bp">self</span><span class="o">.</span><span class="n">meshes</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">result</span><span class="o">.</span><span class="n">fluence</span><span class="o">.</span><span class="n">mesh</span><span class="p">)</span>
+            <span class="k">if</span> <span class="n">stable</span> <span class="o">&gt;=</span> <span class="mi">2</span> <span class="ow">or</span> <span class="n">iteration</span> <span class="o">+</span> <span class="mi">1</span> <span class="o">==</span> <span class="n">max_iterations</span><span class="p">:</span>
+                <span class="k">break</span>
+            <span class="n">context</span> <span class="o">=</span> <span class="n">result</span><span class="o">.</span><span class="n">_adjoint</span>
+            <span class="n">sensitivity</span> <span class="o">=</span> <span class="n">result</span><span class="o">.</span><span class="n">sensitivity</span><span class="p">(</span><span class="n">detector</span><span class="o">=</span><span class="n">detector</span><span class="p">)</span>
+            <span class="k">assert</span> <span class="n">context</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="ow">and</span> <span class="n">sensitivity</span><span class="o">.</span><span class="n">adjoint</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span>
+            <span class="n">geometry</span> <span class="o">=</span> <span class="n">context</span><span class="o">.</span><span class="n">geometry</span>
+            <span class="n">space</span> <span class="o">=</span> <span class="n">geometry</span><span class="o">.</span><span class="n">space</span>
+            <span class="n">leakage</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">zeros</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">space</span><span class="o">.</span><span class="n">boundary_facets</span><span class="p">))</span>
+            <span class="n">drive</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">zeros_like</span><span class="p">(</span><span class="n">leakage</span><span class="p">)</span>
+            <span class="n">aperture</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">zeros_like</span><span class="p">(</span><span class="n">leakage</span><span class="p">)</span>
+            <span class="n">selected</span><span class="p">,</span> <span class="n">_</span><span class="p">,</span> <span class="n">_</span><span class="p">,</span> <span class="n">acceptance</span> <span class="o">=</span> <span class="n">sensor</span><span class="o">.</span><span class="n">_sample_power</span><span class="p">(</span><span class="n">result</span><span class="o">=</span><span class="n">result</span><span class="p">)</span>
+            <span class="k">for</span> <span class="n">face</span><span class="p">,</span> <span class="n">indices</span> <span class="ow">in</span> <span class="n">geometry</span><span class="o">.</span><span class="n">_boundary_indices</span><span class="o">.</span><span class="n">items</span><span class="p">():</span>
+                <span class="n">leakage</span><span class="p">[</span><span class="n">indices</span><span class="p">]</span> <span class="o">=</span> <span class="n">context</span><span class="o">.</span><span class="n">leakage</span><span class="p">[</span><span class="n">face</span><span class="p">]</span>
+                <span class="n">weights</span> <span class="o">=</span> <span class="n">geometry</span><span class="o">.</span><span class="n">quadrature</span><span class="p">[</span><span class="n">face</span><span class="p">][</span><span class="mi">2</span><span class="p">]</span>
+                <span class="k">if</span> <span class="n">face</span> <span class="o">==</span> <span class="n">sensor</span><span class="o">.</span><span class="n">face</span><span class="p">:</span>
+                    <span class="n">aperture</span><span class="p">[</span><span class="n">indices</span><span class="p">]</span> <span class="o">=</span> <span class="n">context</span><span class="o">.</span><span class="n">leakage</span><span class="p">[</span><span class="n">face</span><span class="p">]</span> <span class="o">*</span> <span class="n">acceptance</span> <span class="o">*</span> <span class="p">(</span><span class="n">selected</span> <span class="o">*</span> <span class="n">weights</span><span class="p">)</span><span class="o">.</span><span class="n">sum</span><span class="p">(</span><span class="n">axis</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span> <span class="o">/</span> <span class="n">weights</span><span class="o">.</span><span class="n">sum</span><span class="p">(</span><span class="n">axis</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>
+                <span class="k">if</span> <span class="n">face</span> <span class="o">==</span> <span class="n">current</span><span class="o">.</span><span class="n">source</span><span class="o">.</span><span class="n">face</span><span class="p">:</span>
+                    <span class="n">incoming</span><span class="p">,</span> <span class="n">_</span> <span class="o">=</span> <span class="n">geometry</span><span class="o">.</span><span class="n">source_irradiance</span><span class="p">(</span><span class="n">source</span><span class="o">=</span><span class="n">current</span><span class="o">.</span><span class="n">source</span><span class="p">)</span>
+                    <span class="n">condition</span> <span class="o">=</span> <span class="n">current</span><span class="o">.</span><span class="n">solver</span><span class="o">.</span><span class="n">boundaries</span><span class="p">[</span><span class="n">face</span><span class="p">]</span>
+                    <span class="k">assert</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">condition</span><span class="p">,</span> <span class="n">MomentRT</span><span class="o">.</span><span class="n">boundary</span><span class="o">.</span><span class="n">RobinBoundary</span><span class="p">)</span>
+                    <span class="n">drive</span><span class="p">[</span><span class="n">indices</span><span class="p">]</span> <span class="o">=</span> <span class="n">condition</span><span class="o">.</span><span class="n">source_factor</span> <span class="o">*</span> <span class="p">(</span><span class="n">incoming</span> <span class="o">*</span> <span class="n">weights</span><span class="p">)</span><span class="o">.</span><span class="n">sum</span><span class="p">(</span><span class="n">axis</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span> <span class="o">/</span> <span class="n">weights</span><span class="o">.</span><span class="n">sum</span><span class="p">(</span><span class="n">axis</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>
+            <span class="n">materials</span> <span class="o">=</span> <span class="n">MomentRT</span><span class="o">.</span><span class="n">transport</span><span class="o">.</span><span class="n">p1</span><span class="o">.</span><span class="n">_finite_materials_at</span><span class="p">(</span><span class="n">medium</span><span class="o">=</span><span class="n">current</span><span class="o">.</span><span class="n">medium</span><span class="p">,</span> <span class="n">wavelength</span><span class="o">=</span><span class="n">current</span><span class="o">.</span><span class="n">source</span><span class="o">.</span><span class="n">wavelength</span><span class="p">)</span>
+            <span class="n">reaction</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([</span><span class="n">item</span><span class="o">.</span><span class="n">absorption</span><span class="o">.</span><span class="n">to</span><span class="p">(</span><span class="s2">"1/m"</span><span class="p">)</span><span class="o">.</span><span class="n">magnitude</span> <span class="k">for</span> <span class="n">item</span> <span class="ow">in</span> <span class="n">materials</span><span class="p">])[</span><span class="n">context</span><span class="o">.</span><span class="n">labels</span><span class="p">]</span>
+            <span class="c1"># Use facet means only for marking. Each solve resamples the exact disk quadrature.</span>
+            <span class="n">indicators</span> <span class="o">=</span> <span class="p">[]</span>
+            <span class="k">for</span> <span class="n">field</span><span class="p">,</span> <span class="n">load</span> <span class="ow">in</span> <span class="p">((</span><span class="n">context</span><span class="o">.</span><span class="n">values</span><span class="p">,</span> <span class="n">drive</span><span class="p">),</span> <span class="p">(</span><span class="n">sensitivity</span><span class="o">.</span><span class="n">adjoint</span><span class="o">.</span><span class="n">values</span><span class="o">.</span><span class="n">magnitude</span><span class="o">.</span><span class="n">ravel</span><span class="p">(),</span> <span class="n">aperture</span><span class="p">)):</span>
+                <span class="n">squared</span><span class="p">,</span> <span class="n">_</span> <span class="o">=</span> <span class="n">space</span><span class="o">.</span><span class="n">_space</span><span class="o">.</span><span class="n">indicators</span><span class="p">(</span><span class="n">field</span><span class="p">,</span> <span class="n">context</span><span class="o">.</span><span class="n">diffusion</span><span class="p">,</span> <span class="n">reaction</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">zeros_like</span><span class="p">(</span><span class="n">reaction</span><span class="p">),</span> <span class="n">leakage</span><span class="p">,</span> <span class="n">load</span><span class="p">)</span>
+                <span class="n">indicators</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">sqrt</span><span class="p">(</span><span class="n">squared</span><span class="p">))</span>
+            <span class="n">weights</span> <span class="o">=</span> <span class="n">indicators</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">*</span> <span class="n">indicators</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span>
+            <span class="n">ranked</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">argsort</span><span class="p">(</span><span class="o">-</span><span class="n">weights</span><span class="p">,</span> <span class="n">kind</span><span class="o">=</span><span class="s2">"stable"</span><span class="p">)</span>
+            <span class="n">count</span> <span class="o">=</span> <span class="mi">1</span> <span class="o">+</span> <span class="n">np</span><span class="o">.</span><span class="n">searchsorted</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">cumsum</span><span class="p">(</span><span class="n">weights</span><span class="p">[</span><span class="n">ranked</span><span class="p">]),</span> <span class="n">fraction</span> <span class="o">*</span> <span class="n">weights</span><span class="o">.</span><span class="n">sum</span><span class="p">())</span>
+            <span class="n">refined</span> <span class="o">=</span> <span class="n">space</span><span class="o">.</span><span class="n">refine</span><span class="p">(</span><span class="n">marked</span><span class="o">=</span><span class="n">ranked</span><span class="p">[:</span><span class="n">count</span><span class="p">])</span>
+            <span class="n">current</span><span class="o">.</span><span class="n">mesh</span> <span class="o">=</span> <span class="n">MomentRT</span><span class="o">.</span><span class="n">mesh</span><span class="o">.</span><span class="n">TetrahedralMesh</span><span class="p">(</span><span class="n">points</span><span class="o">=</span><span class="n">refined</span><span class="o">.</span><span class="n">points</span> <span class="o">*</span> <span class="n">units</span><span class="o">.</span><span class="n">m</span><span class="p">,</span> <span class="n">tetrahedra</span><span class="o">=</span><span class="n">refined</span><span class="o">.</span><span class="n">cells</span><span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">result</span> <span class="o">=</span> <span class="n">result</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">converged</span> <span class="o">=</span> <span class="n">stable</span> <span class="o">&gt;=</span> <span class="mi">2</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">powers</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">(</span><span class="n">history</span><span class="p">)</span> <span class="o">*</span> <span class="n">units</span><span class="o">.</span><span class="n">W</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">cells</span> <span class="o">=</span> <span class="nb">tuple</span><span class="p">(</span><span class="n">sizes</span><span class="p">)</span>
+
+<div class="viewcode-block" id="AdaptiveScan.plot">
+<a class="viewcode-back" href="../../python_api.html#MomentRT.convergence.AdaptiveScan.plot">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">plot</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">max_edges</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">20000</span><span class="p">,</span> <span class="n">show</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">True</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">MomentRT</span><span class="o">.</span><span class="n">plotting</span><span class="o">.</span><span class="n">Figure</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""</span>
+<span class="sd">        Inspect successive meshes with a shared camera.</span>
+
+<span class="sd">        Parameters</span>
+<span class="sd">        ----------</span>
+<span class="sd">        max_edges : int</span>
+<span class="sd">            Maximum displayed edges per step.</span>
+<span class="sd">        show : bool</span>
+<span class="sd">            Open the figure.</span>
+
+<span class="sd">        Returns</span>
+<span class="sd">        -------</span>
+<span class="sd">        Figure</span>
+<span class="sd">            Slider labelled by cell count and collected power.</span>
+<span class="sd">        """</span>
+        <span class="k">if</span> <span class="ow">not</span> <span class="bp">self</span><span class="o">.</span><span class="n">meshes</span><span class="p">:</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"Run with retain_meshes=True to inspect refinement."</span><span class="p">)</span>
+        <span class="n">figure</span> <span class="o">=</span> <span class="n">MomentRT</span><span class="o">.</span><span class="n">plotting</span><span class="o">.</span><span class="n">make_figure</span><span class="p">(</span><span class="n">length_unit</span><span class="o">=</span><span class="s2">"mm"</span><span class="p">)</span>
+        <span class="n">owners</span> <span class="o">=</span> <span class="p">[]</span>
+        <span class="k">for</span> <span class="n">index</span><span class="p">,</span> <span class="n">mesh</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">meshes</span><span class="p">):</span>
+            <span class="k">for</span> <span class="n">trace</span> <span class="ow">in</span> <span class="n">mesh</span><span class="o">.</span><span class="n">plot</span><span class="p">(</span><span class="n">max_edges</span><span class="o">=</span><span class="n">max_edges</span><span class="p">,</span> <span class="n">show</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span><span class="o">.</span><span class="n">data</span><span class="p">:</span>
+                <span class="n">trace</span><span class="o">.</span><span class="n">visible</span> <span class="o">=</span> <span class="n">index</span> <span class="o">==</span> <span class="mi">0</span>
+                <span class="n">figure</span><span class="o">.</span><span class="n">add_trace</span><span class="p">(</span><span class="n">trace</span><span class="p">)</span>
+                <span class="n">owners</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">index</span><span class="p">)</span>
+        <span class="n">steps</span> <span class="o">=</span> <span class="p">[</span><span class="nb">dict</span><span class="p">(</span><span class="n">label</span><span class="o">=</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">count</span><span class="si">}</span><span class="s2"> cells · </span><span class="si">{</span><span class="n">power</span><span class="si">:</span><span class="s2">.4g</span><span class="si">}</span><span class="s2"> µW"</span><span class="p">,</span> <span class="n">method</span><span class="o">=</span><span class="s2">"update"</span><span class="p">,</span> <span class="n">args</span><span class="o">=</span><span class="p">[{</span><span class="s2">"visible"</span><span class="p">:</span> <span class="p">[</span><span class="n">owner</span> <span class="o">==</span> <span class="n">index</span> <span class="k">for</span> <span class="n">owner</span> <span class="ow">in</span> <span class="n">owners</span><span class="p">]}])</span> <span class="k">for</span> <span class="n">index</span><span class="p">,</span> <span class="p">(</span><span class="n">count</span><span class="p">,</span> <span class="n">power</span><span class="p">)</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="nb">zip</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">cells</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">powers</span><span class="o">.</span><span class="n">to</span><span class="p">(</span><span class="s2">"uW"</span><span class="p">)</span><span class="o">.</span><span class="n">magnitude</span><span class="p">))]</span>
+        <span class="n">figure</span><span class="o">.</span><span class="n">update_layout</span><span class="p">(</span><span class="n">scene_uirevision</span><span class="o">=</span><span class="s2">"mesh"</span><span class="p">,</span> <span class="n">scene_zaxis_autorange</span><span class="o">=</span><span class="s2">"reversed"</span><span class="p">,</span> <span class="n">margin</span><span class="o">=</span><span class="nb">dict</span><span class="p">(</span><span class="n">b</span><span class="o">=</span><span class="mi">55</span><span class="p">,</span> <span class="n">l</span><span class="o">=</span><span class="mi">40</span><span class="p">,</span> <span class="n">r</span><span class="o">=</span><span class="mi">40</span><span class="p">),</span> <span class="n">sliders</span><span class="o">=</span><span class="p">[</span><span class="nb">dict</span><span class="p">(</span><span class="n">steps</span><span class="o">=</span><span class="n">steps</span><span class="p">,</span> <span class="nb">len</span><span class="o">=</span><span class="mf">0.8</span><span class="p">,</span> <span class="n">x</span><span class="o">=</span><span class="mf">0.1</span><span class="p">)])</span>
+        <span class="k">if</span> <span class="n">show</span><span class="p">:</span>
+            <span class="n">figure</span><span class="o">.</span><span class="n">show</span><span class="p">()</span>
+        <span class="k">return</span> <span class="n">figure</span></div>
+</div>
+
 </pre></div>
 
   

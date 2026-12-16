@@ -7,7 +7,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
-    <title>Which depths affect a contact detector? &#8212; MomentRT 0.16.1 documentation</title>
+    <title>Which depths affect a contact detector? &#8212; MomentRT 0.17.0 documentation</title>
   
   
   
@@ -45,7 +45,7 @@
   <link rel="preload" as="script" href="../../_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08" />
 <link rel="preload" as="script" href="../../_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08" />
 
-    <script src="../../_static/documentation_options.js?v=56c55dd0"></script>
+    <script src="../../_static/documentation_options.js?v=9b4af9f2"></script>
     <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../_static/sg-tags.js?v=d80f6fa4"></script>
@@ -54,7 +54,7 @@
     <script>
         DOCUMENTATION_OPTIONS.theme_version = '0.25.0';
         DOCUMENTATION_OPTIONS.theme_switcher_json_url = 'https://raw.githubusercontent.com/MartinPdeS/MomentRT/documentation_page/version_switcher.json';
-        DOCUMENTATION_OPTIONS.theme_switcher_version_match = '0.16.1';
+        DOCUMENTATION_OPTIONS.theme_switcher_version_match = '0.17.0';
         DOCUMENTATION_OPTIONS.show_version_warning_banner =
             true;
         </script>
@@ -68,7 +68,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.16.1" />
+  <meta name="docsearch:version" content="0.17.0" />
   
     
     <script src="../../_static/searchtools.js"></script>
@@ -556,6 +556,7 @@
 <li class="toctree-l2"><a class="reference internal" href="banana_absorber.html">Move a small absorber through the banana</a></li>
 <li class="toctree-l2"><a class="reference internal" href="banana_depth.html">Explore the sensitivity banana in 3D</a></li>
 <li class="toctree-l2"><a class="reference internal" href="epidermis_change.html">Recover an epidermis change</a></li>
+<li class="toctree-l2"><a class="reference internal" href="hidden_absorber.html">Find a hidden absorber from four illuminations</a></li>
 <li class="toctree-l2"><a class="reference internal" href="mesh_convergence.html">Check detector mesh convergence</a></li>
 <li class="toctree-l2"><a class="reference internal" href="objective_landscape.html">Explore a synthetic objective landscape</a></li>
 </ul>
@@ -691,7 +692,7 @@ exactly from tetrahedron centroids.</p>
 </span>    <span class="n">show</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span><span class="w">
 </span><span class="p">)</span><span class="w">
 </span></pre></div></div>
-<iframe src="../../_static/gallery/adjoint_sensitivity-1.html" title="Fluence rate — volume (linear scale)" width="100%" height="600" loading="lazy" style="border:0;"></iframe><div class="sphx-glr-script-out highlight-none notranslate"><div class="highlight"><pre><span></span>Baseline power = 13.180598071319622 µW
+<iframe src="../../_static/gallery/adjoint_sensitivity-1.html" title="Fluence rate — volume (linear scale)" width="100%" height="600" loading="lazy" style="border:0;"></iframe><div class="sphx-glr-script-out highlight-none notranslate"><div class="highlight"><pre><span></span>Baseline power = 13.180598071319713 µW
 </pre></div>
 </div>
 </section>
@@ -731,7 +732,7 @@ that band is perturbed. The bars represent separate experiments.</p>
 </span>    <span class="n">legend</span><span class="o">=</span><span class="nb">dict</span><span class="p">(</span><span class="n">orientation</span><span class="o">=</span><span class="s2">&quot;</span><span class="s2">h</span><span class="s2">&quot;</span><span class="p">,</span> <span class="n">y</span><span class="o">=</span><span class="o">-</span><span class="mf">0.2</span><span class="p">)</span><span class="p">,</span><span class="w">
 </span><span class="p">)</span><span class="w">
 </span></pre></div></div>
-<iframe src="../../_static/gallery/adjoint_sensitivity-2.html" title="Effect of a 0.001 mm⁻¹ increase in one 0.25 mm layer" width="100%" height="600" loading="lazy" style="border:0;"></iframe><div class="sphx-glr-script-out highlight-none notranslate"><div class="highlight"><pre><span></span>Adjoint residual = 2.78e-15
+<iframe src="../../_static/gallery/adjoint_sensitivity-2.html" title="Effect of a 0.001 mm⁻¹ increase in one 0.25 mm layer" width="100%" height="600" loading="lazy" style="border:0;"></iframe><div class="sphx-glr-script-out highlight-none notranslate"><div class="highlight"><pre><span></span>Adjoint residual = 2.68e-15
 </pre></div>
 </div>
 </section>
@@ -764,12 +765,12 @@ convergence and transport accuracy require separate checks.</p>
 </span><span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;</span><span class="s2">Forward change = </span><span class="si">{</span><span class="n">actual</span><span class="o">.</span><span class="n">to</span><span class="p">(</span><span class="s1">'</span><span class="s1">nW</span><span class="s1">'</span><span class="p">)</span><span class="si">:</span><span class="s2">~P</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span><span class="w">
 </span><span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;</span><span class="s2">Relative difference = </span><span class="si">{</span><span class="nb">abs</span><span class="p">(</span><span class="p">(</span><span class="n">prediction</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="n">actual</span><span class="p">)</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="n">actual</span><span class="p">)</span><span class="o">.</span><span class="n">to</span><span class="p">(</span><span class="s1">'</span><span class="s1">'</span><span class="p">)</span><span class="o">.</span><span class="n">magnitude</span><span class="si">:</span><span class="s2">.2%</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span><span class="w">
 </span></pre></div></div>
-<div class="sphx-glr-script-out highlight-none notranslate"><div class="highlight"><pre><span></span>Predicted change = -45.354318929495754 nW
-Forward change = -45.265909847918216 nW
+<div class="sphx-glr-script-out highlight-none notranslate"><div class="highlight"><pre><span></span>Predicted change = -45.354318929496124 nW
+Forward change = -45.26590984789958 nW
 Relative difference = 0.20%
 </pre></div>
 </div>
-<p class="sphx-glr-timing"><strong>Total running time of the script:</strong> (0 minutes 0.636 seconds)</p>
+<p class="sphx-glr-timing"><strong>Total running time of the script:</strong> (0 minutes 1.107 seconds)</p>
 <div class="sphx-glr-footer sphx-glr-footer-example docutils container" id="sphx-glr-download-gallery-inverse-problems-adjoint-sensitivity-py">
 <div class="sphx-glr-download sphx-glr-download-jupyter docutils container">
 <p><a class="reference download internal" download="" href="../../_downloads/82213093543e4f1c2403cc3658e54765/adjoint_sensitivity.ipynb"><code class="xref download docutils literal notranslate"><span class="pre">Download</span> <span class="pre">Jupyter</span> <span class="pre">notebook:</span> <span class="pre">adjoint_sensitivity.ipynb</span></code></a></p>

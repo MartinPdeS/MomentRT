@@ -112,7 +112,7 @@ exactly from tetrahedron centroids.
 
  .. code-block:: none
 
-    Baseline power = 13.180598071319622 µW
+    Baseline power = 13.180598071319713 µW
 
 
 
@@ -173,7 +173,7 @@ that band is perturbed. The bars represent separate experiments.
 
  .. code-block:: none
 
-    Adjoint residual = 2.78e-15
+    Adjoint residual = 2.68e-15
 
 
 
@@ -222,8 +222,8 @@ convergence and transport accuracy require separate checks.
 
  .. code-block:: none
 
-    Predicted change = -45.354318929495754 nW
-    Forward change = -45.265909847918216 nW
+    Predicted change = -45.354318929496124 nW
+    Forward change = -45.26590984789958 nW
     Relative difference = 0.20%
 
 
@@ -232,7 +232,7 @@ convergence and transport accuracy require separate checks.
 
 .. rst-class:: sphx-glr-timing
 
-   **Total running time of the script:** (0 minutes 0.636 seconds)
+   **Total running time of the script:** (0 minutes 1.107 seconds)
 
 
 .. _sphx_glr_download_gallery_inverse_problems_adjoint_sensitivity.py:

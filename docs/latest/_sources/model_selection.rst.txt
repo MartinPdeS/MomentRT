@@ -24,6 +24,17 @@ Start with your question
 * **How does a diffuse pulse evolve over time?** Use ``TransientP1`` with an
   explicit time grid, source profile, and energy speed. See :doc:`time_dependent`
   for initial conditions, boundary assumptions, and validation limits.
+* **What phase lag does the detector see?** Use ``FrequencyDomainP1``
+  for sinusoidal modulation at one frequency. Check its zero-frequency
+  result against the steady solution.
+* **Does angular order affect my measurement?** Compare ``SPN`` and ``PN``
+  at successive odd orders. Refine the spatial grid separately.
+* **Do layers have different refractive indices?** For a steady
+  partial-current model on aligned interfaces use ``InterfaceP1``.
+  Use ``InterfaceStack`` separately for incoherent coupling losses.
+
+See :doc:`theory/transport_extensions` for the derivations and limits of
+these three approaches.
 
 For any finite solver, refine the mesh and assess source footprint sampling;
 for detector power, assess aperture sampling and power stability as well.
@@ -69,6 +80,22 @@ or determine whether an approximation is accurate for a particular sample.
      - A finite sample when retaining all three-dimensional harmonics through degree three is useful.
      - Full P3 moment approximation; requires phase-function moments and matched-index zero-reflectance Robin faces. Six coupled FEM fields can cost substantially more than SP3. More angular detail does not guarantee accuracy for a given geometry.
      - :doc:`P1, SP3, and P3 <gallery/transport_models/compare_p3>`
+   * - ``TransientP1``
+     - Pulses and time-resolved power.
+     - A sampled source profile and uniform energy speed. Check time and space resolution.
+     - :doc:`Pulse <gallery/transport_models/transient_p1>`
+   * - ``FrequencyDomainP1``
+     - Amplitude, phase and complex absorption derivatives.
+     - One modulation frequency per solve, uniform energy speed and a common refractive index.
+     - :doc:`Harmonic example <advanced>`
+   * - ``PN`` and ``SPN``
+     - Angular-order studies.
+     - Experimental odd orders with matched indices. Only SPN accepts reflecting walls.
+     - :doc:`Angular order <theory/transport_extensions>`
+   * - ``InterfaceP1``
+     - Steady transport across internal index changes.
+     - Experimental diffuse partial currents with interface-aligned elements.
+     - :doc:`Two traces <theory/transport_extensions>`
 
 P1 diffusion is generally appropriate when multiple scattering supports a
 diffusive description and the observable is not dominated by the source

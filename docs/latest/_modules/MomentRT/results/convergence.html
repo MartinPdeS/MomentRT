@@ -6,7 +6,7 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>MomentRT.results.convergence &#8212; MomentRT 0.16.1 documentation</title>
+    <title>MomentRT.results.convergence &#8212; MomentRT 0.17.0 documentation</title>
   
   
   
@@ -44,7 +44,7 @@
   <link rel="preload" as="script" href="../../../_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08" />
 <link rel="preload" as="script" href="../../../_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08" />
 
-    <script src="../../../_static/documentation_options.js?v=56c55dd0"></script>
+    <script src="../../../_static/documentation_options.js?v=9b4af9f2"></script>
     <script src="../../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../../_static/sg-tags.js?v=d80f6fa4"></script>
@@ -53,7 +53,7 @@
     <script>
         DOCUMENTATION_OPTIONS.theme_version = '0.25.0';
         DOCUMENTATION_OPTIONS.theme_switcher_json_url = 'https://raw.githubusercontent.com/MartinPdeS/MomentRT/documentation_page/version_switcher.json';
-        DOCUMENTATION_OPTIONS.theme_switcher_version_match = '0.16.1';
+        DOCUMENTATION_OPTIONS.theme_switcher_version_match = '0.17.0';
         DOCUMENTATION_OPTIONS.show_version_warning_banner =
             true;
         </script>
@@ -65,7 +65,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.16.1" />
+  <meta name="docsearch:version" content="0.17.0" />
   
     
     <script src="../../../_static/searchtools.js"></script>
@@ -540,7 +540,8 @@
 <div class="viewcode-block" id="DetectorConvergenceResult">
 <a class="viewcode-back" href="../../../python_api.html#MomentRT.results.DetectorConvergenceResult">[docs]</a>
 <span class="k">class</span><span class="w"> </span><span class="nc">DetectorConvergenceResult</span><span class="p">:</span>
-<span class="w">    </span><span class="sd">"""Detector signals and footprint sampling on successively refined meshes.</span>
+<span class="w">    </span><span class="sd">"""</span>
+<span class="sd">    Detector signals and footprint sampling on successively refined meshes.</span>
 
 <span class="sd">    Parameters</span>
 <span class="sd">    ----------</span>
@@ -625,7 +626,8 @@
         <span class="n">power_atol</span><span class="p">:</span> <span class="n">Quantity</span><span class="p">,</span>
         <span class="n">required_consecutive</span><span class="p">:</span> <span class="nb">int</span><span class="p">,</span>
     <span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""Initialize the DetectorConvergenceResult configuration.</span>
+<span class="w">        </span><span class="sd">"""</span>
+<span class="sd">        Initialize the DetectorConvergenceResult configuration.</span>
 
 <span class="sd">        Parameters</span>
 <span class="sd">        ----------</span>
@@ -803,7 +805,8 @@
 
     <span class="nd">@property</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">converged</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">bool</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""Report whether the final refinement sequence supports a mesh recommendation.</span>
+<span class="w">        </span><span class="sd">"""</span>
+<span class="sd">        Report whether the final refinement sequence supports a mesh recommendation.</span>
 
 <span class="sd">        Returns</span>
 <span class="sd">        -------</span>
@@ -817,7 +820,8 @@
     <span class="k">def</span><span class="w"> </span><span class="nf">recommended_mesh</span><span class="p">(</span>
         <span class="bp">self</span><span class="p">,</span>
     <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">MomentRT</span><span class="o">.</span><span class="n">mesh</span><span class="o">.</span><span class="n">CartesianMesh</span> <span class="o">|</span> <span class="n">MomentRT</span><span class="o">.</span><span class="n">mesh</span><span class="o">.</span><span class="n">TetrahedralMesh</span> <span class="o">|</span> <span class="kc">None</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""Return the recommended mesh when the convergence criteria are met.</span>
+<span class="w">        </span><span class="sd">"""</span>
+<span class="sd">        Return the recommended mesh when the convergence criteria are met.</span>
 
 <span class="sd">        Returns</span>
 <span class="sd">        -------</span>
@@ -829,7 +833,8 @@
 
     <span class="nd">@property</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">recommended_shape</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">tuple</span><span class="p">[</span><span class="nb">int</span><span class="p">,</span> <span class="nb">int</span><span class="p">,</span> <span class="nb">int</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""Return the node shape of the recommended mesh, if any.</span>
+<span class="w">        </span><span class="sd">"""</span>
+<span class="sd">        Return the node shape of the recommended mesh, if any.</span>
 
 <span class="sd">        Returns</span>
 <span class="sd">        -------</span>
@@ -844,7 +849,8 @@
 
     <span class="nd">@property</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">recommended_resolution</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Quantity</span> <span class="o">|</span> <span class="kc">None</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""Return the target size of the recommended generated tetrahedral mesh.</span>
+<span class="w">        </span><span class="sd">"""</span>
+<span class="sd">        Return the target size of the recommended generated tetrahedral mesh.</span>
 
 <span class="sd">        Returns</span>
 <span class="sd">        -------</span>
@@ -859,7 +865,8 @@
 
     <span class="nd">@property</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">records</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">list</span><span class="p">[</span><span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">object</span><span class="p">]]:</span>
-<span class="w">        </span><span class="sd">"""Return per-level records with quantities intact and explicit failure flags.</span>
+<span class="w">        </span><span class="sd">"""</span>
+<span class="sd">        Return per-level records with quantities intact and explicit failure flags.</span>
 
 <span class="sd">        Returns</span>
 <span class="sd">        -------</span>
@@ -893,7 +900,8 @@
 <div class="viewcode-block" id="DetectorConvergenceResult.assessment">
 <a class="viewcode-back" href="../../../python_api.html#MomentRT.results.DetectorConvergenceResult.assessment">[docs]</a>
     <span class="k">def</span><span class="w"> </span><span class="nf">assessment</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""Explain the final convergence decision and any blocking checks.</span>
+<span class="w">        </span><span class="sd">"""</span>
+<span class="sd">        Explain the final convergence decision and any blocking checks.</span>
 
 <span class="sd">        Returns</span>
 <span class="sd">        -------</span>
@@ -966,7 +974,8 @@
 <div class="viewcode-block" id="DetectorConvergenceResult.summary">
 <a class="viewcode-back" href="../../../python_api.html#MomentRT.results.DetectorConvergenceResult.summary">[docs]</a>
     <span class="k">def</span><span class="w"> </span><span class="nf">summary</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""Describe mesh levels, detector powers, failures, and the assessment.</span>
+<span class="w">        </span><span class="sd">"""</span>
+<span class="sd">        Describe mesh levels, detector powers, failures, and the assessment.</span>
 
 <span class="sd">        Returns</span>
 <span class="sd">        -------</span>
@@ -999,7 +1008,8 @@
 <div class="viewcode-block" id="DetectorConvergenceResult.plot">
 <a class="viewcode-back" href="../../../python_api.html#MomentRT.results.DetectorConvergenceResult.plot">[docs]</a>
     <span class="k">def</span><span class="w"> </span><span class="nf">plot</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">power_unit</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">"mW"</span><span class="p">,</span> <span class="n">area_unit</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">"mm^2"</span><span class="p">,</span> <span class="n">show</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">True</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">MomentRT</span><span class="o">.</span><span class="n">plotting</span><span class="o">.</span><span class="n">Figure</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""Compare powers, aperture areas, and source area against mesh node count.</span>
+<span class="w">        </span><span class="sd">"""</span>
+<span class="sd">        Compare powers, aperture areas, and source area against mesh node count.</span>
 
 <span class="sd">        Shaded bands mark power tolerance around each finest-mesh detector</span>
 <span class="sd">        value and area tolerance around each exact footprint area. Power bands</span>
@@ -1213,7 +1223,8 @@
 <div class="viewcode-block" id="SpectralConvergenceResult">
 <a class="viewcode-back" href="../../../python_api.html#MomentRT.results.SpectralConvergenceResult">[docs]</a>
 <span class="k">class</span><span class="w"> </span><span class="nc">SpectralConvergenceResult</span><span class="p">:</span>
-<span class="w">    </span><span class="sd">"""Detector power and photocurrent stability on nested wavelength grids.</span>
+<span class="w">    </span><span class="sd">"""</span>
+<span class="sd">    Detector power and photocurrent stability on nested wavelength grids.</span>
 
 <span class="sd">    Parameters</span>
 <span class="sd">    ----------</span>
@@ -1280,7 +1291,8 @@
         <span class="n">photocurrent_atol</span><span class="p">:</span> <span class="n">Quantity</span><span class="p">,</span>
         <span class="n">required_consecutive</span><span class="p">:</span> <span class="nb">int</span><span class="p">,</span>
     <span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""Collect spectral refinements and evaluate final-sequence stability.</span>
+<span class="w">        </span><span class="sd">"""</span>
+<span class="sd">        Collect spectral refinements and evaluate final-sequence stability.</span>
 
 <span class="sd">        Parameters</span>
 <span class="sd">        ----------</span>
@@ -1392,7 +1404,8 @@
 
     <span class="nd">@property</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">converged</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">bool</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""Report whether the final sequence supports a wavelength recommendation.</span>
+<span class="w">        </span><span class="sd">"""</span>
+<span class="sd">        Report whether the final sequence supports a wavelength recommendation.</span>
 
 <span class="sd">        Returns</span>
 <span class="sd">        -------</span>
@@ -1403,7 +1416,8 @@
 
     <span class="nd">@property</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">recommended_wavelengths</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Quantity</span> <span class="o">|</span> <span class="kc">None</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""Return a copy of the recommended grid when tolerances are met.</span>
+<span class="w">        </span><span class="sd">"""</span>
+<span class="sd">        Return a copy of the recommended grid when tolerances are met.</span>
 
 <span class="sd">        Returns</span>
 <span class="sd">        -------</span>
@@ -1414,7 +1428,8 @@
 
     <span class="nd">@property</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">records</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">list</span><span class="p">[</span><span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">object</span><span class="p">]]:</span>
-<span class="w">        </span><span class="sd">"""Return per-level powers, currents, changes, and explicit failures.</span>
+<span class="w">        </span><span class="sd">"""</span>
+<span class="sd">        Return per-level powers, currents, changes, and explicit failures.</span>
 
 <span class="sd">        Returns</span>
 <span class="sd">        -------</span>
@@ -1446,7 +1461,8 @@
 <div class="viewcode-block" id="SpectralConvergenceResult.summary">
 <a class="viewcode-back" href="../../../python_api.html#MomentRT.results.SpectralConvergenceResult.summary">[docs]</a>
     <span class="k">def</span><span class="w"> </span><span class="nf">summary</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""Describe wavelength refinement outcomes and the final recommendation.</span>
+<span class="w">        </span><span class="sd">"""</span>
+<span class="sd">        Describe wavelength refinement outcomes and the final recommendation.</span>
 
 <span class="sd">        Returns</span>
 <span class="sd">        -------</span>
@@ -1474,7 +1490,8 @@
         <span class="n">current_unit</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">"uA"</span><span class="p">,</span>
         <span class="n">show</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">True</span><span class="p">,</span>
     <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">MomentRT</span><span class="o">.</span><span class="n">plotting</span><span class="o">.</span><span class="n">Figure</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""Plot integrated measurements against wavelength sample count.</span>
+<span class="w">        </span><span class="sd">"""</span>
+<span class="sd">        Plot integrated measurements against wavelength sample count.</span>
 
 <span class="sd">        Parameters</span>
 <span class="sd">        ----------</span>

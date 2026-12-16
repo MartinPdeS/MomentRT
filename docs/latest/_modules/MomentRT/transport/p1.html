@@ -6,7 +6,7 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>MomentRT.transport.p1 &#8212; MomentRT 0.16.1 documentation</title>
+    <title>MomentRT.transport.p1 &#8212; MomentRT 0.17.0 documentation</title>
   
   
   
@@ -44,7 +44,7 @@
   <link rel="preload" as="script" href="../../../_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08" />
 <link rel="preload" as="script" href="../../../_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08" />
 
-    <script src="../../../_static/documentation_options.js?v=56c55dd0"></script>
+    <script src="../../../_static/documentation_options.js?v=9b4af9f2"></script>
     <script src="../../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../../_static/sg-tags.js?v=d80f6fa4"></script>
@@ -53,7 +53,7 @@
     <script>
         DOCUMENTATION_OPTIONS.theme_version = '0.25.0';
         DOCUMENTATION_OPTIONS.theme_switcher_json_url = 'https://raw.githubusercontent.com/MartinPdeS/MomentRT/documentation_page/version_switcher.json';
-        DOCUMENTATION_OPTIONS.theme_switcher_version_match = '0.16.1';
+        DOCUMENTATION_OPTIONS.theme_switcher_version_match = '0.17.0';
         DOCUMENTATION_OPTIONS.show_version_warning_banner =
             true;
         </script>
@@ -65,7 +65,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.16.1" />
+  <meta name="docsearch:version" content="0.17.0" />
   
     
     <script src="../../../_static/searchtools.js"></script>
@@ -577,7 +577,8 @@
 <div class="viewcode-block" id="P1">
 <a class="viewcode-back" href="../../../python_api.html#MomentRT.transport.P1">[docs]</a>
 <span class="k">class</span><span class="w"> </span><span class="nc">P1</span><span class="p">:</span>
-<span class="w">    </span><span class="sd">"""Steady-state P1 diffusion with linear tetrahedral finite elements.</span>
+<span class="w">    </span><span class="sd">"""</span>
+<span class="sd">    Steady-state P1 diffusion with linear tetrahedral finite elements.</span>
 
 <span class="sd">    Geometry preparation is scoped to a solve or wavelength sweep. No persistent</span>
 <span class="sd">    cache survives changes to a sample, source, mesh, or boundary configuration.</span>
@@ -588,8 +589,14 @@
 <span class="sd">        Conditions for exactly all six sample faces. Reflecting faces cannot</span>
 <span class="sd">        carry illumination.</span>
 <span class="sd">    retain_adjoint : bool, optional</span>
-<span class="sd">        Keep the sparse LU factors and FEM data for detector sensitivities.</span>
+<span class="sd">        Keep the prepared solver and FEM data for detector sensitivities.</span>
 <span class="sd">        Default is False. Each retained wavelength needs its own factors.</span>
+<span class="sd">    linear_solver : str, optional</span>
+<span class="sd">        Choose lu (default), ldlt, cg, auto (CG), or matrix_free (unpreconditioned CG).</span>
+<span class="sd">    preconditioner : str, optional</span>
+<span class="sd">        Choose auto, none, jacobi, incomplete_cholesky or amg for assembled CG.</span>
+<span class="sd">    workers : int, optional</span>
+<span class="sd">        Native worker limit from 1 to 64 for planned assembly.</span>
 
 <span class="sd">    Notes</span>
 <span class="sd">    -----</span>
@@ -616,8 +623,12 @@
             <span class="n">MomentRT</span><span class="o">.</span><span class="n">boundary</span><span class="o">.</span><span class="n">RobinBoundary</span> <span class="o">|</span> <span class="n">MomentRT</span><span class="o">.</span><span class="n">boundary</span><span class="o">.</span><span class="n">ReflectingBoundary</span><span class="p">,</span>
         <span class="p">],</span>
         <span class="n">retain_adjoint</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">False</span><span class="p">,</span>
+        <span class="n">linear_solver</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">"lu"</span><span class="p">,</span>
+        <span class="n">preconditioner</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">"auto"</span><span class="p">,</span>
+        <span class="n">workers</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">1</span><span class="p">,</span>
     <span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""Initialize the Diffusion configuration.</span>
+<span class="w">        </span><span class="sd">"""</span>
+<span class="sd">        Initialize the Diffusion configuration.</span>
 
 <span class="sd">        Parameters</span>
 <span class="sd">        ----------</span>
@@ -625,8 +636,14 @@
 <span class="sd">            Conditions for exactly all six sample faces. Reflecting faces cannot</span>
 <span class="sd">            carry illumination.</span>
 <span class="sd">        retain_adjoint : bool, optional</span>
-<span class="sd">            Keep the sparse LU factors and FEM data for detector sensitivities.</span>
+<span class="sd">            Keep the prepared solver and FEM data for detector sensitivities.</span>
 <span class="sd">            Default is False. Each retained wavelength needs its own factors.</span>
+<span class="sd">        linear_solver : str, optional</span>
+<span class="sd">            Choose lu (default), ldlt, cg, auto (CG), or matrix_free (unpreconditioned CG).</span>
+<span class="sd">        preconditioner : str, optional</span>
+<span class="sd">            Choose auto, none, jacobi, incomplete_cholesky or amg for assembled CG.</span>
+<span class="sd">        workers : int, optional</span>
+<span class="sd">            Native worker limit from 1 to 64 for planned assembly.</span>
 <span class="sd">        """</span>
 
         <span class="k">if</span> <span class="nb">set</span><span class="p">(</span><span class="n">boundaries</span><span class="p">)</span> <span class="o">!=</span> <span class="nb">set</span><span class="p">(</span><span class="n">MomentRT</span><span class="o">.</span><span class="n">boundary</span><span class="o">.</span><span class="n">FACES</span><span class="p">):</span>
@@ -641,6 +658,15 @@
         <span class="p">):</span>
             <span class="k">raise</span> <span class="ne">TypeError</span><span class="p">(</span><span class="s2">"Each face requires RobinBoundary or ReflectingBoundary."</span><span class="p">)</span>
 
+        <span class="k">if</span> <span class="n">linear_solver</span> <span class="ow">not</span> <span class="ow">in</span> <span class="p">(</span><span class="s2">"lu"</span><span class="p">,</span> <span class="s2">"ldlt"</span><span class="p">,</span> <span class="s2">"cg"</span><span class="p">,</span> <span class="s2">"matrix_free"</span><span class="p">,</span> <span class="s2">"auto"</span><span class="p">):</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"Unsupported P1 linear solver."</span><span class="p">)</span>
+        <span class="k">if</span> <span class="nb">type</span><span class="p">(</span><span class="n">workers</span><span class="p">)</span> <span class="ow">is</span> <span class="ow">not</span> <span class="nb">int</span> <span class="ow">or</span> <span class="ow">not</span> <span class="mi">1</span> <span class="o">&lt;=</span> <span class="n">workers</span> <span class="o">&lt;=</span> <span class="mi">64</span><span class="p">:</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"workers must be between 1 and 64."</span><span class="p">)</span>
+        <span class="k">if</span> <span class="n">preconditioner</span> <span class="ow">not</span> <span class="ow">in</span> <span class="p">(</span><span class="s2">"none"</span><span class="p">,</span> <span class="s2">"auto"</span><span class="p">)</span> <span class="ow">and</span> <span class="p">(</span><span class="n">linear_solver</span> <span class="ow">not</span> <span class="ow">in</span> <span class="p">(</span><span class="s2">"auto"</span><span class="p">,</span> <span class="s2">"cg"</span><span class="p">)</span> <span class="ow">or</span> <span class="n">preconditioner</span> <span class="ow">not</span> <span class="ow">in</span> <span class="p">(</span><span class="s2">"jacobi"</span><span class="p">,</span> <span class="s2">"incomplete_cholesky"</span><span class="p">,</span> <span class="s2">"amg"</span><span class="p">)):</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"This preconditioner requires assembled CG."</span><span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">linear_solver</span> <span class="o">=</span> <span class="s2">"cg"</span> <span class="k">if</span> <span class="n">linear_solver</span> <span class="o">==</span> <span class="s2">"auto"</span> <span class="k">else</span> <span class="n">linear_solver</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">preconditioner</span> <span class="o">=</span> <span class="n">preconditioner</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">workers</span> <span class="o">=</span> <span class="n">workers</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">boundaries</span> <span class="o">=</span> <span class="nb">dict</span><span class="p">(</span><span class="n">boundaries</span><span class="p">)</span>
 
         <span class="bp">self</span><span class="o">.</span><span class="n">retain_adjoint</span> <span class="o">=</span> <span class="n">retain_adjoint</span>
@@ -676,6 +702,7 @@
             <span class="n">mesh</span><span class="o">=</span><span class="n">mesh</span><span class="p">,</span>
             <span class="n">boundaries</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">boundaries</span><span class="p">,</span>
             <span class="n">retain_adjoint</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">retain_adjoint</span><span class="p">,</span>
+            <span class="n">options</span><span class="o">=</span><span class="bp">self</span><span class="p">,</span>
         <span class="p">)</span>
 
 <div class="viewcode-block" id="P1.solve">
@@ -687,7 +714,8 @@
         <span class="n">source</span><span class="p">:</span> <span class="n">MomentRT</span><span class="o">.</span><span class="n">source</span><span class="o">.</span><span class="n">UniformSurfaceSource</span><span class="p">,</span>
         <span class="n">mesh</span><span class="p">:</span> <span class="n">MomentRT</span><span class="o">.</span><span class="n">mesh</span><span class="o">.</span><span class="n">CartesianMesh</span> <span class="o">|</span> <span class="n">MomentRT</span><span class="o">.</span><span class="n">mesh</span><span class="o">.</span><span class="n">TetrahedralMesh</span><span class="p">,</span>
     <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">MomentRT</span><span class="o">.</span><span class="n">results</span><span class="o">.</span><span class="n">SimulationResult</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""Solve the transport equation for the supplied physical configuration.</span>
+<span class="w">        </span><span class="sd">"""</span>
+<span class="sd">        Solve the transport equation for the supplied physical configuration.</span>
 
 <span class="sd">        Parameters</span>
 <span class="sd">        ----------</span>
@@ -741,6 +769,7 @@
             <span class="n">MomentRT</span><span class="o">.</span><span class="n">boundary</span><span class="o">.</span><span class="n">RobinBoundary</span> <span class="o">|</span> <span class="n">MomentRT</span><span class="o">.</span><span class="n">boundary</span><span class="o">.</span><span class="n">ReflectingBoundary</span><span class="p">,</span>
         <span class="p">],</span>
         <span class="n">retain_adjoint</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">False</span><span class="p">,</span>
+        <span class="n">options</span><span class="p">:</span> <span class="n">P1</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
     <span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
 <span class="w">        </span><span class="sd">"""Initialize the _PreparedDiffusion configuration.</span>
 
@@ -756,8 +785,10 @@
 <span class="sd">        boundaries : mapping of str to RobinBoundary or ReflectingBoundary</span>
 <span class="sd">            Conditions for exactly all six sample faces. Reflecting faces cannot</span>
 <span class="sd">            carry illumination.</span>
+<span class="sd">        options : P1, optional</span>
+<span class="sd">            Scalar solver settings for the prepared problem.</span>
 <span class="sd">        retain_adjoint : bool, optional</span>
-<span class="sd">            Keep the sparse LU factors and FEM data for detector sensitivities.</span>
+<span class="sd">            Keep the prepared solver and FEM data for detector sensitivities.</span>
 <span class="sd">            Default is False. Each retained wavelength needs its own factors.</span>
 <span class="sd">        """</span>
 
@@ -805,10 +836,24 @@
 
         <span class="bp">self</span><span class="o">.</span><span class="n">labels</span><span class="p">:</span> <span class="n">NDArray</span><span class="p">[</span><span class="n">np</span><span class="o">.</span><span class="n">int64</span><span class="p">]</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">medium</span><span class="o">.</span><span class="n">material_labels</span><span class="p">(</span><span class="n">points</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">geometry</span><span class="o">.</span><span class="n">centers</span> <span class="o">*</span> <span class="n">MomentRT</span><span class="o">.</span><span class="n">units</span><span class="o">.</span><span class="n">ureg</span><span class="o">.</span><span class="n">meter</span><span class="p">)</span>
 
-        <span class="bp">self</span><span class="o">.</span><span class="n">region_matrices</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">int</span><span class="p">,</span> <span class="nb">tuple</span><span class="p">[</span><span class="n">OptiFEM</span><span class="o">.</span><span class="n">SparseMatrix</span><span class="p">,</span> <span class="n">OptiFEM</span><span class="o">.</span><span class="n">SparseMatrix</span><span class="p">]]</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">geometry</span><span class="o">.</span><span class="n">region_matrices</span><span class="p">(</span><span class="n">labels</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">labels</span><span class="p">)</span>
-        <span class="bp">self</span><span class="o">.</span><span class="n">boundary_matrix</span><span class="p">:</span> <span class="n">OptiFEM</span><span class="o">.</span><span class="n">SparseMatrix</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">geometry</span><span class="o">.</span><span class="n">boundary_operator</span><span class="p">(</span>
-            <span class="n">coefficients</span><span class="o">=</span><span class="p">{</span><span class="n">face</span><span class="p">:</span> <span class="n">condition</span><span class="o">.</span><span class="n">leakage_coefficient</span> <span class="k">for</span> <span class="n">face</span><span class="p">,</span> <span class="n">condition</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">boundaries</span><span class="o">.</span><span class="n">items</span><span class="p">()},</span>
-        <span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">method</span> <span class="o">=</span> <span class="n">options</span><span class="o">.</span><span class="n">linear_solver</span> <span class="k">if</span> <span class="n">options</span> <span class="k">else</span> <span class="s2">"lu"</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">preconditioner</span> <span class="o">=</span> <span class="n">options</span><span class="o">.</span><span class="n">preconditioner</span> <span class="k">if</span> <span class="n">options</span> <span class="k">else</span> <span class="s2">"auto"</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">workers</span> <span class="o">=</span> <span class="n">options</span><span class="o">.</span><span class="n">workers</span> <span class="k">if</span> <span class="n">options</span> <span class="k">else</span> <span class="mi">1</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">previous</span><span class="p">:</span> <span class="n">NDArray</span><span class="p">[</span><span class="n">np</span><span class="o">.</span><span class="n">float64</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">direct</span><span class="p">:</span> <span class="n">OptiFEM</span><span class="o">.</span><span class="n">LinearSolver</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">plan</span> <span class="o">=</span> <span class="kc">None</span>
+        <span class="k">if</span> <span class="n">options</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">region_matrices</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">int</span><span class="p">,</span> <span class="nb">tuple</span><span class="p">[</span><span class="n">OptiFEM</span><span class="o">.</span><span class="n">SparseMatrix</span><span class="p">,</span> <span class="n">OptiFEM</span><span class="o">.</span><span class="n">SparseMatrix</span><span class="p">]]</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">geometry</span><span class="o">.</span><span class="n">region_matrices</span><span class="p">(</span><span class="n">labels</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">labels</span><span class="p">)</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">boundary_matrix</span><span class="p">:</span> <span class="n">OptiFEM</span><span class="o">.</span><span class="n">SparseMatrix</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">geometry</span><span class="o">.</span><span class="n">boundary_operator</span><span class="p">(</span>
+                <span class="n">coefficients</span><span class="o">=</span><span class="p">{</span><span class="n">face</span><span class="p">:</span> <span class="n">condition</span><span class="o">.</span><span class="n">leakage_coefficient</span> <span class="k">for</span> <span class="n">face</span><span class="p">,</span> <span class="n">condition</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">boundaries</span><span class="o">.</span><span class="n">items</span><span class="p">()},</span>
+            <span class="p">)</span>
+
+        <span class="k">else</span><span class="p">:</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">leakage_weights</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">zeros</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">geometry</span><span class="o">.</span><span class="n">space</span><span class="o">.</span><span class="n">boundary_facets</span><span class="p">))</span>
+            <span class="k">for</span> <span class="n">face</span><span class="p">,</span> <span class="n">indices</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">geometry</span><span class="o">.</span><span class="n">_boundary_indices</span><span class="o">.</span><span class="n">items</span><span class="p">():</span>
+                <span class="bp">self</span><span class="o">.</span><span class="n">leakage_weights</span><span class="p">[</span><span class="n">indices</span><span class="p">]</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">boundaries</span><span class="p">[</span><span class="n">face</span><span class="p">]</span><span class="o">.</span><span class="n">leakage_coefficient</span>
+            <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">method</span> <span class="o">!=</span> <span class="s2">"matrix_free"</span><span class="p">:</span>
+                <span class="bp">self</span><span class="o">.</span><span class="n">plan</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">geometry</span><span class="o">.</span><span class="n">space</span><span class="o">.</span><span class="n">assembly_plan</span><span class="p">(</span><span class="n">workers</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">workers</span><span class="p">)</span>
 
         <span class="n">node_count</span> <span class="o">=</span> <span class="nb">len</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">geometry</span><span class="o">.</span><span class="n">points</span><span class="p">)</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">nodal_leakage</span> <span class="o">=</span> <span class="p">{}</span>
@@ -943,12 +988,29 @@
 
         <span class="n">load</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">unit_load</span> <span class="o">*</span> <span class="n">power</span>
 
-        <span class="n">factors</span> <span class="o">=</span> <span class="n">matrix</span><span class="o">.</span><span class="n">factorize</span><span class="p">()</span> <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">retain_adjoint</span> <span class="k">else</span> <span class="kc">None</span>
-        <span class="n">values</span> <span class="o">=</span> <span class="p">(</span><span class="n">factors</span> <span class="k">if</span> <span class="n">factors</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="k">else</span> <span class="n">matrix</span><span class="p">)</span><span class="o">.</span><span class="n">solve</span><span class="p">(</span><span class="n">rhs</span><span class="o">=</span><span class="n">load</span><span class="p">)</span>
+        <span class="n">solver</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_solver</span><span class="p">(</span><span class="n">matrix</span><span class="o">=</span><span class="n">matrix</span><span class="p">)</span>
+        <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">solver</span><span class="p">,</span> <span class="n">OptiFEM</span><span class="o">.</span><span class="n">LinearSolver</span><span class="p">)</span> <span class="ow">and</span> <span class="bp">self</span><span class="o">.</span><span class="n">method</span> <span class="ow">in</span> <span class="p">(</span><span class="s2">"cg"</span><span class="p">,</span> <span class="s2">"matrix_free"</span><span class="p">):</span>
+            <span class="n">values</span> <span class="o">=</span> <span class="n">solver</span><span class="o">.</span><span class="n">solve</span><span class="p">(</span><span class="n">rhs</span><span class="o">=</span><span class="n">load</span><span class="p">,</span> <span class="n">initial</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">previous</span><span class="p">)</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">previous</span> <span class="o">=</span> <span class="n">values</span><span class="o">.</span><span class="n">copy</span><span class="p">()</span>
+        <span class="k">else</span><span class="p">:</span>
+            <span class="n">values</span> <span class="o">=</span> <span class="n">solver</span><span class="o">.</span><span class="n">solve</span><span class="p">(</span><span class="n">rhs</span><span class="o">=</span><span class="n">load</span><span class="p">)</span>
+        <span class="n">factors</span> <span class="o">=</span> <span class="n">solver</span> <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">retain_adjoint</span> <span class="k">else</span> <span class="kc">None</span>
 
         <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_result</span><span class="p">(</span><span class="n">source</span><span class="o">=</span><span class="n">source</span><span class="p">,</span> <span class="n">values</span><span class="o">=</span><span class="n">values</span><span class="p">,</span> <span class="n">load</span><span class="o">=</span><span class="n">load</span><span class="p">,</span> <span class="n">matrix</span><span class="o">=</span><span class="n">matrix</span><span class="p">,</span> <span class="n">factors</span><span class="o">=</span><span class="n">factors</span><span class="p">,</span> <span class="n">absorption_by_region</span><span class="o">=</span><span class="n">absorption_by_region</span><span class="p">,</span> <span class="n">diffusion_by_region</span><span class="o">=</span><span class="n">diffusion_by_region</span><span class="p">)</span>
 
-    <span class="k">def</span><span class="w"> </span><span class="nf">_assemble</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">wavelength</span><span class="p">:</span> <span class="n">Quantity</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">tuple</span><span class="p">[</span><span class="n">OptiFEM</span><span class="o">.</span><span class="n">SparseMatrix</span><span class="p">,</span> <span class="n">NDArray</span><span class="p">[</span><span class="n">np</span><span class="o">.</span><span class="n">float64</span><span class="p">],</span> <span class="n">NDArray</span><span class="p">[</span><span class="n">np</span><span class="o">.</span><span class="n">float64</span><span class="p">]]:</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">_solver</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">matrix</span><span class="p">:</span> <span class="n">OptiFEM</span><span class="o">.</span><span class="n">SparseMatrix</span> <span class="o">|</span> <span class="n">OptiFEM</span><span class="o">.</span><span class="n">ElementOperator</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">OptiFEM</span><span class="o">.</span><span class="n">SparseLU</span> <span class="o">|</span> <span class="n">OptiFEM</span><span class="o">.</span><span class="n">LinearSolver</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""Keep retained adjoints independent of subsequent wavelength updates."""</span>
+        <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">matrix</span><span class="p">,</span> <span class="n">OptiFEM</span><span class="o">.</span><span class="n">ElementOperator</span><span class="p">):</span>
+            <span class="k">return</span> <span class="n">OptiFEM</span><span class="o">.</span><span class="n">LinearSolver</span><span class="p">(</span><span class="n">matrix</span><span class="o">=</span><span class="n">matrix</span><span class="p">,</span> <span class="n">method</span><span class="o">=</span><span class="s2">"cg"</span><span class="p">,</span> <span class="n">preconditioner</span><span class="o">=</span><span class="s2">"none"</span><span class="p">,</span> <span class="n">rtol</span><span class="o">=</span><span class="mf">1e-12</span><span class="p">)</span>
+        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">direct</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">direct</span><span class="o">.</span><span class="n">refactor</span><span class="p">(</span><span class="n">matrix</span><span class="o">=</span><span class="n">matrix</span><span class="p">)</span>
+            <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">direct</span>
+        <span class="n">solver</span> <span class="o">=</span> <span class="n">matrix</span><span class="o">.</span><span class="n">factorize</span><span class="p">(</span><span class="n">method</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">method</span><span class="p">,</span> <span class="n">preconditioner</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">preconditioner</span><span class="p">,</span> <span class="n">rtol</span><span class="o">=</span><span class="mf">1e-12</span><span class="p">)</span>
+        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">method</span> <span class="o">==</span> <span class="s2">"ldlt"</span> <span class="ow">and</span> <span class="ow">not</span> <span class="bp">self</span><span class="o">.</span><span class="n">retain_adjoint</span><span class="p">:</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">direct</span> <span class="o">=</span> <span class="n">solver</span>
+        <span class="k">return</span> <span class="n">solver</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">_assemble</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">wavelength</span><span class="p">:</span> <span class="n">Quantity</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">tuple</span><span class="p">[</span><span class="n">OptiFEM</span><span class="o">.</span><span class="n">SparseMatrix</span> <span class="o">|</span> <span class="n">OptiFEM</span><span class="o">.</span><span class="n">ElementOperator</span><span class="p">,</span> <span class="n">NDArray</span><span class="p">[</span><span class="n">np</span><span class="o">.</span><span class="n">float64</span><span class="p">],</span> <span class="n">NDArray</span><span class="p">[</span><span class="n">np</span><span class="o">.</span><span class="n">float64</span><span class="p">]]:</span>
 <span class="w">        </span><span class="sd">"""Build the source-independent operator once per wavelength."""</span>
         <span class="n">materials</span> <span class="o">=</span> <span class="n">_finite_materials_at</span><span class="p">(</span><span class="n">medium</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">medium</span><span class="p">,</span> <span class="n">wavelength</span><span class="o">=</span><span class="n">wavelength</span><span class="p">)</span>
 
@@ -958,6 +1020,12 @@
 
         <span class="n">diffusion_by_region</span> <span class="o">=</span> <span class="mi">1</span> <span class="o">/</span> <span class="p">(</span><span class="mi">3</span> <span class="o">*</span> <span class="p">(</span><span class="n">absorption_by_region</span> <span class="o">+</span> <span class="n">scattering_by_region</span><span class="p">))</span>
 
+        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">method</span> <span class="o">==</span> <span class="s2">"matrix_free"</span><span class="p">:</span>
+            <span class="n">matrix</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">geometry</span><span class="o">.</span><span class="n">space</span><span class="o">.</span><span class="n">matrix_free</span><span class="p">(</span><span class="n">diffusion</span><span class="o">=</span><span class="n">diffusion_by_region</span><span class="p">[</span><span class="bp">self</span><span class="o">.</span><span class="n">labels</span><span class="p">],</span> <span class="n">reaction</span><span class="o">=</span><span class="n">absorption_by_region</span><span class="p">[</span><span class="bp">self</span><span class="o">.</span><span class="n">labels</span><span class="p">],</span> <span class="n">boundary</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">leakage_weights</span><span class="p">,</span> <span class="n">workers</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">workers</span><span class="p">)</span>
+            <span class="k">return</span> <span class="n">matrix</span><span class="p">,</span> <span class="n">absorption_by_region</span><span class="p">,</span> <span class="n">diffusion_by_region</span>
+        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">plan</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="n">matrix</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">plan</span><span class="o">.</span><span class="n">assemble</span><span class="p">(</span><span class="n">diffusion</span><span class="o">=</span><span class="n">diffusion_by_region</span><span class="p">[</span><span class="bp">self</span><span class="o">.</span><span class="n">labels</span><span class="p">],</span> <span class="n">reaction</span><span class="o">=</span><span class="n">absorption_by_region</span><span class="p">[</span><span class="bp">self</span><span class="o">.</span><span class="n">labels</span><span class="p">],</span> <span class="n">boundary</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">leakage_weights</span><span class="p">)</span>
+            <span class="k">return</span> <span class="n">matrix</span><span class="p">,</span> <span class="n">absorption_by_region</span><span class="p">,</span> <span class="n">diffusion_by_region</span>
         <span class="n">matrix</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">boundary_matrix</span>
 
         <span class="k">for</span> <span class="n">label</span><span class="p">,</span> <span class="p">(</span><span class="n">stiffness</span><span class="p">,</span> <span class="n">mass</span><span class="p">)</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">region_matrices</span><span class="o">.</span><span class="n">items</span><span class="p">():</span>
@@ -968,7 +1036,7 @@
     <span class="k">def</span><span class="w"> </span><span class="nf">solve_sources</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">sources</span><span class="p">:</span> <span class="n">Mapping</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">MomentRT</span><span class="o">.</span><span class="n">source</span><span class="o">.</span><span class="n">UniformSurfaceSource</span><span class="p">],</span> <span class="n">batch_size</span><span class="p">:</span> <span class="nb">int</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Iterator</span><span class="p">[</span><span class="nb">tuple</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">MomentRT</span><span class="o">.</span><span class="n">results</span><span class="o">.</span><span class="n">SimulationResult</span><span class="p">]]:</span>
 <span class="w">        </span><span class="sd">"""Reuse one LU across named, independently illuminated right-hand sides."""</span>
         <span class="n">matrix</span><span class="p">,</span> <span class="n">absorption</span><span class="p">,</span> <span class="n">diffusion</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_assemble</span><span class="p">(</span><span class="n">wavelength</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">source</span><span class="o">.</span><span class="n">wavelength</span><span class="p">)</span>
-        <span class="n">factors</span> <span class="o">=</span> <span class="n">matrix</span><span class="o">.</span><span class="n">factorize</span><span class="p">()</span>
+        <span class="n">factors</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_solver</span><span class="p">(</span><span class="n">matrix</span><span class="o">=</span><span class="n">matrix</span><span class="p">)</span>
         <span class="n">entries</span> <span class="o">=</span> <span class="nb">list</span><span class="p">(</span><span class="n">sources</span><span class="o">.</span><span class="n">items</span><span class="p">())</span>
         <span class="k">for</span> <span class="n">start</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="nb">len</span><span class="p">(</span><span class="n">entries</span><span class="p">),</span> <span class="n">batch_size</span><span class="p">):</span>
             <span class="n">batch</span> <span class="o">=</span> <span class="n">entries</span><span class="p">[</span><span class="n">start</span> <span class="p">:</span> <span class="n">start</span> <span class="o">+</span> <span class="n">batch_size</span><span class="p">]</span>
@@ -991,8 +1059,8 @@
         <span class="n">source</span><span class="p">:</span> <span class="n">MomentRT</span><span class="o">.</span><span class="n">source</span><span class="o">.</span><span class="n">UniformSurfaceSource</span><span class="p">,</span>
         <span class="n">values</span><span class="p">:</span> <span class="n">NDArray</span><span class="p">[</span><span class="n">np</span><span class="o">.</span><span class="n">float64</span><span class="p">],</span>
         <span class="n">load</span><span class="p">:</span> <span class="n">NDArray</span><span class="p">[</span><span class="n">np</span><span class="o">.</span><span class="n">float64</span><span class="p">],</span>
-        <span class="n">matrix</span><span class="p">:</span> <span class="n">OptiFEM</span><span class="o">.</span><span class="n">SparseMatrix</span><span class="p">,</span>
-        <span class="n">factors</span><span class="p">:</span> <span class="n">OptiFEM</span><span class="o">.</span><span class="n">SparseLU</span> <span class="o">|</span> <span class="kc">None</span><span class="p">,</span>
+        <span class="n">matrix</span><span class="p">:</span> <span class="n">OptiFEM</span><span class="o">.</span><span class="n">SparseMatrix</span> <span class="o">|</span> <span class="n">OptiFEM</span><span class="o">.</span><span class="n">ElementOperator</span><span class="p">,</span>
+        <span class="n">factors</span><span class="p">:</span> <span class="n">OptiFEM</span><span class="o">.</span><span class="n">SparseLU</span> <span class="o">|</span> <span class="n">OptiFEM</span><span class="o">.</span><span class="n">LinearSolver</span> <span class="o">|</span> <span class="kc">None</span><span class="p">,</span>
         <span class="n">absorption_by_region</span><span class="p">:</span> <span class="n">NDArray</span><span class="p">[</span><span class="n">np</span><span class="o">.</span><span class="n">float64</span><span class="p">],</span>
         <span class="n">diffusion_by_region</span><span class="p">:</span> <span class="n">NDArray</span><span class="p">[</span><span class="n">np</span><span class="o">.</span><span class="n">float64</span><span class="p">],</span>
     <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">MomentRT</span><span class="o">.</span><span class="n">results</span><span class="o">.</span><span class="n">SimulationResult</span><span class="p">:</span>
@@ -1079,6 +1147,9 @@
             <span class="n">diagnostics</span><span class="o">=</span><span class="p">{</span>
                 <span class="s2">"fem_backend"</span><span class="p">:</span> <span class="n">geometry</span><span class="o">.</span><span class="n">backend</span><span class="p">,</span>
                 <span class="s2">"linear_solver"</span><span class="p">:</span> <span class="s2">"OptiFEM"</span><span class="p">,</span>
+                <span class="s2">"method"</span><span class="p">:</span> <span class="bp">self</span><span class="o">.</span><span class="n">method</span><span class="p">,</span>
+                <span class="s2">"workers"</span><span class="p">:</span> <span class="bp">self</span><span class="o">.</span><span class="n">workers</span><span class="p">,</span>
+                <span class="s2">"preconditioner"</span><span class="p">:</span> <span class="bp">self</span><span class="o">.</span><span class="n">preconditioner</span><span class="p">,</span>
                 <span class="s2">"linear_relative_residual"</span><span class="p">:</span> <span class="n">relative_residual</span><span class="p">,</span>
                 <span class="s2">"source_quadrature_area"</span><span class="p">:</span> <span class="bp">self</span><span class="o">.</span><span class="n">source_sampled_area</span> <span class="o">*</span> <span class="n">MomentRT</span><span class="o">.</span><span class="n">units</span><span class="o">.</span><span class="n">ureg</span><span class="o">.</span><span class="n">meter</span><span class="o">**</span><span class="mi">2</span><span class="p">,</span>
                 <span class="s2">"source_geometric_area"</span><span class="p">:</span> <span class="bp">self</span><span class="o">.</span><span class="n">source_geometric_area</span> <span class="o">*</span> <span class="n">MomentRT</span><span class="o">.</span><span class="n">units</span><span class="o">.</span><span class="n">ureg</span><span class="o">.</span><span class="n">meter</span><span class="o">**</span><span class="mi">2</span><span class="p">,</span>
@@ -1112,8 +1183,8 @@
     <span class="n">source</span><span class="p">:</span> <span class="n">MomentRT</span><span class="o">.</span><span class="n">source</span><span class="o">.</span><span class="n">UniformSurfaceSource</span>
     <span class="n">medium</span><span class="p">:</span> <span class="n">MomentRT</span><span class="o">.</span><span class="n">medium</span><span class="o">.</span><span class="n">StructuredMedium</span>
     <span class="n">labels</span><span class="p">:</span> <span class="n">NDArray</span><span class="p">[</span><span class="n">np</span><span class="o">.</span><span class="n">int64</span><span class="p">]</span>
-    <span class="n">factors</span><span class="p">:</span> <span class="n">OptiFEM</span><span class="o">.</span><span class="n">SparseLU</span>
-    <span class="n">matrix</span><span class="p">:</span> <span class="n">OptiFEM</span><span class="o">.</span><span class="n">SparseMatrix</span>
+    <span class="n">factors</span><span class="p">:</span> <span class="n">OptiFEM</span><span class="o">.</span><span class="n">SparseLU</span> <span class="o">|</span> <span class="n">OptiFEM</span><span class="o">.</span><span class="n">LinearSolver</span>
+    <span class="n">matrix</span><span class="p">:</span> <span class="n">OptiFEM</span><span class="o">.</span><span class="n">SparseMatrix</span> <span class="o">|</span> <span class="n">OptiFEM</span><span class="o">.</span><span class="n">ElementOperator</span>
     <span class="n">geometry</span><span class="p">:</span> <span class="n">MomentRT</span><span class="o">.</span><span class="n">fem</span><span class="o">.</span><span class="n">FiniteElementGeometry</span>
     <span class="n">values</span><span class="p">:</span> <span class="n">NDArray</span><span class="p">[</span><span class="n">np</span><span class="o">.</span><span class="n">float64</span><span class="p">]</span>
     <span class="n">diffusion</span><span class="p">:</span> <span class="n">NDArray</span><span class="p">[</span><span class="n">np</span><span class="o">.</span><span class="n">float64</span><span class="p">]</span>
@@ -1164,7 +1235,7 @@
     <span class="k">def</span><span class="w"> </span><span class="nf">_derivative</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">load</span><span class="p">:</span> <span class="n">NDArray</span><span class="p">[</span><span class="n">np</span><span class="o">.</span><span class="n">float64</span><span class="p">],</span> <span class="n">adjoint</span><span class="p">:</span> <span class="n">NDArray</span><span class="p">[</span><span class="n">np</span><span class="o">.</span><span class="n">float64</span><span class="p">],</span> <span class="n">power</span><span class="p">:</span> <span class="n">Quantity</span><span class="p">,</span> <span class="n">forward</span><span class="p">:</span> <span class="n">NDArray</span><span class="p">[</span><span class="n">np</span><span class="o">.</span><span class="n">float64</span><span class="p">],</span> <span class="n">forward_gradient</span><span class="p">:</span> <span class="n">NDArray</span><span class="p">[</span><span class="n">np</span><span class="o">.</span><span class="n">float64</span><span class="p">],</span> <span class="n">result</span><span class="p">:</span> <span class="n">MomentRT</span><span class="o">.</span><span class="n">results</span><span class="o">.</span><span class="n">SimulationResult</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">MomentRT</span><span class="o">.</span><span class="n">results</span><span class="o">.</span><span class="n">DetectorSensitivity</span><span class="p">:</span>
 <span class="w">        </span><span class="sd">"""Contract an individual adjoint with the shared forward field."""</span>
         <span class="n">geometry</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">geometry</span>
-        <span class="n">residual</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">linalg</span><span class="o">.</span><span class="n">norm</span><span class="p">(</span><span class="n">adjoint</span> <span class="o">@</span> <span class="bp">self</span><span class="o">.</span><span class="n">matrix</span> <span class="o">-</span> <span class="n">load</span><span class="p">)</span>
+        <span class="n">residual</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">linalg</span><span class="o">.</span><span class="n">norm</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">matrix</span> <span class="o">@</span> <span class="n">adjoint</span> <span class="o">-</span> <span class="n">load</span><span class="p">)</span>
         <span class="k">if</span> <span class="n">np</span><span class="o">.</span><span class="n">any</span><span class="p">(</span><span class="n">load</span><span class="p">):</span>
             <span class="n">residual</span> <span class="o">/=</span> <span class="n">np</span><span class="o">.</span><span class="n">linalg</span><span class="o">.</span><span class="n">norm</span><span class="p">(</span><span class="n">load</span><span class="p">)</span>
         <span class="k">if</span> <span class="ow">not</span> <span class="n">np</span><span class="o">.</span><span class="n">isfinite</span><span class="p">(</span><span class="n">residual</span><span class="p">)</span> <span class="ow">or</span> <span class="n">residual</span> <span class="o">&gt;</span> <span class="mf">1e-8</span><span class="p">:</span>

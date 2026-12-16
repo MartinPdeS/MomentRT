@@ -7,7 +7,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
-    <title>MomentRT &#8212; MomentRT 0.16.1 documentation</title>
+    <title>MomentRT &#8212; MomentRT 0.17.0 documentation</title>
   
   
   
@@ -45,7 +45,7 @@
   <link rel="preload" as="script" href="_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08" />
 <link rel="preload" as="script" href="_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08" />
 
-    <script src="_static/documentation_options.js?v=56c55dd0"></script>
+    <script src="_static/documentation_options.js?v=9b4af9f2"></script>
     <script src="_static/doctools.js?v=fd6eb6e6"></script>
     <script src="_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="_static/sg-tags.js?v=d80f6fa4"></script>
@@ -54,7 +54,7 @@
     <script>
         DOCUMENTATION_OPTIONS.theme_version = '0.25.0';
         DOCUMENTATION_OPTIONS.theme_switcher_json_url = 'https://raw.githubusercontent.com/MartinPdeS/MomentRT/documentation_page/version_switcher.json';
-        DOCUMENTATION_OPTIONS.theme_switcher_version_match = '0.16.1';
+        DOCUMENTATION_OPTIONS.theme_switcher_version_match = '0.17.0';
         DOCUMENTATION_OPTIONS.show_version_warning_banner =
             true;
         </script>
@@ -67,7 +67,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.16.1" />
+  <meta name="docsearch:version" content="0.17.0" />
   
     
     <script src="_static/searchtools.js"></script>
@@ -504,7 +504,7 @@
 
 <section class="mpd-hero">
   <div class="mpd-intro">
-    <div class="mpd-kicker">Python documentation<span>0.16.1</span></div>
+    <div class="mpd-kicker">Python documentation<span>0.17.0</span></div>
     <h1>MomentRT</h1>
     <p>Simulate light transport in scattering media with diffusion and spherical harmonic models.</p>
     <div class="mpd-actions">
@@ -566,13 +566,15 @@
 </div>
 <section id="before-interpreting-a-field">
 <h2>Before interpreting a field<a class="headerlink" href="#before-interpreting-a-field" title="Link to this heading">#</a></h2>
-<p>MomentRT solves steady-state P1 diffusion, SP3, and full P3, and a
-time-dependent P1 moment model. These are approximations to radiative transfer.
-Their fields are model predictions;
-they are not measurements or automatically validated tissue properties. Read
-the assumptions in <a class="reference internal" href="theory.html"><span class="doc">Transport theory and approximations</span></a>, <a class="reference internal" href="sp3.html"><span class="doc">SP3 transport model</span></a>, <a class="reference internal" href="p3.html"><span class="doc">Full three-dimensional P3 transport</span></a>, and
-<a class="reference internal" href="finite_element.html"><span class="doc">Finite-sample P1 solver</span></a> before interpreting fine structure, near-source values,
-or boundary behavior.</p>
+<p>Choose a <a class="reference internal" href="model_selection.html"><span class="doc">transport model</span></a> for steady, pulsed or
+modulated light. The <a class="reference internal" href="advanced.html"><span class="doc">advanced guide</span></a> follows a detector
+signal through adaptive refinement and reconstruction. The
+<a class="reference internal" href="theory/index.html"><span class="doc">theory chapters</span></a> derive the equations and explain how
+to check the results.</p>
+<p>These approximations predict fields and detector powers for the specified
+materials and boundaries. Check the mesh, contact sampling and model
+assumptions before interpreting near-source fields or inferring tissue
+properties.</p>
 </section>
 </section>
 

@@ -7,7 +7,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
-    <title>Choose a transport model &#8212; MomentRT 0.16.1 documentation</title>
+    <title>Choose a transport model &#8212; MomentRT 0.17.0 documentation</title>
   
   
   
@@ -45,7 +45,7 @@
   <link rel="preload" as="script" href="_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08" />
 <link rel="preload" as="script" href="_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08" />
 
-    <script src="_static/documentation_options.js?v=56c55dd0"></script>
+    <script src="_static/documentation_options.js?v=9b4af9f2"></script>
     <script src="_static/doctools.js?v=fd6eb6e6"></script>
     <script src="_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="_static/sg-tags.js?v=d80f6fa4"></script>
@@ -54,7 +54,7 @@
     <script>
         DOCUMENTATION_OPTIONS.theme_version = '0.25.0';
         DOCUMENTATION_OPTIONS.theme_switcher_json_url = 'https://raw.githubusercontent.com/MartinPdeS/MomentRT/documentation_page/version_switcher.json';
-        DOCUMENTATION_OPTIONS.theme_switcher_version_match = '0.16.1';
+        DOCUMENTATION_OPTIONS.theme_switcher_version_match = '0.17.0';
         DOCUMENTATION_OPTIONS.show_version_warning_banner =
             true;
         </script>
@@ -68,7 +68,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.16.1" />
+  <meta name="docsearch:version" content="0.17.0" />
   
     
     <script src="_static/searchtools.js"></script>
@@ -494,6 +494,7 @@
     
   </p>
   <div class="bd-toc-item navbar-nav"><ul class="current nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="advanced.html">Advanced workflows</a></li>
 <li class="toctree-l1"><a class="reference internal" href="meshes.html">Meshes and local refinement</a></li>
 <li class="toctree-l1 current active"><a aria-current="page" class="current reference internal" href="#">Choose a transport model</a></li>
 <li class="toctree-l1"><a class="reference internal" href="sensor_validation.html">Sensor validation</a></li>
@@ -589,7 +590,17 @@ include external detector optics or specular entry losses.</p></li>
 <li><p><strong>How does a diffuse pulse evolve over time?</strong> Use <code class="docutils literal notranslate"><span class="pre">TransientP1</span></code> with an
 explicit time grid, source profile, and energy speed. See <a class="reference internal" href="time_dependent.html"><span class="doc">Time-dependent P1 and the telegrapher equation</span></a>
 for initial conditions, boundary assumptions, and validation limits.</p></li>
+<li><p><strong>What phase lag does the detector see?</strong> Use <code class="docutils literal notranslate"><span class="pre">FrequencyDomainP1</span></code>
+for sinusoidal modulation at one frequency. Check its zero-frequency
+result against the steady solution.</p></li>
+<li><p><strong>Does angular order affect my measurement?</strong> Compare <code class="docutils literal notranslate"><span class="pre">SPN</span></code> and <code class="docutils literal notranslate"><span class="pre">PN</span></code>
+at successive odd orders. Refine the spatial grid separately.</p></li>
+<li><p><strong>Do layers have different refractive indices?</strong> For a steady
+partial-current model on aligned interfaces use <code class="docutils literal notranslate"><span class="pre">InterfaceP1</span></code>.
+Use <code class="docutils literal notranslate"><span class="pre">InterfaceStack</span></code> separately for incoherent coupling losses.</p></li>
 </ul>
+<p>See <a class="reference internal" href="theory/transport_extensions.html"><span class="doc">Modulation, angular order and refracting interfaces</span></a> for the derivations and limits of
+these three approaches.</p>
 <p>For any finite solver, refine the mesh and assess source footprint sampling;
 for detector power, assess aperture sampling and power stability as well.
 Area agreement and energy balance alone do not establish convergence or model
@@ -641,6 +652,26 @@ or determine whether an approximation is accurate for a particular sample.</p>
 <td><p>A finite sample when retaining all three-dimensional harmonics through degree three is useful.</p></td>
 <td><p>Full P3 moment approximation; requires phase-function moments and matched-index zero-reflectance Robin faces. Six coupled FEM fields can cost substantially more than SP3. More angular detail does not guarantee accuracy for a given geometry.</p></td>
 <td><p><a class="reference internal" href="gallery/transport_models/compare_p3.html"><span class="doc">P1, SP3, and P3</span></a></p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">TransientP1</span></code></p></td>
+<td><p>Pulses and time-resolved power.</p></td>
+<td><p>A sampled source profile and uniform energy speed. Check time and space resolution.</p></td>
+<td><p><a class="reference internal" href="gallery/transport_models/transient_p1.html"><span class="doc">Pulse</span></a></p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">FrequencyDomainP1</span></code></p></td>
+<td><p>Amplitude, phase and complex absorption derivatives.</p></td>
+<td><p>One modulation frequency per solve, uniform energy speed and a common refractive index.</p></td>
+<td><p><a class="reference internal" href="advanced.html"><span class="doc">Harmonic example</span></a></p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">PN</span></code> and <code class="docutils literal notranslate"><span class="pre">SPN</span></code></p></td>
+<td><p>Angular-order studies.</p></td>
+<td><p>Experimental odd orders with matched indices. Only SPN accepts reflecting walls.</p></td>
+<td><p><a class="reference internal" href="theory/transport_extensions.html"><span class="doc">Angular order</span></a></p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">InterfaceP1</span></code></p></td>
+<td><p>Steady transport across internal index changes.</p></td>
+<td><p>Experimental diffuse partial currents with interface-aligned elements.</p></td>
+<td><p><a class="reference internal" href="theory/transport_extensions.html"><span class="doc">Two traces</span></a></p></td>
 </tr>
 </tbody>
 </table>

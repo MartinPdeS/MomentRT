@@ -7,7 +7,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
-    <title>Computation times &#8212; MomentRT 0.16.1 documentation</title>
+    <title>Computation times &#8212; MomentRT 0.17.0 documentation</title>
   
   
   
@@ -45,7 +45,7 @@
   <link rel="preload" as="script" href="_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08" />
 <link rel="preload" as="script" href="_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08" />
 
-    <script src="_static/documentation_options.js?v=56c55dd0"></script>
+    <script src="_static/documentation_options.js?v=9b4af9f2"></script>
     <script src="_static/doctools.js?v=fd6eb6e6"></script>
     <script src="_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="_static/sg-tags.js?v=d80f6fa4"></script>
@@ -54,7 +54,7 @@
     <script>
         DOCUMENTATION_OPTIONS.theme_version = '0.25.0';
         DOCUMENTATION_OPTIONS.theme_switcher_json_url = 'https://raw.githubusercontent.com/MartinPdeS/MomentRT/documentation_page/version_switcher.json';
-        DOCUMENTATION_OPTIONS.theme_switcher_version_match = '0.16.1';
+        DOCUMENTATION_OPTIONS.theme_switcher_version_match = '0.17.0';
         DOCUMENTATION_OPTIONS.show_version_warning_banner =
             true;
         </script>
@@ -66,7 +66,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.16.1" />
+  <meta name="docsearch:version" content="0.17.0" />
   
     
     <script src="_static/searchtools.js"></script>
@@ -485,6 +485,7 @@
   <div class="bd-toc-item navbar-nav"><ul class="nav bd-sidenav">
 <li class="toctree-l1"><a class="reference internal" href="getting_started.html">Start</a></li>
 <li class="toctree-l1 has-children"><a class="reference internal" href="guide.html">Guide</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l2"><a class="reference internal" href="advanced.html">Advanced workflows</a></li>
 <li class="toctree-l2"><a class="reference internal" href="meshes.html">Meshes and local refinement</a></li>
 <li class="toctree-l2"><a class="reference internal" href="model_selection.html">Choose a transport model</a></li>
 <li class="toctree-l2"><a class="reference internal" href="sensor_validation.html">Sensor validation</a></li>
@@ -559,6 +560,7 @@
 <li class="toctree-l3"><a class="reference internal" href="gallery/inverse_problems/banana_absorber.html">Move a small absorber through the banana</a></li>
 <li class="toctree-l3"><a class="reference internal" href="gallery/inverse_problems/banana_depth.html">Explore the sensitivity banana in 3D</a></li>
 <li class="toctree-l3"><a class="reference internal" href="gallery/inverse_problems/epidermis_change.html">Recover an epidermis change</a></li>
+<li class="toctree-l3"><a class="reference internal" href="gallery/inverse_problems/hidden_absorber.html">Find a hidden absorber from four illuminations</a></li>
 <li class="toctree-l3"><a class="reference internal" href="gallery/inverse_problems/mesh_convergence.html">Check detector mesh convergence</a></li>
 <li class="toctree-l3"><a class="reference internal" href="gallery/inverse_problems/objective_landscape.html">Explore a synthetic objective landscape</a></li>
 </ul>
@@ -569,6 +571,9 @@
 <li class="toctree-l2"><a class="reference internal" href="theory.html">P1 transport model</a></li>
 <li class="toctree-l2"><a class="reference internal" href="finite_element.html">Finite-sample FEM</a></li>
 <li class="toctree-l2"><a class="reference internal" href="time_dependent.html">Time-dependent P1 and telegrapher equation</a></li>
+<li class="toctree-l2"><a class="reference internal" href="theory/transport_extensions.html">Modulation, angular order and refracting interfaces</a></li>
+<li class="toctree-l2"><a class="reference internal" href="theory/detector_math.html">From a matrix solve to a sensitivity banana</a></li>
+<li class="toctree-l2"><a class="reference internal" href="theory/inference.html">Which tissue changes can a sensor distinguish?</a></li>
 </ul>
 </details></li>
 <li class="toctree-l1 has-children"><a class="reference internal" href="reference/index.html">Reference</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
@@ -645,7 +650,7 @@
   
   <section id="computation-times">
 <span id="sphx-glr-sg-execution-times"></span><h1>Computation times<a class="headerlink" href="#computation-times" title="Link to this heading">#</a></h1>
-<p><strong>07:37.795</strong> total execution time for 42 files <strong>from all galleries</strong>:</p>
+<p><strong>13:18.521</strong> total execution time for 43 files <strong>from all galleries</strong>:</p>
 <div class="docutils container">
 <style scoped>
 <link href="https://cdnjs.cloudflare.com/ajax/libs/twitter-bootstrap/5.3.0/css/bootstrap.min.css" rel="stylesheet" />
@@ -667,171 +672,175 @@ $(document).ready( function () {
 </thead>
 <tbody>
 <tr class="row-even"><td><p><a class="reference internal" href="gallery/inverse_problems/epidermis_change.html#sphx-glr-gallery-inverse-problems-epidermis-change-py"><span class="std std-ref">Recover an epidermis change</span></a> (<code class="docutils literal notranslate"><span class="pre">../examples/inverse_problems/epidermis_change.py</span></code>)</p></td>
-<td><p>02:46.446</p></td>
+<td><p>04:54.699</p></td>
 <td><p>0.0</p></td>
 </tr>
 <tr class="row-odd"><td><p><a class="reference internal" href="gallery/inverse_problems/mesh_convergence.html#sphx-glr-gallery-inverse-problems-mesh-convergence-py"><span class="std std-ref">Check detector mesh convergence</span></a> (<code class="docutils literal notranslate"><span class="pre">../examples/inverse_problems/mesh_convergence.py</span></code>)</p></td>
-<td><p>01:18.020</p></td>
+<td><p>02:13.971</p></td>
 <td><p>0.0</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="gallery/parameter_studies/skin_fiber_separation.html#sphx-glr-gallery-parameter-studies-skin-fiber-separation-py"><span class="std std-ref">Two-fiber reflectance and dermal absorption</span></a> (<code class="docutils literal notranslate"><span class="pre">../examples/parameter_studies/skin_fiber_separation.py</span></code>)</p></td>
-<td><p>00:39.655</p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="gallery/parameter_studies/skin_dermis_thickness.html#sphx-glr-gallery-parameter-studies-skin-dermis-thickness-py"><span class="std std-ref">How dermis thickness changes a two-fiber scan</span></a> (<code class="docutils literal notranslate"><span class="pre">../examples/parameter_studies/skin_dermis_thickness.py</span></code>)</p></td>
+<td><p>01:08.888</p></td>
 <td><p>0.0</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="gallery/parameter_studies/skin_dermis_thickness.html#sphx-glr-gallery-parameter-studies-skin-dermis-thickness-py"><span class="std std-ref">How dermis thickness changes a two-fiber scan</span></a> (<code class="docutils literal notranslate"><span class="pre">../examples/parameter_studies/skin_dermis_thickness.py</span></code>)</p></td>
-<td><p>00:39.578</p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="gallery/parameter_studies/skin_fiber_separation.html#sphx-glr-gallery-parameter-studies-skin-fiber-separation-py"><span class="std std-ref">Two-fiber reflectance and dermal absorption</span></a> (<code class="docutils literal notranslate"><span class="pre">../examples/parameter_studies/skin_fiber_separation.py</span></code>)</p></td>
+<td><p>01:07.366</p></td>
 <td><p>0.0</p></td>
 </tr>
 <tr class="row-even"><td><p><a class="reference internal" href="gallery/parameter_studies/skin_layer_sensitivity.html#sphx-glr-gallery-parameter-studies-skin-layer-sensitivity-py"><span class="std std-ref">Which skin layer changes the fiber signal?</span></a> (<code class="docutils literal notranslate"><span class="pre">../examples/parameter_studies/skin_layer_sensitivity.py</span></code>)</p></td>
-<td><p>00:35.414</p></td>
+<td><p>01:00.258</p></td>
 <td><p>0.0</p></td>
 </tr>
 <tr class="row-odd"><td><p><a class="reference internal" href="gallery/inverse_problems/adjoint_spacing.html#sphx-glr-gallery-inverse-problems-adjoint-spacing-py"><span class="std std-ref">How does detector spacing change layer sensitivity?</span></a> (<code class="docutils literal notranslate"><span class="pre">../examples/inverse_problems/adjoint_spacing.py</span></code>)</p></td>
-<td><p>00:34.401</p></td>
+<td><p>00:57.673</p></td>
+<td><p>0.0</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="gallery/inverse_problems/banana_absorber.html#sphx-glr-gallery-inverse-problems-banana-absorber-py"><span class="std std-ref">Move a small absorber through the banana</span></a> (<code class="docutils literal notranslate"><span class="pre">../examples/inverse_problems/banana_absorber.py</span></code>)</p></td>
+<td><p>00:19.180</p></td>
+<td><p>0.0</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="gallery/inverse_problems/banana_depth.html#sphx-glr-gallery-inverse-problems-banana-depth-py"><span class="std std-ref">Explore the sensitivity banana in 3D</span></a> (<code class="docutils literal notranslate"><span class="pre">../examples/inverse_problems/banana_depth.py</span></code>)</p></td>
+<td><p>00:19.023</p></td>
 <td><p>0.0</p></td>
 </tr>
 <tr class="row-even"><td><p><a class="reference internal" href="gallery/inverse_problems/adjoint_banana.html#sphx-glr-gallery-inverse-problems-adjoint-banana-py"><span class="std std-ref">Map the sensitivity banana in three-layer skin</span></a> (<code class="docutils literal notranslate"><span class="pre">../examples/inverse_problems/adjoint_banana.py</span></code>)</p></td>
-<td><p>00:11.399</p></td>
-<td><p>0.0</p></td>
-</tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="gallery/inverse_problems/banana_absorber.html#sphx-glr-gallery-inverse-problems-banana-absorber-py"><span class="std std-ref">Move a small absorber through the banana</span></a> (<code class="docutils literal notranslate"><span class="pre">../examples/inverse_problems/banana_absorber.py</span></code>)</p></td>
-<td><p>00:11.379</p></td>
-<td><p>0.0</p></td>
-</tr>
-<tr class="row-even"><td><p><a class="reference internal" href="gallery/inverse_problems/banana_depth.html#sphx-glr-gallery-inverse-problems-banana-depth-py"><span class="std std-ref">Explore the sensitivity banana in 3D</span></a> (<code class="docutils literal notranslate"><span class="pre">../examples/inverse_problems/banana_depth.py</span></code>)</p></td>
-<td><p>00:11.336</p></td>
+<td><p>00:18.960</p></td>
 <td><p>0.0</p></td>
 </tr>
 <tr class="row-odd"><td><p><a class="reference internal" href="gallery/spectral/broadband_detector.html#sphx-glr-gallery-spectral-broadband-detector-py"><span class="std std-ref">Integrate a source spectrum and detector response</span></a> (<code class="docutils literal notranslate"><span class="pre">../examples/spectral/broadband_detector.py</span></code>)</p></td>
-<td><p>00:09.780</p></td>
+<td><p>00:18.718</p></td>
 <td><p>0.0</p></td>
 </tr>
 <tr class="row-even"><td><p><a class="reference internal" href="gallery/parameter_studies/solver_scaling.html#sphx-glr-gallery-parameter-studies-solver-scaling-py"><span class="std std-ref">Benchmark P1, SP3, and P3 solver scaling</span></a> (<code class="docutils literal notranslate"><span class="pre">../examples/parameter_studies/solver_scaling.py</span></code>)</p></td>
-<td><p>00:05.196</p></td>
+<td><p>00:09.400</p></td>
 <td><p>0.0</p></td>
 </tr>
 <tr class="row-odd"><td><p><a class="reference internal" href="gallery/getting_started/structured_sample.html#sphx-glr-gallery-getting-started-structured-sample-py"><span class="std std-ref">A heterogeneous layered sample</span></a> (<code class="docutils literal notranslate"><span class="pre">../examples/getting_started/structured_sample.py</span></code>)</p></td>
-<td><p>00:01.855</p></td>
+<td><p>00:03.472</p></td>
 <td><p>0.0</p></td>
 </tr>
 <tr class="row-even"><td><p><a class="reference internal" href="gallery/transport_models/telegrapher_slab.html#sphx-glr-gallery-transport-models-telegrapher-slab-py"><span class="std std-ref">Solve the telegrapher equation in a modulated slab</span></a> (<code class="docutils literal notranslate"><span class="pre">../examples/transport_models/telegrapher_slab.py</span></code>)</p></td>
-<td><p>00:01.507</p></td>
+<td><p>00:03.455</p></td>
 <td><p>0.0</p></td>
 </tr>
 <tr class="row-odd"><td><p><a class="reference internal" href="gallery/getting_started/skin_contact.html#sphx-glr-gallery-getting-started-skin-contact-py"><span class="std std-ref">Simulate a contact sensor on layered skin</span></a> (<code class="docutils literal notranslate"><span class="pre">../examples/getting_started/skin_contact.py</span></code>)</p></td>
-<td><p>00:01.230</p></td>
+<td><p>00:02.451</p></td>
 <td><p>0.0</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="gallery/transport_models/compare_p3.html#sphx-glr-gallery-transport-models-compare-p3-py"><span class="std std-ref">Compare full P3 with SP3 and P1</span></a> (<code class="docutils literal notranslate"><span class="pre">../examples/transport_models/compare_p3.py</span></code>)</p></td>
-<td><p>00:01.143</p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="gallery/sources_and_detectors/seven_fiber_skin.html#sphx-glr-gallery-sources-and-detectors-seven-fiber-skin-py"><span class="std std-ref">Seven-fiber bundle on a three-layer skin sample</span></a> (<code class="docutils literal notranslate"><span class="pre">../examples/sources_and_detectors/seven_fiber_skin.py</span></code>)</p></td>
+<td><p>00:02.199</p></td>
 <td><p>0.0</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="gallery/sources_and_detectors/seven_fiber_skin.html#sphx-glr-gallery-sources-and-detectors-seven-fiber-skin-py"><span class="std std-ref">Seven-fiber bundle on a three-layer skin sample</span></a> (<code class="docutils literal notranslate"><span class="pre">../examples/sources_and_detectors/seven_fiber_skin.py</span></code>)</p></td>
-<td><p>00:01.101</p></td>
-<td><p>0.0</p></td>
-</tr>
-<tr class="row-even"><td><p><a class="reference internal" href="gallery/validation/nirfasterff_comparison.html#sphx-glr-gallery-validation-nirfasterff-comparison-py"><span class="std std-ref">Compare steady P1 with published NIRFASTerFF reference solutions</span></a> (<code class="docutils literal notranslate"><span class="pre">../examples/validation/nirfasterff_comparison.py</span></code>)</p></td>
-<td><p>00:00.780</p></td>
-<td><p>0.0</p></td>
-</tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="gallery/spectral/perfused_probe.html#sphx-glr-gallery-spectral-perfused-probe-py"><span class="std std-ref">Measure oxygen sensitivity with a fiber probe</span></a> (<code class="docutils literal notranslate"><span class="pre">../examples/spectral/perfused_probe.py</span></code>)</p></td>
-<td><p>00:00.758</p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="gallery/transport_models/compare_p3.html#sphx-glr-gallery-transport-models-compare-p3-py"><span class="std std-ref">Compare full P3 with SP3 and P1</span></a> (<code class="docutils literal notranslate"><span class="pre">../examples/transport_models/compare_p3.py</span></code>)</p></td>
+<td><p>00:02.148</p></td>
 <td><p>0.0</p></td>
 </tr>
 <tr class="row-even"><td><p><a class="reference internal" href="gallery/transport_models/transient_p1.html#sphx-glr-gallery-transport-models-transient-p1-py"><span class="std std-ref">Follow a diffuse pulse through layered tissue</span></a> (<code class="docutils literal notranslate"><span class="pre">../examples/transport_models/transient_p1.py</span></code>)</p></td>
-<td><p>00:00.702</p></td>
+<td><p>00:01.555</p></td>
+<td><p>0.0</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="gallery/spectral/perfused_probe.html#sphx-glr-gallery-spectral-perfused-probe-py"><span class="std std-ref">Measure oxygen sensitivity with a fiber probe</span></a> (<code class="docutils literal notranslate"><span class="pre">../examples/spectral/perfused_probe.py</span></code>)</p></td>
+<td><p>00:01.437</p></td>
+<td><p>0.0</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="gallery/validation/nirfasterff_comparison.html#sphx-glr-gallery-validation-nirfasterff-comparison-py"><span class="std std-ref">Compare steady P1 with published NIRFASTerFF reference solutions</span></a> (<code class="docutils literal notranslate"><span class="pre">../examples/validation/nirfasterff_comparison.py</span></code>)</p></td>
+<td><p>00:01.356</p></td>
 <td><p>0.0</p></td>
 </tr>
 <tr class="row-odd"><td><p><a class="reference internal" href="gallery/getting_started/infinite_diffusion.html#sphx-glr-gallery-getting-started-infinite-diffusion-py"><span class="std std-ref">Infinite-medium diffusion</span></a> (<code class="docutils literal notranslate"><span class="pre">../examples/getting_started/infinite_diffusion.py</span></code>)</p></td>
-<td><p>00:00.698</p></td>
-<td><p>0.0</p></td>
-</tr>
-<tr class="row-even"><td><p><a class="reference internal" href="gallery/inverse_problems/adjoint_sensitivity.html#sphx-glr-gallery-inverse-problems-adjoint-sensitivity-py"><span class="std std-ref">Which depths affect a contact detector?</span></a> (<code class="docutils literal notranslate"><span class="pre">../examples/inverse_problems/adjoint_sensitivity.py</span></code>)</p></td>
-<td><p>00:00.636</p></td>
-<td><p>0.0</p></td>
-</tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="gallery/sources_and_detectors/detector_convergence.html#sphx-glr-gallery-sources-and-detectors-detector-convergence-py"><span class="std std-ref">Choose a mesh for detector collection</span></a> (<code class="docutils literal notranslate"><span class="pre">../examples/sources_and_detectors/detector_convergence.py</span></code>)</p></td>
-<td><p>00:00.612</p></td>
+<td><p>00:01.336</p></td>
 <td><p>0.0</p></td>
 </tr>
 <tr class="row-even"><td><p><a class="reference internal" href="gallery/getting_started/surface_diffusion.html#sphx-glr-gallery-getting-started-surface-diffusion-py"><span class="std std-ref">Surface illumination and FEM diffusion</span></a> (<code class="docutils literal notranslate"><span class="pre">../examples/getting_started/surface_diffusion.py</span></code>)</p></td>
-<td><p>00:00.611</p></td>
+<td><p>00:01.308</p></td>
+<td><p>0.0</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="gallery/sources_and_detectors/detector_convergence.html#sphx-glr-gallery-sources-and-detectors-detector-convergence-py"><span class="std std-ref">Choose a mesh for detector collection</span></a> (<code class="docutils literal notranslate"><span class="pre">../examples/sources_and_detectors/detector_convergence.py</span></code>)</p></td>
+<td><p>00:01.113</p></td>
+<td><p>0.0</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="gallery/inverse_problems/adjoint_sensitivity.html#sphx-glr-gallery-inverse-problems-adjoint-sensitivity-py"><span class="std std-ref">Which depths affect a contact detector?</span></a> (<code class="docutils literal notranslate"><span class="pre">../examples/inverse_problems/adjoint_sensitivity.py</span></code>)</p></td>
+<td><p>00:01.107</p></td>
 <td><p>0.0</p></td>
 </tr>
 <tr class="row-odd"><td><p><a class="reference internal" href="gallery/spectral/sp3_spectral_anisotropy.html#sphx-glr-gallery-spectral-sp3-spectral-anisotropy-py"><span class="std std-ref">Sweep wavelength-dependent scattering anisotropy</span></a> (<code class="docutils literal notranslate"><span class="pre">../examples/spectral/sp3_spectral_anisotropy.py</span></code>)</p></td>
-<td><p>00:00.516</p></td>
+<td><p>00:00.966</p></td>
+<td><p>0.0</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="gallery/sources_and_detectors/uniform_surface_source.html#sphx-glr-gallery-sources-and-detectors-uniform-surface-source-py"><span class="std std-ref">Uniform illumination on a sample face</span></a> (<code class="docutils literal notranslate"><span class="pre">../examples/sources_and_detectors/uniform_surface_source.py</span></code>)</p></td>
+<td><p>00:00.712</p></td>
+<td><p>0.0</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="gallery/inverse_problems/hidden_absorber.html#sphx-glr-gallery-inverse-problems-hidden-absorber-py"><span class="std std-ref">Find a hidden absorber from four illuminations</span></a> (<code class="docutils literal notranslate"><span class="pre">../examples/inverse_problems/hidden_absorber.py</span></code>)</p></td>
+<td><p>00:00.621</p></td>
 <td><p>0.0</p></td>
 </tr>
 <tr class="row-even"><td><p><a class="reference internal" href="gallery/samples_and_meshes/tetrahedral_local.html#sphx-glr-gallery-samples-and-meshes-tetrahedral-local-py"><span class="std std-ref">Refine a tetrahedral mesh near layers and contacts</span></a> (<code class="docutils literal notranslate"><span class="pre">../examples/samples_and_meshes/tetrahedral_local.py</span></code>)</p></td>
-<td><p>00:00.356</p></td>
+<td><p>00:00.603</p></td>
 <td><p>0.0</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="gallery/sources_and_detectors/uniform_surface_source.html#sphx-glr-gallery-sources-and-detectors-uniform-surface-source-py"><span class="std std-ref">Uniform illumination on a sample face</span></a> (<code class="docutils literal notranslate"><span class="pre">../examples/sources_and_detectors/uniform_surface_source.py</span></code>)</p></td>
-<td><p>00:00.333</p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="gallery/validation/mesh_refinement.html#sphx-glr-gallery-validation-mesh-refinement-py"><span class="std std-ref">Check finite-element mesh refinement</span></a> (<code class="docutils literal notranslate"><span class="pre">../examples/validation/mesh_refinement.py</span></code>)</p></td>
+<td><p>00:00.588</p></td>
 <td><p>0.0</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="gallery/validation/mesh_refinement.html#sphx-glr-gallery-validation-mesh-refinement-py"><span class="std std-ref">Check finite-element mesh refinement</span></a> (<code class="docutils literal notranslate"><span class="pre">../examples/validation/mesh_refinement.py</span></code>)</p></td>
-<td><p>00:00.304</p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="gallery/validation/sensor_validation_cases.html#sphx-glr-gallery-validation-sensor-validation-cases-py"><span class="std std-ref">Compare sensor-validation cases</span></a> (<code class="docutils literal notranslate"><span class="pre">../examples/validation/sensor_validation_cases.py</span></code>)</p></td>
+<td><p>00:00.518</p></td>
 <td><p>0.0</p></td>
 </tr>
 <tr class="row-odd"><td><p><a class="reference internal" href="gallery/spectral/spectral_detectors.html#sphx-glr-gallery-spectral-spectral-detectors-py"><span class="std std-ref">Sweep wavelengths with a fixed sensor geometry</span></a> (<code class="docutils literal notranslate"><span class="pre">../examples/spectral/spectral_detectors.py</span></code>)</p></td>
-<td><p>00:00.263</p></td>
+<td><p>00:00.479</p></td>
 <td><p>0.0</p></td>
 </tr>
 <tr class="row-even"><td><p><a class="reference internal" href="gallery/parameter_studies/reflectance_sweep.html#sphx-glr-gallery-parameter-studies-reflectance-sweep-py"><span class="std std-ref">Changing the diffuse boundary reflectance</span></a> (<code class="docutils literal notranslate"><span class="pre">../examples/parameter_studies/reflectance_sweep.py</span></code>)</p></td>
+<td><p>00:00.452</p></td>
+<td><p>0.0</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="gallery/transport_models/sp3_layered_anisotropy.html#sphx-glr-gallery-transport-models-sp3-layered-anisotropy-py"><span class="std std-ref">Use different anisotropies in a layered sample</span></a> (<code class="docutils literal notranslate"><span class="pre">../examples/transport_models/sp3_layered_anisotropy.py</span></code>)</p></td>
+<td><p>00:00.413</p></td>
+<td><p>0.0</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="gallery/validation/planar_slab_references.html#sphx-glr-gallery-validation-planar-slab-references-py"><span class="std std-ref">Compare P1 and SP3 with independent planar slab references</span></a> (<code class="docutils literal notranslate"><span class="pre">../examples/validation/planar_slab_references.py</span></code>)</p></td>
+<td><p>00:00.405</p></td>
+<td><p>0.0</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="gallery/sources_and_detectors/surface_detector.html#sphx-glr-gallery-sources-and-detectors-surface-detector-py"><span class="std std-ref">Collect light with finite apertures</span></a> (<code class="docutils literal notranslate"><span class="pre">../examples/sources_and_detectors/surface_detector.py</span></code>)</p></td>
+<td><p>00:00.257</p></td>
+<td><p>0.0</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="gallery/transport_models/compare_sp3.html#sphx-glr-gallery-transport-models-compare-sp3-py"><span class="std std-ref">Compare P1 and SP3 transport</span></a> (<code class="docutils literal notranslate"><span class="pre">../examples/transport_models/compare_sp3.py</span></code>)</p></td>
+<td><p>00:00.251</p></td>
+<td><p>0.0</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="gallery/parameter_studies/absorption_sweep.html#sphx-glr-gallery-parameter-studies-absorption-sweep-py"><span class="std std-ref">How absorption changes fluence</span></a> (<code class="docutils literal notranslate"><span class="pre">../examples/parameter_studies/absorption_sweep.py</span></code>)</p></td>
 <td><p>00:00.247</p></td>
 <td><p>0.0</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="gallery/validation/sensor_validation_cases.html#sphx-glr-gallery-validation-sensor-validation-cases-py"><span class="std std-ref">Compare sensor-validation cases</span></a> (<code class="docutils literal notranslate"><span class="pre">../examples/validation/sensor_validation_cases.py</span></code>)</p></td>
-<td><p>00:00.238</p></td>
-<td><p>0.0</p></td>
-</tr>
-<tr class="row-even"><td><p><a class="reference internal" href="gallery/transport_models/sp3_layered_anisotropy.html#sphx-glr-gallery-transport-models-sp3-layered-anisotropy-py"><span class="std std-ref">Use different anisotropies in a layered sample</span></a> (<code class="docutils literal notranslate"><span class="pre">../examples/transport_models/sp3_layered_anisotropy.py</span></code>)</p></td>
-<td><p>00:00.226</p></td>
-<td><p>0.0</p></td>
-</tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="gallery/validation/planar_slab_references.html#sphx-glr-gallery-validation-planar-slab-references-py"><span class="std std-ref">Compare P1 and SP3 with independent planar slab references</span></a> (<code class="docutils literal notranslate"><span class="pre">../examples/validation/planar_slab_references.py</span></code>)</p></td>
-<td><p>00:00.206</p></td>
-<td><p>0.0</p></td>
-</tr>
-<tr class="row-even"><td><p><a class="reference internal" href="gallery/sources_and_detectors/surface_detector.html#sphx-glr-gallery-sources-and-detectors-surface-detector-py"><span class="std std-ref">Collect light with finite apertures</span></a> (<code class="docutils literal notranslate"><span class="pre">../examples/sources_and_detectors/surface_detector.py</span></code>)</p></td>
-<td><p>00:00.141</p></td>
-<td><p>0.0</p></td>
-</tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="gallery/transport_models/compare_sp3.html#sphx-glr-gallery-transport-models-compare-sp3-py"><span class="std std-ref">Compare P1 and SP3 transport</span></a> (<code class="docutils literal notranslate"><span class="pre">../examples/transport_models/compare_sp3.py</span></code>)</p></td>
-<td><p>00:00.138</p></td>
-<td><p>0.0</p></td>
-</tr>
-<tr class="row-even"><td><p><a class="reference internal" href="gallery/parameter_studies/absorption_sweep.html#sphx-glr-gallery-parameter-studies-absorption-sweep-py"><span class="std std-ref">How absorption changes fluence</span></a> (<code class="docutils literal notranslate"><span class="pre">../examples/parameter_studies/absorption_sweep.py</span></code>)</p></td>
-<td><p>00:00.122</p></td>
-<td><p>0.0</p></td>
-</tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="gallery/transport_models/phase_functions.html#sphx-glr-gallery-transport-models-phase-functions-py"><span class="std std-ref">Compare scattering phase functions</span></a> (<code class="docutils literal notranslate"><span class="pre">../examples/transport_models/phase_functions.py</span></code>)</p></td>
-<td><p>00:00.118</p></td>
-<td><p>0.0</p></td>
-</tr>
 <tr class="row-even"><td><p><a class="reference internal" href="gallery/spectral/source_spectra.html#sphx-glr-gallery-spectral-source-spectra-py"><span class="std std-ref">Build analytical source spectra</span></a> (<code class="docutils literal notranslate"><span class="pre">../examples/spectral/source_spectra.py</span></code>)</p></td>
-<td><p>00:00.113</p></td>
+<td><p>00:00.245</p></td>
 <td><p>0.0</p></td>
 </tr>
 <tr class="row-odd"><td><p><a class="reference internal" href="gallery/inverse_problems/objective_landscape.html#sphx-glr-gallery-inverse-problems-objective-landscape-py"><span class="std std-ref">Explore a synthetic objective landscape</span></a> (<code class="docutils literal notranslate"><span class="pre">../examples/inverse_problems/objective_landscape.py</span></code>)</p></td>
-<td><p>00:00.110</p></td>
+<td><p>00:00.241</p></td>
 <td><p>0.0</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="gallery/samples_and_meshes/sample_models.html#sphx-glr-gallery-samples-and-meshes-sample-models-py"><span class="std std-ref">Build samples with named models</span></a> (<code class="docutils literal notranslate"><span class="pre">../examples/samples_and_meshes/sample_models.py</span></code>)</p></td>
-<td><p>00:00.086</p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="gallery/transport_models/phase_functions.html#sphx-glr-gallery-transport-models-phase-functions-py"><span class="std std-ref">Compare scattering phase functions</span></a> (<code class="docutils literal notranslate"><span class="pre">../examples/transport_models/phase_functions.py</span></code>)</p></td>
+<td><p>00:00.222</p></td>
 <td><p>0.0</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="gallery/samples_and_meshes/tetrahedral_global.html#sphx-glr-gallery-samples-and-meshes-tetrahedral-global-py"><span class="std std-ref">Create a uniform tetrahedral mesh</span></a> (<code class="docutils literal notranslate"><span class="pre">../examples/samples_and_meshes/tetrahedral_global.py</span></code>)</p></td>
-<td><p>00:00.014</p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="gallery/samples_and_meshes/sample_models.html#sphx-glr-gallery-samples-and-meshes-sample-models-py"><span class="std std-ref">Build samples with named models</span></a> (<code class="docutils literal notranslate"><span class="pre">../examples/samples_and_meshes/sample_models.py</span></code>)</p></td>
+<td><p>00:00.151</p></td>
 <td><p>0.0</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="gallery/samples_and_meshes/cartesian_shape.html#sphx-glr-gallery-samples-and-meshes-cartesian-shape-py"><span class="std std-ref">Create a Cartesian mesh from node counts</span></a> (<code class="docutils literal notranslate"><span class="pre">../examples/samples_and_meshes/cartesian_shape.py</span></code>)</p></td>
-<td><p>00:00.014</p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="gallery/samples_and_meshes/tetrahedral_global.html#sphx-glr-gallery-samples-and-meshes-tetrahedral-global-py"><span class="std std-ref">Create a uniform tetrahedral mesh</span></a> (<code class="docutils literal notranslate"><span class="pre">../examples/samples_and_meshes/tetrahedral_global.py</span></code>)</p></td>
+<td><p>00:00.026</p></td>
 <td><p>0.0</p></td>
 </tr>
 <tr class="row-odd"><td><p><a class="reference internal" href="gallery/samples_and_meshes/cartesian_resolution.html#sphx-glr-gallery-samples-and-meshes-cartesian-resolution-py"><span class="std std-ref">Create a Cartesian mesh from physical resolution</span></a> (<code class="docutils literal notranslate"><span class="pre">../examples/samples_and_meshes/cartesian_resolution.py</span></code>)</p></td>
-<td><p>00:00.014</p></td>
+<td><p>00:00.025</p></td>
+<td><p>0.0</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="gallery/samples_and_meshes/cartesian_shape.html#sphx-glr-gallery-samples-and-meshes-cartesian-shape-py"><span class="std std-ref">Create a Cartesian mesh from node counts</span></a> (<code class="docutils literal notranslate"><span class="pre">../examples/samples_and_meshes/cartesian_shape.py</span></code>)</p></td>
+<td><p>00:00.024</p></td>
 <td><p>0.0</p></td>
 </tr>
 </tbody>

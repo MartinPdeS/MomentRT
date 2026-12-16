@@ -7,7 +7,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
-    <title>Results and visualization &#8212; MomentRT 0.16.1 documentation</title>
+    <title>Results and visualization &#8212; MomentRT 0.17.0 documentation</title>
   
   
   
@@ -45,7 +45,7 @@
   <link rel="preload" as="script" href="_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08" />
 <link rel="preload" as="script" href="_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08" />
 
-    <script src="_static/documentation_options.js?v=56c55dd0"></script>
+    <script src="_static/documentation_options.js?v=9b4af9f2"></script>
     <script src="_static/doctools.js?v=fd6eb6e6"></script>
     <script src="_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="_static/sg-tags.js?v=d80f6fa4"></script>
@@ -55,7 +55,7 @@
     <script>
         DOCUMENTATION_OPTIONS.theme_version = '0.25.0';
         DOCUMENTATION_OPTIONS.theme_switcher_json_url = 'https://raw.githubusercontent.com/MartinPdeS/MomentRT/documentation_page/version_switcher.json';
-        DOCUMENTATION_OPTIONS.theme_switcher_version_match = '0.16.1';
+        DOCUMENTATION_OPTIONS.theme_switcher_version_match = '0.17.0';
         DOCUMENTATION_OPTIONS.show_version_warning_banner =
             true;
         </script>
@@ -69,7 +69,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.16.1" />
+  <meta name="docsearch:version" content="0.17.0" />
   
     
     <script src="_static/searchtools.js"></script>
@@ -784,8 +784,8 @@ mesh do not establish transport-model accuracy.</p>
 <p>Use the <a class="reference internal" href="gallery/inverse_problems/adjoint_sensitivity.html"><span class="doc">adjoint example</span></a>
 to estimate how changes in absorption or reduced scattering affect collected
 optical power. Set <code class="docutils literal notranslate"><span class="pre">retain_adjoint=True</span></code> on the steady-state P1 solver before
-running the simulation. Each monochromatic result then retains its own LU
-factors and finite-element data. Leave this option off to save memory when
+running the simulation. Each monochromatic result then retains its own solver
+state and finite-element data. Leave this option off to save memory when
 running large sweeps.</p>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">sensitivity</span> <span class="o">=</span> <span class="n">result</span><span class="o">.</span><span class="n">sensitivity</span><span class="p">(</span><span class="n">detector</span><span class="o">=</span><span class="n">detector</span><span class="p">)</span>
 <span class="n">depth</span> <span class="o">=</span> <span class="n">sensitivity</span><span class="o">.</span><span class="n">positions</span><span class="p">[:,</span> <span class="mi">2</span><span class="p">]</span> <span class="o">-</span> <span class="n">sample</span><span class="o">.</span><span class="n">origin</span><span class="p">[</span><span class="mi">2</span><span class="p">]</span>
@@ -885,6 +885,29 @@ also depends on the forward field. Compare all three adjoints in the
 <a class="reference internal" href="gallery/inverse_problems/adjoint_spacing.html"><span class="doc">detector spacing example</span></a>.</p>
 </section>
 </section>
+<section id="compare-fields-and-inspect-the-interior">
+<h2>Compare fields and inspect the interior<a class="headerlink" href="#compare-fields-and-inspect-the-interior" title="Link to this heading">#</a></h2>
+<p>Use <a class="reference internal" href="theory/detector_math.html"><span class="doc">From a matrix solve to a sensitivity banana</span></a> for the sign and units of sensitivity
+density. See <a class="reference internal" href="advanced.html"><span class="doc">From a detector signal to an absorption map</span></a> for runnable plotting examples.</p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">plot_planes</span></code> samples real Cartesian nodal fields by trilinear
+interpolation on parallel planes. Positions are signed offsets from
+the common grid center. The interpolated view can differ from the
+piecewise linear tetrahedral solution.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">plot_clip</span></code> draws six opaque faces. Corners are absolute coordinates
+and snap inward to grid nodes. The full-field color range stays fixed,
+so changes in brightness reflect the exposed values.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">plot_sequence</span></code> uses one color scale over all frames. A faint late
+frame can reflect an actual drop in signal. <code class="docutils literal notranslate"><span class="pre">plot_layers</span></code> adds a
+display gap between planar layers without changing the solved geometry.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">plot_streamlines</span></code> takes Euler steps along normalized cell currents,
+each one tenth of the smallest Cartesian spacing. Line density depends
+on the seeds. It cannot quantify power or individual photon paths.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">result.export_vtk</span></code> writes the tetrahedra, nodal fluence and cell
+currents in SI units. A refracting interface uses averaged nodal values
+for display. Inspect <code class="docutils literal notranslate"><span class="pre">diagnostics[&quot;element_fluence&quot;]</span></code> for each trace.</p></li>
+</ul>
+</section>
 </section>
 
 
@@ -925,6 +948,7 @@ also depends on the forward field. Compare all three adjoints in the
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#inspect-the-detector-adjoint">Inspect the detector adjoint</a></li>
 </ul>
 </li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#compare-fields-and-inspect-the-interior">Compare fields and inspect the interior</a></li>
 </ul>
   </nav></div>
 

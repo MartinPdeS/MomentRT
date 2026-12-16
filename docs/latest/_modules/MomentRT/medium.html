@@ -6,7 +6,7 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>MomentRT.medium &#8212; MomentRT 0.16.1 documentation</title>
+    <title>MomentRT.medium &#8212; MomentRT 0.17.0 documentation</title>
   
   
   
@@ -44,7 +44,7 @@
   <link rel="preload" as="script" href="../../_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08" />
 <link rel="preload" as="script" href="../../_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08" />
 
-    <script src="../../_static/documentation_options.js?v=56c55dd0"></script>
+    <script src="../../_static/documentation_options.js?v=9b4af9f2"></script>
     <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../_static/sg-tags.js?v=d80f6fa4"></script>
@@ -53,7 +53,7 @@
     <script>
         DOCUMENTATION_OPTIONS.theme_version = '0.25.0';
         DOCUMENTATION_OPTIONS.theme_switcher_json_url = 'https://raw.githubusercontent.com/MartinPdeS/MomentRT/documentation_page/version_switcher.json';
-        DOCUMENTATION_OPTIONS.theme_switcher_version_match = '0.16.1';
+        DOCUMENTATION_OPTIONS.theme_switcher_version_match = '0.17.0';
         DOCUMENTATION_OPTIONS.show_version_warning_banner =
             true;
         </script>
@@ -65,7 +65,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.16.1" />
+  <meta name="docsearch:version" content="0.17.0" />
   
     
     <script src="../../_static/searchtools.js"></script>
@@ -542,7 +542,8 @@
 <div class="viewcode-block" id="HomogeneousMedium">
 <a class="viewcode-back" href="../../python_api.html#MomentRT.medium.HomogeneousMedium">[docs]</a>
 <span class="k">class</span><span class="w"> </span><span class="nc">HomogeneousMedium</span><span class="p">:</span>
-<span class="w">    </span><span class="sd">"""Uniform optical material in an unbounded physical medium.</span>
+<span class="w">    </span><span class="sd">"""</span>
+<span class="sd">    Uniform optical material in an unbounded physical medium.</span>
 
 <span class="sd">    Parameters</span>
 <span class="sd">    ----------</span>
@@ -555,7 +556,8 @@
         <span class="o">*</span><span class="p">,</span>
         <span class="n">material</span><span class="p">:</span> <span class="n">MomentRT</span><span class="o">.</span><span class="n">material</span><span class="o">.</span><span class="n">Material</span> <span class="o">|</span> <span class="n">MomentRT</span><span class="o">.</span><span class="n">material</span><span class="o">.</span><span class="n">SpectralMaterial</span><span class="p">,</span>
     <span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""Initialize the HomogeneousMedium configuration.</span>
+<span class="w">        </span><span class="sd">"""</span>
+<span class="sd">        Initialize the HomogeneousMedium configuration.</span>
 
 <span class="sd">        Parameters</span>
 <span class="sd">        ----------</span>
@@ -568,7 +570,8 @@
 <div class="viewcode-block" id="HomogeneousMedium.at">
 <a class="viewcode-back" href="../../python_api.html#MomentRT.medium.HomogeneousMedium.at">[docs]</a>
     <span class="k">def</span><span class="w"> </span><span class="nf">at</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">wavelength</span><span class="p">:</span> <span class="n">Quantity</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">MomentRT</span><span class="o">.</span><span class="n">medium</span><span class="o">.</span><span class="n">HomogeneousMedium</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""Resolve optical coefficients at a positive vacuum wavelength.</span>
+<span class="w">        </span><span class="sd">"""</span>
+<span class="sd">        Resolve optical coefficients at a positive vacuum wavelength.</span>
 
 <span class="sd">        Parameters</span>
 <span class="sd">        ----------</span>
@@ -593,7 +596,8 @@
         <span class="n">length_unit</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">"mm"</span><span class="p">,</span>
         <span class="n">show</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">True</span><span class="p">,</span>
     <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">MomentRT</span><span class="o">.</span><span class="n">plotting</span><span class="o">.</span><span class="n">Figure</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""Create an interactive visualization of this object.</span>
+<span class="w">        </span><span class="sd">"""</span>
+<span class="sd">        Create an interactive visualization of this object.</span>
 
 <span class="sd">        Parameters</span>
 <span class="sd">        ----------</span>
@@ -625,7 +629,8 @@
 <div class="viewcode-block" id="StructuredMedium">
 <a class="viewcode-back" href="../../python_api.html#MomentRT.medium.StructuredMedium">[docs]</a>
 <span class="k">class</span><span class="w"> </span><span class="nc">StructuredMedium</span><span class="p">:</span>
-<span class="w">    </span><span class="sd">"""Finite sample with an explicit background and ordered material regions.</span>
+<span class="w">    </span><span class="sd">"""</span>
+<span class="sd">    Finite sample with an explicit background and ordered material regions.</span>
 
 <span class="sd">    origin is the lower x/y/z corner; size is the full sample extent.</span>
 <span class="sd">    Builders mutate in place and return None. Later structures replace earlier</span>
@@ -641,7 +646,8 @@
 <span class="sd">    """</span>
 
     <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">origin</span><span class="p">:</span> <span class="n">Quantity</span><span class="p">,</span> <span class="n">size</span><span class="p">:</span> <span class="n">Quantity</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""Initialize the StructuredMedium configuration.</span>
+<span class="w">        </span><span class="sd">"""</span>
+<span class="sd">        Initialize the StructuredMedium configuration.</span>
 
 <span class="sd">        Parameters</span>
 <span class="sd">        ----------</span>
@@ -683,7 +689,8 @@
     <span class="k">def</span><span class="w"> </span><span class="nf">structures</span><span class="p">(</span>
         <span class="bp">self</span><span class="p">,</span>
     <span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">tuple</span><span class="p">[</span><span class="n">MomentRT</span><span class="o">.</span><span class="n">geometry</span><span class="o">.</span><span class="n">Box</span> <span class="o">|</span> <span class="n">MomentRT</span><span class="o">.</span><span class="n">geometry</span><span class="o">.</span><span class="n">Sphere</span> <span class="o">|</span> <span class="n">MomentRT</span><span class="o">.</span><span class="n">geometry</span><span class="o">.</span><span class="n">Layer</span><span class="p">,</span> <span class="o">...</span><span class="p">]:</span>
-<span class="w">        </span><span class="sd">"""Return the immutable ordered collection of material-bearing regions.</span>
+<span class="w">        </span><span class="sd">"""</span>
+<span class="sd">        Return the immutable ordered collection of material-bearing regions.</span>
 
 <span class="sd">        Returns</span>
 <span class="sd">        -------</span>
@@ -700,7 +707,8 @@
         <span class="o">*</span><span class="p">,</span>
         <span class="n">material</span><span class="p">:</span> <span class="n">MomentRT</span><span class="o">.</span><span class="n">material</span><span class="o">.</span><span class="n">Material</span> <span class="o">|</span> <span class="n">MomentRT</span><span class="o">.</span><span class="n">material</span><span class="o">.</span><span class="n">SpectralMaterial</span><span class="p">,</span>
     <span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""Replace the background while retaining existing structures.</span>
+<span class="w">        </span><span class="sd">"""</span>
+<span class="sd">        Replace the background while retaining existing structures.</span>
 
 <span class="sd">        Parameters</span>
 <span class="sd">        ----------</span>
@@ -717,7 +725,8 @@
 <div class="viewcode-block" id="StructuredMedium.at">
 <a class="viewcode-back" href="../../python_api.html#MomentRT.medium.StructuredMedium.at">[docs]</a>
     <span class="k">def</span><span class="w"> </span><span class="nf">at</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">wavelength</span><span class="p">:</span> <span class="n">Quantity</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">MomentRT</span><span class="o">.</span><span class="n">medium</span><span class="o">.</span><span class="n">StructuredMedium</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""Resolve all materials on a geometry-preserving monochromatic copy.</span>
+<span class="w">        </span><span class="sd">"""</span>
+<span class="sd">        Resolve all materials on a geometry-preserving monochromatic copy.</span>
 
 <span class="sd">        Parameters</span>
 <span class="sd">        ----------</span>
@@ -786,7 +795,8 @@
         <span class="bp">self</span><span class="p">,</span>
         <span class="o">*</span><span class="n">structures</span><span class="p">:</span> <span class="n">MomentRT</span><span class="o">.</span><span class="n">geometry</span><span class="o">.</span><span class="n">Box</span> <span class="o">|</span> <span class="n">MomentRT</span><span class="o">.</span><span class="n">geometry</span><span class="o">.</span><span class="n">Sphere</span> <span class="o">|</span> <span class="n">MomentRT</span><span class="o">.</span><span class="n">geometry</span><span class="o">.</span><span class="n">Layer</span><span class="p">,</span>
     <span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""Append named shapes in argument order; validate the whole batch first.</span>
+<span class="w">        </span><span class="sd">"""</span>
+<span class="sd">        Append named shapes in argument order; validate the whole batch first.</span>
 
 <span class="sd">        Parameters</span>
 <span class="sd">        ----------</span>
@@ -847,7 +857,8 @@
 <div class="viewcode-block" id="StructuredMedium.material_labels">
 <a class="viewcode-back" href="../../python_api.html#MomentRT.medium.StructuredMedium.material_labels">[docs]</a>
     <span class="k">def</span><span class="w"> </span><span class="nf">material_labels</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">points</span><span class="p">:</span> <span class="n">Quantity</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">NDArray</span><span class="p">[</span><span class="n">np</span><span class="o">.</span><span class="n">int64</span><span class="p">]:</span>
-<span class="w">        </span><span class="sd">"""Return 0 for background and 1..N for ordered structures.</span>
+<span class="w">        </span><span class="sd">"""</span>
+<span class="sd">        Return 0 for background and 1..N for ordered structures.</span>
 
 <span class="sd">        Points must lie inside the finite sample. The trailing axis is x/y/z.</span>
 
@@ -902,7 +913,8 @@
         <span class="n">mesh</span><span class="p">:</span> <span class="n">MomentRT</span><span class="o">.</span><span class="n">mesh</span><span class="o">.</span><span class="n">CartesianMesh</span> <span class="o">|</span> <span class="n">MomentRT</span><span class="o">.</span><span class="n">mesh</span><span class="o">.</span><span class="n">TetrahedralMesh</span><span class="p">,</span>
         <span class="n">wavelength</span><span class="p">:</span> <span class="n">Quantity</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
     <span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">MomentRT</span><span class="o">.</span><span class="n">fields</span><span class="o">.</span><span class="n">ScalarField</span><span class="p">]:</span>
-<span class="w">        </span><span class="sd">"""Sample the material map onto mesh nodes, returning unit-bearing fields.</span>
+<span class="w">        </span><span class="sd">"""</span>
+<span class="sd">        Sample the material map onto mesh nodes, returning unit-bearing fields.</span>
 
 <span class="sd">        Parameters</span>
 <span class="sd">        ----------</span>
@@ -940,7 +952,7 @@
 
             <span class="n">fields</span><span class="p">[</span><span class="n">name</span><span class="p">]</span> <span class="o">=</span> <span class="n">MomentRT</span><span class="o">.</span><span class="n">fields</span><span class="o">.</span><span class="n">ScalarField</span><span class="p">(</span>
                 <span class="n">mesh</span><span class="o">=</span><span class="n">mesh</span><span class="p">,</span>
-                <span class="n">values</span><span class="o">=</span><span class="n">values</span><span class="p">[</span><span class="n">labels</span><span class="p">]</span> <span class="o">*</span> <span class="n">MomentRT</span><span class="o">.</span><span class="n">units</span><span class="o">.</span><span class="n">ureg</span><span class="p">(</span><span class="n">unit</span><span class="p">),</span>
+                <span class="n">values</span><span class="o">=</span><span class="n">MomentRT</span><span class="o">.</span><span class="n">units</span><span class="o">.</span><span class="n">ureg</span><span class="o">.</span><span class="n">Quantity</span><span class="p">(</span><span class="n">values</span><span class="p">[</span><span class="n">labels</span><span class="p">],</span> <span class="n">unit</span><span class="p">),</span>
                 <span class="n">name</span><span class="o">=</span><span class="n">name</span><span class="p">,</span>
                 <span class="n">metadata</span><span class="o">=</span><span class="p">{</span><span class="s2">"association"</span><span class="p">:</span> <span class="s2">"node"</span><span class="p">,</span> <span class="s2">"overlap"</span><span class="p">:</span> <span class="s2">"last structure wins"</span><span class="p">},</span>
             <span class="p">)</span>
@@ -960,7 +972,8 @@
         <span class="n">overlays</span><span class="p">:</span> <span class="n">Iterable</span><span class="p">[</span><span class="nb">object</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
         <span class="n">show</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">True</span><span class="p">,</span>
     <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">MomentRT</span><span class="o">.</span><span class="n">plotting</span><span class="o">.</span><span class="n">Figure</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""Plot named region surfaces; mesh is optional and does not define geometry.</span>
+<span class="w">        </span><span class="sd">"""</span>
+<span class="sd">        Plot named region surfaces; mesh is optional and does not define geometry.</span>
 
 <span class="sd">        Where rectangular faces coincide, the later region draws the shared</span>
 <span class="sd">        patch. Hiding that region also hides the patch. Intersecting volumes</span>
@@ -1020,7 +1033,8 @@
         <span class="n">material</span><span class="p">:</span> <span class="n">MomentRT</span><span class="o">.</span><span class="n">material</span><span class="o">.</span><span class="n">Material</span> <span class="o">|</span> <span class="n">MomentRT</span><span class="o">.</span><span class="n">material</span><span class="o">.</span><span class="n">SpectralMaterial</span><span class="p">,</span>
         <span class="n">clip_to_sample</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">False</span><span class="p">,</span>
     <span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""Append a layer below the deepest existing layer; return None.</span>
+<span class="w">        </span><span class="sd">"""</span>
+<span class="sd">        Append a layer below the deepest existing layer; return None.</span>
 
 <span class="sd">        The first layer starts at origin.z. Boxes and spheres do not change</span>
 <span class="sd">        stacking depth. Explicit Layer objects added through add_structures</span>
@@ -1091,7 +1105,8 @@
         <span class="n">resolution</span><span class="p">:</span> <span class="nb">tuple</span><span class="p">[</span><span class="nb">int</span><span class="p">,</span> <span class="nb">int</span><span class="p">]</span> <span class="o">=</span> <span class="p">(</span><span class="mi">200</span><span class="p">,</span> <span class="mi">200</span><span class="p">),</span>
         <span class="n">wavelength</span><span class="p">:</span> <span class="n">Quantity</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
     <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">MomentRT</span><span class="o">.</span><span class="n">sections</span><span class="o">.</span><span class="n">SampleSection</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""Sample a plane at an absolute coordinate, resolving region overlaps.</span>
+<span class="w">        </span><span class="sd">"""</span>
+<span class="sd">        Sample a plane at an absolute coordinate, resolving region overlaps.</span>
 
 <span class="sd">        resolution gives (horizontal, vertical) cell counts. Cell-center</span>
 <span class="sd">        samples represent a discrete map, not an exact geometric intersection.</span>
@@ -1141,7 +1156,8 @@
         <span class="n">scale</span><span class="p">:</span> <span class="n">Literal</span><span class="p">[</span><span class="s2">"linear"</span><span class="p">,</span> <span class="s2">"log"</span><span class="p">]</span> <span class="o">=</span> <span class="s2">"linear"</span><span class="p">,</span>
         <span class="n">show</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">True</span><span class="p">,</span>
     <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">MomentRT</span><span class="o">.</span><span class="n">plotting</span><span class="o">.</span><span class="n">Figure</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""Plot a resolved cross-section, with depth increasing downwards.</span>
+<span class="w">        </span><span class="sd">"""</span>
+<span class="sd">        Plot a resolved cross-section, with depth increasing downwards.</span>
 
 <span class="sd">        Parameters</span>
 <span class="sd">        ----------</span>

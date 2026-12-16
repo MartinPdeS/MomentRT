@@ -106,7 +106,7 @@ transposed solve reuses the forward factorization.
  .. code-block:: none
 
     Collected power = 31.730 nW
-    Adjoint residual = 2.54e-15
+    Adjoint residual = 2.59e-15
 
 
 
@@ -307,7 +307,7 @@ the P1 approximation limit the interpretation of near-surface values.
 
 .. rst-class:: sphx-glr-timing
 
-   **Total running time of the script:** (0 minutes 11.399 seconds)
+   **Total running time of the script:** (0 minutes 18.960 seconds)
 
 
 .. _sphx_glr_download_gallery_inverse_problems_adjoint_banana.py:

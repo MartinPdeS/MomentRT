@@ -7,7 +7,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
-    <title>Development roadmap &#8212; MomentRT 0.16.1 documentation</title>
+    <title>Development roadmap &#8212; MomentRT 0.17.0 documentation</title>
   
   
   
@@ -45,7 +45,7 @@
   <link rel="preload" as="script" href="_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08" />
 <link rel="preload" as="script" href="_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08" />
 
-    <script src="_static/documentation_options.js?v=56c55dd0"></script>
+    <script src="_static/documentation_options.js?v=9b4af9f2"></script>
     <script src="_static/doctools.js?v=fd6eb6e6"></script>
     <script src="_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="_static/sg-tags.js?v=d80f6fa4"></script>
@@ -54,7 +54,7 @@
     <script>
         DOCUMENTATION_OPTIONS.theme_version = '0.25.0';
         DOCUMENTATION_OPTIONS.theme_switcher_json_url = 'https://raw.githubusercontent.com/MartinPdeS/MomentRT/documentation_page/version_switcher.json';
-        DOCUMENTATION_OPTIONS.theme_switcher_version_match = '0.16.1';
+        DOCUMENTATION_OPTIONS.theme_switcher_version_match = '0.17.0';
         DOCUMENTATION_OPTIONS.show_version_warning_banner =
             true;
         </script>
@@ -68,7 +68,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.16.1" />
+  <meta name="docsearch:version" content="0.17.0" />
   
     
     <script src="_static/searchtools.js"></script>
@@ -567,42 +567,24 @@
   
   <section id="development-roadmap">
 <h1>Development roadmap<a class="headerlink" href="#development-roadmap" title="Link to this heading">#</a></h1>
-<ol class="arabic simple">
-<li><p>Initial baseline (implemented)
-Explicit-unit material, ideal point source, Cartesian observation mesh,
-infinite-medium diffusion, nodal fluence, interactive 3D visualization,
-analytical energy-balance and rendering checks.</p></li>
-<li><p>Physical geometry and fields
-Layered materials and box/sphere construction are implemented for geometry
-and nodal optical-property sampling. Layer stacking and resolved planar
-material/property sections, surface-source geometry, and element-centered
-vector flux are also implemented. Circular contact detector collection
-includes explicit angular acceptance under a Lambertian escape assumption.
-Next: configurable field slices, shared color scales, and external optics.</p></li>
-<li><p>Boundary-aware transport
-Linear tetrahedral FEM diffusion, explicit Robin/reflecting face conditions,
-and diffuse disk/full-face sources are implemented. Independent analytical
-slab comparisons cover homogeneous and equal-index layered media.
-SP3 and full 3D P3 provide coupled moments with selectable scalar scattering
-and matched-index boundaries. Next: refracting interfaces and comparisons against independent
-Monte Carlo results across sensor wavelengths and source-detector distances.
-Do not substitute infinite-medium fields for surface reflectance.</p></li>
-<li><p>Spectral sensor model
-Tabulated wavelength-dependent materials and independent monochromatic
-sweeps, source spectral densities, and linear detector responsivity with
-explicit broadband quadrature are implemented.
-Next: provenance-tracked chromophore data, measured-device spectra and
-responsivity validation, calibration, and acquisition noise.</p></li>
-<li><p>Inference
-Explicit parameter references, unit-aware sensitivities, nuisance parameters,
-whitened Jacobian analysis and independent synthetic recovery studies.</p></li>
-</ol>
-<section id="api-principles">
-<h2>API principles<a class="headerlink" href="#api-principles" title="Link to this heading">#</a></h2>
-<p>Keep the package flat, use keyword-only calls and explicit quantities, and
-return structured results. Keep numerical models separate from experimental
-configuration. Use type hints and NumPy-style API docstrings. Transport fields retain physical
-units and mesh association; rendering is optional and must not change values.</p>
+<p>The <a class="reference internal" href="advanced.html"><span class="doc">advanced guide</span></a> covers detector-guided refinement,
+modulation, experimental angular and interface models, tissue spectra,
+sensor selection and grouped inversion. See <a class="reference internal" href="sensor_validation.html"><span class="doc">Sensor-focused model validation</span></a> for
+the scope of existing independent reference cases.</p>
+<section id="next-validation-priorities">
+<h2>Next validation priorities<a class="headerlink" href="#next-validation-priorities" title="Link to this heading">#</a></h2>
+<ul class="simple">
+<li><p>Compare full and simplified high orders with independent transport
+references over a range of scattering strengths and contact spacings.</p></li>
+<li><p>Quantify interface error for curved boundaries, strong index changes
+and finite coupling layers.</p></li>
+<li><p>Measure memory use in native solvers on large meshes and test the
+adaptive stopping rule against uniformly refined detector powers.</p></li>
+<li><p>Check spectral mixtures against measured samples, propagate calibrated
+channel covariance and test reconstructions on independently meshed data.</p></li>
+</ul>
+<p>Keep public quantities explicit, preserve mesh associations and document
+the physical assumptions behind each result.</p>
 </section>
 </section>
 
@@ -631,7 +613,7 @@ units and mesh association; rendering is optional and must not change values.</p
   </div>
   <nav id="pst-page-toc-nav" class="page-toc" aria-labelledby="pst-page-navigation-heading-2">
     <ul class="pst-show_toc_level nav section-nav flex-column">
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#api-principles">API principles</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#next-validation-priorities">Next validation priorities</a></li>
 </ul>
   </nav></div>
 

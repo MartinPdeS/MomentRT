@@ -1,0 +1,810 @@
+<!DOCTYPE html>
+
+
+<html lang="en" data-content_root="../" data-theme="auto">
+
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+    <title>Modulation, angular order and refracting interfaces &#8212; MomentRT 0.17.0 documentation</title>
+  
+  
+  
+  <script data-cfasync="false">
+    document.documentElement.dataset.mode = localStorage.getItem("mode") || "auto";
+    document.documentElement.dataset.theme = localStorage.getItem("theme") || "auto";
+  </script>
+  <!--
+    this give us a css class that will be invisible only if js is disabled
+  -->
+  <noscript>
+    <style>
+      .pst-js-only { display: none !important; }
+
+    </style>
+  </noscript>
+  
+  <!-- Loaded before other Sphinx assets -->
+  <link href="../_static/styles/theme.css?digest=635c5482e65e7b04ff08" rel="stylesheet" />
+<link href="../_static/styles/pydata-sphinx-theme.css?digest=635c5482e65e7b04ff08" rel="stylesheet" />
+
+    <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=03e43079" />
+    <link rel="stylesheet" type="text/css" href="../_static/sg_gallery.css?v=c83e6b79" />
+    <link rel="stylesheet" type="text/css" href="../_static/sg_gallery-binder.css?v=f4aeca0c" />
+    <link rel="stylesheet" type="text/css" href="../_static/sg_gallery-dataframe.css?v=2082cf3c" />
+    <link rel="stylesheet" type="text/css" href="../_static/sg_gallery-rendered-html.css?v=1277b6f3" />
+    <link rel="stylesheet" type="text/css" href="../_static/sphinx-design.min.css?v=6a604523" />
+    <link rel="stylesheet" type="text/css" href="../_static/martinpdes_layout.css?v=47ef99a5" />
+    <link rel="stylesheet" type="text/css" href="../_static/martinpdes_brand.css?v=0a4cfd6e" />
+    <link rel="stylesheet" type="text/css" href="../_static/layout.css?v=1307682e" />
+  
+  <!-- So that users can add custom icons -->
+  <script defer src="../_static/scripts/fontawesome.js?digest=635c5482e65e7b04ff08"></script>
+  <!-- Pre-loaded scripts that we'll load fully later -->
+  <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08" />
+<link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08" />
+
+    <script src="../_static/documentation_options.js?v=9b4af9f2"></script>
+    <script src="../_static/doctools.js?v=fd6eb6e6"></script>
+    <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
+    <script src="../_static/sg-tags.js?v=d80f6fa4"></script>
+    <script data-sd-tabs-storage-prefix="sphinx-design-tab-id-" src="../_static/design-tabs.js?v=fcb327ea"></script>
+    <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-mml-chtml.js"></script>
+    <script>DOCUMENTATION_OPTIONS.pagename = 'theory/transport_extensions';</script>
+    <script>
+        DOCUMENTATION_OPTIONS.theme_version = '0.25.0';
+        DOCUMENTATION_OPTIONS.theme_switcher_json_url = 'https://raw.githubusercontent.com/MartinPdeS/MomentRT/documentation_page/version_switcher.json';
+        DOCUMENTATION_OPTIONS.theme_switcher_version_match = '0.17.0';
+        DOCUMENTATION_OPTIONS.show_version_warning_banner =
+            true;
+        </script>
+    <script>DOCUMENTATION_OPTIONS.search_as_you_type = false;</script>
+    <script src="../_static/martinpdes_ui.js?v=30bbec54"></script>
+    <link rel="icon" href="../_static/radiance.svg"/>
+    <link rel="index" title="Index" href="../genindex.html" />
+    <link rel="search" title="Search" href="../search.html" />
+    <link rel="next" title="From a matrix solve to a sensitivity banana" href="detector_math.html" />
+    <link rel="prev" title="Time-dependent P1 and the telegrapher equation" href="../time_dependent.html" />
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <meta name="color-scheme" content="light dark"/>
+  <meta name="docsearch:language" content="en"/>
+  <meta name="docsearch:version" content="0.17.0" />
+  
+    
+    <script src="../_static/searchtools.js"></script>
+    <script src="../_static/language_data.js"></script>
+    <script src="../searchindex.js"></script>
+  
+  </head>
+  
+    
+    <body data-default-mode="auto"
+          data-mpd-layout="docs"
+          >
+  
+
+  
+  
+  <div id="pst-skip-link" class="skip-link d-print-none"><a href="#main-content">Skip to main content</a></div>
+
+  
+    
+    <div class="mpd-masthead d-print-none">
+      <div class="mpd-masthead-inner bd-page-width">
+        <span class="mpd-byline">
+          <span class="mpd-mark" aria-hidden="true"></span>
+          <span>Martin Poinsinet de Sivry-Houle</span>
+        </span>
+        
+          <details class="mpd-projects"><summary>Projects</summary><nav>
+            <a href="https://martinpdes.github.io/PyMieSim/">PyMieSim</a><a href="https://martinpdes.github.io/DeepPeak/">DeepPeak</a><a href="https://martinpdes.github.io/TypedUnit/">TypedUnit</a>
+          </nav></details>
+        
+      </div>
+    </div>
+  
+
+  
+  <div id="pst-scroll-pixel-helper"></div>
+  
+  <button type="button" class="btn rounded-pill" id="pst-back-to-top">
+    <i class="fa-solid fa-arrow-up"></i>Back to top</button>
+  
+  
+  
+  
+  <dialog id="pst-search-dialog">
+    
+<form class="bd-search d-flex align-items-center"
+      action="../search.html"
+      method="get">
+  <i class="fa-solid fa-magnifying-glass"></i>
+  <input type="search"
+         class="form-control"
+         name="q"
+         placeholder="Search the docs ..."
+         aria-label="Search the docs ..."
+         autocomplete="off"
+         autocorrect="off"
+         autocapitalize="off"
+         spellcheck="false"/>
+  <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd>K</kbd></span>
+</form>
+  </dialog>
+
+  <div class="pst-async-banner-revealer d-none">
+  <aside id="bd-header-version-warning" class="d-none d-print-none" aria-label="Version warning"></aside>
+</div>
+
+  
+    <header id="pst-header" class="bd-header navbar navbar-expand-lg bd-navbar d-print-none">
+<div class="bd-header__inner bd-page-width">
+  <button type="button" class="pst-navbar-icon sidebar-toggle primary-toggle" aria-label="Site navigation" aria-expanded="false" aria-controls="pst-primary-sidebar-modal">
+    <span class="fa-solid fa-bars"></span>
+  </button>
+  
+  
+  <div class="col-lg-3 navbar-header-items__start">
+    
+      <div class="navbar-item">
+
+  
+    
+  
+
+<a class="navbar-brand logo" href="../index.html">
+  
+  
+  
+  
+  
+    
+    
+      
+    
+    
+    <img src="../_static/logo-light.svg" class="logo__image only-light" alt="MomentRT deterministic light transport"/>
+    <img src="../_static/logo-dark.svg" class="logo__image only-dark pst-js-only" alt="MomentRT deterministic light transport"/>
+  
+  
+</a></div>
+    
+  </div>
+  
+  <div class="col-lg-9 navbar-header-items">
+    
+    <div class="me-auto navbar-header-items__center">
+      
+        <div class="navbar-item">
+<nav>
+  <ul class="bd-navbar-elements navbar-nav">
+    
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../getting_started.html">
+    Start
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../guide.html">
+    Guide
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../gallery/index.html">
+    Examples
+  </a>
+</li>
+
+
+<li class="nav-item current active">
+  <a class="nav-link nav-internal" href="index.html">
+    Theory
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../reference/index.html">
+    Reference
+  </a>
+</li>
+
+  </ul>
+</nav></div>
+      
+    </div>
+    
+    
+    <div class="navbar-header-items__end">
+      
+        <div class="navbar-item navbar-persistent--container">
+          
+
+<button type="button" class="btn search-button-field search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+ <i class="fa-solid fa-magnifying-glass"></i>
+ <span class="search-button__default-text">Search</span>
+ <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd class="kbd-shortcut__modifier">K</kbd></span>
+</button>
+        </div>
+      
+      
+        <div class="navbar-item">
+<div class="version-switcher__container dropdown pst-js-only">
+  <button id="pst-version-switcher-button-2"
+    type="button"
+    class="version-switcher__button btn btn-sm dropdown-toggle"
+    data-bs-toggle="dropdown"
+    aria-haspopup="listbox"
+    aria-controls="pst-version-switcher-list-2"
+    aria-label="Version switcher list"
+  >
+    Choose version  <!-- this text may get changed later by javascript -->
+    <span class="caret"></span>
+  </button>
+  <div id="pst-version-switcher-list-2"
+    class="version-switcher__menu dropdown-menu list-group-flush py-0"
+    role="listbox" aria-labelledby="pst-version-switcher-button-2">
+    <!-- dropdown will be populated by javascript on page load -->
+  </div>
+</div></div>
+      
+        <div class="navbar-item">
+
+<div class="theme-switch-container dropdown pst-js-only" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Color mode">
+  <button type="button" class="btn btn-sm nav-link pst-navbar-icon theme-switch-button dropdown-toggle" aria-label="Color mode" data-bs-toggle="dropdown">
+    <i class="theme-switch fa-solid fa-sun fa-lg" data-mode="light" title="Light"></i>
+    <i class="theme-switch fa-solid fa-moon fa-lg" data-mode="dark" title="Dark"></i>
+    <i class="theme-switch fa-solid fa-circle-half-stroke fa-lg" data-mode="auto" title="System Settings"></i>
+  </button>
+  <ul class="dropdown-menu dropdown-menu-end">
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="auto"><i class="fa-solid fa-circle-half-stroke fa-lg me-1"></i>System Settings</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="light"><i class="fa-solid fa-sun fa-lg me-1"></i>Light</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="dark"><i class="fa-solid fa-moon fa-lg me-1"></i>Dark</button></li>
+  </ul>
+</div></div>
+      
+        <div class="navbar-item"><ul class="navbar-icon-links"
+    aria-label="Icon Links">
+        <li class="nav-item">
+          
+          
+          
+          
+          
+          
+          
+          
+          <a href="https://github.com/MartinPdeS/MomentRT" title="GitHub" class="nav-link pst-navbar-icon" rel="noopener" target="_blank" data-bs-toggle="tooltip" data-bs-placement="bottom"><i class="fa-brands fa-github fa-lg" aria-hidden="true"></i><span class="visually-hidden">GitHub</span></a>
+        </li>
+        <li class="nav-item">
+          
+          
+          
+          
+          
+          
+          
+          
+          <a href="https://pypi.org/project/MomentRT/" title="PyPI" class="nav-link pst-navbar-icon" rel="noopener" target="_blank" data-bs-toggle="tooltip" data-bs-placement="bottom"><i class="fa-solid fa-box fa-lg" aria-hidden="true"></i><span class="visually-hidden">PyPI</span></a>
+        </li>
+        <li class="nav-item">
+          
+          
+          
+          
+          
+          
+          
+          
+          <a href="https://anaconda.org/MartinPdeS/MomentRT" title="Anaconda" class="nav-link pst-navbar-icon" rel="noopener" target="_blank" data-bs-toggle="tooltip" data-bs-placement="bottom"><i class="fa-brands fa-python fa-lg" aria-hidden="true"></i><span class="visually-hidden">Anaconda</span></a>
+        </li>
+</ul></div>
+      
+    </div>
+    
+  </div>
+  
+  
+    <div class="navbar-persistent--mobile">
+
+<button type="button" class="btn search-button-field search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+ <i class="fa-solid fa-magnifying-glass"></i>
+ <span class="search-button__default-text">Search</span>
+ <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd class="kbd-shortcut__modifier">K</kbd></span>
+</button>
+    </div>
+  
+
+  
+    <button type="button" class="pst-navbar-icon sidebar-toggle secondary-toggle" aria-label="On this page" aria-expanded="false" aria-controls="pst-secondary-sidebar-modal">
+      <span class="fa-solid fa-outdent"></span>
+    </button>
+  
+</div>
+
+    </header>
+  
+  
+
+
+  <div class="bd-container">
+    <div class="bd-container__inner bd-page-width">
+      
+      
+      
+      <dialog id="pst-primary-sidebar-modal" tabindex="-1"></dialog>
+      <div id="pst-primary-sidebar" class="bd-sidebar-primary bd-sidebar">
+        
+
+  
+  <div class="sidebar-header-items sidebar-primary__section">
+    
+    
+      <div class="sidebar-header-items__center">
+        
+          
+          
+            <div class="navbar-item">
+<nav>
+  <ul class="bd-navbar-elements navbar-nav">
+    
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../getting_started.html">
+    Start
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../guide.html">
+    Guide
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../gallery/index.html">
+    Examples
+  </a>
+</li>
+
+
+<li class="nav-item current active">
+  <a class="nav-link nav-internal" href="index.html">
+    Theory
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../reference/index.html">
+    Reference
+  </a>
+</li>
+
+  </ul>
+</nav></div>
+          
+        
+      </div>
+    
+    
+    
+      <div class="sidebar-header-items__end">
+        
+          <div class="navbar-item">
+<div class="version-switcher__container dropdown pst-js-only">
+  <button id="pst-version-switcher-button-3"
+    type="button"
+    class="version-switcher__button btn btn-sm dropdown-toggle"
+    data-bs-toggle="dropdown"
+    aria-haspopup="listbox"
+    aria-controls="pst-version-switcher-list-3"
+    aria-label="Version switcher list"
+  >
+    Choose version  <!-- this text may get changed later by javascript -->
+    <span class="caret"></span>
+  </button>
+  <div id="pst-version-switcher-list-3"
+    class="version-switcher__menu dropdown-menu list-group-flush py-0"
+    role="listbox" aria-labelledby="pst-version-switcher-button-3">
+    <!-- dropdown will be populated by javascript on page load -->
+  </div>
+</div></div>
+        
+          <div class="navbar-item">
+
+<div class="theme-switch-container dropdown pst-js-only" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Color mode">
+  <button type="button" class="btn btn-sm nav-link pst-navbar-icon theme-switch-button dropdown-toggle" aria-label="Color mode" data-bs-toggle="dropdown">
+    <i class="theme-switch fa-solid fa-sun fa-lg" data-mode="light" title="Light"></i>
+    <i class="theme-switch fa-solid fa-moon fa-lg" data-mode="dark" title="Dark"></i>
+    <i class="theme-switch fa-solid fa-circle-half-stroke fa-lg" data-mode="auto" title="System Settings"></i>
+  </button>
+  <ul class="dropdown-menu dropdown-menu-end">
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="auto"><i class="fa-solid fa-circle-half-stroke fa-lg me-1"></i>System Settings</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="light"><i class="fa-solid fa-sun fa-lg me-1"></i>Light</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="dark"><i class="fa-solid fa-moon fa-lg me-1"></i>Dark</button></li>
+  </ul>
+</div></div>
+        
+          <div class="navbar-item"><ul class="navbar-icon-links"
+    aria-label="Icon Links">
+        <li class="nav-item">
+          
+          
+          
+          
+          
+          
+          
+          
+          <a href="https://github.com/MartinPdeS/MomentRT" title="GitHub" class="nav-link pst-navbar-icon" rel="noopener" target="_blank" data-bs-toggle="tooltip" data-bs-placement="bottom"><i class="fa-brands fa-github fa-lg" aria-hidden="true"></i><span class="visually-hidden">GitHub</span></a>
+        </li>
+        <li class="nav-item">
+          
+          
+          
+          
+          
+          
+          
+          
+          <a href="https://pypi.org/project/MomentRT/" title="PyPI" class="nav-link pst-navbar-icon" rel="noopener" target="_blank" data-bs-toggle="tooltip" data-bs-placement="bottom"><i class="fa-solid fa-box fa-lg" aria-hidden="true"></i><span class="visually-hidden">PyPI</span></a>
+        </li>
+        <li class="nav-item">
+          
+          
+          
+          
+          
+          
+          
+          
+          <a href="https://anaconda.org/MartinPdeS/MomentRT" title="Anaconda" class="nav-link pst-navbar-icon" rel="noopener" target="_blank" data-bs-toggle="tooltip" data-bs-placement="bottom"><i class="fa-brands fa-python fa-lg" aria-hidden="true"></i><span class="visually-hidden">Anaconda</span></a>
+        </li>
+</ul></div>
+        
+      </div>
+    
+  </div>
+  
+    <div class="sidebar-primary-items__start sidebar-primary__section">
+        <div class="sidebar-primary-item pst-sidebar-collapse"><button type="button" id="pst-collapse-sidebar-button" aria-expanded="true" aria-controls="pst-primary-sidebar">
+  <svg class="pst-icon" role="img" aria-hidden="true" focusable="false" viewBox="0 0 16 16" xmlns="http://www.w3.org/2000/svg">
+    <path fill="currentColor" d="M3 15.5C2.36232 15.5 1.74874 15.2564 1.28478 14.8189C0.820828 14.3815 0.541576 13.7832 0.504167 13.1467L0.5 13L0.5 3C0.499965 2.36232 0.743605 1.74874 1.18107 1.28478C1.61854 0.820828 2.21676 0.541576 2.85333 0.504167L3 0.5L13 0.5C13.6377 0.499965 14.2513 0.743605 14.7152 1.18107C15.1792 1.61854 15.4584 2.21676 15.4958 2.85333L15.5 3L15.5 13C15.5 13.6377 15.2564 14.2513 14.8189 14.7152C14.3815 15.1792 13.7832 15.4584 13.1467 15.4958L13 15.5L3 15.5ZM3 13.8333L10.5 13.8333L10.5 2.16667L3 2.16667C2.79589 2.16669 2.59889 2.24163 2.44636 2.37726C2.29383 2.5129 2.19638 2.69979 2.1725 2.9025L2.16667 3L2.16667 13C2.16669 13.2041 2.24163 13.4011 2.37726 13.5536C2.5129 13.7062 2.69979 13.8036 2.9025 13.8275L3 13.8333ZM6.65583 10.325L6.5775 10.2558L4.91083 8.58917C4.76735 8.44567 4.68116 8.25476 4.66843 8.05223C4.65569 7.84971 4.71729 7.6495 4.84167 7.48917L4.91083 7.41083L6.5775 5.74417C6.72747 5.59471 6.9287 5.50794 7.14032 5.50148C7.35194 5.49502 7.55809 5.56935 7.7169 5.70937C7.8757 5.8494 7.97525 6.04463 7.99533 6.25539C8.01541 6.46616 7.95451 6.67667 7.825 6.84417L7.75583 6.9225L6.67917 8L7.75583 9.0775C7.89931 9.22099 7.98551 9.41191 7.99824 9.61443C8.01097 9.81695 7.94938 10.0172 7.825 10.1775L7.75583 10.2558C7.61234 10.3993 7.42142 10.4855 7.2189 10.4982C7.01638 10.511 6.81617 10.4494 6.65583 10.325Z"/>
+  </svg>
+  <span class="pst-collapse-sidebar-label">Collapse Sidebar</span>
+  <span class="pst-expand-sidebar-label">Expand Sidebar</span>
+</button></div>
+        <div class="sidebar-primary-item">
+
+
+  
+
+
+
+<nav class="bd-docs-nav bd-links" aria-label="Section Navigation">
+  <p class="bd-links__title">
+    
+    <a href="index.html">Theory and finite element method</a>
+    
+  </p>
+  <div class="bd-toc-item navbar-nav"><ul class="current nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="../theory.html">P1 transport model</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../finite_element.html">Finite-sample FEM</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../time_dependent.html">Time-dependent P1 and telegrapher equation</a></li>
+<li class="toctree-l1 current active"><a aria-current="page" class="current reference internal" href="#">Modulation, angular order and refracting interfaces</a></li>
+<li class="toctree-l1"><a class="reference internal" href="detector_math.html">From a matrix solve to a sensitivity banana</a></li>
+<li class="toctree-l1"><a class="reference internal" href="inference.html">Which tissue changes can a sensor distinguish?</a></li>
+</ul></div>
+  
+</nav></div>
+    </div>
+  
+  
+  <div class="sidebar-primary-items__end sidebar-primary__section">
+      <div class="sidebar-primary-item">
+<div id="ethical-ad-placement"
+      class="flat"
+      data-ea-publisher="readthedocs"
+      data-ea-type="readthedocs-sidebar"
+      data-ea-manual="true">
+</div></div>
+  </div>
+
+
+      </div>
+      
+      <main id="main-content" class="bd-main" role="main">
+        
+        
+          <div class="bd-content">
+            <div class="bd-article-container">
+              
+              <div class="bd-header-article d-print-none">
+<div class="header-article-items header-article__inner">
+  
+    <div class="header-article-items__start">
+      
+        <div class="header-article-item">
+
+<nav aria-label="Breadcrumb" class="d-print-none">
+  <ul class="bd-breadcrumbs">
+    
+    <li class="breadcrumb-item breadcrumb-home">
+      <a href="../index.html" class="nav-link" aria-label="Home">
+        <i class="fa-solid fa-house"></i>
+      </a>
+    </li>
+    
+    <li class="breadcrumb-item"><a href="index.html" class="nav-link">Theory and finite element method</a></li>
+    
+    <li class="breadcrumb-item active" aria-current="page"><span class="ellipsis">Modulation, angular order and refracting interfaces</span></li>
+  </ul>
+</nav>
+</div>
+      
+    </div>
+  
+  
+</div>
+</div>
+              
+              
+              
+                
+<div id="searchbox"></div>
+                <article class="bd-article">
+                  
+  
+  
+  
+  <section id="modulation-angular-order-and-refracting-interfaces">
+<h1>Modulation, angular order and refracting interfaces<a class="headerlink" href="#modulation-angular-order-and-refracting-interfaces" title="Link to this heading">#</a></h1>
+<p>These extensions answer different experimental questions. A modulated
+source gives a phase delay. Angular moments represent directional structure.
+An index jump changes how two media exchange light. MomentRT implements
+each extension in a separate solver. For example, <code class="docutils literal notranslate"><span class="pre">FrequencyDomainP1</span></code>
+assumes a common refractive index even when absorption varies by layer.</p>
+<section id="what-phase-measures">
+<h2>What phase measures<a class="headerlink" href="#what-phase-measures" title="Link to this heading">#</a></h2>
+<p>Write the physical signal as <span class="math notranslate nohighlight">\(\mathrm{Re}\{\hat P e^{i\omega t}\}\)</span>
+with <span class="math notranslate nohighlight">\(\omega=2\pi f\)</span>. A delayed copy of the input has phase
+<span class="math notranslate nohighlight">\(-\omega\tau\)</span> modulo <span class="math notranslate nohighlight">\(2\pi\)</span>. A measured phase alone cannot
+resolve delays separated by whole modulation periods. In a scattering
+medium many path lengths contribute to the same phasor.</p>
+<p>Substitute the harmonic fields into the <a class="reference internal" href="../time_dependent.html"><span class="doc">time-dependent P1 equations</span></a>. With energy speed <span class="math notranslate nohighlight">\(v\)</span>, define
+<span class="math notranslate nohighlight">\(s=i\omega/v\)</span> in inverse metres. Away from the illuminated boundary,</p>
+<div class="math notranslate nohighlight">
+\[\begin{split}\nabla\cdot\hat{\mathbf J}+(\mu_a+s)\hat\Phi &amp;= 0,\\
+(\mu_a+\mu_s'+s)\hat{\mathbf J} &amp;= -\tfrac13\nabla\hat\Phi.\end{split}\]</div>
+<p>Eliminating current gives a complex diffusion coefficient and scalar equation</p>
+<div class="math notranslate nohighlight">
+\[D_\omega=\frac{1}{3(\mu_a+\mu_s'+s)},\qquad
+-\nabla\cdot(D_\omega\nabla\hat\Phi)+(\mu_a+s)\hat\Phi=0.\]</div>
+<p>The shift in the denominator retains current relaxation. Dropping it would
+make current respond instantaneously to the fluence gradient. At zero
+frequency both shifts vanish, so the same mesh and boundary loads should
+reproduce steady P1. The Robin term is unchanged because the boundary model
+stores no energy.</p>
+<p>The balance diagnostic integrates the first equation. With the incident
+power already coupled into the medium, the following difference has units W.</p>
+<div class="math notranslate nohighlight">
+\[B=\hat P_\mathrm{in}-\sum_f\hat P_{\mathrm{escape},f}
+  -\int_V\mu_a\hat\Phi\,dV-s\int_V\hat\Phi\,dV.\]</div>
+<p>Both real and imaginary parts should be small relative to the drive.
+Summing magnitudes would discard phase cancellation. In the
+<a class="reference internal" href="../advanced.html"><span class="doc">worked example</span></a>, 100 MHz and
+<span class="math notranslate nohighlight">\(v=2\times10^8\)</span> m/s give <span class="math notranslate nohighlight">\(s=i\pi\)</span> m⁻¹. On the specified grid
+the receiver gives about 18.57 µW at −0.0109 rad. These values check the
+sign and unit conventions on that grid. The example also shows why the
+aperture still needs refinement.</p>
+<section id="differentiating-a-phasor">
+<h3>Differentiating a phasor<a class="headerlink" href="#differentiating-a-phasor" title="Link to this heading">#</a></h3>
+<p>For a fixed optical drive and collection geometry let
+<span class="math notranslate nohighlight">\(A u=b\)</span> and <span class="math notranslate nohighlight">\(\hat P=c^Tu-p_0\)</span>. Here <span class="math notranslate nohighlight">\(p_0\)</span> subtracts the
+direct incident term on an illuminated detector face. A real parameter
+change gives <span class="math notranslate nohighlight">\(A\,du=-(dA)u\)</span>. Solving <span class="math notranslate nohighlight">\(A^Tz=c\)</span> once gives</p>
+<div class="math notranslate nohighlight">
+\[d\hat P=-z^T(dA)u,\qquad
+d|\hat P|=\frac{\mathrm{Re}(\overline{\hat P}\,d\hat P)}{|\hat P|},
+\qquad d\arg\hat P=\mathrm{Im}(d\hat P/\hat P).\]</div>
+<p>The power derivative is complex linear in the field increment, hence the
+ordinary transpose. Complex symmetry lets the solver reuse the forward
+factorization. Conjugation enters when differentiating the magnitude.
+Both amplitude and phase formulas above require a nonzero signal.
+<code class="docutils literal notranslate"><span class="pre">absorption_derivative[name]</span></code> gives W m per tetrahedron. Sum over the
+perturbed elements before converting the complex change to magnitude or
+phase. The regression tests check a slab solution, the DC limit and a
+centered absorption perturbation.</p>
+</section>
+</section>
+<section id="how-many-angular-unknowns">
+<h2>How many angular unknowns?<a class="headerlink" href="#how-many-angular-unknowns" title="Link to this heading">#</a></h2>
+<p>For odd <span class="math notranslate nohighlight">\(N=2k+1\)</span>, <code class="docutils literal notranslate"><span class="pre">PN</span></code> extends the <a class="reference internal" href="../p3.html"><span class="doc">P3 construction</span></a>
+to every spherical harmonic through degree <span class="math notranslate nohighlight">\(N\)</span>. A degree <span class="math notranslate nohighlight">\(l\)</span>
+contributes <span class="math notranslate nohighlight">\(2l+1\)</span> harmonics. The collision rate in inverse length is</p>
+<div class="math notranslate nohighlight">
+\[\sigma_l=\mu_a+\mu_s'\frac{1-g_l}{1-g_1}.\]</div>
+<p>Here <span class="math notranslate nohighlight">\(g_l\)</span> is the Legendre moment of the normalized scattering law.
+For Henyey–Greenstein the ratio is <span class="math notranslate nohighlight">\(1+g+\cdots+g^{l-1}\)</span> for
+<span class="math notranslate nohighlight">\(l\ge1\)</span>. This sum avoids cancellation near <span class="math notranslate nohighlight">\(g=1\)</span>. Two phase
+functions with the same first moment can have different high-order rates.</p>
+<p>Streaming couples opposite parities. If <span class="math notranslate nohighlight">\(A_i\)</span> maps even harmonics
+to odd ones along direction <span class="math notranslate nohighlight">\(i\)</span>, elimination gives the spatial
+coupling <span class="math notranslate nohighlight">\(A_i^T\Sigma_o^{-1}A_j\)</span>, where <span class="math notranslate nohighlight">\(\Sigma_o\)</span> contains
+the odd collision rates. Only even coefficients enter the global solve.</p>
+<div class="pst-scrollable-table-container"><table class="table" id="id1">
+<caption><span class="caption-text">Scalar unknowns per mesh node after elimination</span><a class="headerlink" href="#id1" title="Link to this table">#</a></caption>
+<thead>
+<tr class="row-odd"><th class="head"><p>Order</p></th>
+<th class="head"><p>Full PN</p></th>
+<th class="head"><p>Simplified SPN</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>1</p></td>
+<td><p>1</p></td>
+<td><p>1</p></td>
+</tr>
+<tr class="row-odd"><td><p>3</p></td>
+<td><p>6</p></td>
+<td><p>2</p></td>
+</tr>
+<tr class="row-even"><td><p>5</p></td>
+<td><p>15</p></td>
+<td><p>3</p></td>
+</tr>
+<tr class="row-odd"><td><p>7</p></td>
+<td><p>28</p></td>
+<td><p>4</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>The full count is <span class="math notranslate nohighlight">\(\sum_{j=0}^k(4j+1)=(k+1)(2k+1)\)</span>.
+<code class="docutils literal notranslate"><span class="pre">SPN</span></code> retains one scalar for each even Legendre degree and applies
+the one-dimensional streaming coupling along each Cartesian axis.
+It loses directional information in exchange for smaller blocks.
+See <a class="reference internal" href="../sp3.html"><span class="doc">SP3 transport model</span></a> for the order-three case. Full PN requires matched
+Robin faces. SPN also allows reflecting walls. Both assume diffuse
+illumination and Lambertian detector acceptance.</p>
+<p>For a quick independent check, let scattering tend to zero in a slab of
+absorption optical thickness one. A ray with direction cosine <span class="math notranslate nohighlight">\(m\)</span>
+travels a distance proportional to <span class="math notranslate nohighlight">\(1/m\)</span>. Weighting isotropic
+incident radiance by projected area gives transmitted fraction</p>
+<div class="math notranslate nohighlight">
+\[T=2\int_0^1 m \exp(-1/m)\,dm \simeq 0.219384.\]</div>
+<p>With reflecting sides and 65 depth nodes the test gives 0.219202 for SP5
+and 0.219907 for SP7. The error changes sign. Check spatial resolution
+and order independently before interpreting such differences.</p>
+</section>
+<section id="how-an-index-jump-changes-the-field">
+<h2>How an index jump changes the field<a class="headerlink" href="#how-an-index-jump-changes-the-field" title="Link to this heading">#</a></h2>
+<p><code class="docutils literal notranslate"><span class="pre">InterfaceStack</span></code> handles parallel, lossless layers. Conservation of
+<span class="math notranslate nohighlight">\(p=n\sin\theta\)</span> across interfaces fixes all ray angles. A ray cannot
+propagate if <span class="math notranslate nohighlight">\(p\)</span> exceeds any layer index. For a single interface
+between indices <span class="math notranslate nohighlight">\(n_1,n_2\)</span>, write <span class="math notranslate nohighlight">\(m_i=\cos\theta_i\)</span>. The
+power reflectances for the two linear polarizations are</p>
+<div class="math notranslate nohighlight">
+\[R_s=\left(\frac{n_1m_1-n_2m_2}{n_1m_1+n_2m_2}\right)^2,\quad
+R_p=\left(\frac{n_2m_1-n_1m_2}{n_2m_1+n_1m_2}\right)^2.\]</div>
+<p>Summing repeated incoherent reflections between two interfaces yields
+<span class="math notranslate nohighlight">\(T=(1-R_1)(1-R_2)/(1-R_1R_2)\)</span>. Rearrangement gives an additive
+rule for any number of interfaces, applied separately to each polarization.</p>
+<div class="math notranslate nohighlight">
+\[T_q=\left(1+\sum_j \frac{R_{q,j}}{1-R_{q,j}}\right)^{-1},
+\qquad F=2\int_{m_\mathrm{min}}^1 \frac{T_s+T_p}{2}\,m\,dm.\]</div>
+<p>For a normal fiber set <span class="math notranslate nohighlight">\(p_{\max}=\min(\mathrm{NA},\min_j n_j)\)</span>
+and <span class="math notranslate nohighlight">\(m_\mathrm{min}=\sqrt{1-(p_{\max}/n_\mathrm{in})^2}\)</span>.
+With identical indices this gives <span class="math notranslate nohighlight">\(F=(p_{\max}/n_\mathrm{in})^2\)</span>.
+Use this fraction once when budgeting coupling. <code class="docutils literal notranslate"><span class="pre">boundary()</span></code> uses the
+whole exit hemisphere and sets effective reflectance to <span class="math notranslate nohighlight">\(1-F\)</span>.
+Gap thickness, absorption, lateral walk-off and coherent films lie outside
+this model.</p>
+<section id="internal-interfaces-require-two-traces">
+<h3>Internal interfaces require two traces<a class="headerlink" href="#internal-interfaces-require-two-traces" title="Link to this heading">#</a></h3>
+<p>Let positive current <span class="math notranslate nohighlight">\(J\)</span> point from medium 1 to 2. P1 gives
+incident partial currents <span class="math notranslate nohighlight">\(\Phi_1/4+J/2\)</span> and
+<span class="math notranslate nohighlight">\(\Phi_2/4-J/2\)</span> on opposite sides. With hemispherical transmittances
+<span class="math notranslate nohighlight">\(F_{12},F_{21}\)</span>, subtract the transmitted currents and set their
+difference equal to <span class="math notranslate nohighlight">\(J\)</span>. Collecting terms gives</p>
+<div class="math notranslate nohighlight">
+\[F_{12}\Phi_1-F_{21}\Phi_2=2(2-F_{12}-F_{21})J.\]</div>
+<p>Equal indices enforce continuity of fluence. At unequal indices even
+zero net flow can require different fluences. <code class="docutils literal notranslate"><span class="pre">InterfaceP1</span></code> splits
+vertex values by adjacent index and contributes equal and opposite currents
+to the two weak equations. It shares vertices for identical indices.
+Nearly identical indices make the current formula ill-conditioned.</p>
+<p>Use an interface-aligned mesh and read <code class="docutils literal notranslate"><span class="pre">diagnostics[&quot;element_fluence&quot;]</span></code>
+for the four values on each tetrahedron. Averaging the traces for the
+nodal display hides the physical jump. The planar regression propagates
+fluence and current analytically through each layer using the same
+interface law. This checks its discretization. The diffuse closure still
+needs independent validation for a particular instrument.</p>
+</section>
+</section>
+</section>
+
+
+  
+
+                </article>
+              
+              
+              
+              
+              
+            </div>
+            
+            
+              
+                <dialog id="pst-secondary-sidebar-modal" tabindex="-1"></dialog>
+                <div id="pst-secondary-sidebar" class="bd-sidebar-secondary bd-toc"><div class="sidebar-secondary-items sidebar-secondary__inner">
+
+
+  <div class="sidebar-secondary-item">
+<div
+    id="pst-page-navigation-heading-2"
+    class="page-toc tocsection onthispage">
+    <i class="fa-solid fa-list"></i> On this page
+  </div>
+  <nav id="pst-page-toc-nav" class="page-toc" aria-labelledby="pst-page-navigation-heading-2">
+    <ul class="pst-show_toc_level nav section-nav flex-column">
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#what-phase-measures">What phase measures</a><ul class="pst-show_toc_level nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#differentiating-a-phasor">Differentiating a phasor</a></li>
+</ul>
+</li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#how-many-angular-unknowns">How many angular unknowns?</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#how-an-index-jump-changes-the-field">How an index jump changes the field</a><ul class="pst-show_toc_level nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#internal-interfaces-require-two-traces">Internal interfaces require two traces</a></li>
+</ul>
+</li>
+</ul>
+  </nav></div>
+
+</div></div>
+              
+            
+          </div>
+          <footer class="bd-footer-content">
+            
+          </footer>
+        
+      </main>
+    </div>
+  </div>
+  
+  <!-- Scripts loaded after <body> so the DOM is not blocked -->
+  <script defer src="../_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08"></script>
+<script defer src="../_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08"></script>
+
+  <footer class="bd-footer">
+<div class="bd-footer__inner bd-page-width">
+  
+  
+    <div class="footer-items__center">
+      
+        <div class="footer-item">
+
+  <p class="copyright">
+    
+      © Copyright Martin Poinsinet de Sivry-Houle.
+      <br/>
+    
+  </p>
+</div>
+      
+    </div>
+  
+  
+</div>
+
+  </footer>
+  </body>
+</html>

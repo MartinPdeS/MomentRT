@@ -121,6 +121,23 @@ Explore synthetic inverse calculations and their numerical and model limitations
 
 .. raw:: html
 
+    <div class="sphx-glr-thumbcontainer" tooltip="Four possible sites lie 1 to 2 mm below the surface. Recover a change in absorption at each site from 16 reflected powers. A second forward model generates the observations. Both models use the same mesh and P1 physics, so this experiment isolates the error from linearizing the response.">
+
+.. only:: html
+
+  .. image:: /gallery/inverse_problems/images/thumb/sphx_glr_hidden_absorber_thumb.png
+    :alt:
+
+  :doc:`/gallery/inverse_problems/hidden_absorber`
+
+.. raw:: html
+
+      <div class="sphx-glr-thumbnail-title">Find a hidden absorber from four illuminations</div>
+    </div>
+
+
+.. raw:: html
+
     <div class="sphx-glr-thumbcontainer" tooltip="Study how refining a tetrahedral mesh changes detector powers for a layered sample at one wavelength. This is a numerical check to perform before an inverse fit; it does not establish the accuracy of the P1 model for skin.">
 
 .. only:: html
@@ -169,6 +186,7 @@ Explore synthetic inverse calculations and their numerical and model limitations
    /gallery/inverse_problems/banana_absorber
    /gallery/inverse_problems/banana_depth
    /gallery/inverse_problems/epidermis_change
+   /gallery/inverse_problems/hidden_absorber
    /gallery/inverse_problems/mesh_convergence
    /gallery/inverse_problems/objective_landscape
 

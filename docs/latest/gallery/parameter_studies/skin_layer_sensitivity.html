@@ -7,7 +7,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
-    <title>Which skin layer changes the fiber signal? &#8212; MomentRT 0.16.1 documentation</title>
+    <title>Which skin layer changes the fiber signal? &#8212; MomentRT 0.17.0 documentation</title>
   
   
   
@@ -45,7 +45,7 @@
   <link rel="preload" as="script" href="../../_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08" />
 <link rel="preload" as="script" href="../../_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08" />
 
-    <script src="../../_static/documentation_options.js?v=56c55dd0"></script>
+    <script src="../../_static/documentation_options.js?v=9b4af9f2"></script>
     <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../_static/sg-tags.js?v=d80f6fa4"></script>
@@ -54,7 +54,7 @@
     <script>
         DOCUMENTATION_OPTIONS.theme_version = '0.25.0';
         DOCUMENTATION_OPTIONS.theme_switcher_json_url = 'https://raw.githubusercontent.com/MartinPdeS/MomentRT/documentation_page/version_switcher.json';
-        DOCUMENTATION_OPTIONS.theme_switcher_version_match = '0.16.1';
+        DOCUMENTATION_OPTIONS.theme_switcher_version_match = '0.17.0';
         DOCUMENTATION_OPTIONS.show_version_warning_banner =
             true;
         </script>
@@ -68,7 +68,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.16.1" />
+  <meta name="docsearch:version" content="0.17.0" />
   
     
     <script src="../../_static/searchtools.js"></script>
@@ -556,6 +556,7 @@
 <li class="toctree-l2"><a class="reference internal" href="../inverse_problems/banana_absorber.html">Move a small absorber through the banana</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../inverse_problems/banana_depth.html">Explore the sensitivity banana in 3D</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../inverse_problems/epidermis_change.html">Recover an epidermis change</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../inverse_problems/hidden_absorber.html">Find a hidden absorber from four illuminations</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../inverse_problems/mesh_convergence.html">Check detector mesh convergence</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../inverse_problems/objective_landscape.html">Explore a synthetic objective landscape</a></li>
 </ul>
@@ -788,14 +789,14 @@ Hypodermis includes both its named region and the background below that region.<
 </span><span class="w">
 </span>        <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;</span><span class="s2">Mesh </span><span class="si">{</span><span class="n">level</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="mi">1</span><span class="si">}</span><span class="s2">, </span><span class="si">{</span><span class="n">case_names</span><span class="p">[</span><span class="n">case</span><span class="p">]</span><span class="si">}</span><span class="s2">: </span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><a class="sphx-glr-backref-module-MomentRT sphx-glr-backref-type-py-property reference internal" href="../../python_api.html#MomentRT.mesh.TetrahedralMesh.tetrahedra" title="MomentRT.TetrahedralMesh.tetrahedra"><span class="n">mesh</span><span class="o">.</span><span class="n">tetrahedra</span></a><span class="p">)</span><span class="si">}</span><span class="s2"> tetrahedra, maximum source/aperture area error = </span><span class="si">{</span><span class="n">area_errors</span><span class="p">[</span><span class="n">level</span><span class="p">,</span><span class="w"> </span><span class="n">case</span><span class="p">]</span><span class="si">:</span><span class="s2">.2%</span><span class="si">}</span><span class="s2">, energy residual / input = </span><span class="si">{</span><span class="n">residual_fraction</span><span class="si">:</span><span class="s2">.2e</span><span class="si">}</span><span class="s2">, minimum fluence = </span><span class="si">{</span><a class="sphx-glr-backref-module-MomentRT sphx-glr-backref-type-py-class sphx-glr-backref-instance reference internal" href="../../python_api.html#MomentRT.results.SimulationResult" title="MomentRT.SimulationResult"><span class="n">result</span></a><span class="o">.</span><span class="n">fluence</span><span class="o">.</span><span class="n">values</span><span class="o">.</span><span class="n">min</span><span class="p">(</span><span class="p">)</span><span class="o">.</span><span class="n">to</span><span class="p">(</span><span class="s1">'</span><span class="s1">W/m^2</span><span class="s1">'</span><span class="p">)</span><span class="si">:</span><span class="s2">~P</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span><span class="w">
 </span></pre></div></div>
-<div class="sphx-glr-script-out highlight-none notranslate"><div class="highlight"><pre><span></span>Mesh 1, Baseline: 124706 tetrahedra, maximum source/aperture area error = 3.54%, energy residual / input = 7.81e-15, minimum fluence = -0.00034297119695625574 W/m²
-Mesh 1, Epidermis + absorption: 124706 tetrahedra, maximum source/aperture area error = 3.54%, energy residual / input = 9.22e-15, minimum fluence = -0.0013608315997397325 W/m²
-Mesh 1, Dermis + absorption: 124706 tetrahedra, maximum source/aperture area error = 3.54%, energy residual / input = 6.72e-15, minimum fluence = -0.0005110248939701671 W/m²
-Mesh 1, Hypodermis + absorption: 124706 tetrahedra, maximum source/aperture area error = 3.54%, energy residual / input = 8.13e-15, minimum fluence = -0.0003430257663157718 W/m²
-Mesh 2, Baseline: 275366 tetrahedra, maximum source/aperture area error = 0.97%, energy residual / input = 2.93e-14, minimum fluence = 0.00014450971107051984 W/m²
-Mesh 2, Epidermis + absorption: 275366 tetrahedra, maximum source/aperture area error = 0.97%, energy residual / input = 2.69e-14, minimum fluence = 0.00011931103468600075 W/m²
-Mesh 2, Dermis + absorption: 275366 tetrahedra, maximum source/aperture area error = 0.97%, energy residual / input = 2.34e-14, minimum fluence = 3.5803177350390744×10⁻⁵ W/m²
-Mesh 2, Hypodermis + absorption: 275366 tetrahedra, maximum source/aperture area error = 0.97%, energy residual / input = 2.91e-14, minimum fluence = 1.23083877805178×10⁻⁵ W/m²
+<div class="sphx-glr-script-out highlight-none notranslate"><div class="highlight"><pre><span></span>Mesh 1, Baseline: 124706 tetrahedra, maximum source/aperture area error = 3.54%, energy residual / input = 4.55e-15, minimum fluence = -0.0003429711969562316 W/m²
+Mesh 1, Epidermis + absorption: 124706 tetrahedra, maximum source/aperture area error = 3.54%, energy residual / input = 1.73e-15, minimum fluence = -0.0013608315997397254 W/m²
+Mesh 1, Dermis + absorption: 124706 tetrahedra, maximum source/aperture area error = 3.54%, energy residual / input = 1.07e-14, minimum fluence = -0.0005110248939701639 W/m²
+Mesh 1, Hypodermis + absorption: 124706 tetrahedra, maximum source/aperture area error = 3.54%, energy residual / input = 4.88e-15, minimum fluence = -0.0003430257663157633 W/m²
+Mesh 2, Baseline: 275366 tetrahedra, maximum source/aperture area error = 0.97%, energy residual / input = 1.37e-14, minimum fluence = 0.00014450971107052572 W/m²
+Mesh 2, Epidermis + absorption: 275366 tetrahedra, maximum source/aperture area error = 0.97%, energy residual / input = 1.68e-14, minimum fluence = 0.00011931103468600455 W/m²
+Mesh 2, Dermis + absorption: 275366 tetrahedra, maximum source/aperture area error = 0.97%, energy residual / input = 1.57e-14, minimum fluence = 3.580317735039178×10⁻⁵ W/m²
+Mesh 2, Hypodermis + absorption: 275366 tetrahedra, maximum source/aperture area error = 0.97%, energy residual / input = 1.34e-14, minimum fluence = 1.2308387780518262×10⁻⁵ W/m²
 </pre></div>
 </div>
 </section>
@@ -898,7 +899,7 @@ the interpolated field; sampled layer surfaces are construction overlays.</p>
 </span>    <span class="n">show</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span><span class="w">
 </span><span class="p">)</span><span class="w">
 </span></pre></div></div>
-<iframe src="../../_static/gallery/skin_layer_sensitivity-1.html" title="Fluence rate — volume (linear scale) — interpolated display" width="100%" height="600" loading="lazy" style="border:0;"></iframe><p class="sphx-glr-timing"><strong>Total running time of the script:</strong> (0 minutes 35.414 seconds)</p>
+<iframe src="../../_static/gallery/skin_layer_sensitivity-1.html" title="Fluence rate — volume (linear scale) — interpolated display" width="100%" height="600" loading="lazy" style="border:0;"></iframe><p class="sphx-glr-timing"><strong>Total running time of the script:</strong> (1 minutes 0.258 seconds)</p>
 <div class="sphx-glr-footer sphx-glr-footer-example docutils container" id="sphx-glr-download-gallery-parameter-studies-skin-layer-sensitivity-py">
 <div class="sphx-glr-download sphx-glr-download-jupyter docutils container">
 <p><a class="reference download internal" download="" href="../../_downloads/a7204113f632ad7d461c117538d7998d/skin_layer_sensitivity.ipynb"><code class="xref download docutils literal notranslate"><span class="pre">Download</span> <span class="pre">Jupyter</span> <span class="pre">notebook:</span> <span class="pre">skin_layer_sensitivity.ipynb</span></code></a></p>

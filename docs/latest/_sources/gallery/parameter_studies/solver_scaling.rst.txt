@@ -91,15 +91,15 @@ still showing how the six-field P3 system begins to cost more than P1/SP3.
 
  .. code-block:: none
 
-     P1 |    108 tetrahedra | solve 0.0038 s | peak process RSS 107.5 MiB
-     P1 |    864 tetrahedra | solve 0.0058 s | peak process RSS 108.4 MiB
-     P1 |   2304 tetrahedra | solve 0.0095 s | peak process RSS 110.2 MiB
-    SP3 |    108 tetrahedra | solve 0.0042 s | peak process RSS 109.7 MiB
-    SP3 |    864 tetrahedra | solve 0.0073 s | peak process RSS 111.4 MiB
-    SP3 |   2304 tetrahedra | solve 0.0140 s | peak process RSS 114.7 MiB
-     P3 |    108 tetrahedra | solve 0.0135 s | peak process RSS 111.7 MiB
-     P3 |    864 tetrahedra | solve 0.0456 s | peak process RSS 120.9 MiB
-     P3 |   2304 tetrahedra | solve 0.1503 s | peak process RSS 142.2 MiB
+     P1 |    108 tetrahedra | solve 0.0081 s | peak process RSS 106.9 MiB
+     P1 |    864 tetrahedra | solve 0.0111 s | peak process RSS 107.9 MiB
+     P1 |   2304 tetrahedra | solve 0.0181 s | peak process RSS 110.1 MiB
+    SP3 |    108 tetrahedra | solve 0.0089 s | peak process RSS 109.3 MiB
+    SP3 |    864 tetrahedra | solve 0.0139 s | peak process RSS 110.7 MiB
+    SP3 |   2304 tetrahedra | solve 0.0266 s | peak process RSS 114.0 MiB
+     P3 |    108 tetrahedra | solve 0.0284 s | peak process RSS 112.3 MiB
+     P3 |    864 tetrahedra | solve 0.0892 s | peak process RSS 121.2 MiB
+     P3 |   2304 tetrahedra | solve 0.3237 s | peak process RSS 145.8 MiB
 
 
 
@@ -200,7 +200,7 @@ and total memory; a lower memory estimate alone is not enough.
 
  .. code-block:: none
 
-    At 2,304 tetrahedra, P3 took 15.9× the P1 solve time in this run.
+    At 2,304 tetrahedra, P3 took 17.9× the P1 solve time in this run.
 
 
 
@@ -208,7 +208,7 @@ and total memory; a lower memory estimate alone is not enough.
 
 .. rst-class:: sphx-glr-timing
 
-   **Total running time of the script:** (0 minutes 5.196 seconds)
+   **Total running time of the script:** (0 minutes 9.400 seconds)
 
 
 .. _sphx_glr_download_gallery_parameter_studies_solver_scaling.py:

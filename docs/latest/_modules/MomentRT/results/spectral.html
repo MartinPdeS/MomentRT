@@ -6,7 +6,7 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>MomentRT.results.spectral &#8212; MomentRT 0.16.1 documentation</title>
+    <title>MomentRT.results.spectral &#8212; MomentRT 0.17.0 documentation</title>
   
   
   
@@ -44,7 +44,7 @@
   <link rel="preload" as="script" href="../../../_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08" />
 <link rel="preload" as="script" href="../../../_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08" />
 
-    <script src="../../../_static/documentation_options.js?v=56c55dd0"></script>
+    <script src="../../../_static/documentation_options.js?v=9b4af9f2"></script>
     <script src="../../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../../_static/sg-tags.js?v=d80f6fa4"></script>
@@ -53,7 +53,7 @@
     <script>
         DOCUMENTATION_OPTIONS.theme_version = '0.25.0';
         DOCUMENTATION_OPTIONS.theme_switcher_json_url = 'https://raw.githubusercontent.com/MartinPdeS/MomentRT/documentation_page/version_switcher.json';
-        DOCUMENTATION_OPTIONS.theme_switcher_version_match = '0.16.1';
+        DOCUMENTATION_OPTIONS.theme_switcher_version_match = '0.17.0';
         DOCUMENTATION_OPTIONS.show_version_warning_banner =
             true;
         </script>
@@ -65,7 +65,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.16.1" />
+  <meta name="docsearch:version" content="0.17.0" />
   
     
     <script src="../../../_static/searchtools.js"></script>
@@ -540,7 +540,8 @@
 <div class="viewcode-block" id="BroadbandDetectorResult">
 <a class="viewcode-back" href="../../../python_api.html#MomentRT.results.BroadbandDetectorResult">[docs]</a>
 <span class="k">class</span><span class="w"> </span><span class="nc">BroadbandDetectorResult</span><span class="p">:</span>
-<span class="w">    </span><span class="sd">"""Collected spectral density and its explicit wavelength integrals.</span>
+<span class="w">    </span><span class="sd">"""</span>
+<span class="sd">    Collected spectral density and its explicit wavelength integrals.</span>
 
 <span class="sd">    Parameters</span>
 <span class="sd">    ----------</span>
@@ -580,7 +581,8 @@
         <span class="n">responsivity</span><span class="p">:</span> <span class="n">MomentRT</span><span class="o">.</span><span class="n">detector</span><span class="o">.</span><span class="n">DetectorResponsivity</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
         <span class="n">reference_measurements</span><span class="p">:</span> <span class="n">Sequence</span><span class="p">[</span><span class="n">MomentRT</span><span class="o">.</span><span class="n">results</span><span class="o">.</span><span class="n">DetectorResult</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
     <span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""Integrate collected optical density and optional electrical response.</span>
+<span class="w">        </span><span class="sd">"""</span>
+<span class="sd">        Integrate collected optical density and optional electrical response.</span>
 
 <span class="sd">        Parameters</span>
 <span class="sd">        ----------</span>
@@ -612,7 +614,7 @@
             <span class="n">name</span><span class="o">=</span><span class="s2">"spectral_power"</span><span class="p">,</span>
             <span class="n">shape</span><span class="o">=</span><span class="n">wavelengths</span><span class="o">.</span><span class="n">shape</span><span class="p">,</span>
         <span class="p">)</span>
-        <span class="bp">self</span><span class="o">.</span><span class="n">wavelengths</span> <span class="o">=</span> <span class="n">wavelengths</span><span class="o">.</span><span class="n">copy</span><span class="p">()</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">wavelengths</span><span class="p">:</span> <span class="n">Quantity</span> <span class="o">=</span> <span class="n">wavelengths</span><span class="o">.</span><span class="n">copy</span><span class="p">()</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">spectral_power</span> <span class="o">=</span> <span class="n">spectral_power</span><span class="o">.</span><span class="n">copy</span><span class="p">()</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">responsivity</span> <span class="o">=</span> <span class="n">copy</span><span class="o">.</span><span class="n">deepcopy</span><span class="p">(</span><span class="n">responsivity</span><span class="p">)</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">reference_measurements</span> <span class="o">=</span> <span class="nb">tuple</span><span class="p">(</span><span class="n">copy</span><span class="o">.</span><span class="n">deepcopy</span><span class="p">(</span><span class="n">reference_measurements</span> <span class="ow">or</span> <span class="p">()))</span>
@@ -653,7 +655,7 @@
             <span class="bp">self</span><span class="o">.</span><span class="n">geometric_area</span> <span class="o">=</span> <span class="n">first</span><span class="o">.</span><span class="n">geometric_area</span><span class="o">.</span><span class="n">copy</span><span class="p">()</span>
             <span class="bp">self</span><span class="o">.</span><span class="n">angular_fraction</span> <span class="o">=</span> <span class="n">first</span><span class="o">.</span><span class="n">angular_fraction</span>
             <span class="bp">self</span><span class="o">.</span><span class="n">detector</span> <span class="o">=</span> <span class="n">copy</span><span class="o">.</span><span class="n">deepcopy</span><span class="p">(</span><span class="n">first</span><span class="o">.</span><span class="n">detector</span><span class="p">)</span>
-        <span class="bp">self</span><span class="o">.</span><span class="n">collected_power</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">trapezoid</span><span class="p">(</span><span class="n">spectral_power</span><span class="o">.</span><span class="n">to</span><span class="p">(</span><span class="s2">"W/m"</span><span class="p">)</span><span class="o">.</span><span class="n">magnitude</span><span class="p">,</span> <span class="n">x</span><span class="o">=</span><span class="n">grid</span><span class="p">)</span> <span class="o">*</span> <span class="n">MomentRT</span><span class="o">.</span><span class="n">units</span><span class="o">.</span><span class="n">ureg</span><span class="o">.</span><span class="n">watt</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">collected_power</span><span class="p">:</span> <span class="n">Quantity</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">trapezoid</span><span class="p">(</span><span class="n">spectral_power</span><span class="o">.</span><span class="n">to</span><span class="p">(</span><span class="s2">"W/m"</span><span class="p">)</span><span class="o">.</span><span class="n">magnitude</span><span class="p">,</span> <span class="n">x</span><span class="o">=</span><span class="n">grid</span><span class="p">)</span> <span class="o">*</span> <span class="n">MomentRT</span><span class="o">.</span><span class="n">units</span><span class="o">.</span><span class="n">ureg</span><span class="o">.</span><span class="n">watt</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">spectral_photocurrent</span><span class="p">:</span> <span class="n">Quantity</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">photocurrent</span><span class="p">:</span> <span class="n">Quantity</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span>
         <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">responsivity</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
@@ -671,7 +673,8 @@
 <div class="viewcode-block" id="BroadbandSimulationResult">
 <a class="viewcode-back" href="../../../python_api.html#MomentRT.results.BroadbandSimulationResult">[docs]</a>
 <span class="k">class</span><span class="w"> </span><span class="nc">BroadbandSimulationResult</span><span class="p">:</span>
-<span class="w">    </span><span class="sd">"""Broadband detector predictions and the underlying unit-power solves.</span>
+<span class="w">    </span><span class="sd">"""</span>
+<span class="sd">    Broadband detector predictions and the underlying unit-power solves.</span>
 
 <span class="sd">    Parameters</span>
 <span class="sd">    ----------</span>
@@ -691,7 +694,8 @@
         <span class="n">reference_results</span><span class="p">:</span> <span class="n">MomentRT</span><span class="o">.</span><span class="n">results</span><span class="o">.</span><span class="n">SpectralSimulationResult</span><span class="p">,</span>
         <span class="n">reference_optical_power</span><span class="p">:</span> <span class="n">Quantity</span><span class="p">,</span>
     <span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""Scale unit responses by source density and integrate detector outputs.</span>
+<span class="w">        </span><span class="sd">"""</span>
+<span class="sd">        Scale unit responses by source density and integrate detector outputs.</span>
 
 <span class="sd">        Parameters</span>
 <span class="sd">        ----------</span>
@@ -717,11 +721,11 @@
             <span class="n">atol</span><span class="o">=</span><span class="mi">0</span><span class="p">,</span>
         <span class="p">):</span>
             <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"Reference wavelengths must match the source spectrum."</span><span class="p">)</span>
-        <span class="bp">self</span><span class="o">.</span><span class="n">wavelengths</span> <span class="o">=</span> <span class="n">spectrum</span><span class="o">.</span><span class="n">wavelengths</span><span class="o">.</span><span class="n">copy</span><span class="p">()</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">wavelengths</span><span class="p">:</span> <span class="n">Quantity</span> <span class="o">=</span> <span class="n">spectrum</span><span class="o">.</span><span class="n">wavelengths</span><span class="o">.</span><span class="n">copy</span><span class="p">()</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">source_spectrum</span> <span class="o">=</span> <span class="n">copy</span><span class="o">.</span><span class="n">deepcopy</span><span class="p">(</span><span class="n">spectrum</span><span class="p">)</span>
-        <span class="bp">self</span><span class="o">.</span><span class="n">reference_results</span> <span class="o">=</span> <span class="n">reference_results</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">reference_results</span><span class="p">:</span> <span class="n">MomentRT</span><span class="o">.</span><span class="n">results</span><span class="o">.</span><span class="n">SpectralSimulationResult</span> <span class="o">=</span> <span class="n">reference_results</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">reference_optical_power</span> <span class="o">=</span> <span class="n">reference_optical_power</span><span class="o">.</span><span class="n">copy</span><span class="p">()</span>
-        <span class="bp">self</span><span class="o">.</span><span class="n">detectors</span> <span class="o">=</span> <span class="p">{</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">detectors</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">BroadbandDetectorResult</span><span class="p">]</span> <span class="o">=</span> <span class="p">{</span>
             <span class="n">name</span><span class="p">:</span> <span class="n">MomentRT</span><span class="o">.</span><span class="n">results</span><span class="o">.</span><span class="n">BroadbandDetectorResult</span><span class="p">(</span>
                 <span class="n">wavelengths</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">wavelengths</span><span class="p">,</span>
                 <span class="n">spectral_power</span><span class="o">=</span><span class="p">(</span><span class="n">power</span> <span class="o">/</span> <span class="n">reference_optical_power</span><span class="p">)</span> <span class="o">*</span> <span class="n">spectrum</span><span class="o">.</span><span class="n">spectral_power</span><span class="p">,</span>
@@ -730,7 +734,7 @@
             <span class="p">)</span>
             <span class="k">for</span> <span class="n">name</span><span class="p">,</span> <span class="n">power</span> <span class="ow">in</span> <span class="n">reference_results</span><span class="o">.</span><span class="n">detector_power</span><span class="o">.</span><span class="n">items</span><span class="p">()</span>
         <span class="p">}</span>
-        <span class="bp">self</span><span class="o">.</span><span class="n">diagnostics</span> <span class="o">=</span> <span class="p">{</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">diagnostics</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">object</span><span class="p">]</span> <span class="o">=</span> <span class="p">{</span>
             <span class="o">**</span><span class="n">reference_results</span><span class="o">.</span><span class="n">diagnostics</span><span class="p">,</span>
             <span class="s2">"integration_rule"</span><span class="p">:</span> <span class="s2">"trapezoidal wavelength quadrature"</span><span class="p">,</span>
             <span class="s2">"integration_interval"</span><span class="p">:</span> <span class="bp">self</span><span class="o">.</span><span class="n">wavelengths</span><span class="p">[[</span><span class="mi">0</span><span class="p">,</span> <span class="o">-</span><span class="mi">1</span><span class="p">]]</span><span class="o">.</span><span class="n">copy</span><span class="p">(),</span>
@@ -739,7 +743,8 @@
 
     <span class="nd">@property</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">detector_power</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Quantity</span><span class="p">]:</span>
-<span class="w">        </span><span class="sd">"""Return the wavelength-integrated optical powers for named detectors.</span>
+<span class="w">        </span><span class="sd">"""</span>
+<span class="sd">        Return the wavelength-integrated optical powers for named detectors.</span>
 
 <span class="sd">        Returns</span>
 <span class="sd">        -------</span>
@@ -753,7 +758,8 @@
 <div class="viewcode-block" id="SpectralSimulationResult">
 <a class="viewcode-back" href="../../../python_api.html#MomentRT.results.SpectralSimulationResult">[docs]</a>
 <span class="k">class</span><span class="w"> </span><span class="nc">SpectralSimulationResult</span><span class="p">:</span>
-<span class="w">    </span><span class="sd">"""Ordered independent monochromatic solves on one instrument geometry.</span>
+<span class="w">    </span><span class="sd">"""</span>
+<span class="sd">    Ordered independent monochromatic solves on one instrument geometry.</span>
 
 <span class="sd">    Parameters</span>
 <span class="sd">    ----------</span>
@@ -784,7 +790,8 @@
         <span class="n">results</span><span class="p">:</span> <span class="n">Sequence</span><span class="p">[</span><span class="n">MomentRT</span><span class="o">.</span><span class="n">results</span><span class="o">.</span><span class="n">SimulationResult</span><span class="p">],</span>
         <span class="n">diagnostics</span><span class="p">:</span> <span class="n">Mapping</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">object</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
     <span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""Initialize the SpectralSimulationResult configuration.</span>
+<span class="w">        </span><span class="sd">"""</span>
+<span class="sd">        Initialize the SpectralSimulationResult configuration.</span>
 
 <span class="sd">        Parameters</span>
 <span class="sd">        ----------</span>
@@ -819,15 +826,16 @@
         <span class="k">if</span> <span class="nb">any</span><span class="p">(</span><span class="nb">set</span><span class="p">(</span><span class="n">result</span><span class="o">.</span><span class="n">detectors</span><span class="p">)</span> <span class="o">!=</span> <span class="n">names</span> <span class="k">for</span> <span class="n">result</span> <span class="ow">in</span> <span class="n">results</span><span class="p">):</span>
             <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"All spectral results must contain the same detector names."</span><span class="p">)</span>
 
-        <span class="bp">self</span><span class="o">.</span><span class="n">wavelengths</span> <span class="o">=</span> <span class="n">wavelengths</span><span class="o">.</span><span class="n">copy</span><span class="p">()</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">wavelengths</span><span class="p">:</span> <span class="n">Quantity</span> <span class="o">=</span> <span class="n">wavelengths</span><span class="o">.</span><span class="n">copy</span><span class="p">()</span>
 
-        <span class="bp">self</span><span class="o">.</span><span class="n">results</span> <span class="o">=</span> <span class="n">results</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">results</span><span class="p">:</span> <span class="n">Sequence</span><span class="p">[</span><span class="n">MomentRT</span><span class="o">.</span><span class="n">results</span><span class="o">.</span><span class="n">SimulationResult</span><span class="p">]</span> <span class="o">=</span> <span class="n">results</span>
 
-        <span class="bp">self</span><span class="o">.</span><span class="n">diagnostics</span> <span class="o">=</span> <span class="nb">dict</span><span class="p">(</span><span class="n">diagnostics</span> <span class="ow">or</span> <span class="p">{})</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">diagnostics</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">object</span><span class="p">]</span> <span class="o">=</span> <span class="nb">dict</span><span class="p">(</span><span class="n">diagnostics</span> <span class="ow">or</span> <span class="p">{})</span>
 
     <span class="nd">@property</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">detectors</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">tuple</span><span class="p">[</span><span class="n">MomentRT</span><span class="o">.</span><span class="n">results</span><span class="o">.</span><span class="n">DetectorResult</span><span class="p">,</span> <span class="o">...</span><span class="p">]]:</span>
-<span class="w">        </span><span class="sd">"""Return each detector's measurements in supplied wavelength order.</span>
+<span class="w">        </span><span class="sd">"""</span>
+<span class="sd">        Return each detector's measurements in supplied wavelength order.</span>
 
 <span class="sd">        Returns</span>
 <span class="sd">        -------</span>
@@ -840,7 +848,8 @@
 
     <span class="nd">@property</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">detector_power</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Quantity</span><span class="p">]:</span>
-<span class="w">        </span><span class="sd">"""Return collected powers keyed by detector name.</span>
+<span class="w">        </span><span class="sd">"""</span>
+<span class="sd">        Return collected powers keyed by detector name.</span>
 
 <span class="sd">        Returns</span>
 <span class="sd">        -------</span>
@@ -853,7 +862,8 @@
 <div class="viewcode-block" id="SpectralSimulationResult.plot">
 <a class="viewcode-back" href="../../../python_api.html#MomentRT.results.SpectralSimulationResult.plot">[docs]</a>
     <span class="k">def</span><span class="w"> </span><span class="nf">plot</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">wavelength_unit</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">"nm"</span><span class="p">,</span> <span class="n">power_unit</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">"mW"</span><span class="p">,</span> <span class="n">show</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">True</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">MomentRT</span><span class="o">.</span><span class="n">plotting</span><span class="o">.</span><span class="n">Figure</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""Plot collected power for each detector; no spectral integration is applied.</span>
+<span class="w">        </span><span class="sd">"""</span>
+<span class="sd">        Plot collected power for each detector; no spectral integration is applied.</span>
 
 <span class="sd">        Parameters</span>
 <span class="sd">        ----------</span>

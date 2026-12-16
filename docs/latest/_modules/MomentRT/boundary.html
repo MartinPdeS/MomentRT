@@ -6,7 +6,7 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>MomentRT.boundary &#8212; MomentRT 0.16.1 documentation</title>
+    <title>MomentRT.boundary &#8212; MomentRT 0.17.0 documentation</title>
   
   
   
@@ -44,7 +44,7 @@
   <link rel="preload" as="script" href="../../_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08" />
 <link rel="preload" as="script" href="../../_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08" />
 
-    <script src="../../_static/documentation_options.js?v=56c55dd0"></script>
+    <script src="../../_static/documentation_options.js?v=9b4af9f2"></script>
     <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../_static/sg-tags.js?v=d80f6fa4"></script>
@@ -53,7 +53,7 @@
     <script>
         DOCUMENTATION_OPTIONS.theme_version = '0.25.0';
         DOCUMENTATION_OPTIONS.theme_switcher_json_url = 'https://raw.githubusercontent.com/MartinPdeS/MomentRT/documentation_page/version_switcher.json';
-        DOCUMENTATION_OPTIONS.theme_switcher_version_match = '0.16.1';
+        DOCUMENTATION_OPTIONS.theme_switcher_version_match = '0.17.0';
         DOCUMENTATION_OPTIONS.show_version_warning_banner =
             true;
         </script>
@@ -65,7 +65,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.16.1" />
+  <meta name="docsearch:version" content="0.17.0" />
   
     
     <script src="../../_static/searchtools.js"></script>
@@ -542,7 +542,8 @@
 <div class="viewcode-block" id="RobinBoundary">
 <a class="viewcode-back" href="../../python_api.html#MomentRT.boundary.RobinBoundary">[docs]</a>
 <span class="k">class</span><span class="w"> </span><span class="nc">RobinBoundary</span><span class="p">:</span>
-<span class="w">    </span><span class="sd">"""Diffuse internal reflection with an explicitly supplied effective reflectance.</span>
+<span class="w">    </span><span class="sd">"""</span>
+<span class="sd">    Diffuse internal reflection with an explicitly supplied effective reflectance.</span>
 
 <span class="sd">    This is a partial-current coefficient, not normal-incidence Fresnel R.</span>
 <span class="sd">    No refractive-index-to-reflectance approximation is selected implicitly.</span>
@@ -558,7 +559,8 @@
 <span class="sd">    """</span>
 
     <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">effective_reflectance</span><span class="p">:</span> <span class="nb">float</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""Initialize the RobinBoundary configuration.</span>
+<span class="w">        </span><span class="sd">"""</span>
+<span class="sd">        Initialize the RobinBoundary configuration.</span>
 
 <span class="sd">        Parameters</span>
 <span class="sd">        ----------</span>
@@ -582,7 +584,8 @@
 
     <span class="nd">@property</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">leakage_coefficient</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">float</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""Return the dimensionless Robin leakage coefficient.</span>
+<span class="w">        </span><span class="sd">"""</span>
+<span class="sd">        Return the dimensionless Robin leakage coefficient.</span>
 
 <span class="sd">        Returns</span>
 <span class="sd">        -------</span>
@@ -594,7 +597,8 @@
 
     <span class="nd">@property</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">source_factor</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">float</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""Return the dimensionless incoming-current multiplier.</span>
+<span class="w">        </span><span class="sd">"""</span>
+<span class="sd">        Return the dimensionless incoming-current multiplier.</span>
 
 <span class="sd">        Returns</span>
 <span class="sd">        -------</span>
@@ -618,7 +622,8 @@
 <div class="viewcode-block" id="Boundaries">
 <a class="viewcode-back" href="../../python_api.html#MomentRT.boundary.Boundaries">[docs]</a>
 <span class="k">class</span><span class="w"> </span><span class="nc">Boundaries</span><span class="p">(</span><span class="n">Mapping</span><span class="p">[</span><span class="n">Face</span><span class="p">,</span> <span class="n">RobinBoundary</span> <span class="o">|</span> <span class="n">ReflectingBoundary</span><span class="p">]):</span>
-<span class="w">    </span><span class="sd">"""A complete set of explicitly chosen conditions on the six sample faces.</span>
+<span class="w">    </span><span class="sd">"""</span>
+<span class="sd">    A complete set of explicitly chosen conditions on the six sample faces.</span>
 
 <span class="sd">    Parameters</span>
 <span class="sd">    ----------</span>
@@ -627,7 +632,8 @@
 <span class="sd">    """</span>
 
     <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">conditions</span><span class="p">:</span> <span class="n">Mapping</span><span class="p">[</span><span class="n">Face</span><span class="p">,</span> <span class="n">RobinBoundary</span> <span class="o">|</span> <span class="n">ReflectingBoundary</span><span class="p">])</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""Validate and snapshot the supplied face conditions.</span>
+<span class="w">        </span><span class="sd">"""</span>
+<span class="sd">        Validate and snapshot the supplied face conditions.</span>
 
 <span class="sd">        Parameters</span>
 <span class="sd">        ----------</span>
@@ -655,7 +661,8 @@
 <a class="viewcode-back" href="../../python_api.html#MomentRT.boundary.Boundaries.uniform">[docs]</a>
     <span class="nd">@classmethod</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">uniform</span><span class="p">(</span><span class="bp">cls</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">condition</span><span class="p">:</span> <span class="n">RobinBoundary</span> <span class="o">|</span> <span class="n">ReflectingBoundary</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Boundaries</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""Apply the supplied explicit condition to every face.</span>
+<span class="w">        </span><span class="sd">"""</span>
+<span class="sd">        Apply the supplied explicit condition to every face.</span>
 
 <span class="sd">        Parameters</span>
 <span class="sd">        ----------</span>
@@ -673,7 +680,8 @@
 <div class="viewcode-block" id="Boundaries.with_overrides">
 <a class="viewcode-back" href="../../python_api.html#MomentRT.boundary.Boundaries.with_overrides">[docs]</a>
     <span class="k">def</span><span class="w"> </span><span class="nf">with_overrides</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">conditions</span><span class="p">:</span> <span class="n">Mapping</span><span class="p">[</span><span class="n">Face</span><span class="p">,</span> <span class="n">RobinBoundary</span> <span class="o">|</span> <span class="n">ReflectingBoundary</span><span class="p">])</span> <span class="o">-&gt;</span> <span class="n">Boundaries</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""Return a copy with explicitly selected face conditions replaced.</span>
+<span class="w">        </span><span class="sd">"""</span>
+<span class="sd">        Return a copy with explicitly selected face conditions replaced.</span>
 
 <span class="sd">        Parameters</span>
 <span class="sd">        ----------</span>

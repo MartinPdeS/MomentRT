@@ -1,43 +1,22 @@
 Development roadmap
 ===================
 
-1. Initial baseline (implemented)
-   Explicit-unit material, ideal point source, Cartesian observation mesh,
-   infinite-medium diffusion, nodal fluence, interactive 3D visualization,
-   analytical energy-balance and rendering checks.
+The :doc:`advanced guide <advanced>` covers detector-guided refinement,
+modulation, experimental angular and interface models, tissue spectra,
+sensor selection and grouped inversion. See :doc:`sensor_validation` for
+the scope of existing independent reference cases.
 
-2. Physical geometry and fields
-   Layered materials and box/sphere construction are implemented for geometry
-   and nodal optical-property sampling. Layer stacking and resolved planar
-   material/property sections, surface-source geometry, and element-centered
-   vector flux are also implemented. Circular contact detector collection
-   includes explicit angular acceptance under a Lambertian escape assumption.
-   Next: configurable field slices, shared color scales, and external optics.
+Next validation priorities
+--------------------------
 
-3. Boundary-aware transport
-   Linear tetrahedral FEM diffusion, explicit Robin/reflecting face conditions,
-   and diffuse disk/full-face sources are implemented. Independent analytical
-   slab comparisons cover homogeneous and equal-index layered media.
-   SP3 and full 3D P3 provide coupled moments with selectable scalar scattering
-   and matched-index boundaries. Next: refracting interfaces and comparisons against independent
-   Monte Carlo results across sensor wavelengths and source-detector distances.
-   Do not substitute infinite-medium fields for surface reflectance.
+* Compare full and simplified high orders with independent transport
+  references over a range of scattering strengths and contact spacings.
+* Quantify interface error for curved boundaries, strong index changes
+  and finite coupling layers.
+* Measure memory use in native solvers on large meshes and test the
+  adaptive stopping rule against uniformly refined detector powers.
+* Check spectral mixtures against measured samples, propagate calibrated
+  channel covariance and test reconstructions on independently meshed data.
 
-4. Spectral sensor model
-   Tabulated wavelength-dependent materials and independent monochromatic
-   sweeps, source spectral densities, and linear detector responsivity with
-   explicit broadband quadrature are implemented.
-   Next: provenance-tracked chromophore data, measured-device spectra and
-   responsivity validation, calibration, and acquisition noise.
-
-5. Inference
-   Explicit parameter references, unit-aware sensitivities, nuisance parameters,
-   whitened Jacobian analysis and independent synthetic recovery studies.
-
-API principles
---------------
-
-Keep the package flat, use keyword-only calls and explicit quantities, and
-return structured results. Keep numerical models separate from experimental
-configuration. Use type hints and NumPy-style API docstrings. Transport fields retain physical
-units and mesh association; rendering is optional and must not change values.
+Keep public quantities explicit, preserve mesh associations and document
+the physical assumptions behind each result.

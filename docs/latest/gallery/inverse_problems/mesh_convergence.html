@@ -7,7 +7,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
-    <title>Check detector mesh convergence &#8212; MomentRT 0.16.1 documentation</title>
+    <title>Check detector mesh convergence &#8212; MomentRT 0.17.0 documentation</title>
   
   
   
@@ -45,7 +45,7 @@
   <link rel="preload" as="script" href="../../_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08" />
 <link rel="preload" as="script" href="../../_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08" />
 
-    <script src="../../_static/documentation_options.js?v=56c55dd0"></script>
+    <script src="../../_static/documentation_options.js?v=9b4af9f2"></script>
     <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../_static/sg-tags.js?v=d80f6fa4"></script>
@@ -54,7 +54,7 @@
     <script>
         DOCUMENTATION_OPTIONS.theme_version = '0.25.0';
         DOCUMENTATION_OPTIONS.theme_switcher_json_url = 'https://raw.githubusercontent.com/MartinPdeS/MomentRT/documentation_page/version_switcher.json';
-        DOCUMENTATION_OPTIONS.theme_switcher_version_match = '0.16.1';
+        DOCUMENTATION_OPTIONS.theme_switcher_version_match = '0.17.0';
         DOCUMENTATION_OPTIONS.show_version_warning_banner =
             true;
         </script>
@@ -64,11 +64,11 @@
     <link rel="index" title="Index" href="../../genindex.html" />
     <link rel="search" title="Search" href="../../search.html" />
     <link rel="next" title="Explore a synthetic objective landscape" href="objective_landscape.html" />
-    <link rel="prev" title="Recover an epidermis change" href="epidermis_change.html" />
+    <link rel="prev" title="Find a hidden absorber from four illuminations" href="hidden_absorber.html" />
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.16.1" />
+  <meta name="docsearch:version" content="0.17.0" />
   
     
     <script src="../../_static/searchtools.js"></script>
@@ -556,6 +556,7 @@
 <li class="toctree-l2"><a class="reference internal" href="banana_absorber.html">Move a small absorber through the banana</a></li>
 <li class="toctree-l2"><a class="reference internal" href="banana_depth.html">Explore the sensitivity banana in 3D</a></li>
 <li class="toctree-l2"><a class="reference internal" href="epidermis_change.html">Recover an epidermis change</a></li>
+<li class="toctree-l2"><a class="reference internal" href="hidden_absorber.html">Find a hidden absorber from four illuminations</a></li>
 <li class="toctree-l2 current active"><a aria-current="page" class="current reference internal" href="#">Check detector mesh convergence</a></li>
 <li class="toctree-l2"><a class="reference internal" href="objective_landscape.html">Explore a synthetic objective landscape</a></li>
 </ul>
@@ -744,20 +745,20 @@ progress table prints each completed mesh level as the study runs.</p>
 <div class="sphx-glr-script-out highlight-none notranslate"><div class="highlight"><pre><span></span>Detector mesh convergence at 650 nm
          Mesh      Nodes   Time (s)  Source err        near µW    Δ power   Area err         far µW    Δ power   Area err
 -------------------------------------------------------------------------------------------------------------------------
-       0.8 mm        486       0.02     16.07%          6.401          —     0.80%         0.7696          —     4.51%
+       0.8 mm        486       0.03     16.07%          6.401          —     0.80%         0.7696          —     4.51%
   detector:near: Negative escaping irradiance in the aperture.
   fluence: Negative nodal fluence.
-       0.4 mm      2,560       0.08      2.12%          4.032     58.75%     1.91%         0.9213     16.46%     1.91%
+       0.4 mm      2,560       0.14      2.12%          4.032     58.75%     1.91%         0.9213     16.46%     1.91%
   fluence: Negative nodal fluence.
-       0.3 mm      5,292       0.19      1.52%          4.265      5.48%     0.16%         0.9908      7.02%     3.56%
-       0.2 mm     16,337       1.24      0.53%          4.502      5.25%     0.35%         0.9803      1.07%     0.35%
-      0.15 mm     36,982       5.87      0.40%          4.337      3.81%     0.48%         0.9773      0.30%     0.26%
-       0.1 mm    115,351      66.58      0.03%          4.438      2.29%     0.54%         0.9885      1.13%     0.54%
+       0.3 mm      5,292       0.33      1.52%          4.265      5.48%     0.16%         0.9908      7.02%     3.56%
+       0.2 mm     16,337       2.25      0.53%          4.502      5.25%     0.35%         0.9803      1.07%     0.35%
+      0.15 mm     36,982       9.95      0.40%          4.337      3.81%     0.48%         0.9773      0.30%     0.26%
+       0.1 mm    115,351     112.97      0.03%          4.438      2.29%     0.54%         0.9885      1.13%     0.54%
 Converged: True
 Consecutive passing refinements at the fine end: 2 of 2 required.
 Tolerances: power 5.00% relative + 0 µW absolute; footprint area 5.00% relative.
 Recommended mesh: 0.1 mm target resolution.
-Total time: 73.98 s
+Total time: 125.67 s
 </pre></div>
 </div>
 <div class="highlight-Python notranslate"><div class="highlight"><pre><span class="n">convergence_figure</span> <span class="o">=</span> <a class="sphx-glr-backref-module-MomentRT sphx-glr-backref-type-py-method reference internal" href="../../python_api.html#MomentRT.results.DetectorConvergenceResult.plot" title="MomentRT.DetectorConvergenceResult.plot"><span class="n">result</span><span class="o">.</span><span class="n">plot</span></a><span class="p">(</span><span class="w">
@@ -803,7 +804,7 @@ convergence for other wavelengths or tissue properties, or P1 accuracy.</p>
 </span>    <span class="n">convergence_figure</span><span class="o">.</span><span class="n">show</span><span class="p">(</span><span class="p">)</span><span class="w">
 </span>    <span class="n">gallery_system_figure</span><span class="o">.</span><span class="n">show</span><span class="p">(</span><span class="p">)</span><span class="w">
 </span></pre></div></div>
-<p class="sphx-glr-timing"><strong>Total running time of the script:</strong> (1 minutes 18.020 seconds)</p>
+<p class="sphx-glr-timing"><strong>Total running time of the script:</strong> (2 minutes 13.971 seconds)</p>
 <div class="sphx-glr-footer sphx-glr-footer-example docutils container" id="sphx-glr-download-gallery-inverse-problems-mesh-convergence-py">
 <div class="sphx-glr-download sphx-glr-download-jupyter docutils container">
 <p><a class="reference download internal" download="" href="../../_downloads/32ec41cba8314b2ef1f712b9cda67ab3/mesh_convergence.ipynb"><code class="xref download docutils literal notranslate"><span class="pre">Download</span> <span class="pre">Jupyter</span> <span class="pre">notebook:</span> <span class="pre">mesh_convergence.ipynb</span></code></a></p>

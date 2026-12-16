@@ -235,3 +235,52 @@ Fields and results
 .. autoclass:: MomentRT.results.SpectralConvergenceResult
    :members:
    :member-order: bysource
+
+Advanced transport and inference
+--------------------------------
+
+.. autoclass:: MomentRT.PN
+   :members:
+
+.. autoclass:: MomentRT.SPN
+   :members:
+
+.. autoclass:: MomentRT.FrequencyDomainP1
+   :members:
+
+.. autoclass:: MomentRT.FrequencyResult
+   :members:
+
+.. autoclass:: MomentRT.InterfaceStack
+   :members:
+
+.. autoclass:: MomentRT.InterfaceP1
+   :members:
+
+.. autoclass:: MomentRT.SpectralTissue
+   :members:
+
+.. autoclass:: MomentRT.convergence.AdaptiveScan
+   :members:
+
+.. autoclass:: MomentRT.SensorOptimization
+   :members:
+
+.. autoclass:: MomentRT.Reconstruction
+   :members:
+
+.. autoclass:: MomentRT.reconstruction.Recovery
+   :members:
+
+Field exploration
+-----------------
+
+.. autofunction:: MomentRT.plotting.plot_planes
+
+.. autofunction:: MomentRT.plotting.plot_sequence
+
+.. autofunction:: MomentRT.plotting.plot_layers
+
+.. autofunction:: MomentRT.plotting.plot_streamlines
+
+.. autofunction:: MomentRT.plotting.plot_clip

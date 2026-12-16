@@ -240,19 +240,19 @@ establish P1 model accuracy.
     Detector mesh convergence at 650.0 nm
              Mesh      Nodes   Time (s)  Source err        near µW    Δ power   Area err         far µW    Δ power   Area err
     -------------------------------------------------------------------------------------------------------------------------
-           0.8 mm        486       0.02     16.07%          6.401          —     0.80%         0.7696          —     4.51%
+           0.8 mm        486       0.03     16.07%          6.401          —     0.80%         0.7696          —     4.51%
       detector:near: Negative escaping irradiance in the aperture.
       fluence: Negative nodal fluence.
-           0.4 mm      2,560       0.08      2.12%          4.032     58.75%     1.91%         0.9213     16.46%     1.91%
+           0.4 mm      2,560       0.14      2.12%          4.032     58.75%     1.91%         0.9213     16.46%     1.91%
       fluence: Negative nodal fluence.
-           0.2 mm     16,337       1.19      0.53%          4.502     10.44%     0.35%         0.9803      6.02%     0.35%
-          0.15 mm     36,982       5.85      0.40%          4.337      3.81%     0.48%         0.9773      0.30%     0.26%
-           0.1 mm    115,351      67.14      0.03%          4.438      2.29%     0.54%         0.9885      1.13%     0.54%
+           0.2 mm     16,337       2.10      0.53%          4.502     10.44%     0.35%         0.9803      6.02%     0.35%
+          0.15 mm     36,982       9.92      0.40%          4.337      3.81%     0.48%         0.9773      0.30%     0.26%
+           0.1 mm    115,351     111.65      0.03%          4.438      2.29%     0.54%         0.9885      1.13%     0.54%
     Converged: True
     Consecutive passing refinements at the fine end: 2 of 2 required.
     Tolerances: power 5.00% relative + 0 µW absolute; footprint area 5.00% relative.
     Recommended mesh: 0.1 mm target resolution.
-    Total time: 74.28 s
+    Total time: 123.85 s
 
 
 
@@ -506,7 +506,7 @@ only useful outside the documentation build.
 
 .. rst-class:: sphx-glr-timing
 
-   **Total running time of the script:** (2 minutes 46.446 seconds)
+   **Total running time of the script:** (4 minutes 54.699 seconds)
 
 
 .. _sphx_glr_download_gallery_inverse_problems_epidermis_change.py:

@@ -16,13 +16,16 @@ backend and the linear solver.
 
    print(result.diagnostics["fem_backend"])
    print(result.diagnostics["linear_solver"])
+   print(result.diagnostics["method"])
 
 MomentRT passes the original linear tetrahedra
 and metre coordinates to OptiFEM’s C++ engine. It matches boundary triangles
 by their three node indices. This preserves the source and detector
 quadrature order even if the two libraries enumerate faces differently.
 MomentRT integrates the illumination and passes the assembled nodal
-load in watts to the OptiFEM sparse LU solver for steady P1.
+load in watts to OptiFEM. Steady P1 uses sparse LU by default.
+See :doc:`theory/detector_math` for LDLᵀ, CG, preconditioners and the
+matrix-free operator.
 
 OptiFEM reuses sparse LU factors across source batches and adjoint loads.
 Transient P1 reuses a factorization for repeated time-step sizes. For SP3
@@ -606,10 +609,11 @@ planar interface or curved sphere is approximated through the centroids of
 nearby elements. Refine the mesh and align important planar boundaries when
 possible.
 
-The formulation uses one continuous fluence field. MomentRT rejects internal
-refractive-index jumps because it does not model refraction or the associated
-interface jump conditions. Absorption and reduced scattering may still vary
-between structures.
+Standard ``P1`` uses one continuous fluence field and rejects internal
+refractive-index jumps. Absorption and reduced scattering may vary between
+structures. The experimental ``InterfaceP1`` solver instead allows a separate
+trace on either side of an index jump. See :doc:`theory/transport_extensions`
+for its partial-current closure and mesh requirements.
 
 For a perfectly contacted internal interface with equal refractive indices
 and no surface source, the continuous diffusion model uses

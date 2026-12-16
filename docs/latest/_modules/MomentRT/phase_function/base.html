@@ -6,7 +6,7 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>MomentRT.phase_function.base &#8212; MomentRT 0.16.1 documentation</title>
+    <title>MomentRT.phase_function.base &#8212; MomentRT 0.17.0 documentation</title>
   
   
   
@@ -44,7 +44,7 @@
   <link rel="preload" as="script" href="../../../_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08" />
 <link rel="preload" as="script" href="../../../_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08" />
 
-    <script src="../../../_static/documentation_options.js?v=56c55dd0"></script>
+    <script src="../../../_static/documentation_options.js?v=9b4af9f2"></script>
     <script src="../../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../../_static/sg-tags.js?v=d80f6fa4"></script>
@@ -53,7 +53,7 @@
     <script>
         DOCUMENTATION_OPTIONS.theme_version = '0.25.0';
         DOCUMENTATION_OPTIONS.theme_switcher_json_url = 'https://raw.githubusercontent.com/MartinPdeS/MomentRT/documentation_page/version_switcher.json';
-        DOCUMENTATION_OPTIONS.theme_switcher_version_match = '0.16.1';
+        DOCUMENTATION_OPTIONS.theme_switcher_version_match = '0.17.0';
         DOCUMENTATION_OPTIONS.show_version_warning_banner =
             true;
         </script>
@@ -65,7 +65,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.16.1" />
+  <meta name="docsearch:version" content="0.17.0" />
   
     
     <script src="../../../_static/searchtools.js"></script>
@@ -554,7 +554,8 @@
 <div class="viewcode-block" id="PhaseFunction">
 <a class="viewcode-back" href="../../../python_api.html#MomentRT.phase_function.PhaseFunction">[docs]</a>
 <span class="k">class</span><span class="w"> </span><span class="nc">PhaseFunction</span><span class="p">(</span><span class="n">ABC</span><span class="p">):</span>
-<span class="w">    </span><span class="sd">"""Axisymmetric scalar phase function normalized over the unit sphere.</span>
+<span class="w">    </span><span class="sd">"""</span>
+<span class="sd">    Axisymmetric scalar phase function normalized over the unit sphere.</span>
 
 <span class="sd">    The normalized moment of degree l is the spherical integral of the</span>
 <span class="sd">    phase function times the Legendre polynomial P_l. Polarization and</span>
@@ -565,7 +566,8 @@
 <a class="viewcode-back" href="../../../python_api.html#MomentRT.phase_function.PhaseFunction.evaluate">[docs]</a>
     <span class="nd">@abstractmethod</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">evaluate</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">cosine</span><span class="p">:</span> <span class="n">ArrayLike</span><span class="p">,</span> <span class="n">anisotropy</span><span class="p">:</span> <span class="nb">float</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">NDArray</span><span class="p">[</span><span class="n">np</span><span class="o">.</span><span class="n">float64</span><span class="p">]:</span>
-<span class="w">        </span><span class="sd">"""Evaluate probability density per unit solid angle.</span>
+<span class="w">        </span><span class="sd">"""</span>
+<span class="sd">        Evaluate probability density per unit solid angle.</span>
 
 <span class="sd">        Parameters</span>
 <span class="sd">        ----------</span>
@@ -586,7 +588,8 @@
 <a class="viewcode-back" href="../../../python_api.html#MomentRT.phase_function.PhaseFunction.moments">[docs]</a>
     <span class="nd">@abstractmethod</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">moments</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">anisotropy</span><span class="p">:</span> <span class="nb">float</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">NDArray</span><span class="p">[</span><span class="n">np</span><span class="o">.</span><span class="n">float64</span><span class="p">]:</span>
-<span class="w">        </span><span class="sd">"""Return the normalized Legendre moments from degree zero to three.</span>
+<span class="w">        </span><span class="sd">"""</span>
+<span class="sd">        Return the normalized Legendre moments from degree zero to three.</span>
 
 <span class="sd">        Parameters</span>
 <span class="sd">        ----------</span>

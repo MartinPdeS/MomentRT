@@ -6,7 +6,7 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>MomentRT.phase_function.tabulated &#8212; MomentRT 0.16.1 documentation</title>
+    <title>MomentRT.phase_function.tabulated &#8212; MomentRT 0.17.0 documentation</title>
   
   
   
@@ -44,7 +44,7 @@
   <link rel="preload" as="script" href="../../../_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08" />
 <link rel="preload" as="script" href="../../../_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08" />
 
-    <script src="../../../_static/documentation_options.js?v=56c55dd0"></script>
+    <script src="../../../_static/documentation_options.js?v=9b4af9f2"></script>
     <script src="../../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../../_static/sg-tags.js?v=d80f6fa4"></script>
@@ -53,7 +53,7 @@
     <script>
         DOCUMENTATION_OPTIONS.theme_version = '0.25.0';
         DOCUMENTATION_OPTIONS.theme_switcher_json_url = 'https://raw.githubusercontent.com/MartinPdeS/MomentRT/documentation_page/version_switcher.json';
-        DOCUMENTATION_OPTIONS.theme_switcher_version_match = '0.16.1';
+        DOCUMENTATION_OPTIONS.theme_switcher_version_match = '0.17.0';
         DOCUMENTATION_OPTIONS.show_version_warning_banner =
             true;
         </script>
@@ -65,7 +65,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.16.1" />
+  <meta name="docsearch:version" content="0.17.0" />
   
     
     <script src="../../../_static/searchtools.js"></script>
@@ -539,7 +539,8 @@
 <div class="viewcode-block" id="Tabulated">
 <a class="viewcode-back" href="../../../python_api.html#MomentRT.phase_function.Tabulated">[docs]</a>
 <span class="k">class</span><span class="w"> </span><span class="nc">Tabulated</span><span class="p">(</span><span class="n">PhaseFunction</span><span class="p">):</span>
-<span class="w">    </span><span class="sd">"""Piecewise-linear scalar phase function over scattering-angle cosines.</span>
+<span class="w">    </span><span class="sd">"""</span>
+<span class="sd">    Piecewise-linear scalar phase function over scattering-angle cosines.</span>
 
 <span class="sd">    Parameters</span>
 <span class="sd">    ----------</span>
@@ -557,7 +558,8 @@
 <span class="sd">    """</span>
 
     <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">cosine</span><span class="p">:</span> <span class="n">ArrayLike</span><span class="p">,</span> <span class="n">values</span><span class="p">:</span> <span class="n">ArrayLike</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""Construct and normalize a tabulated phase function.</span>
+<span class="w">        </span><span class="sd">"""</span>
+<span class="sd">        Construct and normalize a tabulated phase function.</span>
 
 <span class="sd">        Parameters</span>
 <span class="sd">        ----------</span>
@@ -598,7 +600,8 @@
 <div class="viewcode-block" id="Tabulated.evaluate">
 <a class="viewcode-back" href="../../../python_api.html#MomentRT.phase_function.Tabulated.evaluate">[docs]</a>
     <span class="k">def</span><span class="w"> </span><span class="nf">evaluate</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">cosine</span><span class="p">:</span> <span class="n">ArrayLike</span><span class="p">,</span> <span class="n">anisotropy</span><span class="p">:</span> <span class="nb">float</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">NDArray</span><span class="p">[</span><span class="n">np</span><span class="o">.</span><span class="n">float64</span><span class="p">]:</span>
-<span class="w">        </span><span class="sd">"""Interpolate the normalized phase density in cosine.</span>
+<span class="w">        </span><span class="sd">"""</span>
+<span class="sd">        Interpolate the normalized phase density in cosine.</span>
 
 <span class="sd">        Parameters</span>
 <span class="sd">        ----------</span>
@@ -621,7 +624,8 @@
 <div class="viewcode-block" id="Tabulated.moments">
 <a class="viewcode-back" href="../../../python_api.html#MomentRT.phase_function.Tabulated.moments">[docs]</a>
     <span class="k">def</span><span class="w"> </span><span class="nf">moments</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">anisotropy</span><span class="p">:</span> <span class="nb">float</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">NDArray</span><span class="p">[</span><span class="n">np</span><span class="o">.</span><span class="n">float64</span><span class="p">]:</span>
-<span class="w">        </span><span class="sd">"""Integrate the tabulated phase function against Legendre polynomials.</span>
+<span class="w">        </span><span class="sd">"""</span>
+<span class="sd">        Integrate the tabulated phase function against Legendre polynomials.</span>
 
 <span class="sd">        Parameters</span>
 <span class="sd">        ----------</span>

@@ -6,7 +6,7 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>MomentRT.validation &#8212; MomentRT 0.16.1 documentation</title>
+    <title>MomentRT.validation &#8212; MomentRT 0.17.0 documentation</title>
   
   
   
@@ -44,7 +44,7 @@
   <link rel="preload" as="script" href="../../_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08" />
 <link rel="preload" as="script" href="../../_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08" />
 
-    <script src="../../_static/documentation_options.js?v=56c55dd0"></script>
+    <script src="../../_static/documentation_options.js?v=9b4af9f2"></script>
     <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../_static/sg-tags.js?v=d80f6fa4"></script>
@@ -53,7 +53,7 @@
     <script>
         DOCUMENTATION_OPTIONS.theme_version = '0.25.0';
         DOCUMENTATION_OPTIONS.theme_switcher_json_url = 'https://raw.githubusercontent.com/MartinPdeS/MomentRT/documentation_page/version_switcher.json';
-        DOCUMENTATION_OPTIONS.theme_switcher_version_match = '0.16.1';
+        DOCUMENTATION_OPTIONS.theme_switcher_version_match = '0.17.0';
         DOCUMENTATION_OPTIONS.show_version_warning_banner =
             true;
         </script>
@@ -65,7 +65,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.16.1" />
+  <meta name="docsearch:version" content="0.17.0" />
   
     
     <script src="../../_static/searchtools.js"></script>
@@ -536,7 +536,8 @@
 <div class="viewcode-block" id="ValidationReport">
 <a class="viewcode-back" href="../../python_api.html#MomentRT.validation.ValidationReport">[docs]</a>
 <span class="k">class</span><span class="w"> </span><span class="nc">ValidationReport</span><span class="p">:</span>
-<span class="w">    </span><span class="sd">"""Configuration errors, numerical cautions, and sampled footprint areas.</span>
+<span class="w">    </span><span class="sd">"""</span>
+<span class="sd">    Configuration errors, numerical cautions, and sampled footprint areas.</span>
 
 <span class="sd">    Parameters</span>
 <span class="sd">    ----------</span>
@@ -566,7 +567,8 @@
         <span class="n">detector_sampled_areas</span><span class="p">:</span> <span class="n">Mapping</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Quantity</span><span class="p">],</span>
         <span class="n">model_notes</span><span class="p">:</span> <span class="nb">tuple</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="o">...</span><span class="p">]</span> <span class="o">=</span> <span class="p">(),</span>
     <span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""Store the independently collected validation findings.</span>
+<span class="w">        </span><span class="sd">"""</span>
+<span class="sd">        Store the independently collected validation findings.</span>
 
 <span class="sd">        Parameters</span>
 <span class="sd">        ----------</span>
@@ -594,7 +596,8 @@
 
     <span class="nd">@property</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">valid</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">bool</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""Report whether any configuration errors were found.</span>
+<span class="w">        </span><span class="sd">"""</span>
+<span class="sd">        Report whether any configuration errors were found.</span>
 
 <span class="sd">        Returns</span>
 <span class="sd">        -------</span>
@@ -606,7 +609,8 @@
 <div class="viewcode-block" id="ValidationReport.summary">
 <a class="viewcode-back" href="../../python_api.html#MomentRT.validation.ValidationReport.summary">[docs]</a>
     <span class="k">def</span><span class="w"> </span><span class="nf">summary</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""Format the validation findings for display.</span>
+<span class="w">        </span><span class="sd">"""</span>
+<span class="sd">        Format the validation findings for display.</span>
 
 <span class="sd">        Returns</span>
 <span class="sd">        -------</span>

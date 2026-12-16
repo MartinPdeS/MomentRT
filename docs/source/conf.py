@@ -26,6 +26,8 @@ globals().update(
         logo="../images/logo-light.svg",
         favicon="../images/radiance.svg",
         html_theme_options={
+            # Keep the live switcher without blocking local builds on an unbounded HTTP request.
+            "check_switcher": False,
             "logo": {
                 "image_light": "../images/logo-light.svg",
                 "image_dark": "../images/logo-dark.svg",

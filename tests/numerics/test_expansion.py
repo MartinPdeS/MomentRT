@@ -33,3 +33,16 @@ def test_detector_adaptation(slab):
     assert not scan.converged and scan.powers.check("W")
     assert slab.mesh.shape == (7, 7, 5)
     assert scan.powers[0] == slab.run().detector_power["probe"]
+
+
+@pytest.mark.parametrize("parameter", ["absorption", "reduced_scattering"])
+def test_spatial_metrics(slab, parameter):
+    slab.detectors["copy"] = slab.detectors["probe"]
+    study = slab.run().sensitivities()
+    overlap, volume = study.spatial_metrics(parameter=parameter)
+    np.testing.assert_allclose(overlap, 1)
+    assert np.all(volume.to("mm**3").magnitude <= 32)
+    depths, loss = study.depth_profile(parameter=parameter, cumulative=True)
+    np.testing.assert_allclose(loss.magnitude[:, -1], study.region_sensitivities(parameter=parameter).magnitude.sum(axis=1))
+    assert depths[-1].to("mm").magnitude == pytest.approx(2)
+    assert len(study.plot_overlap(parameter=parameter, level=0.01 / u.mm**2, show=False).data) >= 2

@@ -114,8 +114,17 @@ class DetectorSensitivity:
         return (-derivative / self.collected_power).to("m")
 
     def absorption_density(self) -> Quantity:
+        """Return signed absorption density in inverse square metres on Cartesian cells."""
+        return self.density(parameter="absorption")
+
+    def density(self, *, parameter: Literal["absorption", "reduced_scattering"] = "absorption") -> Quantity:
         """
-        Average fractional absorption sensitivity over Cartesian cells.
+        Average fractional sensitivity over Cartesian cells.
+
+        Parameters
+        ----------
+        parameter : str
+            Absorption or reduced_scattering in inverse metres.
 
         Returns
         -------
@@ -129,6 +138,8 @@ class DetectorSensitivity:
         ValueError
             If the adjoint has no Cartesian mesh or the power is invalid.
         """
+        if parameter not in ("absorption", "reduced_scattering"):
+            raise ValueError("Invalid sensitivity parameter.")
         if self.adjoint is None or not isinstance(self.adjoint.mesh, MomentRT.mesh.CartesianMesh):
             raise ValueError("Cell averaging requires a Cartesian adjoint mesh.")
 
@@ -150,7 +161,7 @@ class DetectorSensitivity:
         contributions, _ = np.histogramdd(
             positions,
             bins=axes,
-            weights=self.relative_absorption.magnitude,
+            weights=self._relative_loss(parameter=parameter).magnitude,
         )
         if np.any(volumes <= 0):
             raise ValueError("Every Cartesian cell must contain positive element volume.")

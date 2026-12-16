@@ -222,3 +222,71 @@ class SensitivityStudy:
             layers=layers,
             show=show,
         )
+
+    def spatial_metrics(self, *, parameter: Literal["absorption", "reduced_scattering"] = "absorption") -> tuple[NDArray[np.float64], Quantity]:
+        """Compute signed cosine overlaps and effective sampling volumes.
+
+        Parameters
+        ----------
+        parameter : str
+            Absorption or reduced_scattering at fixed geometry.
+
+        Returns
+        -------
+        overlap, volumes : ndarray, pint.Quantity
+            Volume-weighted cosine matrix (D,D) and participation volumes
+            (D,) in cubic metres, using squared L1 over squared L2 norms.
+        """
+        if parameter not in ("absorption", "reduced_scattering"):
+            raise ValueError("Invalid sensitivity parameter.")
+        volume = next(iter(self.sensitivities.values())).volumes.to("m**3").magnitude
+        weights = np.stack([item._relative_loss(parameter=parameter).magnitude for item in self.sensitivities.values()])
+        scaled = weights / np.sqrt(volume)
+        norms = np.linalg.norm(scaled, axis=1)
+        if np.any(norms == 0):
+            raise ValueError("Zero response has no normalized overlap.")
+        normalized = scaled / norms[:, None]
+        return normalized @ normalized.T, (np.sum(abs(weights), axis=1) / norms) ** 2 * MomentRT.units.ureg.m**3
+
+    def depth_profile(self, *, parameter: Literal["absorption", "reduced_scattering"] = "absorption", cumulative: bool = False) -> tuple[Quantity, Quantity]:
+        """Integrate across each Cartesian depth interval.
+
+        Parameters
+        ----------
+        parameter : str
+            Absorption or reduced_scattering.
+        cumulative : bool
+            Sum signed coefficients from z_min through each interval.
+
+        Returns
+        -------
+        depths, loss : pint.Quantity, pint.Quantity
+            Lower edges measured into the sample (Z,) and signed loss per
+            unit coefficient increase (D,Z), both in metres.
+        """
+        data = np.stack([item.density(parameter=parameter).magnitude for item in self.sensitivities.values()])
+        mesh = next(iter(self.sensitivities.values())).adjoint.mesh
+        spacing = mesh.spacing.to("m").magnitude
+        loss = data.sum(axis=(1, 2)) * np.prod(spacing)
+        if cumulative:
+            loss = loss.cumsum(axis=1)
+        return np.arange(1, loss.shape[1] + 1) * spacing[2] * MomentRT.units.ureg.m, loss * MomentRT.units.ureg.m
+
+    def plot_overlap(self, *, parameter: Literal["absorption", "reduced_scattering"] = "absorption", level: Quantity, show: bool = True) -> MomentRT.plotting.Figure:
+        """Overlay equal-magnitude positive and negative sensitivity shells.
+
+        Parameters
+        ----------
+        parameter : str
+            Absorption or reduced_scattering.
+        level : pint.Quantity
+            Positive density threshold in inverse area.
+        show : bool
+            Display the interactive view immediately.
+
+        Returns
+        -------
+        plotly.graph_objects.Figure
+            Cartesian sensitivity shells colored by detector and sign.
+        """
+        return MomentRT.plotting.plot_overlap(study=self, parameter=parameter, level=level, show=show)

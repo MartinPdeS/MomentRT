@@ -1437,3 +1437,60 @@ def plot_sensitivity_volume(
     if show:
         figure.show()
     return figure
+
+
+def plot_overlap(*, study: MomentRT.results.SensitivityStudy, parameter: Literal["absorption", "reduced_scattering"], level: Quantity, show: bool = True) -> Figure:
+    """Compare signed cell sensitivities in common coordinates.
+
+    Parameters
+    ----------
+    study : SensitivityStudy
+        Detector results on one Cartesian mesh.
+    parameter : str
+        Absorption or reduced_scattering.
+    level : pint.Quantity
+        Positive shell magnitude in inverse area.
+    show : bool
+        Open the interactive plot.
+
+    Returns
+    -------
+    Figure
+        Shells interpolated between cell centers, in mm.
+    """
+    threshold = level.to("1/mm**2").magnitude
+    if np.ndim(threshold) or not np.isfinite(threshold) or threshold <= 0:
+        raise ValueError("Use a positive finite density threshold.")
+    figure = make_figure(length_unit="mm")
+    for index, (name, item) in enumerate(study.sensitivities.items()):
+        density = item.density(parameter=parameter).to("1/mm**2").magnitude
+        mesh = item.adjoint.mesh
+        centers = [start + (np.arange(count) + 0.5) * step for start, count, step in zip(mesh.origin.to("mm").magnitude, density.shape, mesh.spacing.to("mm").magnitude)]
+        x, y, z = np.meshgrid(*centers, indexing="ij")
+        for sign in (1, -1):
+            value = sign * threshold
+            if not density.min() < value < density.max():
+                continue
+            color = qualitative.Dark24[(2 * index + int(sign < 0)) % 24]
+            figure.add_isosurface(
+                x=x.ravel(),
+                y=y.ravel(),
+                z=z.ravel(),
+                value=density.ravel(),
+                isomin=value,
+                isomax=value,
+                surface_count=1,
+                opacity=0.45,
+                colorscale=[color, color],
+                showscale=False,
+                showlegend=True,
+                name=f"{escape(name)} {value:+.3g} mm⁻²",
+                caps=dict(x_show=False, y_show=False, z_show=False),
+                hovertemplate="%{value:.4g} mm⁻²<extra>%{fullData.name}</extra>",
+            )
+    if not figure.data:
+        raise ValueError("No crossing at this threshold.")
+    figure.update_layout(scene_zaxis_autorange="reversed", title=f"Signed {parameter.replace('_', ' ')} sensitivity")
+    if show:
+        figure.show()
+    return figure

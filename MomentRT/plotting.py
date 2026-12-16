@@ -3,6 +3,7 @@
 from __future__ import annotations
 from collections.abc import Iterable, Mapping
 from html import escape
+from itertools import permutations
 from importlib.resources import files
 from types import ModuleType
 from typing import Any, Literal, cast
@@ -1491,6 +1492,198 @@ def plot_overlap(*, study: MomentRT.results.SensitivityStudy, parameter: Literal
     if not figure.data:
         raise ValueError("No crossing at this threshold.")
     figure.update_layout(scene_zaxis_autorange="reversed", title=f"Signed {parameter.replace('_', ' ')} sensitivity")
+    if show:
+        figure.show()
+    return figure
+
+
+def plot_planes(*, fields: Mapping[str, MomentRT.fields.ScalarField], normal: Iterable[float], positions: Quantity, resolution: int = 101, show: bool = True) -> Figure:
+    """Compare arbitrary parallel cuts using a shared color scale.
+
+    Parameters
+    ----------
+    fields : mapping
+        Named real Cartesian fields of like units and bounds, displayed side by side.
+    normal : iterable
+        Three components of the plane normal.
+    positions : pint.Quantity
+        Vector of signed distances from the center of the grid.
+    resolution : int
+        Number of display samples along each local axis.
+    show : bool
+        Display immediately.
+
+    Returns
+    -------
+    Figure
+        Slider through trilinearly interpolated planes. Outside samples are blank.
+    """
+    direction = np.asarray(tuple(normal), dtype=float)
+    offsets = positions.to("mm").magnitude
+    if not fields or direction.shape != (3,) or not np.isfinite(direction).all() or not np.linalg.norm(direction) or offsets.ndim != 1 or not offsets.size or not np.isfinite(offsets).all() or type(resolution) is not int or resolution < 2:
+        raise ValueError("Check fields, nonzero normal, plane offsets and resolution.")
+    direction /= np.linalg.norm(direction)
+    horizontal = np.eye(3)[np.argmin(abs(direction))]
+    horizontal -= horizontal.dot(direction) * direction
+    horizontal /= np.linalg.norm(horizontal)
+    vertical = np.cross(direction, horizontal)
+    first = next(iter(fields.values()))
+    bounds = first.mesh.bounds.to("mm").magnitude
+    half = (bounds[1] - bounds[0]) / 2
+    if np.any(abs(offsets) > half @ abs(direction) + 1e-12):
+        raise ValueError("Requested plane misses the field.")
+    first_axis = np.linspace(-1, 1, resolution) * (half @ abs(horizontal))
+    second_axis = np.linspace(-1, 1, resolution) * (half @ abs(vertical))
+    grid = bounds.mean(axis=0) + first_axis[None, :, None] * horizontal + second_axis[:, None, None] * vertical
+    figure = make_subplots(rows=1, cols=len(fields), subplot_titles=[escape(label) for label in fields])
+    unit = first.values.units
+    for column, field in enumerate(fields.values(), 1):
+        mesh = field.mesh
+        if not isinstance(mesh, MomentRT.mesh.CartesianMesh) or not np.allclose(mesh.bounds.to("mm").magnitude, bounds, atol=1e-12, rtol=1e-12) or np.iscomplexobj(field.values.magnitude):
+            raise ValueError("Use real Cartesian fields spanning the same bounds.")
+        values = field.values.to(unit).magnitude
+        for index, offset in enumerate(offsets):
+            coordinates = grid + offset * direction
+            relative = (coordinates - bounds[0]) / mesh.spacing.to("mm").magnitude
+            inside = np.all((relative >= -1e-10) & (relative <= np.array(mesh.shape) - 1 + 1e-10), axis=2)
+            lower = np.clip(np.floor(relative).astype(int), 0, np.array(mesh.shape) - 2)
+            fraction = np.clip(relative - lower, 0, 1)
+            section = np.zeros_like(inside, dtype=float)
+            for corner in np.ndindex(2, 2, 2):
+                indices = tuple(np.moveaxis(lower + corner, 2, 0))
+                section += values[indices] * np.prod(np.where(corner, fraction, 1 - fraction), axis=2)
+            section[~inside] = np.nan
+            figure.add_trace(
+                go.Heatmap(x=first_axis, y=second_axis, z=section, customdata=coordinates, coloraxis="coloraxis", visible=index == 0, hoverongaps=False, hovertemplate="(%{customdata[0]:.3g}, %{customdata[1]:.3g}, %{customdata[2]:.3g}) mm<br>%{z:.5g} " + str(unit) + "<extra></extra>"),
+                row=1,
+                col=column,
+            )
+        figure.update_yaxes(scaleanchor="x" if column == 1 else f"x{column}", title_text="v (mm)", row=1, col=column)
+    figure.update_xaxes(title_text="u (mm)")
+    figure.update_layout(
+        coloraxis=dict(colorscale="Inferno", cmin=min(f.values.to(unit).magnitude.min() for f in fields.values()), cmax=max(f.values.to(unit).magnitude.max() for f in fields.values()), colorbar_title=f"{unit:~}"),
+        sliders=[dict(pad=dict(t=55), currentvalue=dict(prefix="Center offset (mm) "), steps=[dict(label=f"{distance:.4g}", method="update", args=[{"visible": [k % len(offsets) == i for k in range(len(figure.data))]}]) for i, distance in enumerate(offsets)])],
+    )
+    if show:
+        figure.show()
+    return figure
+
+
+def plot_sequence(*, fields: Mapping[str, MomentRT.fields.ScalarField], show: bool = True) -> Figure:
+    """Step through time, wavelength or refinement snapshots on a fixed scale.
+
+    Parameters
+    ----------
+    fields : mapping
+        Named Cartesian fields with common bounds and units.
+    show : bool
+        Display immediately.
+
+    Returns
+    -------
+    Figure
+        A labeled volume slider retaining the camera orientation.
+    """
+    if not fields:
+        raise ValueError("Supply at least one field.")
+    figure = make_figure(length_unit="mm")
+    first = next(iter(fields.values()))
+    unit = first.values.units
+    data = [field.values.to(unit).magnitude for field in fields.values()]
+    low = min(values.min() for values in data)
+    high = max(values.max() for values in data)
+    for index, (field, values) in enumerate(zip(fields.values(), data)):
+        if not isinstance(field.mesh, MomentRT.mesh.CartesianMesh) or not np.allclose(field.mesh.bounds.to("m").magnitude, first.mesh.bounds.to("m").magnitude, atol=1e-15, rtol=1e-12) or np.iscomplexobj(values):
+            raise ValueError("Use real Cartesian fields of equal extent.")
+        x, y, z = field.mesh.points.to("mm").magnitude.reshape(-1, 3).T
+        figure.add_volume(x=x, y=y, z=z, value=values.ravel(), isomin=low, isomax=high, cmin=low, cmax=high, colorscale="Inferno", opacity=0.18, surface_count=12, visible=index == 0, colorbar_title=f"{unit:~}")
+    figure.update_layout(scene_uirevision="field", scene_zaxis_autorange="reversed", sliders=[dict(steps=[dict(label=escape(name), method="update", args=[{"visible": [i == j for j in range(len(fields))]}]) for i, name in enumerate(fields)])])
+    if show:
+        figure.show()
+    return figure
+
+
+def plot_layers(*, medium: MomentRT.medium.StructuredMedium, gap: Quantity, show: bool = True) -> Figure:
+    """Separate planar construction layers for inspection without editing the model.
+
+    Parameters
+    ----------
+    medium : StructuredMedium
+        Sample containing only planar layers.
+    gap : pint.Quantity
+        Extra display spacing in length units.
+    show : bool
+        Display immediately.
+
+    Returns
+    -------
+    Figure
+        Artificially separated surfaces with physical depths on hover.
+    """
+    spacing = gap.to("mm").magnitude
+    if np.ndim(spacing) or not np.isfinite(spacing) or spacing < 0 or not medium.structures or not all(isinstance(item, MomentRT.geometry.Layer) for item in medium.structures):
+        raise ValueError("Supply a finite nonnegative gap and planar layers.")
+    figure = make_figure(length_unit="mm")
+    for index, layer in enumerate(sorted(medium.structures, key=lambda item: item.depth)):
+        layer._add_to_figure(figure=figure, context=dict(sample_origin=medium.origin, sample_size=medium.size, length_unit="mm", name=layer.name, overlay_color=qualitative.Dark24[index % 24]))
+        surface = figure.data[-1]
+        surface.update(z=np.asarray(surface.z) + index * spacing, opacity=0.75, showlegend=True)
+        figure.add_trace(_box_outline(surface=surface))
+    figure.update_layout(scene_zaxis_title="Display depth (mm)", scene_zaxis_autorange="reversed")
+    if show:
+        figure.show()
+    return figure
+
+
+def plot_streamlines(*, result: MomentRT.results.SimulationResult, seeds: Quantity, steps: int = 300, show: bool = True) -> Figure:
+    """Trace normalized piecewise constant FEM currents on Cartesian meshes.
+
+    Parameters
+    ----------
+    result : SimulationResult
+        Finite solution with tetrahedral currents in W/m².
+    seeds : pint.Quantity
+        Starting coordinates (N,3) inside the sample.
+    steps : int
+        Maximum Euler steps of one tenth of the minimum grid spacing.
+    show : bool
+        Display immediately.
+
+    Returns
+    -------
+    Figure
+        Approximate flux lines. These are not photon trajectories.
+    """
+    mesh = result.fluence.mesh
+    points = seeds.to("mm").magnitude
+    if not isinstance(mesh, MomentRT.mesh.CartesianMesh) or result.flux is None or points.ndim != 2 or points.shape[1] != 3 or not points.size or not np.isfinite(points).all() or type(steps) is not int or steps < 1:
+        raise ValueError("Use Cartesian FEM flux, finite seeds and positive steps.")
+    origin = mesh.origin.to("mm").magnitude
+    spacing = mesh.spacing.to("mm").magnitude
+    counts = np.array(mesh.shape) - 1
+    currents = result.flux.values.to("W/m**2").magnitude.reshape(6, -1, 3)
+    orders = list(permutations(range(3)))
+    figure = make_figure(length_unit="mm")
+    for seed in points:
+        path = [seed]
+        for _ in range(steps):
+            position = (path[-1] - origin) / spacing
+            if np.any(position < 0) or np.any(position > counts):
+                if len(path) == 1:
+                    raise ValueError("Seed outside mesh.")
+                path.pop()
+                break
+            voxel = np.minimum(np.floor(position).astype(int), counts - 1)
+            # The Kuhn simplex is determined by descending fractional coordinates.
+            block = orders.index(tuple(np.argsort(voxel - position, kind="stable")))
+            vector = currents[block, np.ravel_multi_index(tuple(voxel), tuple(counts))]
+            norm = np.linalg.norm(vector)
+            if not norm:
+                break
+            path.append(path[-1] + 0.1 * min(spacing) * vector / norm)
+        x, y, z = np.asarray(path).T
+        figure.add_scatter3d(x=x, y=y, z=z, mode="lines", showlegend=False)
+    figure.update_layout(scene_zaxis_autorange="reversed")
     if show:
         figure.show()
     return figure

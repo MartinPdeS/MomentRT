@@ -144,3 +144,17 @@ def test_nonlinear_recovery(slab, method):
     result = problem.solve(strength=0, positive=True, model=forward, method=method, edges=[[0, 1]], tv_strength=0.001)
     assert result.rank == 1
     np.testing.assert_allclose(result.change.magnitude, 0.5, atol=1e-6)
+
+
+def test_field_views_and_vtk(slab, tmp_path):
+    result = slab.run()
+    fields = {"first": result.fluence, "second": result.fluence}
+    view = rt.plotting.plot_planes(fields=fields, normal=[0, 0, 1], positions=np.array([0, 0.5]) * u.mm, resolution=7, show=False)
+    np.testing.assert_allclose(view.data[0].z, result.fluence.values.magnitude[:, :, 2].T, atol=1e-10)
+    assert len(rt.plotting.plot_sequence(fields=fields, show=False).data) == 2
+    lines = rt.plotting.plot_streamlines(result=result, seeds=np.array([[-0.8, 0, 0.1]]) * u.mm, show=False)
+    assert len(lines.data[0].x) > 1
+    path = result.export_vtk(path=tmp_path / "field.vtk")
+    assert "CELL_DATA 864" in path.read_text()
+    slab.medium.add_layer(name="top", material=slab.medium.background, thickness=0.5 * u.mm)
+    assert len(rt.plotting.plot_layers(medium=slab.medium, gap=0.2 * u.mm, show=False).data) == 2

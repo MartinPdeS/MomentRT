@@ -4,6 +4,7 @@ from __future__ import annotations
 import copy
 from collections.abc import Mapping
 from dataclasses import dataclass
+from pathlib import Path
 from typing import Literal, cast
 import numpy as np
 from pint import Quantity
@@ -455,3 +456,39 @@ class SimulationResult:
         """
 
         return {name: measurement.collected_power for name, measurement in self.detectors.items()}
+
+    def export_vtk(self, *, path: str | Path) -> Path:
+        """
+        Export the tetrahedral mesh, nodal fluence and cell flux for ParaView.
+
+        Parameters
+        ----------
+        path : str or Path
+            Destination legacy ASCII .vtk file.
+
+        Returns
+        -------
+        Path
+            Written file with positions in metres and fields in W/m².
+        """
+        target = Path(path)
+        if target.suffix.lower() != ".vtk" or self.flux is None:
+            raise ValueError("Use a .vtk filename and finite FEM solution.")
+        mesh = self.fluence.mesh
+        nodes = mesh.points.to("m").magnitude.reshape(-1, 3)
+        cells = mesh.tetrahedra if isinstance(mesh, MomentRT.mesh.TetrahedralMesh) else MomentRT.fem.tetrahedralize(mesh=mesh)
+        flux = self.flux.values.to("W/m**2").magnitude
+        if flux.shape != (len(cells), 3):
+            raise ValueError("Expected one current per tetrahedron.")
+        with target.open("w", encoding="ascii") as stream:
+            stream.write("# vtk DataFile Version 3.0\nMomentRT SI\nASCII\nDATASET UNSTRUCTURED_GRID\n")
+            stream.write(f"POINTS {len(nodes)} double\n")
+            np.savetxt(stream, nodes)
+            stream.write(f"CELLS {len(cells)} {5 * len(cells)}\n")
+            np.savetxt(stream, np.column_stack((np.full(len(cells), 4), cells)), fmt="%d")
+            stream.write(f"CELL_TYPES {len(cells)}\n" + "10\n" * len(cells))
+            stream.write(f"POINT_DATA {len(nodes)}\nSCALARS fluence_W_m2 double 1\nLOOKUP_TABLE default\n")
+            np.savetxt(stream, self.fluence.values.to("W/m**2").magnitude.ravel())
+            stream.write(f"CELL_DATA {len(cells)}\nVECTORS flux_W_m2 double\n")
+            np.savetxt(stream, flux)
+        return target

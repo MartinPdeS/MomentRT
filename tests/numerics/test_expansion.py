@@ -110,3 +110,12 @@ def test_spectral_mixture():
     assert material.at(wavelength=850 * u.nm).absorption.to("1/mm").magnitude > 0.02
     with pytest.raises(ValueError):
         rt.SpectralTissue(**options, contributions={"myoglobin": np.array([0.01, 0.02]) / u.mm}, provenance={})
+
+
+def test_design_nuisance_rejection():
+    study = rt.SensorOptimization(names=["a", "b", "c"], jacobian=np.array([[1.0, 1.0], [2.0, 2.0], [1.0, 0.0]]) * u.pW, noise=np.ones(3) * u.pW)
+    assert study.rank == 2
+    assert study.optimize(count=2)[0] == ("b", "c")
+    assert study.optimize(count=2, target=0)[1] == pytest.approx(1)
+    with pytest.raises(ValueError):
+        study.optimize(count=1)

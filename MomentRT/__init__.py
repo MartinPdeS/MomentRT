@@ -6,6 +6,7 @@ import MomentRT._version
 import MomentRT.boundary
 import MomentRT.convergence as convergence  # noqa: F401 -- public submodule
 import MomentRT.detector
+import MomentRT.design
 import MomentRT.fem as fem  # noqa: F401 -- public submodule
 import MomentRT.fields
 import MomentRT.geometry
@@ -40,6 +41,7 @@ Boundaries = MomentRT.boundary.Boundaries
 DetectorResolutionError = MomentRT.detector.DetectorResolutionError
 NegativeDetectorPowerError = MomentRT.detector.NegativeDetectorPowerError
 SurfaceDetector = MomentRT.detector.SurfaceDetector
+SensorOptimization = MomentRT.design.SensorOptimization
 Photodiode = MomentRT.instrumentation.Photodiode
 PhotodiodeReading = MomentRT.instrumentation.PhotodiodeReading
 OpticalFilter = MomentRT.instrumentation.OpticalFilter
@@ -104,6 +106,7 @@ UniformSurfaceSource = MomentRT.source.UniformSurfaceSource
 ureg = MomentRT.units.ureg
 
 __all__ = [
+    "SensorOptimization",
     "SpectralTissue",
     "InterfaceStack",
     "InterfaceP1",

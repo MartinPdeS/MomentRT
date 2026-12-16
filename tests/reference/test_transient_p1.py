@@ -221,3 +221,29 @@ def test_frequency_domain_against_complex_transmission():
     simulation.solver = MomentRT.FrequencyDomainP1(boundaries=simulation.solver.boundaries, modulation_frequency=10 * MomentRT.ureg.GHz, energy_speed=2e8 * MomentRT.ureg.m / MomentRT.ureg.s)
     measured = simulation.run().fluence.magnitude[:, :, -1].mean()
     assert measured == pytest.approx(exact_slab_transmission(angular_frequency=2 * np.pi * 1e10), rel=0.01)
+
+
+def test_refracting_interface_against_planar_transfer():
+    """Compare two one-sided traces against exact propagation within each layer."""
+    u = MomentRT.ureg
+    problem = configuration()
+    problem.medium.add_layer(name="upper", thickness=1 * u.mm, material=MomentRT.Material(absorption=0.02 / u.mm, reduced_scattering=1 / u.mm, refractive_index=1.2, phase_function=MomentRT.Isotropic()))
+    problem.solver = MomentRT.InterfaceP1(boundaries=problem.solver.boundaries)
+    forward = MomentRT.InterfaceStack(indices=[1.2, 1.4]).diffuse_fraction()
+    reverse = MomentRT.InterfaceStack(indices=[1.4, 1.2]).diffuse_fraction()
+    # Propagate [fluence, downward current] in mm, normalized to unit input.
+    diffusion = 1 / (3 * 1.02)
+    k = np.sqrt(0.02 / diffusion)
+    layer = np.array([[np.cosh(k), -np.sinh(k) / (diffusion * k)], [-diffusion * k * np.sinh(k), np.cosh(k)]])
+    interface = np.array([[forward / reverse, -2 * (2 - forward - reverse) / reverse], [0, 1]])
+    transfer = layer @ interface @ layer
+    boundary = np.array([-0.5, 1]) @ transfer
+    top = -2 * boundary[1] / (boundary[0] - 0.5 * boundary[1])
+    expected = (transfer @ [top, 2 - 0.5 * top])[1]
+    errors = []
+    for nz in (9, 17, 33):
+        problem.mesh = MomentRT.CartesianMesh.from_sample(sample=problem.medium, shape=(3, 3, nz))
+        result = problem.run()
+        errors.append(abs(result.outgoing_power_by_face["z_max"].to("mW").magnitude / expected - 1))
+    assert errors[2] < errors[1] < errors[0]
+    assert errors[2] < 1e-4

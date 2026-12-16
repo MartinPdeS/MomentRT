@@ -25,3 +25,11 @@ def test_prepared_solver(slab, method, preconditioner):
     result = slab.run()
     np.testing.assert_allclose(result.fluence.values.magnitude, baseline.fluence.values.magnitude, rtol=1e-8)
     np.testing.assert_allclose(result.sensitivity(detector="probe").absorption.magnitude, baseline.sensitivity(detector="probe").absorption.magnitude, rtol=1e-7, atol=1e-19)
+
+
+def test_detector_adaptation(slab):
+    scan = slab.run_adaptive(detector="probe", max_iterations=3, tolerance=1e-8)
+    assert np.all(np.diff(scan.cells) > 0)
+    assert not scan.converged and scan.powers.check("W")
+    assert slab.mesh.shape == (7, 7, 5)
+    assert scan.powers[0] == slab.run().detector_power["probe"]

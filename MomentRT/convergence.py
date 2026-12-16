@@ -643,3 +643,78 @@ class _DetectorConvergenceStudy:
             print(f"Total time: {time.perf_counter() - study_started:.2f} s", flush=True)
 
         return report
+
+
+class AdaptiveScan:
+    """Track detector power and mesh history during local P1 refinement.
+
+    Attributes
+    ----------
+    result : SimulationResult
+        Last solution including the detector adjoint context.
+    powers : pint.Quantity
+        Accepted power in watts on each mesh.
+    cells : tuple of int
+        Tetrahedron counts in solve order.
+    converged : bool
+        Two successive stable power changes with resolved sampled areas.
+    """
+
+    def __init__(self, *, simulation: MomentRT.simulation.Simulation, detector: str, tolerance: float, max_iterations: int, fraction: float, area_tolerance: float) -> None:
+        """Run the detector-specific refinement requested by Simulation.run_adaptive."""
+        if not isinstance(simulation.solver, MomentRT.transport.P1) or simulation.source.spectrum is not None:
+            raise ValueError("Adaptive scans require steady monochromatic P1.")
+        if detector not in simulation.detectors or not (0 < tolerance < 1 and 0 < fraction <= 1 and 0 < area_tolerance < 1) or type(max_iterations) is not int or max_iterations < 1:
+            raise ValueError("Invalid detector or adaptive controls.")
+        current = copy.copy(simulation)
+        current.solver = copy.copy(simulation.solver)
+        current.solver.retain_adjoint = True
+        sensor = current.detectors[detector]
+        history = []
+        sizes = []
+        stable = 0
+        units = MomentRT.units.ureg
+        for iteration in range(max_iterations):
+            result = current._run_monochromatic()
+            measurement = result.detectors[detector]
+            power = float(measurement.collected_power.to("W").magnitude)
+            if power <= 0:
+                raise ValueError("Adaptive scans require positive detector power.")
+            area_error = max(abs(float(measurement.sampled_area / measurement.geometric_area) - 1), abs(float(result.diagnostics["source_quadrature_area"] / result.diagnostics["source_geometric_area"]) - 1))
+            stable = stable + 1 if history and abs(power - history[-1]) <= tolerance * power and area_error <= area_tolerance else 0
+            history.append(power)
+            sizes.append(result.diagnostics["tetrahedron_count"])
+            if stable >= 2 or iteration + 1 == max_iterations:
+                break
+            context = result._adjoint
+            sensitivity = result.sensitivity(detector=detector)
+            geometry = context.geometry
+            space = geometry.space
+            leakage = np.zeros(len(space.boundary_facets))
+            drive = np.zeros_like(leakage)
+            aperture = np.zeros_like(leakage)
+            selected, _, _, acceptance = sensor._sample_power(result=result)
+            for face, indices in geometry._boundary_indices.items():
+                leakage[indices] = context.leakage[face]
+                weights = geometry.quadrature[face][2]
+                if face == sensor.face:
+                    aperture[indices] = context.leakage[face] * acceptance * (selected * weights).sum(axis=1) / weights.sum(axis=1)
+                if face == current.source.face:
+                    incoming, _ = geometry.source_irradiance(source=current.source)
+                    drive[indices] = current.solver.boundaries[face].source_factor * (incoming * weights).sum(axis=1) / weights.sum(axis=1)
+            materials = MomentRT.transport.p1._finite_materials_at(medium=current.medium, wavelength=current.source.wavelength)
+            reaction = np.array([item.absorption.to("1/m").magnitude for item in materials])[context.labels]
+            # Use facet means only for marking. Each solve resamples the exact disk quadrature.
+            indicators = []
+            for field, load in ((context.values, drive), (sensitivity.adjoint.values.magnitude.ravel(), aperture)):
+                squared, _ = space._space.indicators(field, context.diffusion, reaction, np.zeros_like(reaction), leakage, load)
+                indicators.append(np.sqrt(squared))
+            weights = indicators[0] * indicators[1]
+            ranked = np.argsort(-weights, kind="stable")
+            count = 1 + np.searchsorted(np.cumsum(weights[ranked]), fraction * weights.sum())
+            refined = space.refine(marked=ranked[:count])
+            current.mesh = MomentRT.mesh.TetrahedralMesh(points=refined.points * units.m, tetrahedra=refined.cells)
+        self.result = result
+        self.converged = stable >= 2
+        self.powers = np.array(history) * units.W
+        self.cells = tuple(sizes)

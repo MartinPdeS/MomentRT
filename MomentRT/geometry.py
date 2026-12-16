@@ -33,7 +33,8 @@ def _validate_region(
 
 
 class Box:
-    """Axis-aligned box, specified by its lower corner and full size.
+    """
+    Axis-aligned box, specified by its lower corner and full size.
 
     Parameters
     ----------
@@ -55,7 +56,8 @@ class Box:
         material: MomentRT.material.Material | MomentRT.material.SpectralMaterial,
         name: str,
     ) -> None:
-        """Initialize the Box configuration.
+        """
+        Initialize the Box configuration.
 
         Parameters
         ----------
@@ -97,7 +99,8 @@ class Box:
         self.name = name
 
     def contains(self, *, points: Quantity) -> NDArray[np.bool_]:
-        """Test point membership, including the region interfaces.
+        """
+        Test point membership, including the region interfaces.
 
         Parameters
         ----------
@@ -120,7 +123,8 @@ class Box:
 
 
 class Sphere:
-    """Sphere specified by center and radius.
+    """
+    Sphere specified by center and radius.
 
     Parameters
     ----------
@@ -142,7 +146,8 @@ class Sphere:
         material: MomentRT.material.Material | MomentRT.material.SpectralMaterial,
         name: str,
     ) -> None:
-        """Initialize the Sphere configuration.
+        """
+        Initialize the Sphere configuration.
 
         Parameters
         ----------
@@ -184,7 +189,8 @@ class Sphere:
         self.name = name
 
     def contains(self, *, points: Quantity) -> NDArray[np.bool_]:
-        """Test point membership, including the region interfaces.
+        """
+        Test point membership, including the region interfaces.
 
         Parameters
         ----------
@@ -203,7 +209,8 @@ class Sphere:
 
 
 class Layer:
-    """Horizontal layer spanning the sample's full x/y extent.
+    """
+    Horizontal layer spanning the sample's full x/y extent.
 
     depth is the absolute z coordinate of the upper interface. The layer
     occupies depth <= z <= depth + thickness; later regions win at interfaces.
@@ -228,7 +235,8 @@ class Layer:
         material: MomentRT.material.Material | MomentRT.material.SpectralMaterial,
         name: str,
     ) -> None:
-        """Initialize the Layer configuration.
+        """
+        Initialize the Layer configuration.
 
         Parameters
         ----------
@@ -264,7 +272,8 @@ class Layer:
         self.name = name
 
     def contains(self, *, points: Quantity) -> NDArray[np.bool_]:
-        """Test point membership, including the region interfaces.
+        """
+        Test point membership, including the region interfaces.
 
         Parameters
         ----------

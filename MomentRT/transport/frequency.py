@@ -9,7 +9,8 @@ import MomentRT
 
 
 class FrequencyResult:
-    """Complex phasors for the real part of exp(+i omega t).
+    """
+    Complex phasors for the real part of exp(+i omega t).
 
     Parameters
     ----------
@@ -66,7 +67,8 @@ class FrequencyResult:
 
 
 class FrequencyDomainP1:
-    """Solve harmonic P1 with a uniform energy speed.
+    """
+    Solve harmonic P1 with a uniform energy speed.
 
     Parameters
     ----------
@@ -104,7 +106,8 @@ class FrequencyDomainP1:
         self.energy_speed = energy_speed.copy()
 
     def solve(self, *, medium: MomentRT.medium.StructuredMedium, source: MomentRT.source.UniformSurfaceSource, mesh: MomentRT.mesh.CartesianMesh | MomentRT.mesh.TetrahedralMesh, detectors: Mapping[str, MomentRT.detector.SurfaceDetector] | None = None) -> FrequencyResult:
-        """Compute complex fields for a monochromatic source.
+        """
+        Compute complex fields for a monochromatic source.
 
         Parameters
         ----------

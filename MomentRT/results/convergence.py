@@ -10,7 +10,8 @@ import MomentRT
 
 
 class DetectorConvergenceResult:
-    """Detector signals and footprint sampling on successively refined meshes.
+    """
+    Detector signals and footprint sampling on successively refined meshes.
 
     Parameters
     ----------
@@ -95,7 +96,8 @@ class DetectorConvergenceResult:
         power_atol: Quantity,
         required_consecutive: int,
     ) -> None:
-        """Initialize the DetectorConvergenceResult configuration.
+        """
+        Initialize the DetectorConvergenceResult configuration.
 
         Parameters
         ----------
@@ -273,7 +275,8 @@ class DetectorConvergenceResult:
 
     @property
     def converged(self) -> bool:
-        """Report whether the final refinement sequence supports a mesh recommendation.
+        """
+        Report whether the final refinement sequence supports a mesh recommendation.
 
         Returns
         -------
@@ -287,7 +290,8 @@ class DetectorConvergenceResult:
     def recommended_mesh(
         self,
     ) -> MomentRT.mesh.CartesianMesh | MomentRT.mesh.TetrahedralMesh | None:
-        """Return the recommended mesh when the convergence criteria are met.
+        """
+        Return the recommended mesh when the convergence criteria are met.
 
         Returns
         -------
@@ -299,7 +303,8 @@ class DetectorConvergenceResult:
 
     @property
     def recommended_shape(self) -> tuple[int, int, int] | None:
-        """Return the node shape of the recommended mesh, if any.
+        """
+        Return the node shape of the recommended mesh, if any.
 
         Returns
         -------
@@ -314,7 +319,8 @@ class DetectorConvergenceResult:
 
     @property
     def recommended_resolution(self) -> Quantity | None:
-        """Return the target size of the recommended generated tetrahedral mesh.
+        """
+        Return the target size of the recommended generated tetrahedral mesh.
 
         Returns
         -------
@@ -329,7 +335,8 @@ class DetectorConvergenceResult:
 
     @property
     def records(self) -> list[dict[str, object]]:
-        """Return per-level records with quantities intact and explicit failure flags.
+        """
+        Return per-level records with quantities intact and explicit failure flags.
 
         Returns
         -------
@@ -361,7 +368,8 @@ class DetectorConvergenceResult:
         ]
 
     def assessment(self) -> str:
-        """Explain the final convergence decision and any blocking checks.
+        """
+        Explain the final convergence decision and any blocking checks.
 
         Returns
         -------
@@ -431,7 +439,8 @@ class DetectorConvergenceResult:
         return "\n".join(lines)
 
     def summary(self) -> str:
-        """Describe mesh levels, detector powers, failures, and the assessment.
+        """
+        Describe mesh levels, detector powers, failures, and the assessment.
 
         Returns
         -------
@@ -461,7 +470,8 @@ class DetectorConvergenceResult:
         return "\n".join(lines)
 
     def plot(self, *, power_unit: str = "mW", area_unit: str = "mm^2", show: bool = True) -> MomentRT.plotting.Figure:
-        """Compare powers, aperture areas, and source area against mesh node count.
+        """
+        Compare powers, aperture areas, and source area against mesh node count.
 
         Shaded bands mark power tolerance around each finest-mesh detector
         value and area tolerance around each exact footprint area. Power bands
@@ -671,7 +681,8 @@ class DetectorConvergenceResult:
 
 
 class SpectralConvergenceResult:
-    """Detector power and photocurrent stability on nested wavelength grids.
+    """
+    Detector power and photocurrent stability on nested wavelength grids.
 
     Parameters
     ----------
@@ -738,7 +749,8 @@ class SpectralConvergenceResult:
         photocurrent_atol: Quantity,
         required_consecutive: int,
     ) -> None:
-        """Collect spectral refinements and evaluate final-sequence stability.
+        """
+        Collect spectral refinements and evaluate final-sequence stability.
 
         Parameters
         ----------
@@ -850,7 +862,8 @@ class SpectralConvergenceResult:
 
     @property
     def converged(self) -> bool:
-        """Report whether the final sequence supports a wavelength recommendation.
+        """
+        Report whether the final sequence supports a wavelength recommendation.
 
         Returns
         -------
@@ -861,7 +874,8 @@ class SpectralConvergenceResult:
 
     @property
     def recommended_wavelengths(self) -> Quantity | None:
-        """Return a copy of the recommended grid when tolerances are met.
+        """
+        Return a copy of the recommended grid when tolerances are met.
 
         Returns
         -------
@@ -872,7 +886,8 @@ class SpectralConvergenceResult:
 
     @property
     def records(self) -> list[dict[str, object]]:
-        """Return per-level powers, currents, changes, and explicit failures.
+        """
+        Return per-level powers, currents, changes, and explicit failures.
 
         Returns
         -------
@@ -902,7 +917,8 @@ class SpectralConvergenceResult:
         ]
 
     def summary(self) -> str:
-        """Describe wavelength refinement outcomes and the final recommendation.
+        """
+        Describe wavelength refinement outcomes and the final recommendation.
 
         Returns
         -------
@@ -927,7 +943,8 @@ class SpectralConvergenceResult:
         current_unit: str = "uA",
         show: bool = True,
     ) -> MomentRT.plotting.Figure:
-        """Plot integrated measurements against wavelength sample count.
+        """
+        Plot integrated measurements against wavelength sample count.
 
         Parameters
         ----------

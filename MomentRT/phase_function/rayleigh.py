@@ -11,7 +11,8 @@ class Rayleigh(PhaseFunction):
     """Unpolarized scalar Rayleigh scattering; polarization is not modeled."""
 
     def evaluate(self, *, cosine: ArrayLike, anisotropy: float | None = None) -> NDArray[np.float64]:
-        """Evaluate the unpolarized Rayleigh phase density.
+        """
+        Evaluate the unpolarized Rayleigh phase density.
 
         Parameters
         ----------
@@ -32,7 +33,8 @@ class Rayleigh(PhaseFunction):
         return 3 * (1 + mu**2) / (16 * np.pi)
 
     def moments(self, *, anisotropy: float | None = None) -> NDArray[np.float64]:
-        """Return the unpolarized Rayleigh Legendre moments.
+        """
+        Return the unpolarized Rayleigh Legendre moments.
 
         Parameters
         ----------

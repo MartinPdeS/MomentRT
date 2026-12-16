@@ -6,7 +6,8 @@ import MomentRT
 
 
 class InfiniteP1:
-    """Evaluate Phi = P exp(-sqrt(mu_a/D) r) / (4 pi D r).
+    """
+    Evaluate Phi = P exp(-sqrt(mu_a/D) r) / (4 pi D r).
 
     No boundary, Fresnel interface, or finite-source correction is applied.
     The observation window does not truncate the physical medium.
@@ -31,7 +32,8 @@ class InfiniteP1:
         source: MomentRT.source.PointSource,
         mesh: MomentRT.mesh.CartesianMesh | MomentRT.mesh.TetrahedralMesh,
     ) -> MomentRT.fields.ScalarField:
-        """Solve the transport equation for the supplied physical configuration.
+        """
+        Solve the transport equation for the supplied physical configuration.
 
         Parameters
         ----------

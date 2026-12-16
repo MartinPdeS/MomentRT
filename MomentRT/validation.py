@@ -6,7 +6,8 @@ from pint import Quantity
 
 
 class ValidationReport:
-    """Configuration errors, numerical cautions, and sampled footprint areas.
+    """
+    Configuration errors, numerical cautions, and sampled footprint areas.
 
     Parameters
     ----------
@@ -36,7 +37,8 @@ class ValidationReport:
         detector_sampled_areas: Mapping[str, Quantity],
         model_notes: tuple[str, ...] = (),
     ) -> None:
-        """Store the independently collected validation findings.
+        """
+        Store the independently collected validation findings.
 
         Parameters
         ----------
@@ -64,7 +66,8 @@ class ValidationReport:
 
     @property
     def valid(self) -> bool:
-        """Report whether any configuration errors were found.
+        """
+        Report whether any configuration errors were found.
 
         Returns
         -------
@@ -74,7 +77,8 @@ class ValidationReport:
         return not self.errors
 
     def summary(self) -> str:
-        """Format the validation findings for display.
+        """
+        Format the validation findings for display.
 
         Returns
         -------

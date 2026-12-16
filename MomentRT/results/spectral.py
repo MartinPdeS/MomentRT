@@ -10,7 +10,8 @@ import MomentRT
 
 
 class BroadbandDetectorResult:
-    """Collected spectral density and its explicit wavelength integrals.
+    """
+    Collected spectral density and its explicit wavelength integrals.
 
     Parameters
     ----------
@@ -50,7 +51,8 @@ class BroadbandDetectorResult:
         responsivity: MomentRT.detector.DetectorResponsivity | None = None,
         reference_measurements: Sequence[MomentRT.results.DetectorResult] | None = None,
     ) -> None:
-        """Integrate collected optical density and optional electrical response.
+        """
+        Integrate collected optical density and optional electrical response.
 
         Parameters
         ----------
@@ -138,7 +140,8 @@ class BroadbandDetectorResult:
 
 
 class BroadbandSimulationResult:
-    """Broadband detector predictions and the underlying unit-power solves.
+    """
+    Broadband detector predictions and the underlying unit-power solves.
 
     Parameters
     ----------
@@ -158,7 +161,8 @@ class BroadbandSimulationResult:
         reference_results: MomentRT.results.SpectralSimulationResult,
         reference_optical_power: Quantity,
     ) -> None:
-        """Scale unit responses by source density and integrate detector outputs.
+        """
+        Scale unit responses by source density and integrate detector outputs.
 
         Parameters
         ----------
@@ -206,7 +210,8 @@ class BroadbandSimulationResult:
 
     @property
     def detector_power(self) -> dict[str, Quantity]:
-        """Return the wavelength-integrated optical powers for named detectors.
+        """
+        Return the wavelength-integrated optical powers for named detectors.
 
         Returns
         -------
@@ -217,7 +222,8 @@ class BroadbandSimulationResult:
 
 
 class SpectralSimulationResult:
-    """Ordered independent monochromatic solves on one instrument geometry.
+    """
+    Ordered independent monochromatic solves on one instrument geometry.
 
     Parameters
     ----------
@@ -248,7 +254,8 @@ class SpectralSimulationResult:
         results: Sequence[MomentRT.results.SimulationResult],
         diagnostics: Mapping[str, object] | None = None,
     ) -> None:
-        """Initialize the SpectralSimulationResult configuration.
+        """
+        Initialize the SpectralSimulationResult configuration.
 
         Parameters
         ----------
@@ -291,7 +298,8 @@ class SpectralSimulationResult:
 
     @property
     def detectors(self) -> dict[str, tuple[MomentRT.results.DetectorResult, ...]]:
-        """Return each detector's measurements in supplied wavelength order.
+        """
+        Return each detector's measurements in supplied wavelength order.
 
         Returns
         -------
@@ -304,7 +312,8 @@ class SpectralSimulationResult:
 
     @property
     def detector_power(self) -> dict[str, Quantity]:
-        """Return collected powers keyed by detector name.
+        """
+        Return collected powers keyed by detector name.
 
         Returns
         -------
@@ -315,7 +324,8 @@ class SpectralSimulationResult:
         return {name: np.array([result.detector_power[name].to("W").magnitude for result in self.results]) * MomentRT.units.ureg.watt for name in self.results[0].detectors}
 
     def plot(self, *, wavelength_unit: str = "nm", power_unit: str = "mW", show: bool = True) -> MomentRT.plotting.Figure:
-        """Plot collected power for each detector; no spectral integration is applied.
+        """
+        Plot collected power for each detector; no spectral integration is applied.
 
         Parameters
         ----------

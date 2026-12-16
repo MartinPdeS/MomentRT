@@ -10,7 +10,8 @@ from MomentRT.transport.p1 import _PreparedDiffusion
 
 
 class SP3:
-    """Solve two coupled simplified P3 moments using tetrahedral elements.
+    """
+    Solve two coupled simplified P3 moments using tetrahedral elements.
 
     Parameters
     ----------
@@ -45,7 +46,8 @@ class SP3:
             MomentRT.boundary.RobinBoundary | MomentRT.boundary.ReflectingBoundary,
         ],
     ) -> None:
-        """Configure the six sample boundary conditions.
+        """
+        Configure the six sample boundary conditions.
 
         Parameters
         ----------
@@ -84,7 +86,8 @@ class SP3:
         source: MomentRT.source.UniformSurfaceSource,
         mesh: MomentRT.mesh.CartesianMesh | MomentRT.mesh.TetrahedralMesh,
     ) -> MomentRT.results.SimulationResult:
-        """Solve the finite sample for one source wavelength.
+        """
+        Solve the finite sample for one source wavelength.
 
         Parameters
         ----------

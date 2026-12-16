@@ -12,7 +12,8 @@ FACES: tuple[Face, ...] = ("x_min", "x_max", "y_min", "y_max", "z_min", "z_max")
 
 
 class RobinBoundary:
-    """Diffuse internal reflection with an explicitly supplied effective reflectance.
+    """
+    Diffuse internal reflection with an explicitly supplied effective reflectance.
 
     This is a partial-current coefficient, not normal-incidence Fresnel R.
     No refractive-index-to-reflectance approximation is selected implicitly.
@@ -28,7 +29,8 @@ class RobinBoundary:
     """
 
     def __init__(self, *, effective_reflectance: float) -> None:
-        """Initialize the RobinBoundary configuration.
+        """
+        Initialize the RobinBoundary configuration.
 
         Parameters
         ----------
@@ -52,7 +54,8 @@ class RobinBoundary:
 
     @property
     def leakage_coefficient(self) -> float:
-        """Return the dimensionless Robin leakage coefficient.
+        """
+        Return the dimensionless Robin leakage coefficient.
 
         Returns
         -------
@@ -64,7 +67,8 @@ class RobinBoundary:
 
     @property
     def source_factor(self) -> float:
-        """Return the dimensionless incoming-current multiplier.
+        """
+        Return the dimensionless incoming-current multiplier.
 
         Returns
         -------
@@ -82,7 +86,8 @@ class ReflectingBoundary:
 
 
 class Boundaries(Mapping[Face, RobinBoundary | ReflectingBoundary]):
-    """A complete set of explicitly chosen conditions on the six sample faces.
+    """
+    A complete set of explicitly chosen conditions on the six sample faces.
 
     Parameters
     ----------
@@ -91,7 +96,8 @@ class Boundaries(Mapping[Face, RobinBoundary | ReflectingBoundary]):
     """
 
     def __init__(self, *, conditions: Mapping[Face, RobinBoundary | ReflectingBoundary]) -> None:
-        """Validate and snapshot the supplied face conditions.
+        """
+        Validate and snapshot the supplied face conditions.
 
         Parameters
         ----------
@@ -117,7 +123,8 @@ class Boundaries(Mapping[Face, RobinBoundary | ReflectingBoundary]):
 
     @classmethod
     def uniform(cls, *, condition: RobinBoundary | ReflectingBoundary) -> Boundaries:
-        """Apply the supplied explicit condition to every face.
+        """
+        Apply the supplied explicit condition to every face.
 
         Parameters
         ----------
@@ -132,7 +139,8 @@ class Boundaries(Mapping[Face, RobinBoundary | ReflectingBoundary]):
         return cls(conditions={face: condition for face in FACES})
 
     def with_overrides(self, *, conditions: Mapping[Face, RobinBoundary | ReflectingBoundary]) -> Boundaries:
-        """Return a copy with explicitly selected face conditions replaced.
+        """
+        Return a copy with explicitly selected face conditions replaced.
 
         Parameters
         ----------

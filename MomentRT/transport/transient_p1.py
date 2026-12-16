@@ -11,7 +11,8 @@ import MomentRT
 
 
 class TransientP1:
-    """Time-dependent P1 transport on a finite structured sample.
+    """
+    Time-dependent P1 transport on a finite structured sample.
 
     Parameters
     ----------
@@ -57,7 +58,8 @@ class TransientP1:
         power_profile: ArrayLike,
         energy_speed: Quantity,
     ) -> None:
-        """Configure boundary conditions, time samples, pulse, and energy speed.
+        """
+        Configure boundary conditions, time samples, pulse, and energy speed.
 
         Parameters
         ----------
@@ -112,7 +114,8 @@ class TransientP1:
         source: MomentRT.source.UniformSurfaceSource,
         mesh: MomentRT.mesh.CartesianMesh | MomentRT.mesh.TetrahedralMesh,
     ) -> MomentRT.results.TransientResult:
-        """Integrate coupled P1 fluence and current on a fixed finite mesh.
+        """
+        Integrate coupled P1 fluence and current on a fixed finite mesh.
 
         Parameters
         ----------

@@ -9,7 +9,8 @@ import MomentRT
 
 
 class Water(MomentRT.material.Material):
-    """Pure-water material at one visible wavelength.
+    """
+    Pure-water material at one visible wavelength.
 
     Parameters
     ----------
@@ -36,7 +37,8 @@ class Water(MomentRT.material.Material):
 
     @classmethod
     def absorption_at(cls, *, wavelength: Quantity) -> Quantity:
-        """Interpolate Hale–Querry water absorption at a wavelength.
+        """
+        Interpolate Hale–Querry water absorption at a wavelength.
 
         Parameters
         ----------
@@ -76,7 +78,8 @@ class Water(MomentRT.material.Material):
         return (absorption_per_cm / 10) / MomentRT.ureg.millimeter
 
     def __init__(self, *, wavelength: Quantity, refractive_index: float) -> None:
-        """Initialize pure water at the selected wavelength.
+        """
+        Initialize pure water at the selected wavelength.
 
         Parameters
         ----------
@@ -125,7 +128,8 @@ class Water(MomentRT.material.Material):
 
 
 class Intralipid(MomentRT.material.Material):
-    """Intralipid-20% phantom using a concentration-dependent scattering model.
+    """
+    Intralipid-20% phantom using a concentration-dependent scattering model.
 
     Parameters
     ----------
@@ -163,7 +167,8 @@ class Intralipid(MomentRT.material.Material):
         wavelength: Quantity,
         refractive_index: float,
     ) -> None:
-        """Initialize an Intralipid material from concentration and wavelength.
+        """
+        Initialize an Intralipid material from concentration and wavelength.
 
         Parameters
         ----------

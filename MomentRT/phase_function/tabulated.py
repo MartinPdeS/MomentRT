@@ -9,7 +9,8 @@ from MomentRT.phase_function.base import PhaseFunction, _cosines
 
 
 class Tabulated(PhaseFunction):
-    """Piecewise-linear scalar phase function over scattering-angle cosines.
+    """
+    Piecewise-linear scalar phase function over scattering-angle cosines.
 
     Parameters
     ----------
@@ -27,7 +28,8 @@ class Tabulated(PhaseFunction):
     """
 
     def __init__(self, *, cosine: ArrayLike, values: ArrayLike) -> None:
-        """Construct and normalize a tabulated phase function.
+        """
+        Construct and normalize a tabulated phase function.
 
         Parameters
         ----------
@@ -66,7 +68,8 @@ class Tabulated(PhaseFunction):
         self.values.flags.writeable = False
 
     def evaluate(self, *, cosine: ArrayLike, anisotropy: float | None = None) -> NDArray[np.float64]:
-        """Interpolate the normalized phase density in cosine.
+        """
+        Interpolate the normalized phase density in cosine.
 
         Parameters
         ----------
@@ -86,7 +89,8 @@ class Tabulated(PhaseFunction):
         return np.asarray(np.interp(_cosines(cosine=cosine), self.cosine, self.values))
 
     def moments(self, *, anisotropy: float | None = None) -> NDArray[np.float64]:
-        """Integrate the tabulated phase function against Legendre polynomials.
+        """
+        Integrate the tabulated phase function against Legendre polynomials.
 
         Parameters
         ----------

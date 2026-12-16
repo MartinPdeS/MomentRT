@@ -15,7 +15,8 @@ class SourceResolutionError(ValueError):
 
 
 class SourceSpectrum:
-    """Tabulated incoming spectral power density for a broadband source.
+    """
+    Tabulated incoming spectral power density for a broadband source.
 
     Parameters
     ----------
@@ -29,7 +30,8 @@ class SourceSpectrum:
     """
 
     def __init__(self, *, wavelengths: Quantity, spectral_power: Quantity) -> None:
-        """Validate and snapshot a spectral power-density table.
+        """
+        Validate and snapshot a spectral power-density table.
 
         Parameters
         ----------
@@ -64,7 +66,8 @@ class SourceSpectrum:
 
     @property
     def optical_power(self) -> Quantity:
-        """Return the trapezoidal spectral integral over the supplied interval.
+        """
+        Return the trapezoidal spectral integral over the supplied interval.
 
         Returns
         -------
@@ -80,7 +83,8 @@ class SourceSpectrum:
         )
 
     def resample(self, *, wavelengths: Quantity) -> SourceSpectrum:
-        """Interpolate density onto an explicit grid without extrapolation.
+        """
+        Interpolate density onto an explicit grid without extrapolation.
 
         Parameters
         ----------
@@ -132,7 +136,8 @@ class SourceSpectrum:
         power_unit: str = "uW/nm",
         show: bool = True,
     ) -> MomentRT.plotting.Figure:
-        """Plot the supplied spectral power-density samples.
+        """
+        Plot the supplied spectral power-density samples.
 
         Parameters
         ----------
@@ -254,7 +259,8 @@ class _SourceEmission:
 
 
 class PointSource(_SourceEmission):
-    """Isotropic point illumination embedded in an infinite medium.
+    """
+    Isotropic point illumination embedded in an infinite medium.
 
     Parameters
     ----------
@@ -288,7 +294,8 @@ class PointSource(_SourceEmission):
         name: str = "Point source",
         color: str = "crimson",
     ) -> None:
-        """Initialize the PointSource configuration.
+        """
+        Initialize the PointSource configuration.
 
         Parameters
         ----------
@@ -362,7 +369,8 @@ class PointSource(_SourceEmission):
 
 
 class UniformSurfaceSource(_SourceEmission):
-    """Uniform incoming diffuse partial current across one complete sample face.
+    """
+    Uniform incoming diffuse partial current across one complete sample face.
 
     optical_power is power already transmitted into the sample, before diffuse
     internal reflection. This does not model collimated LED entry or specular
@@ -401,7 +409,8 @@ class UniformSurfaceSource(_SourceEmission):
         name: str = "Full-face illumination",
         color: str = "crimson",
     ) -> None:
-        """Initialize the UniformSurfaceSource configuration.
+        """
+        Initialize the UniformSurfaceSource configuration.
 
         Parameters
         ----------
@@ -517,7 +526,8 @@ class UniformSurfaceSource(_SourceEmission):
 
 
 class SurfaceSource(UniformSurfaceSource):
-    """Circular top-hat incoming diffuse illumination on an axis-aligned face.
+    """
+    Circular top-hat incoming diffuse illumination on an axis-aligned face.
 
     position is an absolute 3D surface coordinate; radius is the spot radius.
     The entire disk must fit on the selected face. Surface quadrature samples
@@ -563,7 +573,8 @@ class SurfaceSource(UniformSurfaceSource):
         name: str = "Illumination spot",
         color: str = "crimson",
     ) -> None:
-        """Initialize the SurfaceSource configuration.
+        """
+        Initialize the SurfaceSource configuration.
 
         Parameters
         ----------
@@ -681,7 +692,8 @@ class SurfaceSource(UniformSurfaceSource):
         name: str = "Illumination spot",
         color: str = "crimson",
     ) -> SurfaceSource:
-        """Place a circular source using absolute coordinates in a sample face.
+        """
+        Place a circular source using absolute coordinates in a sample face.
 
         Parameters
         ----------
@@ -787,7 +799,8 @@ class SurfaceSource(UniformSurfaceSource):
 
 
 class SurfaceSourceGroup(UniformSurfaceSource):
-    """Simultaneous illumination from multiple circular surface footprints.
+    """
+    Simultaneous illumination from multiple circular surface footprints.
 
     Each member disk is normalized independently to its configured optical
     power. All disks must share a face and wavelength. The solver assembles
@@ -810,7 +823,8 @@ class SurfaceSourceGroup(UniformSurfaceSource):
         name: str = "Surface source group",
         color: str = "crimson",
     ) -> None:
-        """Initialize a set of simultaneously active surface sources.
+        """
+        Initialize a set of simultaneously active surface sources.
 
         Parameters
         ----------

@@ -11,7 +11,8 @@ import MomentRT
 
 
 class ScalarField:
-    """Unit-bearing scalar samples at Cartesian or unstructured mesh nodes.
+    """
+    Unit-bearing scalar samples at Cartesian or unstructured mesh nodes.
 
     Parameters
     ----------
@@ -36,7 +37,8 @@ class ScalarField:
         name: str,
         metadata: Mapping[str, object] | None = None,
     ) -> None:
-        """Initialize the ScalarField configuration.
+        """
+        Initialize the ScalarField configuration.
 
         Parameters
         ----------
@@ -67,7 +69,8 @@ class ScalarField:
         self.metadata = dict(metadata or {})
 
     def resample(self, *, resolution: Quantity) -> MomentRT.fields.ScalarField:
-        """Interpolate a tetrahedral nodal field onto a Cartesian display grid.
+        """
+        Interpolate a tetrahedral nodal field onto a Cartesian display grid.
 
         Parameters
         ----------
@@ -115,7 +118,8 @@ class ScalarField:
         overlays: Iterable[object] | None = None,
         show: bool = True,
     ) -> MomentRT.plotting.Figure:
-        """Plot the scalar field with optional physical geometry overlays.
+        """
+        Plot the scalar field with optional physical geometry overlays.
 
         Meshes, sources, detectors, and layers can be overlaid. Each object's
         ``name`` sets its legend label. Full-face sources and layers require
@@ -199,7 +203,8 @@ class ScalarField:
 
 
 class BoundaryField:
-    """Snapshot of escaping irradiance at boundary triangle quadrature points.
+    """
+    Snapshot of escaping irradiance at boundary triangle quadrature points.
 
     positions, area_weights, and escaping_irradiance share a leading shape.
     Escaping irradiance includes the incident-field correction on a source face.
@@ -236,7 +241,8 @@ class BoundaryField:
         sample_size: Quantity,
         wavelength: Quantity,
     ) -> None:
-        """Initialize the BoundaryField configuration.
+        """
+        Initialize the BoundaryField configuration.
 
         Parameters
         ----------
@@ -325,7 +331,8 @@ class BoundaryField:
 
     @property
     def escaping_power(self) -> Quantity:
-        """Integrate the escaping irradiance over the complete boundary face.
+        """
+        Integrate the escaping irradiance over the complete boundary face.
 
         Returns
         -------
@@ -337,7 +344,8 @@ class BoundaryField:
 
 
 class VectorField:
-    """Element-centered vectors, without smoothing across material interfaces.
+    """
+    Element-centered vectors, without smoothing across material interfaces.
 
     Parameters
     ----------
@@ -351,7 +359,8 @@ class VectorField:
     """
 
     def __init__(self, *, positions: Quantity, values: Quantity, name: str) -> None:
-        """Initialize the VectorField configuration.
+        """
+        Initialize the VectorField configuration.
 
         Parameters
         ----------
@@ -379,7 +388,8 @@ class VectorField:
         self.name = name
 
     def plot(self, *, max_vectors: int = 500, length_unit: str = "mm", show: bool = True) -> MomentRT.plotting.Figure:
-        """Create an interactive visualization of this object.
+        """
+        Create an interactive visualization of this object.
 
         Parameters
         ----------

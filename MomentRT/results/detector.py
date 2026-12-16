@@ -6,7 +6,8 @@ import MomentRT
 
 
 class DetectorResult:
-    """Finite-aperture diffuse collection and quadrature provenance.
+    """
+    Finite-aperture diffuse collection and quadrature provenance.
 
     Parameters
     ----------
@@ -43,7 +44,8 @@ class DetectorResult:
         detector: MomentRT.detector.SurfaceDetector,
         photocurrent: Quantity | None = None,
     ) -> None:
-        """Initialize the DetectorResult configuration.
+        """
+        Initialize the DetectorResult configuration.
 
         Parameters
         ----------

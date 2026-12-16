@@ -8,7 +8,8 @@ import MomentRT
 
 
 class Epidermis(MomentRT.material.Material):
-    """Parameterized epidermal material with melanin-dependent absorption.
+    """
+    Parameterized epidermal material with melanin-dependent absorption.
 
     Parameters
     ----------
@@ -44,7 +45,8 @@ class Epidermis(MomentRT.material.Material):
         wavelength: Quantity,
         refractive_index: float,
     ) -> None:
-        """Create an epidermal material from pigmentation and wavelength.
+        """
+        Create an epidermal material from pigmentation and wavelength.
 
         Parameters
         ----------
@@ -109,7 +111,8 @@ class Epidermis(MomentRT.material.Material):
 
 
 class Dermis(MomentRT.material.Material):
-    """Parameterized dermal material with hydration-dependent absorption.
+    """
+    Parameterized dermal material with hydration-dependent absorption.
 
     Parameters
     ----------
@@ -145,7 +148,8 @@ class Dermis(MomentRT.material.Material):
         wavelength: Quantity,
         refractive_index: float,
     ) -> None:
-        """Create a dermal material from hydration and wavelength.
+        """
+        Create a dermal material from hydration and wavelength.
 
         Parameters
         ----------

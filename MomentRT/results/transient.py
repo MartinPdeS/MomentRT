@@ -8,7 +8,8 @@ import MomentRT
 
 
 class TransientResult:
-    """Time-resolved fields and power accounting for a finite P1 simulation.
+    """
+    Time-resolved fields and power accounting for a finite P1 simulation.
 
     Parameters
     ----------
@@ -41,7 +42,8 @@ class TransientResult:
         escaping_power: Quantity,
         interval_energy_residual: Quantity,
     ) -> None:
-        """Store the time-resolved field snapshots and energy diagnostics.
+        """
+        Store the time-resolved field snapshots and energy diagnostics.
 
         Parameters
         ----------
@@ -100,7 +102,8 @@ class TransientResult:
 
     @property
     def detector_power(self) -> dict[str, Quantity]:
-        """Return each detector's time-resolved collected power.
+        """
+        Return each detector's time-resolved collected power.
 
         Returns
         -------
@@ -114,7 +117,8 @@ class TransientResult:
 
     @property
     def net_outward_power(self) -> Quantity:
-        """Return escaping minus incoming power over the complete boundary.
+        """
+        Return escaping minus incoming power over the complete boundary.
 
         Returns
         -------

@@ -10,7 +10,8 @@ from MomentRT.materials.perfusion import _table
 
 
 class SpectralTissue(MomentRT.material.SpectralMaterial):
-    """Build a linear absorption mixture with a literature scattering fit.
+    """
+    Build a linear absorption mixture with a literature scattering fit.
 
     Parameters
     ----------

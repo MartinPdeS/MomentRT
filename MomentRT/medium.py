@@ -12,7 +12,8 @@ import MomentRT
 
 
 class HomogeneousMedium:
-    """Uniform optical material in an unbounded physical medium.
+    """
+    Uniform optical material in an unbounded physical medium.
 
     Parameters
     ----------
@@ -25,7 +26,8 @@ class HomogeneousMedium:
         *,
         material: MomentRT.material.Material | MomentRT.material.SpectralMaterial,
     ) -> None:
-        """Initialize the HomogeneousMedium configuration.
+        """
+        Initialize the HomogeneousMedium configuration.
 
         Parameters
         ----------
@@ -36,7 +38,8 @@ class HomogeneousMedium:
         self.material = material
 
     def at(self, *, wavelength: Quantity) -> MomentRT.medium.HomogeneousMedium:
-        """Resolve optical coefficients at a positive vacuum wavelength.
+        """
+        Resolve optical coefficients at a positive vacuum wavelength.
 
         Parameters
         ----------
@@ -58,7 +61,8 @@ class HomogeneousMedium:
         length_unit: str = "mm",
         show: bool = True,
     ) -> MomentRT.plotting.Figure:
-        """Create an interactive visualization of this object.
+        """
+        Create an interactive visualization of this object.
 
         Parameters
         ----------
@@ -86,7 +90,8 @@ class HomogeneousMedium:
 
 
 class StructuredMedium:
-    """Finite sample with an explicit background and ordered material regions.
+    """
+    Finite sample with an explicit background and ordered material regions.
 
     origin is the lower x/y/z corner; size is the full sample extent.
     Builders mutate in place and return None. Later structures replace earlier
@@ -102,7 +107,8 @@ class StructuredMedium:
     """
 
     def __init__(self, *, origin: Quantity, size: Quantity) -> None:
-        """Initialize the StructuredMedium configuration.
+        """
+        Initialize the StructuredMedium configuration.
 
         Parameters
         ----------
@@ -144,7 +150,8 @@ class StructuredMedium:
     def structures(
         self,
     ) -> tuple[MomentRT.geometry.Box | MomentRT.geometry.Sphere | MomentRT.geometry.Layer, ...]:
-        """Return the immutable ordered collection of material-bearing regions.
+        """
+        Return the immutable ordered collection of material-bearing regions.
 
         Returns
         -------
@@ -159,7 +166,8 @@ class StructuredMedium:
         *,
         material: MomentRT.material.Material | MomentRT.material.SpectralMaterial,
     ) -> None:
-        """Replace the background while retaining existing structures.
+        """
+        Replace the background while retaining existing structures.
 
         Parameters
         ----------
@@ -173,7 +181,8 @@ class StructuredMedium:
         self.background = material
 
     def at(self, *, wavelength: Quantity) -> MomentRT.medium.StructuredMedium:
-        """Resolve all materials on a geometry-preserving monochromatic copy.
+        """
+        Resolve all materials on a geometry-preserving monochromatic copy.
 
         Parameters
         ----------
@@ -239,7 +248,8 @@ class StructuredMedium:
         self,
         *structures: MomentRT.geometry.Box | MomentRT.geometry.Sphere | MomentRT.geometry.Layer,
     ) -> None:
-        """Append named shapes in argument order; validate the whole batch first.
+        """
+        Append named shapes in argument order; validate the whole batch first.
 
         Parameters
         ----------
@@ -297,7 +307,8 @@ class StructuredMedium:
         self._structures = (*self.structures, *structures)
 
     def material_labels(self, *, points: Quantity) -> NDArray[np.int64]:
-        """Return 0 for background and 1..N for ordered structures.
+        """
+        Return 0 for background and 1..N for ordered structures.
 
         Points must lie inside the finite sample. The trailing axis is x/y/z.
 
@@ -349,7 +360,8 @@ class StructuredMedium:
         mesh: MomentRT.mesh.CartesianMesh | MomentRT.mesh.TetrahedralMesh,
         wavelength: Quantity | None = None,
     ) -> dict[str, MomentRT.fields.ScalarField]:
-        """Sample the material map onto mesh nodes, returning unit-bearing fields.
+        """
+        Sample the material map onto mesh nodes, returning unit-bearing fields.
 
         Parameters
         ----------
@@ -404,7 +416,8 @@ class StructuredMedium:
         overlays: Iterable[object] | None = None,
         show: bool = True,
     ) -> MomentRT.plotting.Figure:
-        """Plot named region surfaces; mesh is optional and does not define geometry.
+        """
+        Plot named region surfaces; mesh is optional and does not define geometry.
 
         Where rectangular faces coincide, the later region draws the shared
         patch. Hiding that region also hides the patch. Intersecting volumes
@@ -461,7 +474,8 @@ class StructuredMedium:
         material: MomentRT.material.Material | MomentRT.material.SpectralMaterial,
         clip_to_sample: bool = False,
     ) -> None:
-        """Append a layer below the deepest existing layer; return None.
+        """
+        Append a layer below the deepest existing layer; return None.
 
         The first layer starts at origin.z. Boxes and spheres do not change
         stacking depth. Explicit Layer objects added through add_structures
@@ -529,7 +543,8 @@ class StructuredMedium:
         resolution: tuple[int, int] = (200, 200),
         wavelength: Quantity | None = None,
     ) -> MomentRT.sections.SampleSection:
-        """Sample a plane at an absolute coordinate, resolving region overlaps.
+        """
+        Sample a plane at an absolute coordinate, resolving region overlaps.
 
         resolution gives (horizontal, vertical) cell counts. Cell-center
         samples represent a discrete map, not an exact geometric intersection.
@@ -576,7 +591,8 @@ class StructuredMedium:
         scale: Literal["linear", "log"] = "linear",
         show: bool = True,
     ) -> MomentRT.plotting.Figure:
-        """Plot a resolved cross-section, with depth increasing downwards.
+        """
+        Plot a resolved cross-section, with depth increasing downwards.
 
         Parameters
         ----------

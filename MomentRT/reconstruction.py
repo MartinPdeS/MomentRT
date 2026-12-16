@@ -35,7 +35,8 @@ class Recovery:
 
 
 class Reconstruction:
-    """Estimate grouped absorption changes from one or more P1 studies.
+    """
+    Estimate grouped absorption changes from one or more P1 studies.
 
     Parameters
     ----------
@@ -94,7 +95,8 @@ class Reconstruction:
             raise ValueError("Check powers, Jacobian, positive errors and prior scales.")
 
     def solve(self, *, strength: float, method: str = "tikhonov", positive: bool = False, edges: ArrayLike | None = None, tv_strength: float = 0.0, max_iterations: int = 80, model: Callable[[Quantity], tuple[Quantity, Quantity]] | None = None) -> Recovery:
-        """Minimize a whitened least-squares objective with optional graph TV.
+        """
+        Minimize a whitened least-squares objective with optional graph TV.
 
         Parameters
         ----------

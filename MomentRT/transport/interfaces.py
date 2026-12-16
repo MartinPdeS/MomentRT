@@ -9,7 +9,8 @@ import MomentRT
 
 
 class InterfaceStack:
-    """Parallel dielectric interfaces in the incoherent ray limit.
+    """
+    Parallel dielectric interfaces in the incoherent ray limit.
 
     Parameters
     ----------
@@ -35,7 +36,8 @@ class InterfaceStack:
             raise ValueError("Supply at least two positive real refractive indices.")
 
     def transmission(self, *, cosine: ArrayLike) -> NDArray[np.float64]:
-        """Return unpolarized power transmission including internal reflections.
+        """
+        Return unpolarized power transmission including internal reflections.
 
         Parameters
         ----------
@@ -63,7 +65,8 @@ class InterfaceStack:
         return (1 / (1 + resistance)).mean(axis=0)
 
     def diffuse_fraction(self, *, numerical_aperture: float | None = None) -> float:
-        """Integrate Lambertian power through the stack into a normal fiber.
+        """
+        Integrate Lambertian power through the stack into a normal fiber.
 
         Parameters
         ----------
@@ -91,7 +94,8 @@ class InterfaceStack:
         return float(fraction * np.dot(weights * t, self.transmission(cosine=mu)))
 
     def boundary(self) -> MomentRT.boundary.RobinBoundary:
-        """Return a Lambertian partial-current boundary accepting all exit angles.
+        """
+        Return a Lambertian partial-current boundary accepting all exit angles.
 
         Returns
         -------
@@ -102,7 +106,8 @@ class InterfaceStack:
 
 
 class InterfaceP1:
-    """Experimental discontinuous P1 with Lambertian interface currents.
+    """
+    Experimental discontinuous P1 with Lambertian interface currents.
 
     Parameters
     ----------
@@ -126,7 +131,8 @@ class InterfaceP1:
         self.boundaries = MomentRT.transport.P1(boundaries=boundaries).boundaries
 
     def solve(self, *, medium: MomentRT.medium.StructuredMedium, source: MomentRT.source.UniformSurfaceSource, mesh: MomentRT.mesh.CartesianMesh | MomentRT.mesh.TetrahedralMesh) -> MomentRT.results.SimulationResult:
-        """Solve diffusion with an independent trace on each side of an index jump.
+        """
+        Solve diffusion with an independent trace on each side of an index jump.
 
         Parameters
         ----------

@@ -47,7 +47,8 @@ def _finite_materials_at(*, medium: MomentRT.medium.StructuredMedium, wavelength
 
 
 class P1:
-    """Steady-state P1 diffusion with linear tetrahedral finite elements.
+    """
+    Steady-state P1 diffusion with linear tetrahedral finite elements.
 
     Geometry preparation is scoped to a solve or wavelength sweep. No persistent
     cache survives changes to a sample, source, mesh, or boundary configuration.
@@ -96,7 +97,8 @@ class P1:
         preconditioner: str = "auto",
         workers: int = 1,
     ) -> None:
-        """Initialize the Diffusion configuration.
+        """
+        Initialize the Diffusion configuration.
 
         Parameters
         ----------
@@ -180,7 +182,8 @@ class P1:
         source: MomentRT.source.UniformSurfaceSource,
         mesh: MomentRT.mesh.CartesianMesh | MomentRT.mesh.TetrahedralMesh,
     ) -> MomentRT.results.SimulationResult:
-        """Solve the transport equation for the supplied physical configuration.
+        """
+        Solve the transport equation for the supplied physical configuration.
 
         Parameters
         ----------

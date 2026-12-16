@@ -8,14 +8,16 @@ from MomentRT.phase_function.base import PhaseFunction, _cosines
 
 
 class HenyeyGreenstein(PhaseFunction):
-    """Henyey–Greenstein phase function parameterized by material anisotropy.
+    """
+    Henyey–Greenstein phase function parameterized by material anisotropy.
 
     Supply anisotropy on the material, including a wavelength-dependent table
     for SpectralMaterial. This phase-function object contains no extra value.
     """
 
     def evaluate(self, *, cosine: ArrayLike, anisotropy: float | None = None) -> NDArray[np.float64]:
-        """Evaluate the Henyey–Greenstein density.
+        """
+        Evaluate the Henyey–Greenstein density.
 
         Parameters
         ----------
@@ -39,7 +41,8 @@ class HenyeyGreenstein(PhaseFunction):
         return (1 - g**2) / (4 * np.pi * ((1 - g) ** 2 + 2 * g * (1 - mu)) ** 1.5)
 
     def moments(self, *, anisotropy: float | None = None) -> NDArray[np.float64]:
-        """Return the Henyey–Greenstein Legendre moments.
+        """
+        Return the Henyey–Greenstein Legendre moments.
 
         Parameters
         ----------

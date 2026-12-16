@@ -115,7 +115,8 @@ class DetectorSensitivity:
         return (-derivative / self.collected_power).to("m")
 
     def absorption_density(self) -> Quantity:
-        """Return signed absorption density in inverse square metres on Cartesian cells.
+        """
+        Return signed absorption density in inverse square metres on Cartesian cells.
 
         Returns
         -------
@@ -177,7 +178,8 @@ class DetectorSensitivity:
 
 
 class SimulationResult:
-    """Monochromatic transport fields, energy accounting, and measurements.
+    """
+    Monochromatic transport fields, energy accounting, and measurements.
 
     Parameters
     ----------
@@ -231,7 +233,8 @@ class SimulationResult:
         boundary_fields: Mapping[str, MomentRT.fields.BoundaryField] | None = None,
         detectors: Mapping[str, MomentRT.results.DetectorResult] | None = None,
     ) -> None:
-        """Initialize the SimulationResult configuration.
+        """
+        Initialize the SimulationResult configuration.
 
         Parameters
         ----------
@@ -345,7 +348,8 @@ class SimulationResult:
 
     @property
     def source_sampled_area(self) -> Quantity | None:
-        """Return the sampled source footprint area, when available.
+        """
+        Return the sampled source footprint area, when available.
 
         Returns
         -------
@@ -356,7 +360,8 @@ class SimulationResult:
 
     @property
     def source_geometric_area(self) -> Quantity | None:
-        """Return the exact source footprint area, when available.
+        """
+        Return the exact source footprint area, when available.
 
         Returns
         -------
@@ -367,7 +372,8 @@ class SimulationResult:
 
     @property
     def linear_relative_residual(self) -> float | None:
-        """Return the relative linear-system residual, when available.
+        """
+        Return the relative linear-system residual, when available.
 
         Returns
         -------
@@ -378,7 +384,8 @@ class SimulationResult:
 
     @property
     def minimum_fluence(self) -> Quantity | None:
-        """Return the minimum nodal fluence, when recorded by the solver.
+        """
+        Return the minimum nodal fluence, when recorded by the solver.
 
         Returns
         -------
@@ -388,7 +395,8 @@ class SimulationResult:
         return cast(Quantity | None, self.diagnostics.get("minimum_fluence"))
 
     def summary(self, *, convergence: MomentRT.results.DetectorConvergenceResult | None = None) -> str:
-        """Format detector powers, sampling, energy balance, and diagnostics.
+        """
+        Format detector powers, sampling, energy balance, and diagnostics.
 
         Parameters
         ----------
@@ -453,7 +461,8 @@ class SimulationResult:
 
     @property
     def detector_power(self) -> dict[str, Quantity]:
-        """Return collected powers keyed by detector name.
+        """
+        Return collected powers keyed by detector name.
 
         Returns
         -------

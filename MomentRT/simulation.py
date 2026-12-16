@@ -25,7 +25,8 @@ class TransportSolver(Protocol):
         source: Any,
         mesh: MomentRT.mesh.CartesianMesh | MomentRT.mesh.TetrahedralMesh,
     ) -> MomentRT.results.SimulationResult | MomentRT.results.TransientResult | MomentRT.transport.frequency.FrequencyResult | MomentRT.fields.ScalarField:
-        """Solve the transport problem on a mesh supported by the implementation.
+        """
+        Solve the transport problem on a mesh supported by the implementation.
 
         Parameters
         ----------
@@ -46,7 +47,8 @@ class TransportSolver(Protocol):
 
 
 class Simulation:
-    """Compose physical geometry, illumination, a transport solver, and detectors.
+    """
+    Compose physical geometry, illumination, a transport solver, and detectors.
 
     Parameters
     ----------
@@ -74,7 +76,8 @@ class Simulation:
         solver: MomentRT.simulation.TransportSolver,
         detectors: Mapping[str, MomentRT.detector.SurfaceDetector] | None = None,
     ) -> None:
-        """Initialize the Simulation configuration.
+        """
+        Initialize the Simulation configuration.
 
         Parameters
         ----------
@@ -121,7 +124,8 @@ class Simulation:
         self.detectors = detectors
 
     def validate(self, *, wavelengths: Quantity | None = None) -> MomentRT.validation.ValidationReport:
-        """Inspect configuration, material coverage, and mesh footprint sampling.
+        """
+        Inspect configuration, material coverage, and mesh footprint sampling.
 
         Parameters
         ----------
@@ -483,7 +487,8 @@ class Simulation:
     def run(
         self,
     ) -> MomentRT.results.SimulationResult | MomentRT.results.BroadbandSimulationResult | MomentRT.results.TransientResult | MomentRT.transport.frequency.FrequencyResult:
-        """Solve the configured transport problem and evaluate all named detectors.
+        """
+        Solve the configured transport problem and evaluate all named detectors.
 
         Returns
         -------
@@ -666,7 +671,8 @@ class Simulation:
         return np.asarray(rows) * MomentRT.units.ureg.dimensionless
 
     def sweep(self, *, wavelengths: Quantity, optical_power: Quantity | None = None) -> MomentRT.results.SpectralSimulationResult:
-        """Solve wavelengths in supplied order without mutating this configuration.
+        """
+        Solve wavelengths in supplied order without mutating this configuration.
 
         optical_power may be a scalar or a same-length vector of powers. When
         omitted, every solve uses the configured source's optical_power.
@@ -795,7 +801,8 @@ class Simulation:
         )
 
     def run_adaptive(self, *, detector: str, tolerance: float = 0.005, max_iterations: int = 6, fraction: float = 0.5, area_tolerance: float = 0.05) -> MomentRT.convergence.AdaptiveScan:
-        """Refine using products of forward and adjoint residual indicators.
+        """
+        Refine using products of forward and adjoint residual indicators.
 
         Parameters
         ----------
@@ -829,7 +836,8 @@ class Simulation:
         power_atol: Quantity | None = None,
         required_consecutive: int = 2,
     ) -> MomentRT.results.DetectorConvergenceResult:
-        """Compare detector signals and footprint sampling across explicit meshes.
+        """
+        Compare detector signals and footprint sampling across explicit meshes.
 
         Parameters
         ----------
@@ -897,7 +905,8 @@ class Simulation:
         photocurrent_atol: Quantity | None = None,
         required_consecutive: int = 2,
     ) -> MomentRT.results.SpectralConvergenceResult:
-        """Check broadband power and current stability across wavelength grids.
+        """
+        Check broadband power and current stability across wavelength grids.
 
         Parameters
         ----------
@@ -949,7 +958,8 @@ class Simulation:
         length_unit: str = "mm",
         show: bool = True,
     ) -> MomentRT.plotting.Figure:
-        """Display the physical sample, source, and detector geometry in 3D.
+        """
+        Display the physical sample, source, and detector geometry in 3D.
 
         Parameters
         ----------

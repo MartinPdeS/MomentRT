@@ -9,7 +9,8 @@ import MomentRT
 
 
 class SampleSection:
-    """Snapshot of cell-center samples on an axis-aligned plane.
+    """
+    Snapshot of cell-center samples on an axis-aligned plane.
 
     Arrays use (vertical, horizontal) order. Physical inputs retain their units;
     optical-property arrays are stored in SI. No interpolation is applied.
@@ -59,7 +60,8 @@ class SampleSection:
         resolution: tuple[int, int],
         wavelength: Quantity | None = None,
     ) -> None:
-        """Initialize the SampleSection configuration.
+        """
+        Initialize the SampleSection configuration.
 
         Parameters
         ----------
@@ -162,7 +164,8 @@ class SampleSection:
         scale: Literal["linear", "log"] = "linear",
         show: bool = True,
     ) -> MomentRT.plotting.Figure:
-        """Create an interactive visualization of this object.
+        """
+        Create an interactive visualization of this object.
 
         Parameters
         ----------

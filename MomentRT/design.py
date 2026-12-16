@@ -12,7 +12,8 @@ import MomentRT
 
 
 class SensorOptimization:
-    """Compare local measurement designs under independent Gaussian errors.
+    """
+    Compare local measurement designs under independent Gaussian errors.
 
     Parameters
     ----------
@@ -51,7 +52,8 @@ class SensorOptimization:
 
     @classmethod
     def from_studies(cls, *, studies: Mapping[str, MomentRT.results.SensitivityStudy], region: str, increments: Mapping[Literal["oxygen_saturation", "hydration", "blood_volume_fraction"], float], noise: Quantity) -> SensorOptimization:
-        """Combine wavelength or geometry studies into one design.
+        """
+        Combine wavelength or geometry studies into one design.
 
         Parameters
         ----------
@@ -89,7 +91,8 @@ class SensorOptimization:
         return cls(names=names, jacobian=np.vstack(rows) * MomentRT.units.ureg.W, noise=noise)
 
     def optimize(self, *, count: int, target: int | None = None) -> tuple[tuple[str, ...], float]:
-        """Select a finite channel subset by information or target contrast.
+        """
+        Select a finite channel subset by information or target contrast.
 
         Parameters
         ----------

@@ -12,7 +12,8 @@ from MomentRT.transport.p1 import _PreparedDiffusion
 
 
 class P3:
-    """Full steady-state three-dimensional P3 transport on a finite sample.
+    """
+    Full steady-state three-dimensional P3 transport on a finite sample.
 
     Parameters
     ----------
@@ -153,7 +154,8 @@ class P3:
             MomentRT.boundary.RobinBoundary | MomentRT.boundary.ReflectingBoundary,
         ],
     ) -> None:
-        """Configure matched-index P3 boundaries.
+        """
+        Configure matched-index P3 boundaries.
 
         Parameters
         ----------
@@ -188,7 +190,8 @@ class P3:
         source: MomentRT.source.UniformSurfaceSource,
         mesh: MomentRT.mesh.CartesianMesh | MomentRT.mesh.TetrahedralMesh,
     ) -> MomentRT.results.SimulationResult:
-        """Solve the P3 moment equations at the source wavelength.
+        """
+        Solve the P3 moment equations at the source wavelength.
 
         Parameters
         ----------
@@ -211,7 +214,8 @@ class P3:
 
 
 class PN(P3):
-    """Experimental full odd-order spherical harmonics with matched Robin faces.
+    """
+    Experimental full odd-order spherical harmonics with matched Robin faces.
 
     Parameters
     ----------
@@ -250,7 +254,8 @@ class PN(P3):
 
 
 class SPN(PN):
-    """Simplified odd-order Legendre system with matched Robin or reflecting walls.
+    """
+    Simplified odd-order Legendre system with matched Robin or reflecting walls.
 
     Parameters
     ----------

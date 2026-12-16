@@ -13,7 +13,8 @@ import MomentRT
 
 
 class CartesianMesh:
-    """Cartesian node grid for observations or finite-element discretization.
+    """
+    Cartesian node grid for observations or finite-element discretization.
 
     Parameters
     ----------
@@ -38,7 +39,8 @@ class CartesianMesh:
     """
 
     def __init__(self, *, shape: tuple[int, int, int], spacing: Quantity, origin: Quantity) -> None:
-        """Initialize the CartesianMesh configuration.
+        """
+        Initialize the CartesianMesh configuration.
 
         Parameters
         ----------
@@ -80,7 +82,8 @@ class CartesianMesh:
 
     @property
     def bounds(self) -> Quantity:
-        """Return the lower and upper node coordinates.
+        """
+        Return the lower and upper node coordinates.
 
         Returns
         -------
@@ -100,7 +103,8 @@ class CartesianMesh:
 
     @property
     def name(self) -> str:
-        """Return the default overlay name for this mesh.
+        """
+        Return the default overlay name for this mesh.
 
         Returns
         -------
@@ -111,7 +115,8 @@ class CartesianMesh:
 
     @property
     def color(self) -> str:
-        """Return the default color used when this mesh is an overlay.
+        """
+        Return the default color used when this mesh is an overlay.
 
         Returns
         -------
@@ -122,7 +127,8 @@ class CartesianMesh:
 
     @property
     def resolution(self) -> Quantity | None:
-        """Return the requested maximum spacing, when supplied to from_sample.
+        """
+        Return the requested maximum spacing, when supplied to from_sample.
 
         Returns
         -------
@@ -135,7 +141,8 @@ class CartesianMesh:
         return None if self._resolution is None else self._resolution.copy()
 
     def copy(self) -> MomentRT.mesh.CartesianMesh:
-        """Copy the mesh coordinates and requested resolution independently.
+        """
+        Copy the mesh coordinates and requested resolution independently.
 
         Returns
         -------
@@ -154,7 +161,8 @@ class CartesianMesh:
         return mesh
 
     def plot(self, *, length_unit: str = "mm", max_edges: int = 20000, show: bool = True) -> MomentRT.plotting.Figure:
-        """Plot the Cartesian grid and its translucent bounding surface.
+        """
+        Plot the Cartesian grid and its translucent bounding surface.
 
         Parameters
         ----------
@@ -310,7 +318,8 @@ class CartesianMesh:
 
     @property
     def points(self) -> Quantity:
-        """Generate Cartesian node coordinates using ij array ordering.
+        """
+        Generate Cartesian node coordinates using ij array ordering.
 
         Returns
         -------
@@ -330,7 +339,8 @@ class CartesianMesh:
         resolution: Quantity | None = None,
         shape: tuple[int, int, int] | None = None,
     ) -> MomentRT.mesh.CartesianMesh:
-        """Create nodes spanning every face of the finite rectangular sample.
+        """
+        Create nodes spanning every face of the finite rectangular sample.
 
         Parameters
         ----------
@@ -406,7 +416,8 @@ class CartesianMesh:
 
 
 class TetrahedralMesh:
-    """Conforming linear tetrahedra filling a finite rectangular sample.
+    """
+    Conforming linear tetrahedra filling a finite rectangular sample.
 
     Generation and local refinement use OptiFEM. Resolution
     is a target element size, not a guaranteed upper bound on every edge.
@@ -421,7 +432,8 @@ class TetrahedralMesh:
     """
 
     def __init__(self, *, points: Quantity, tetrahedra: ArrayLike) -> None:
-        """Validate and snapshot a tetrahedral discretization.
+        """
+        Validate and snapshot a tetrahedral discretization.
 
         Parameters
         ----------
@@ -481,7 +493,8 @@ class TetrahedralMesh:
 
     @property
     def points(self) -> Quantity:
-        """Return an independent copy of the unstructured node positions.
+        """
+        Return an independent copy of the unstructured node positions.
 
         Returns
         -------
@@ -492,7 +505,8 @@ class TetrahedralMesh:
 
     @property
     def name(self) -> str:
-        """Return the default overlay name for this mesh.
+        """
+        Return the default overlay name for this mesh.
 
         Returns
         -------
@@ -503,7 +517,8 @@ class TetrahedralMesh:
 
     @property
     def color(self) -> str:
-        """Return the default color used when this mesh is an overlay.
+        """
+        Return the default color used when this mesh is an overlay.
 
         Returns
         -------
@@ -514,7 +529,8 @@ class TetrahedralMesh:
 
     @property
     def tetrahedra(self) -> NDArray[np.int64]:
-        """Return an independent copy of element connectivity.
+        """
+        Return an independent copy of element connectivity.
 
         Returns
         -------
@@ -525,7 +541,8 @@ class TetrahedralMesh:
 
     @property
     def faces(self) -> dict[MomentRT.boundary.Face, NDArray[np.int64]]:
-        """Return exterior triangles grouped by the six physical sample faces.
+        """
+        Return exterior triangles grouped by the six physical sample faces.
 
         Returns
         -------
@@ -536,7 +553,8 @@ class TetrahedralMesh:
 
     @property
     def shape(self) -> tuple[int]:
-        """Return the storage shape of an unstructured nodal scalar field.
+        """
+        Return the storage shape of an unstructured nodal scalar field.
 
         Returns
         -------
@@ -547,7 +565,8 @@ class TetrahedralMesh:
 
     @property
     def bounds(self) -> Quantity:
-        """Return the physical lower and upper node coordinates.
+        """
+        Return the physical lower and upper node coordinates.
 
         Returns
         -------
@@ -558,7 +577,8 @@ class TetrahedralMesh:
 
     @property
     def resolution(self) -> Quantity | None:
-        """Return the requested global target element size, when generated.
+        """
+        Return the requested global target element size, when generated.
 
         Returns
         -------
@@ -569,7 +589,8 @@ class TetrahedralMesh:
         return None if self._resolution is None else self._resolution.copy()
 
     def copy(self) -> MomentRT.mesh.TetrahedralMesh:
-        """Copy geometry and refinement rules without invoking the mesher.
+        """
+        Copy geometry and refinement rules without invoking the mesher.
 
         Returns
         -------
@@ -629,7 +650,8 @@ class TetrahedralMesh:
         sample: MomentRT.medium.StructuredMedium,
         resolution: Quantity,
     ) -> MomentRT.mesh.TetrahedralMesh:
-        """Generate a mesh conforming to the sample and all region interfaces.
+        """
+        Generate a mesh conforming to the sample and all region interfaces.
 
         Material assignment retains the sample's insertion precedence.
         The mesh generator is independent of the transport solver.
@@ -672,7 +694,8 @@ class TetrahedralMesh:
         )
 
     def refine_region(self, *, name: str, resolution: Quantity) -> None:
-        """Regenerate with a smaller target size in a named region; return None.
+        """
+        Regenerate with a smaller target size in a named region; return None.
 
         The rule covers the region's geometric support, including parts later
         overridden by other regions. Generation succeeds before mutation.
@@ -696,7 +719,8 @@ class TetrahedralMesh:
         self.__dict__.update(candidate.__dict__)
 
     def refine_near(self, *, objects: Iterable[object], resolution: Quantity, distance: Quantity) -> None:
-        """Regenerate with refinement near physical contact footprints.
+        """
+        Regenerate with refinement near physical contact footprints.
 
         The fine target applies within distance of each disk, including its
         interior and radius. It transitions to the global size over another
@@ -869,7 +893,8 @@ class TetrahedralMesh:
         return lower, size
 
     def plot(self, *, length_unit: str = "mm", max_edges: int = 20000, show: bool = True) -> MomentRT.plotting.Figure:
-        """Display tetrahedral edges to inspect local mesh resolution.
+        """
+        Display tetrahedral edges to inspect local mesh resolution.
 
         Parameters
         ----------

@@ -224,7 +224,8 @@ class SensitivityStudy:
         )
 
     def spatial_metrics(self, *, parameter: Literal["absorption", "reduced_scattering"] = "absorption") -> tuple[NDArray[np.float64], Quantity]:
-        """Compute signed cosine overlaps and effective sampling volumes.
+        """
+        Compute signed cosine overlaps and effective sampling volumes.
 
         Parameters
         ----------
@@ -249,7 +250,8 @@ class SensitivityStudy:
         return normalized @ normalized.T, (np.sum(abs(weights), axis=1) / norms) ** 2 * MomentRT.units.ureg.m**3
 
     def depth_profile(self, *, parameter: Literal["absorption", "reduced_scattering"] = "absorption", cumulative: bool = False) -> tuple[Quantity, Quantity]:
-        """Integrate across each Cartesian depth interval.
+        """
+        Integrate across each Cartesian depth interval.
 
         Parameters
         ----------
@@ -275,7 +277,8 @@ class SensitivityStudy:
         return np.arange(1, loss.shape[1] + 1) * spacing[2] * MomentRT.units.ureg.m, loss * MomentRT.units.ureg.m
 
     def plot_overlap(self, *, parameter: Literal["absorption", "reduced_scattering"] = "absorption", level: Quantity, show: bool = True) -> MomentRT.plotting.Figure:
-        """Overlay equal-magnitude positive and negative sensitivity shells.
+        """
+        Overlay equal-magnitude positive and negative sensitivity shells.
 
         Parameters
         ----------

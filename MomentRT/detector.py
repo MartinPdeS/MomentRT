@@ -26,7 +26,8 @@ class NegativeDetectorPowerError(ValueError):
 
 
 class DetectorResponsivity:
-    """Tabulated detector responsivity with linear interpolation and no extrapolation.
+    """
+    Tabulated detector responsivity with linear interpolation and no extrapolation.
 
     Parameters
     ----------
@@ -38,7 +39,8 @@ class DetectorResponsivity:
     """
 
     def __init__(self, *, wavelengths: Quantity, responsivity: Quantity) -> None:
-        """Validate and snapshot the electrical responsivity table.
+        """
+        Validate and snapshot the electrical responsivity table.
 
         Parameters
         ----------
@@ -70,7 +72,8 @@ class DetectorResponsivity:
         self.responsivity = responsivity.copy()
 
     def at(self, *, wavelength: Quantity) -> Quantity:
-        """Interpolate responsivity within the supplied wavelength interval.
+        """
+        Interpolate responsivity within the supplied wavelength interval.
 
         Parameters
         ----------
@@ -118,7 +121,8 @@ class DetectorResponsivity:
         responsivity_unit: str = "A/W",
         show: bool = True,
     ) -> MomentRT.plotting.Figure:
-        """Plot the tabulated linear electrical response.
+        """
+        Plot the tabulated linear electrical response.
 
         Parameters
         ----------
@@ -155,7 +159,8 @@ class DetectorResponsivity:
 
 
 class SurfaceDetector:
-    """Circular aperture in a sample face with a cone of accepted outgoing rays.
+    """
+    Circular aperture in a sample face with a cone of accepted outgoing rays.
 
     collection_axis points along collected ray propagation, out of the sample.
     The aperture lies in the configured face even when the collection axis is
@@ -205,7 +210,8 @@ class SurfaceDetector:
         name: str = "Surface detector",
         color: str = "royalblue",
     ) -> None:
-        """Initialize the SurfaceDetector configuration.
+        """
+        Initialize the SurfaceDetector configuration.
 
         Parameters
         ----------
@@ -326,7 +332,8 @@ class SurfaceDetector:
         name: str = "Surface detector",
         color: str = "royalblue",
     ) -> SurfaceDetector:
-        """Place an outward-facing detector using absolute in-plane coordinates.
+        """
+        Place an outward-facing detector using absolute in-plane coordinates.
 
         Parameters
         ----------
@@ -450,7 +457,8 @@ class SurfaceDetector:
         name: str = "Surface detector",
         color: str = "royalblue",
     ) -> SurfaceDetector:
-        """Collect all escaping irradiance across a circular contact aperture.
+        """
+        Collect all escaping irradiance across a circular contact aperture.
 
         Parameters
         ----------
@@ -494,7 +502,8 @@ class SurfaceDetector:
 
     @property
     def angular_fraction(self) -> float:
-        """Fraction of Lambertian escaping irradiance inside the acceptance cone.
+        """
+        Fraction of Lambertian escaping irradiance inside the acceptance cone.
 
         Returns
         -------
@@ -668,7 +677,8 @@ class SurfaceDetector:
         return selected, sampled_area, power, fraction
 
     def measure(self, *, result: MomentRT.results.SimulationResult) -> MomentRT.results.DetectorResult:
-        """Integrate the solved escaping field over the sampled disk aperture.
+        """
+        Integrate the solved escaping field over the sampled disk aperture.
 
         Parameters
         ----------

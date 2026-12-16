@@ -15,7 +15,8 @@ _LOGGER = logging.getLogger(__name__)
 
 
 class MeshConvergence:
-    """Configure a detector-power mesh-refinement study at one wavelength.
+    """
+    Configure a detector-power mesh-refinement study at one wavelength.
 
     Parameters
     ----------
@@ -66,7 +67,8 @@ class MeshConvergence:
         required_consecutive: int = 2,
         progress: bool = True,
     ) -> None:
-        """Store the simulation and the explicit coarse-to-fine study settings.
+        """
+        Store the simulation and the explicit coarse-to-fine study settings.
 
         Parameters
         ----------
@@ -106,7 +108,8 @@ class MeshConvergence:
         self.progress = progress
 
     def run(self) -> MomentRT.results.DetectorConvergenceResult:
-        """Run the mesh study with the current simulation configuration.
+        """
+        Run the mesh study with the current simulation configuration.
 
         Returns
         -------

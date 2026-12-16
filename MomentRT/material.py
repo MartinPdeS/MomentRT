@@ -9,7 +9,8 @@ import MomentRT
 
 
 class Material:
-    """Wavelength-independent optical coefficients for moment models.
+    """
+    Wavelength-independent optical coefficients for moment models.
 
     Parameters
     ----------
@@ -92,7 +93,8 @@ class Material:
         anisotropy: float | None = None,
         phase_function: MomentRT.phase_function.PhaseFunction,
     ) -> None:
-        """Initialize the Material configuration.
+        """
+        Initialize the Material configuration.
 
         Parameters
         ----------
@@ -214,7 +216,8 @@ class Material:
         )
 
     def at(self, *, wavelength: Quantity) -> MomentRT.material.Material:
-        """Return this wavelength-independent material at a positive wavelength.
+        """
+        Return this wavelength-independent material at a positive wavelength.
 
         Parameters
         ----------
@@ -239,7 +242,8 @@ class Material:
 
 
 class SpectralMaterial:
-    """Tabulated optical coefficients with linear interpolation and no extrapolation.
+    """
+    Tabulated optical coefficients with linear interpolation and no extrapolation.
 
     wavelengths must increase strictly. Coefficient arrays have the same shape.
     refractive_index is a positive plain scalar or an array on the same grid.
@@ -276,7 +280,8 @@ class SpectralMaterial:
         anisotropy: float | ArrayLike | None = None,
         phase_function: MomentRT.phase_function.PhaseFunction,
     ) -> None:
-        """Initialize the SpectralMaterial configuration.
+        """
+        Initialize the SpectralMaterial configuration.
 
         Parameters
         ----------
@@ -372,7 +377,8 @@ class SpectralMaterial:
                     phase_function.moments(anisotropy=float(value))
 
     def at(self, *, wavelength: Quantity) -> MomentRT.material.Material:
-        """Evaluate a monochromatic Material without modifying the table.
+        """
+        Evaluate a monochromatic Material without modifying the table.
 
         Parameters
         ----------

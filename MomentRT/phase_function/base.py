@@ -24,7 +24,8 @@ def _cosines(*, cosine: ArrayLike) -> NDArray[np.float64]:
 
 
 class PhaseFunction(ABC):
-    """Axisymmetric scalar phase function normalized over the unit sphere.
+    """
+    Axisymmetric scalar phase function normalized over the unit sphere.
 
     The normalized moment of degree l is the spherical integral of the
     phase function times the Legendre polynomial P_l. Polarization and
@@ -33,7 +34,8 @@ class PhaseFunction(ABC):
 
     @abstractmethod
     def evaluate(self, *, cosine: ArrayLike, anisotropy: float | None = None) -> NDArray[np.float64]:
-        """Evaluate probability density per unit solid angle.
+        """
+        Evaluate probability density per unit solid angle.
 
         Parameters
         ----------
@@ -51,7 +53,8 @@ class PhaseFunction(ABC):
 
     @abstractmethod
     def moments(self, *, anisotropy: float | None = None) -> NDArray[np.float64]:
-        """Return the normalized Legendre moments from degree zero to three.
+        """
+        Return the normalized Legendre moments from degree zero to three.
 
         Parameters
         ----------

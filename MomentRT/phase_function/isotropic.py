@@ -11,7 +11,8 @@ class Isotropic(PhaseFunction):
     """Equal scalar scattering probability per unit solid angle."""
 
     def evaluate(self, *, cosine: ArrayLike, anisotropy: float | None = None) -> NDArray[np.float64]:
-        """Evaluate the isotropic phase density.
+        """
+        Evaluate the isotropic phase density.
 
         Parameters
         ----------
@@ -30,7 +31,8 @@ class Isotropic(PhaseFunction):
         return np.ones_like(_cosines(cosine=cosine)) / (4 * np.pi)
 
     def moments(self, *, anisotropy: float | None = None) -> NDArray[np.float64]:
-        """Return the isotropic Legendre moments.
+        """
+        Return the isotropic Legendre moments.
 
         Parameters
         ----------

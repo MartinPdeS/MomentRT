@@ -673,7 +673,8 @@ class AdaptiveScan:
         current.solver = copy.copy(simulation.solver)
         current.solver.retain_adjoint = True
         sensor = current.detectors[detector]
-        assert isinstance(current.source, MomentRT.source.UniformSurfaceSource) and isinstance(current.medium, MomentRT.medium.StructuredMedium)
+        if not isinstance(current.source, MomentRT.source.UniformSurfaceSource) or not isinstance(current.medium, MomentRT.medium.StructuredMedium):
+            raise TypeError("Refinement requires a finite sample with surface illumination.")
         self.meshes: list[MomentRT.mesh.CartesianMesh | MomentRT.mesh.TetrahedralMesh] = []
         history: list[float] = []
         sizes = []
@@ -758,7 +759,7 @@ class AdaptiveScan:
                 figure.add_trace(trace)
                 owners.append(index)
         steps = [dict(label=f"{count} cells · {power:.4g} µW", method="update", args=[{"visible": [owner == index for owner in owners]}]) for index, (count, power) in enumerate(zip(self.cells, self.powers.to("uW").magnitude))]
-        figure.update_layout(scene_uirevision="mesh", scene_zaxis_autorange="reversed", sliders=[dict(steps=steps)])
+        figure.update_layout(scene_uirevision="mesh", scene_zaxis_autorange="reversed", margin=dict(b=55, l=40, r=40), sliders=[dict(steps=steps, len=0.8, x=0.1)])
         if show:
             figure.show()
         return figure

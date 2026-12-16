@@ -188,7 +188,7 @@ class Simulation:
         infinite = isinstance(solver, MomentRT.transport.diffusion.InfiniteDiffusion)
 
         if not finite and not infinite:
-            errors.append("Preflight validation supports Diffusion, SP3, P3, TransientP1, and InfiniteDiffusion solvers.")
+            errors.append("Preflight validation supports built-in MomentRT transport solvers.")
 
         if finite and not isinstance(medium, MomentRT.medium.StructuredMedium):
             errors.append("Finite solvers require a StructuredMedium.")
@@ -298,7 +298,7 @@ class Simulation:
                                 MomentRT.phase_function.HenyeyGreenstein,
                             )
                         ):
-                            resolved._phase_moments()
+                            resolved._transport_factors(order=solver.order if isinstance(solver, MomentRT.transport.p3.P3) else 3)
                     except (ValueError, TypeError) as error:
                         errors.append(f"Material {name!r} at {wavelength:~P}: {error}")
 
@@ -320,15 +320,13 @@ class Simulation:
                 MomentRT.transport.interfaces.InterfaceP1,
                 MomentRT.transport.sp3.SP3,
                 MomentRT.transport.p3.P3,
+                MomentRT.transport.frequency.FrequencyDomainP1,
             ),
         ):
             try:
                 MomentRT.transport.diffusion.Diffusion(boundaries=solver.boundaries)
 
-                if isinstance(solver, MomentRT.transport.sp3.SP3):
-                    MomentRT.transport.sp3.SP3(boundaries=solver.boundaries)
-
-                if isinstance(solver, MomentRT.transport.p3.SPN):
+                if isinstance(solver, (MomentRT.transport.sp3.SP3, MomentRT.transport.p3.SPN)):
                     MomentRT.transport.sp3.SP3(boundaries=solver.boundaries)
                 elif isinstance(solver, MomentRT.transport.p3.P3):
                     MomentRT.transport.p3.P3(boundaries=solver.boundaries)

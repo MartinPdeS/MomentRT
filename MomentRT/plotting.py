@@ -1667,13 +1667,10 @@ def plot_streamlines(*, result: MomentRT.results.SimulationResult, seeds: Quanti
     figure = make_figure(length_unit="mm")
     for seed in points:
         path = [seed]
+        if np.any(seed < origin) or np.any(seed > origin + spacing * counts):
+            raise ValueError("Seed outside mesh.")
         for _ in range(steps):
             position = (path[-1] - origin) / spacing
-            if np.any(position < 0) or np.any(position > counts):
-                if len(path) == 1:
-                    raise ValueError("Seed outside mesh.")
-                path.pop()
-                break
             voxel = np.minimum(np.floor(position).astype(int), counts - 1)
             # The Kuhn simplex is determined by descending fractional coordinates.
             block = orders.index(tuple(np.argsort(voxel - position, kind="stable")))
@@ -1681,7 +1678,10 @@ def plot_streamlines(*, result: MomentRT.results.SimulationResult, seeds: Quanti
             norm = np.linalg.norm(vector)
             if not norm:
                 break
-            path.append(path[-1] + 0.1 * min(spacing) * vector / norm)
+            following = path[-1] + 0.1 * min(spacing) * vector / norm
+            if np.any(following < origin) or np.any(following > origin + spacing * counts):
+                break
+            path.append(following)
         x, y, z = np.asarray(path).T
         figure.add_scatter3d(x=x, y=y, z=z, mode="lines", showlegend=False)
     figure.update_layout(scene_zaxis_autorange="reversed")

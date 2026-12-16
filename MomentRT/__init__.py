@@ -25,6 +25,7 @@ import MomentRT.transport
 import MomentRT.transport.diffusion
 import MomentRT.transport.infinite_p1
 import MomentRT.transport.frequency
+import MomentRT.transport.interfaces
 import MomentRT.transport.p1
 import MomentRT.transport.p3
 import MomentRT.transport.sp3
@@ -82,6 +83,8 @@ SP3 = MomentRT.transport.SP3
 P3 = MomentRT.transport.P3
 PN = MomentRT.transport.p3.PN
 SPN = MomentRT.transport.p3.SPN
+InterfaceP1 = MomentRT.transport.interfaces.InterfaceP1
+InterfaceStack = MomentRT.transport.interfaces.InterfaceStack
 FrequencyDomainP1 = MomentRT.transport.frequency.FrequencyDomainP1
 FrequencyResult = MomentRT.transport.frequency.FrequencyResult
 TransientP1 = MomentRT.transport.TransientP1
@@ -100,6 +103,8 @@ UniformSurfaceSource = MomentRT.source.UniformSurfaceSource
 ureg = MomentRT.units.ureg
 
 __all__ = [
+    "InterfaceStack",
+    "InterfaceP1",
     "PN",
     "SPN",
     "FrequencyDomainP1",

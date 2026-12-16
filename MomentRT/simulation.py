@@ -173,6 +173,7 @@ class Simulation:
             solver,
             (
                 MomentRT.transport.diffusion.Diffusion,
+                MomentRT.transport.interfaces.InterfaceP1,
                 MomentRT.transport.sp3.SP3,
                 MomentRT.transport.p3.P3,
                 MomentRT.transport.transient_p1.TransientP1,
@@ -297,7 +298,7 @@ class Simulation:
                     except (ValueError, TypeError) as error:
                         errors.append(f"Material {name!r} at {wavelength:~P}: {error}")
 
-                if indices and any(index != indices[0][1] for _, index in indices):
+                if not isinstance(solver, MomentRT.transport.interfaces.InterfaceP1) and indices and any(index != indices[0][1] for _, index in indices):
                     details = ", ".join(f"{name!r}={index:g}" for name, index in indices)
 
                     errors.append(f"Internal refractive-index jumps are unsupported at {wavelength:~P}: {details}.")
@@ -312,6 +313,7 @@ class Simulation:
             solver,
             (
                 MomentRT.transport.diffusion.Diffusion,
+                MomentRT.transport.interfaces.InterfaceP1,
                 MomentRT.transport.sp3.SP3,
                 MomentRT.transport.p3.P3,
             ),

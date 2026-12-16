@@ -85,3 +85,19 @@ def test_angular_hierarchy(slab, family, reference):
         model = family(boundaries=boundaries, order=order)
         result = model.solve(medium=slab.medium, source=rt.UniformSurfaceSource(face="z_min", optical_power=1 * u.mW, wavelength=850 * u.nm), mesh=rt.CartesianMesh.from_sample(sample=slab.medium, shape=(3, 3, 3)))
         assert abs(result.energy_balance["residual_power"].to("W").magnitude) < 1e-14
+
+
+def test_interface_stack_and_split_traces(slab):
+    stack = rt.InterfaceStack(indices=[1, 1.5])
+    reverse = rt.InterfaceStack(indices=[1.5, 1])
+    assert stack.transmission(cosine=1) == pytest.approx(0.96)
+    assert reverse.transmission(cosine=0.1) == 0
+    assert stack.diffuse_fraction() == pytest.approx(1.5**2 * reverse.diffuse_fraction())
+    assert rt.InterfaceStack(indices=[1, 1]).diffuse_fraction(numerical_aperture=0.3) == pytest.approx(0.09)
+    expected = slab.run()
+    slab.solver = rt.InterfaceP1(boundaries=slab.solver.boundaries)
+    np.testing.assert_allclose(slab.run().fluence.values.magnitude, expected.fluence.values.magnitude, atol=1e-9)
+    slab.medium.add_layer(name="top", thickness=1 * u.mm, material=rt.Material(absorption=0.1 / u.mm, reduced_scattering=1 / u.mm, refractive_index=1.2, phase_function=rt.Isotropic()))
+    result = slab.run()
+    assert result.diagnostics["interface_faces"] == 72
+    assert abs(result.energy_balance["residual_power"].to("W").magnitude) < 1e-14

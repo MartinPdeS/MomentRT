@@ -4,7 +4,9 @@ Choose a workflow
 MomentRT exposes steady-state P1, SP3, and full P3 workflows. Choose based on
 whether the physical domain is unbounded and homogeneous or a finite sample
 with an explicitly modeled illuminated boundary. For sampled diffuse pulses,
-see the :doc:`time-dependent P1 solver <time_dependent>`.
+see the :doc:`time-dependent P1 solver <time_dependent>`. For modulated
+light, adaptive meshes, refracting interfaces and reconstruction, follow
+:doc:`advanced`.
 
 .. grid:: 1 2 2 2
    :gutter: 3
@@ -87,6 +89,7 @@ see the :doc:`time-dependent P1 solver <time_dependent>`.
 .. toctree::
    :hidden:
 
+   Advanced workflows <advanced>
    Meshes and local refinement <meshes>
    Choose a transport model <model_selection>
    Sensor validation <sensor_validation>

@@ -6,6 +6,11 @@ The compatibility and deprecation policy is in [CONTRIBUTING.rst](CONTRIBUTING.r
 
 ## [Unreleased]
 
+- Require OptiFEM 0.4 or newer for planned assembly, additional direct and iterative P1 solvers and detector-guided refinement.
+- Add frequency-domain P1 and experimental higher angular orders, dielectric stacks and internal partial-current interfaces.
+- Add tissue mixtures, signed sensitivity metrics, sensor subset selection and grouped absorption inversion.
+- Add Cartesian cuts, field and mesh sliders, layer views, flux lines, VTK export and a four-illumination reconstruction tutorial.
+
 ## [0.16.1] - 2026-12-16
 
 - Add interactive 3D sensitivity banana examples with adjustable isosurfaces,

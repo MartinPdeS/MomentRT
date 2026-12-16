@@ -65,3 +65,23 @@ def test_frequency_dc_and_derivative(slab):
             powers.append(slab.run().detector_power["probe"].magnitude)
         slab.medium.background.absorption = reference
         np.testing.assert_allclose(result.absorption_derivative["probe"].sum().magnitude, (powers[1] - powers[0]) / 0.002, rtol=1e-6)
+
+
+@pytest.mark.parametrize("family,reference", [(rt.PN, rt.P3), (rt.SPN, rt.SP3)])
+def test_angular_hierarchy(slab, family, reference):
+    boundaries = slab.solver.boundaries
+    slab.solver = reference(boundaries=boundaries)
+    expected = slab.run()
+    slab.solver = family(boundaries=boundaries, order=3, linear_solver="gmres")
+    result = slab.run()
+    np.testing.assert_allclose(result.fluence.values.magnitude, expected.fluence.values.magnitude, atol=1e-6)
+    np.testing.assert_allclose(result.flux.values.magnitude, expected.flux.values.magnitude, atol=1e-6)
+    np.testing.assert_allclose(result.detector_power["probe"].magnitude, expected.detector_power["probe"].magnitude, rtol=1e-7)
+    slab.solver = rt.P1(boundaries=boundaries)
+    steady = slab.run()
+    slab.solver = family(boundaries=boundaries, order=1)
+    np.testing.assert_allclose(slab.run().fluence.values.magnitude, steady.fluence.values.magnitude, atol=1e-9)
+    for order in (5, 7):
+        model = family(boundaries=boundaries, order=order)
+        result = model.solve(medium=slab.medium, source=rt.UniformSurfaceSource(face="z_min", optical_power=1 * u.mW, wavelength=850 * u.nm), mesh=rt.CartesianMesh.from_sample(sample=slab.medium, shape=(3, 3, 3)))
+        assert abs(result.energy_balance["residual_power"].to("W").magnitude) < 1e-14

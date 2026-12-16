@@ -322,7 +322,9 @@ class Simulation:
                 if isinstance(solver, MomentRT.transport.sp3.SP3):
                     MomentRT.transport.sp3.SP3(boundaries=solver.boundaries)
 
-                if isinstance(solver, MomentRT.transport.p3.P3):
+                if isinstance(solver, MomentRT.transport.p3.SPN):
+                    MomentRT.transport.sp3.SP3(boundaries=solver.boundaries)
+                elif isinstance(solver, MomentRT.transport.p3.P3):
                     MomentRT.transport.p3.P3(boundaries=solver.boundaries)
             except (ValueError, TypeError, AttributeError) as error:
                 errors.append(f"Boundaries: {error}")

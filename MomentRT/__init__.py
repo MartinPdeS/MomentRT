@@ -80,6 +80,8 @@ TransportSolver = MomentRT.simulation.TransportSolver
 Simulation = MomentRT.simulation.Simulation
 SP3 = MomentRT.transport.SP3
 P3 = MomentRT.transport.P3
+PN = MomentRT.transport.p3.PN
+SPN = MomentRT.transport.p3.SPN
 FrequencyDomainP1 = MomentRT.transport.frequency.FrequencyDomainP1
 FrequencyResult = MomentRT.transport.frequency.FrequencyResult
 TransientP1 = MomentRT.transport.TransientP1
@@ -98,6 +100,8 @@ UniformSurfaceSource = MomentRT.source.UniformSurfaceSource
 ureg = MomentRT.units.ureg
 
 __all__ = [
+    "PN",
+    "SPN",
     "FrequencyDomainP1",
     "FrequencyResult",
     "TransientP1",

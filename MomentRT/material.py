@@ -180,10 +180,25 @@ class Material:
 
         return values
 
-    def _transport_factors(self) -> np.ndarray:
+    def _transport_factors(self, *, order: int = 3) -> np.ndarray:
         """Return scattering attenuation factors relative to reduced scattering."""
         moments = self._phase_moments()
 
+        if order > 3:
+            phase = self.phase_function
+            if isinstance(phase, MomentRT.phase_function.HenyeyGreenstein):
+                return np.r_[0.0, np.cumsum(moments[1] ** np.arange(order))]
+            if isinstance(phase, MomentRT.phase_function.Tabulated):
+                nodes, weights = np.polynomial.legendre.leggauss((order + 3) // 2)
+                lower, upper = phase.cosine[:-1], phase.cosine[1:]
+                mu = (lower[:, None] + upper[:, None] + (upper - lower)[:, None] * nodes) / 2
+                integrand = np.pi * np.interp(mu, phase.cosine, phase.values) * (upper - lower)[:, None] * weights
+                moments = np.einsum("ijk,ij->k", np.polynomial.legendre.legvander(mu, order), integrand)
+            elif isinstance(phase, (MomentRT.phase_function.Isotropic, MomentRT.phase_function.Rayleigh)):
+                moments = np.pad(moments, (0, order - 3))
+            else:
+                raise ValueError("Higher orders require a known phase function or a tabulated angular distribution.")
+            return np.r_[0.0, (1 - moments[1:]) / (1 - moments[1])]
         if isinstance(self.phase_function, MomentRT.phase_function.HenyeyGreenstein):
             g = moments[1]
 

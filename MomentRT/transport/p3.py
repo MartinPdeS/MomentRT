@@ -35,6 +35,9 @@ class P3:
         "Detector angular acceptance uses a Lambertian approximation; validate the selected model against an independent reference for the intended use.",
     )
 
+    order = 3
+    simplified = False
+    linear_solver = "lu"
     _EVEN = [(degree, order) for degree in (0, 2) for order in range(-degree, degree + 1)]
     _ODD = [(degree, order) for degree in (1, 3) for order in range(-degree, degree + 1)]
 
@@ -65,18 +68,18 @@ class P3:
         return np.column_stack(values)
 
     @staticmethod
-    def _angular_quadrature(*, normal: np.ndarray | None = None) -> tuple[np.ndarray, np.ndarray]:
+    def _angular_quadrature(*, order: int = 3, normal: np.ndarray | None = None) -> tuple[np.ndarray, np.ndarray]:
         """Integrate the sphere or the outward hemisphere about an axis-aligned normal."""
         nodes: np.ndarray
         weights: np.ndarray
-        nodes, weights = np.polynomial.legendre.leggauss(8)
+        nodes, weights = np.polynomial.legendre.leggauss(max(8, order + 2))
 
         if normal is not None:
             nodes = (nodes + 1) / 2
 
             weights = weights / 2
 
-        azimuth = 2 * np.pi * np.arange(16) / 16
+        azimuth = 2 * np.pi * np.arange(2 * len(nodes)) / (2 * len(nodes))
 
         mu, angle = np.meshgrid(nodes, azimuth, indexing="ij")
 
@@ -102,6 +105,8 @@ class P3:
     @classmethod
     def _angular_operators(
         cls,
+        *,
+        order: int = 3,
     ) -> tuple[
         np.ndarray,
         np.ndarray,
@@ -109,11 +114,11 @@ class P3:
         dict[MomentRT.boundary.Face, np.ndarray],
     ]:
         """Build exact P3 streaming and matched-index half-range matrices."""
-        directions, weights = cls._angular_quadrature()
+        directions, weights = cls._angular_quadrature(order=order)
 
-        even = cls._harmonics(directions=directions, modes=cls._EVEN)
+        even = cls._harmonics(directions=directions, modes=[(degree, m) for degree in range(0, order, 2) for m in range(-degree, degree + 1)])
 
-        odd = cls._harmonics(directions=directions, modes=cls._ODD)
+        odd = cls._harmonics(directions=directions, modes=[(degree, m) for degree in range(1, order + 1, 2) for m in range(-degree, degree + 1)])
 
         streaming = np.einsum("q,qo,qi,qe->ioe", weights, odd, directions, even)
 
@@ -128,9 +133,9 @@ class P3:
 
             normal["xyz".index(face[0])] = -1 if face.endswith("min") else 1
 
-            outward, face_weights = cls._angular_quadrature(normal=normal)
+            outward, face_weights = cls._angular_quadrature(normal=normal, order=order)
 
-            face_even = cls._harmonics(directions=outward, modes=cls._EVEN)
+            face_even = cls._harmonics(directions=outward, modes=[(degree, m) for degree in range(0, order, 2) for m in range(-degree, degree + 1)])
 
             weighted_mu = face_weights * (outward @ normal)
 
@@ -171,9 +176,10 @@ class P3:
         source: MomentRT.source.UniformSurfaceSource,
         mesh: MomentRT.mesh.CartesianMesh | MomentRT.mesh.TetrahedralMesh,
     ) -> _PreparedP3:
-        validated = P3(boundaries=self.boundaries)
-
-        return _PreparedP3(medium=medium, source=source, mesh=mesh, boundaries=validated.boundaries)
+        validated = MomentRT.transport.SP3(boundaries=self.boundaries) if self.simplified else P3(boundaries=self.boundaries)
+        prepared = _PreparedP3(medium=medium, source=source, mesh=mesh, boundaries=validated.boundaries)
+        prepared.model = self
+        return prepared
 
     def solve(
         self,
@@ -204,8 +210,54 @@ class P3:
         return prepared.solve(medium=medium, source=source, mesh=mesh)
 
 
+class PN(P3):
+    """Experimental full odd-order spherical harmonics with matched Robin faces.
+
+    Parameters
+    ----------
+    order : int
+        Positive odd degree. Dense block assembly grows rapidly with order.
+    boundaries : mapping
+        Matched-index conditions on every face.
+    linear_solver : str
+        Direct lu or restarted gmres with block Jacobi.
+    """
+
+    def __init__(self, *, order: int, boundaries: Mapping[MomentRT.boundary.Face, MomentRT.boundary.RobinBoundary | MomentRT.boundary.ReflectingBoundary], linear_solver: str = "lu") -> None:
+        """Configure degree, boundary closure and sparse solution method."""
+        if type(order) is not int or order < 1 or order % 2 == 0:
+            raise ValueError("Choose a positive odd angular order.")
+        if linear_solver not in ("lu", "gmres"):
+            raise ValueError("Choose lu or gmres.")
+        if self.simplified:
+            self.boundaries = MomentRT.transport.SP3(boundaries=boundaries).boundaries
+        else:
+            super().__init__(boundaries=boundaries)
+        self.order = order
+        self.linear_solver = linear_solver
+        self.model_notes = (f"Experimental {'simplified' if self.simplified else 'full'} angular order {order} with diffuse illumination and Lambertian detection.",)
+
+
+class SPN(PN):
+    """Simplified odd-order Legendre system with matched Robin or reflecting walls.
+
+    Parameters
+    ----------
+    order : int
+        Positive odd degree.
+    boundaries : mapping
+        Explicit conditions on all six faces.
+    linear_solver : str
+        Direct lu or block-preconditioned gmres.
+    """
+
+    simplified = True
+
+
 class _PreparedP3(_PreparedDiffusion):
     """Prepare physical geometry once for one solve or wavelength sweep."""
+
+    model: P3
 
     @cached_property
     def _face_masses(self) -> dict[MomentRT.boundary.Face, OptiFEM.SparseMatrix]:
@@ -241,9 +293,30 @@ class _PreparedP3(_PreparedDiffusion):
 
         scattering = np.array([material.reduced_scattering.to("1/m").magnitude for material in materials])
 
-        factors = np.array([material._transport_factors() for material in materials])
-
-        streaming, current, face_matrices, face_source = MomentRT.transport.p3.P3._angular_operators()
+        order = self.model.order
+        name = f"{'SP' if self.model.simplified else 'P'}{order}"
+        factors = np.array([material._transport_factors(order=order) for material in materials])
+        if self.model.simplified:
+            # Scalar even Legendre modes and one odd vector per odd degree.
+            # Replicate the slab streaming coupling along the three spatial axes.
+            even_modes = [(degree, 0) for degree in range(0, order, 2)]
+            odd_modes = [(degree, axis) for degree in range(1, order + 1, 2) for axis in range(3)]
+            nodes, weights = np.polynomial.legendre.leggauss(order + 2)
+            degrees = np.arange(order + 1)
+            basis = np.sqrt((2 * degrees + 1) / (4 * np.pi))
+            polynomials = np.polynomial.legendre.legvander(nodes, order) * basis
+            coupling = 2 * np.pi * polynomials[:, 1::2].T @ ((weights * nodes)[:, None] * polynomials[:, ::2])
+            streaming = np.einsum("ij,oe->ioje", np.eye(3), coupling).reshape(3, len(odd_modes), len(even_modes))
+            current = np.sqrt(4 * np.pi) * streaming[:, :, 0]
+            mu = (nodes + 1) / 2
+            half = (np.polynomial.legendre.legvander(mu, order) * basis)[:, ::2]
+            boundary = 2 * np.pi * half.T @ ((weights * mu)[:, None] * half)
+            face_matrices = {face: boundary if isinstance(condition, MomentRT.boundary.RobinBoundary) else np.zeros_like(boundary) for face, condition in self.boundaries.items()}
+            face_source = {face: half.T @ (weights * mu) for face in self.boundaries}
+        else:
+            even_modes = [(degree, m) for degree in range(0, order, 2) for m in range(-degree, degree + 1)]
+            odd_modes = [(degree, m) for degree in range(1, order + 1, 2) for m in range(-degree, degree + 1)]
+            streaming, current, face_matrices, face_source = P3._angular_operators(order=order)
 
         geometry = self.geometry
 
@@ -261,17 +334,17 @@ class _PreparedP3(_PreparedDiffusion):
         for label in self.region_matrices:
             selection = self.labels == label
 
-            odd_sigma = np.array([absorption[label] + scattering[label] * factors[label, degree] for degree, _ in MomentRT.transport.p3.P3._ODD])
+            odd_sigma = np.array([absorption[label] + scattering[label] * factors[label, degree] for degree, _ in odd_modes])
 
             diffusion = np.einsum("ioe,o,jof->eijf", streaming, 1 / odd_sigma, streaming)
 
-            even_sigma = np.array([absorption[label] if degree == 0 else absorption[label] + scattering[label] * factors[label, 2] for degree, _ in MomentRT.transport.p3.P3._EVEN])
+            even_sigma = np.array([absorption[label] if degree == 0 else absorption[label] + scattering[label] * factors[label, degree] for degree, _ in even_modes])
 
             region_operators[label] = (selection, diffusion, even_sigma)
 
-        for a in range(len(MomentRT.transport.p3.P3._EVEN)):
+        for a in range(len(even_modes)):
             blocks.append([])
-            for b in range(len(MomentRT.transport.p3.P3._EVEN)):
+            for b in range(len(even_modes)):
                 local = np.zeros(local_shape)
 
                 for selection, diffusion, _ in region_operators.values():
@@ -292,8 +365,8 @@ class _PreparedP3(_PreparedDiffusion):
                         blocks[a][b] += even_sigma[a] * self.region_matrices[label][1]
 
         for face, matrix in self._face_masses.items():
-            for a in range(len(MomentRT.transport.p3.P3._EVEN)):
-                for b in range(len(MomentRT.transport.p3.P3._EVEN)):
+            for a in range(len(even_modes)):
+                for b in range(len(even_modes)):
                     blocks[a][b] += face_matrices[face][a, b] * matrix
 
         operator = OptiFEM.SparseMatrix.from_blocks(blocks=blocks)
@@ -302,17 +375,20 @@ class _PreparedP3(_PreparedDiffusion):
 
         load = np.concatenate([self.unit_load * power * coefficient for coefficient in face_source[self.source.face]])
 
-        solution = operator.solve(rhs=load)
+        if self.model.linear_solver == "gmres" and len(even_modes) > 1:
+            solution = operator.factorize(method="gmres", preconditioner="block_jacobi", blocks=len(even_modes)).solve(rhs=load)
+        else:
+            solution = operator.solve(rhs=load)
 
         if not np.all(np.isfinite(solution)):
-            raise RuntimeError("The P3 solve returned nonfinite moments.")
+            raise RuntimeError(f"The {name} solve returned nonfinite moments.")
 
         residual = np.linalg.norm(operator @ solution - load) / np.linalg.norm(load)
 
         if residual > 1e-8:
-            raise RuntimeError(f"P3 linear residual is too large: {residual:g}.")
+            raise RuntimeError(f"{name} linear residual is too large: {residual:g}.")
 
-        even = solution.reshape(len(MomentRT.transport.p3.P3._EVEN), count)
+        even = solution.reshape(len(even_modes), count)
 
         scalar = np.sqrt(4 * np.pi) * even[0]
 
@@ -322,7 +398,7 @@ class _PreparedP3(_PreparedDiffusion):
             geometry.gradients,
         )
 
-        odd_degrees = [degree for degree, _ in MomentRT.transport.p3.P3._ODD]
+        odd_degrees = [degree for degree, _ in odd_modes]
 
         odd_sigma = absorption[self.labels, None] + scattering[self.labels, None] * factors[self.labels][:, odd_degrees]
 
@@ -364,7 +440,7 @@ class _PreparedP3(_PreparedDiffusion):
         result_mesh = self.mesh.copy()
 
         metadata = {
-            "transport": "steady-state full P3 even-parity FEM",
+            "transport": f"steady-state {name} even-parity FEM",
             "wavelength": source.wavelength.copy(),
             "sample_origin": self.medium.origin.copy(),
             "sample_size": self.medium.size.copy(),
@@ -376,10 +452,10 @@ class _PreparedP3(_PreparedDiffusion):
             f"l{degree}_m{order}": MomentRT.fields.ScalarField(
                 mesh=result_mesh,
                 values=even[index].reshape(self.mesh.shape) * unit,
-                name=f"P3 harmonic l={degree}, m={order}",
+                name=f"{name} harmonic l={degree}, m={order}",
                 metadata=metadata,
             )
-            for index, (degree, order) in enumerate(MomentRT.transport.p3.P3._EVEN)
+            for index, (degree, order) in enumerate(even_modes)
         }
 
         reused = self.solve_count > 0
@@ -402,7 +478,7 @@ class _PreparedP3(_PreparedDiffusion):
             flux=MomentRT.fields.VectorField(
                 positions=geometry.centers * MomentRT.units.ureg.meter,
                 values=flux * unit,
-                name="P3 flux",
+                name=f"{name} flux",
             ),
             moments=moments,
             energy_balance=energy_balance,

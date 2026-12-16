@@ -6,6 +6,9 @@ The compatibility and deprecation policy is in [CONTRIBUTING.rst](CONTRIBUTING.r
 
 ## [Unreleased]
 
+- Add interactive 3D sensitivity banana examples with adjustable isosurfaces,
+  horizontal depth slices and predicted detector power loss for a moving absorber.
+
 ## [0.16.0] - 2026-12-16
 
 - Require Python 3.12+, NumPy 2+ and OptiFEM 0.3.0+. All finite models use

@@ -13,7 +13,7 @@ os.environ["MOMENTRT_SPHINX_GALLERY"] = "1"
 featured = {
     "gallery/getting_started/skin_contact": {"title": "Model a skin contact sensor", "tags": ["skin", "tissue"]},
     "gallery/transport_models/compare_p3": {"title": "Compare P1, SP3 and P3"},
-    "gallery/inverse_problems/adjoint_sensitivity": {"title": "Map detector sensitivity", "tags": ["adjoint"]},
+    "gallery/inverse_problems/banana_depth": {"title": "Explore the sensitivity banana in 3D", "tags": ["adjoint", "skin"]},
     "gallery/transport_models/transient_p1": {"title": "Follow a light pulse", "tags": ["transient"]},
 }
 globals().update(

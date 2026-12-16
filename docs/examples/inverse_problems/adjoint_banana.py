@@ -57,14 +57,24 @@ result = rt.Simulation(
     detectors={"contact": detector},
 ).run()
 power = result.detectors["contact"].collected_power
-sensitivity = result.sensitivity(detector="contact")
+study = result.sensitivities()
+sensitivity = study.sensitivities["contact"]
 print(f"Collected power = {power.to('nW'):.3f~P}")
 print(f"Adjoint residual = {sensitivity.linear_relative_residual:.2e}")
-gallery_system_figure = result.fluence.plot(
-    view="volume",
-    scale="log",
-    overlays=[source, detector],
-    opacity=0.25,
+
+# %%
+# Rotate the sensitivity banana
+# -----------------------------
+# Drag to rotate and use the layer legend to look through the skin.
+# The shells connect cells with equal sensitivity. The white dots
+# trace the central ridge. Positive levels show where adding absorption
+# reduces the signal. The signed calculation below includes all cells.
+#
+# Try :doc:`banana_depth` to change the shell threshold and slice the
+# volume, or :doc:`banana_absorber` to predict a detector response.
+
+gallery_system_figure = study.plot_banana(
+    levels=np.array([0.26, 1.06]) / ureg.mm**2,
     show=False,
 )
 

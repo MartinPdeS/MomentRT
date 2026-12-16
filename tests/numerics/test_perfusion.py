@@ -129,3 +129,24 @@ def test_sweep_derivative_and_spectral_launch() -> None:
         sim.run_sources(sources={"led": launch})
     with pytest.raises(ValueError, match="numerical aperture"):
         rt.SurfaceDetector.fiber_on_face(sample=sim.medium, face="z_min", coordinates=(1, 0) * u.mm, core_diameter=1 * u.mm, numerical_aperture=1.5, coupling_index=1.4)
+
+
+def test_spectral_design_against_forward_changes() -> None:
+    """Check acquisition order, physical scaling and independent channel noise."""
+    studies = {}
+    differences = []
+    for wavelength in (660, 850):
+        reference = experiment()
+        reference.source.wavelength = wavelength * u.nm
+        studies[str(wavelength)] = reference.run().sensitivities()
+        powers = []
+        for sign in (-1, 1):
+            shifted = experiment(oxygen_saturation=0.8 + sign * 1e-5)
+            shifted.source.wavelength = wavelength * u.nm
+            powers.append([power.to("pW").magnitude for power in shifted.run().detector_power.values()])
+        differences.extend(np.subtract(powers[1], powers[0]) / (2e-5) * 0.01)
+    sigma = np.arange(1, 7)
+    design = rt.SensorOptimization.from_studies(studies=studies, region="Background", increments={"oxygen_saturation": 0.01, "blood_volume_fraction": 0.001}, noise=sigma * u.pW)
+    np.testing.assert_allclose(design.whitened[:, 0], np.asarray(differences) / sigma, rtol=1e-6)
+    names, score = design.optimize(count=2, target=0)
+    assert score > 0 and {name.split("/")[0] for name in names} == {"660", "850"}

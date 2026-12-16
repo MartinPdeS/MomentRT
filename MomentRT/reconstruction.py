@@ -147,7 +147,9 @@ class Reconstruction:
                 derivative = slope.to("W*m").magnitude
                 if np.shape(prediction) != self.target.shape or np.shape(derivative) != self.matrix.shape or not np.isfinite(prediction).all() or not np.isfinite(derivative).all():
                     raise ValueError("Invalid forward model response.")
-            error = (prediction - self.target) / self.noise
+            # Subtract large DC powers before adding the small perturbation.
+            difference = (self.baseline - self.target) + self.matrix @ delta if model is None else prediction - self.target
+            error = difference / self.noise
             objective = float(error @ error + strength * (candidate @ candidate) + 2 * tv_strength * np.sum(np.sqrt((incidence @ candidate) ** 2 + 1e-8) - 1e-4))
             return objective, prediction, error, derivative * self.scale[None, :] / self.noise[:, None]
 
@@ -169,6 +171,10 @@ class Reconstruction:
             step[free] = np.linalg.lstsq(hessian[np.ix_(free, free)], -gradient[free], rcond=None)[0]
             if positive and gradient @ (np.maximum(0, x + step) - x) >= 0:
                 step = -gradient / max(float(np.linalg.norm(hessian, np.inf)), 1.0)
+            projected_step = np.maximum(0, x + step) - x if positive else step
+            if method != "lm" and np.linalg.norm(projected_step, np.inf) <= 1e-12 * (1 + np.linalg.norm(x)):
+                converged = True
+                break
             for halving in range(24):
                 candidate = x + step * 2.0 ** (-halving)
                 if positive:

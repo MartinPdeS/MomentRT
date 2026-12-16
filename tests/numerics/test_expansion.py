@@ -162,3 +162,12 @@ def test_field_views_and_vtk(slab, tmp_path):
     assert "CELL_DATA 864" in path.read_text()
     slab.medium.add_layer(name="top", material=slab.medium.background, thickness=0.5 * u.mm)
     assert len(rt.plotting.plot_layers(medium=slab.medium, gap=0.2 * u.mm, show=False).data) == 2
+
+
+def test_small_power_change_converges(slab):
+    study = slab.run().sensitivities()
+    reading = study.sensitivities["probe"].collected_power
+    problem = rt.Reconstruction(studies=[study], labels=np.zeros_like(study.labels), measurements=np.array([reading.to("W").magnitude - 1e-9]) * u.W, noise=np.array([1.0]) * u.pW, scale=2 / u.m)
+    result = problem.solve(strength=1, positive=True)
+    assert result.converged and result.change.magnitude[0] > 0
+    assert result.objectives[-1] < 1

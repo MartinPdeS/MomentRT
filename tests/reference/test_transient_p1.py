@@ -214,3 +214,10 @@ def test_transient_broadband_source_is_rejected_by_preflight_and_run():
     assert any("monochromatic source" in error for error in report.errors)
     with pytest.raises(ValueError, match="monochromatic source"):
         simulation.run()
+
+
+def test_frequency_domain_against_complex_transmission():
+    simulation = configuration()
+    simulation.solver = MomentRT.FrequencyDomainP1(boundaries=simulation.solver.boundaries, modulation_frequency=10 * MomentRT.ureg.GHz, energy_speed=2e8 * MomentRT.ureg.m / MomentRT.ureg.s)
+    measured = simulation.run().fluence.magnitude[:, :, -1].mean()
+    assert measured == pytest.approx(exact_slab_transmission(angular_frequency=2 * np.pi * 1e10), rel=0.01)

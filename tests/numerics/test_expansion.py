@@ -46,3 +46,22 @@ def test_spatial_metrics(slab, parameter):
     np.testing.assert_allclose(loss.magnitude[:, -1], study.region_sensitivities(parameter=parameter).magnitude.sum(axis=1))
     assert depths[-1].to("mm").magnitude == pytest.approx(2)
     assert len(study.plot_overlap(parameter=parameter, level=0.01 / u.mm**2, show=False).data) >= 2
+
+
+def test_frequency_dc_and_derivative(slab):
+    baseline = slab.run()
+    for frequency in (0, 100):
+        slab.solver = rt.FrequencyDomainP1(boundaries=slab.solver.boundaries, modulation_frequency=frequency * u.MHz, energy_speed=2e8 * u.m / u.s)
+        result = slab.run()
+        assert abs(result.balance.to("W").magnitude) < 1e-15
+        if not frequency:
+            np.testing.assert_allclose(result.detector_power["probe"].magnitude, baseline.detector_power["probe"].to("W").magnitude)
+        else:
+            assert result.phase["probe"].magnitude < 0
+        reference = slab.medium.background.absorption
+        powers = []
+        for sign in (-1, 1):
+            slab.medium.background.absorption = reference + sign * 0.001 / u.m
+            powers.append(slab.run().detector_power["probe"].magnitude)
+        slab.medium.background.absorption = reference
+        np.testing.assert_allclose(result.absorption_derivative["probe"].sum().magnitude, (powers[1] - powers[0]) / 0.002, rtol=1e-6)

@@ -24,7 +24,7 @@ class TransportSolver(Protocol):
         medium: Any,
         source: Any,
         mesh: MomentRT.mesh.CartesianMesh | MomentRT.mesh.TetrahedralMesh,
-    ) -> MomentRT.results.SimulationResult | MomentRT.results.TransientResult | MomentRT.fields.ScalarField:
+    ) -> MomentRT.results.SimulationResult | MomentRT.results.TransientResult | MomentRT.transport.frequency.FrequencyResult | MomentRT.fields.ScalarField:
         """Solve the transport problem on a mesh supported by the implementation.
 
         Parameters
@@ -139,10 +139,10 @@ class Simulation:
         """
         if self.source.spectrum is not None:
             report = self._reference_simulation().validate(wavelengths=(self.source.spectrum.wavelengths if wavelengths is None else wavelengths))
-            if isinstance(self.solver, MomentRT.transport.transient_p1.TransientP1):
+            if isinstance(self.solver, (MomentRT.transport.transient_p1.TransientP1, MomentRT.transport.frequency.FrequencyDomainP1)):
                 report.errors = (
                     *report.errors,
-                    "TransientP1 requires a monochromatic source.",
+                    f"{type(self.solver).__name__} requires a monochromatic source.",
                 )
             return report
         return self._validate_configuration(wavelengths=wavelengths)
@@ -176,6 +176,7 @@ class Simulation:
                 MomentRT.transport.sp3.SP3,
                 MomentRT.transport.p3.P3,
                 MomentRT.transport.transient_p1.TransientP1,
+                MomentRT.transport.frequency.FrequencyDomainP1,
             ),
         )
 
@@ -477,7 +478,7 @@ class Simulation:
 
     def run(
         self,
-    ) -> MomentRT.results.SimulationResult | MomentRT.results.BroadbandSimulationResult | MomentRT.results.TransientResult:
+    ) -> MomentRT.results.SimulationResult | MomentRT.results.BroadbandSimulationResult | MomentRT.results.TransientResult | MomentRT.transport.frequency.FrequencyResult:
         """Solve the configured transport problem and evaluate all named detectors.
 
         Returns
@@ -489,13 +490,16 @@ class Simulation:
             endpoints; refine that grid to assess spectral quadrature error.
         """
 
-        if isinstance(self.solver, MomentRT.transport.transient_p1.TransientP1):
+        if isinstance(self.solver, MomentRT.transport.frequency.FrequencyDomainP1):
+            return self.solver.solve(medium=self.medium, source=self.source, mesh=self.mesh, detectors=self.detectors)
+
+        if isinstance(self.solver, (MomentRT.transport.transient_p1.TransientP1, MomentRT.transport.frequency.FrequencyDomainP1)):
             if not isinstance(self.medium, MomentRT.medium.StructuredMedium):
                 raise TypeError("TransientP1 requires a finite StructuredMedium.")
             if not isinstance(self.source, MomentRT.source.UniformSurfaceSource):
                 raise TypeError("TransientP1 requires a surface source.")
             if self.source.spectrum is not None:
-                raise ValueError("TransientP1 requires a monochromatic source.")
+                raise ValueError(f"{type(self.solver).__name__} requires a monochromatic source.")
             for detector in self.detectors.values():
                 if detector.responsivity is not None:
                     detector.responsivity.at(wavelength=self.source.wavelength)
@@ -540,7 +544,7 @@ class Simulation:
 
         solution = self.solver.solve(medium=self.medium, source=self.source, mesh=self.mesh)
 
-        if isinstance(solution, MomentRT.results.TransientResult):
+        if isinstance(solution, (MomentRT.results.TransientResult, MomentRT.transport.frequency.FrequencyResult)):
             raise TypeError("Transient solvers must be run through Simulation.run().")
         if not isinstance(solution, MomentRT.results.SimulationResult):
             solution = MomentRT.results.SimulationResult(fluence=solution)
@@ -687,8 +691,8 @@ class Simulation:
 
         started = time.perf_counter()
 
-        if isinstance(self.solver, MomentRT.transport.transient_p1.TransientP1):
-            raise ValueError("TransientP1 does not support wavelength sweeps.")
+        if isinstance(self.solver, (MomentRT.transport.transient_p1.TransientP1, MomentRT.transport.frequency.FrequencyDomainP1)):
+            raise ValueError(f"{type(self.solver).__name__} does not support wavelength sweeps.")
 
         if self.source.spectrum is not None:
             raise ValueError("sweep uses independent monochromatic powers; use run() for a source spectrum.")
@@ -859,7 +863,7 @@ class Simulation:
             only when the final refinement sequence meets all requested criteria.
         """
 
-        if isinstance(self.solver, MomentRT.transport.transient_p1.TransientP1):
+        if isinstance(self.solver, (MomentRT.transport.transient_p1.TransientP1, MomentRT.transport.frequency.FrequencyDomainP1)):
             raise ValueError("mesh_convergence currently supports steady-state detector results only.")
 
         return MomentRT.convergence._DetectorConvergenceStudy(simulation=self).run(

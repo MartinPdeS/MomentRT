@@ -24,6 +24,7 @@ import MomentRT.source
 import MomentRT.transport
 import MomentRT.transport.diffusion
 import MomentRT.transport.infinite_p1
+import MomentRT.transport.frequency
 import MomentRT.transport.p1
 import MomentRT.transport.p3
 import MomentRT.transport.sp3
@@ -79,6 +80,8 @@ TransportSolver = MomentRT.simulation.TransportSolver
 Simulation = MomentRT.simulation.Simulation
 SP3 = MomentRT.transport.SP3
 P3 = MomentRT.transport.P3
+FrequencyDomainP1 = MomentRT.transport.frequency.FrequencyDomainP1
+FrequencyResult = MomentRT.transport.frequency.FrequencyResult
 TransientP1 = MomentRT.transport.TransientP1
 TransientResult = MomentRT.results.TransientResult
 PhaseFunction = MomentRT.phase_function.PhaseFunction
@@ -95,6 +98,8 @@ UniformSurfaceSource = MomentRT.source.UniformSurfaceSource
 ureg = MomentRT.units.ureg
 
 __all__ = [
+    "FrequencyDomainP1",
+    "FrequencyResult",
     "TransientP1",
     "TransientResult",
     "SpectralConvergenceResult",

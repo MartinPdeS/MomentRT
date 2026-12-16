@@ -135,7 +135,8 @@ class TransientP1:
             raise TypeError("TransientP1 requires a surface source.")
         if source.spectrum is not None:
             raise ValueError("TransientP1 requires a monochromatic source.")
-        preparation = MomentRT.transport.p1.P1(boundaries=self.boundaries)._prepare(
+        preparation = MomentRT.transport.p1._PreparedDiffusion(
+            boundaries=self.boundaries,
             medium=medium,
             source=source,
             mesh=mesh,

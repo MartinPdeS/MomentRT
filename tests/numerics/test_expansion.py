@@ -1,0 +1,27 @@
+"""Small independent checks for optical transport extensions."""
+
+from __future__ import annotations
+import numpy as np
+import pytest
+import MomentRT as rt
+
+u = rt.ureg
+
+
+@pytest.fixture
+def slab() -> rt.Simulation:
+    """Return a homogeneous slab with a displaced top detector."""
+    medium = rt.StructuredMedium(origin=(-2, -2, 0) * u.mm, size=(4, 4, 2) * u.mm)
+    medium.add_background(material=rt.Material(absorption=0.1 / u.mm, reduced_scattering=1 / u.mm, refractive_index=1.4, phase_function=rt.Isotropic()))
+    source = rt.SurfaceSource.on_face(sample=medium, face="z_min", coordinates=(-0.8, 0) * u.mm, radius=0.65 * u.mm, wavelength=850 * u.nm, optical_power=1 * u.mW)
+    detector = rt.SurfaceDetector.full_hemisphere_on_face(sample=medium, face="z_min", coordinates=(0.8, 0) * u.mm, radius=0.65 * u.mm)
+    return rt.Simulation(medium=medium, source=source, detectors={"probe": detector}, mesh=rt.CartesianMesh.from_sample(sample=medium, shape=(7, 7, 5)), solver=rt.P1(boundaries=rt.Boundaries.uniform(condition=rt.RobinBoundary(effective_reflectance=0)), retain_adjoint=True))
+
+
+@pytest.mark.parametrize(("method", "preconditioner"), [("ldlt", "auto"), ("cg", "jacobi"), ("auto", "amg"), ("matrix_free", "none")])
+def test_prepared_solver(slab, method, preconditioner):
+    baseline = slab.run()
+    slab.solver = rt.P1(boundaries=slab.solver.boundaries, linear_solver=method, preconditioner=preconditioner, workers=2, retain_adjoint=True)
+    result = slab.run()
+    np.testing.assert_allclose(result.fluence.values.magnitude, baseline.fluence.values.magnitude, rtol=1e-8)
+    np.testing.assert_allclose(result.sensitivity(detector="probe").absorption.magnitude, baseline.sensitivity(detector="probe").absorption.magnitude, rtol=1e-7, atol=1e-19)

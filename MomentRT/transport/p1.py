@@ -57,8 +57,14 @@ class P1:
     boundaries : mapping of str to RobinBoundary or ReflectingBoundary
         Conditions for exactly all six sample faces. Reflecting faces cannot
         carry illumination.
+    linear_solver : str, optional
+        lu (default), ldlt, cg, auto (CG), or matrix_free (unpreconditioned CG).
+    preconditioner : str, optional
+        auto, none, jacobi, incomplete_cholesky or amg for assembled CG.
+    workers : int, optional
+        Native worker limit from 1 to 64 for planned assembly.
     retain_adjoint : bool, optional
-        Keep the sparse LU factors and FEM data for detector sensitivities.
+        Keep the prepared solver and FEM data for detector sensitivities.
         Default is False. Each retained wavelength needs its own factors.
 
     Notes
@@ -86,6 +92,9 @@ class P1:
             MomentRT.boundary.RobinBoundary | MomentRT.boundary.ReflectingBoundary,
         ],
         retain_adjoint: bool = False,
+        linear_solver: str = "lu",
+        preconditioner: str = "auto",
+        workers: int = 1,
     ) -> None:
         """Initialize the Diffusion configuration.
 
@@ -94,8 +103,14 @@ class P1:
         boundaries : mapping of str to RobinBoundary or ReflectingBoundary
             Conditions for exactly all six sample faces. Reflecting faces cannot
             carry illumination.
+        linear_solver : str, optional
+            lu (default), ldlt, cg, auto (CG), or matrix_free (unpreconditioned CG).
+        preconditioner : str, optional
+            auto, none, jacobi, incomplete_cholesky or amg for assembled CG.
+        workers : int, optional
+            Native worker limit from 1 to 64 for planned assembly.
         retain_adjoint : bool, optional
-            Keep the sparse LU factors and FEM data for detector sensitivities.
+            Keep the prepared solver and FEM data for detector sensitivities.
             Default is False. Each retained wavelength needs its own factors.
         """
 
@@ -111,6 +126,15 @@ class P1:
         ):
             raise TypeError("Each face requires RobinBoundary or ReflectingBoundary.")
 
+        if linear_solver not in ("lu", "ldlt", "cg", "matrix_free", "auto"):
+            raise ValueError("Unsupported P1 linear solver.")
+        if type(workers) is not int or not 1 <= workers <= 64:
+            raise ValueError("workers must be between 1 and 64.")
+        if preconditioner not in ("none", "auto") and (linear_solver not in ("auto", "cg") or preconditioner not in ("jacobi", "incomplete_cholesky", "amg")):
+            raise ValueError("This preconditioner requires assembled CG.")
+        self.linear_solver = "cg" if linear_solver == "auto" else linear_solver
+        self.preconditioner = preconditioner
+        self.workers = workers
         self.boundaries = dict(boundaries)
 
         self.retain_adjoint = retain_adjoint
@@ -146,6 +170,7 @@ class P1:
             mesh=mesh,
             boundaries=self.boundaries,
             retain_adjoint=self.retain_adjoint,
+            options=self,
         )
 
     def solve(
@@ -207,6 +232,7 @@ class _PreparedDiffusion:
             MomentRT.boundary.RobinBoundary | MomentRT.boundary.ReflectingBoundary,
         ],
         retain_adjoint: bool = False,
+        options: P1 | None = None,
     ) -> None:
         """Initialize the _PreparedDiffusion configuration.
 
@@ -222,8 +248,10 @@ class _PreparedDiffusion:
         boundaries : mapping of str to RobinBoundary or ReflectingBoundary
             Conditions for exactly all six sample faces. Reflecting faces cannot
             carry illumination.
+        options : P1, optional
+            Scalar solver settings for the prepared problem.
         retain_adjoint : bool, optional
-            Keep the sparse LU factors and FEM data for detector sensitivities.
+            Keep the prepared solver and FEM data for detector sensitivities.
             Default is False. Each retained wavelength needs its own factors.
         """
 
@@ -271,10 +299,24 @@ class _PreparedDiffusion:
 
         self.labels: NDArray[np.int64] = self.medium.material_labels(points=self.geometry.centers * MomentRT.units.ureg.meter)
 
-        self.region_matrices: dict[int, tuple[OptiFEM.SparseMatrix, OptiFEM.SparseMatrix]] = self.geometry.region_matrices(labels=self.labels)
-        self.boundary_matrix: OptiFEM.SparseMatrix = self.geometry.boundary_operator(
-            coefficients={face: condition.leakage_coefficient for face, condition in self.boundaries.items()},
-        )
+        self.method = options.linear_solver if options else "lu"
+        self.preconditioner = options.preconditioner if options else "auto"
+        self.workers = options.workers if options else 1
+        self.previous: NDArray[np.float64] | None = None
+        self.direct: OptiFEM.LinearSolver | None = None
+        self.plan = None
+        if options is None:
+            self.region_matrices: dict[int, tuple[OptiFEM.SparseMatrix, OptiFEM.SparseMatrix]] = self.geometry.region_matrices(labels=self.labels)
+            self.boundary_matrix: OptiFEM.SparseMatrix = self.geometry.boundary_operator(
+                coefficients={face: condition.leakage_coefficient for face, condition in self.boundaries.items()},
+            )
+
+        else:
+            self.leakage_weights = np.zeros(len(self.geometry.space.boundary_facets))
+            for face, indices in self.geometry._boundary_indices.items():
+                self.leakage_weights[indices] = self.boundaries[face].leakage_coefficient
+            if self.method != "matrix_free":
+                self.plan = self.geometry.space.assembly_plan(workers=self.workers)
 
         node_count = len(self.geometry.points)
         self.nodal_leakage = {}
@@ -409,12 +451,29 @@ class _PreparedDiffusion:
 
         load = self.unit_load * power
 
-        factors = matrix.factorize() if self.retain_adjoint else None
-        values = (factors if factors is not None else matrix).solve(rhs=load)
+        solver = self._solver(matrix=matrix)
+        if isinstance(solver, OptiFEM.LinearSolver) and self.method in ("cg", "matrix_free"):
+            values = solver.solve(rhs=load, initial=self.previous)
+            self.previous = values.copy()
+        else:
+            values = solver.solve(rhs=load)
+        factors = solver if self.retain_adjoint else None
 
         return self._result(source=source, values=values, load=load, matrix=matrix, factors=factors, absorption_by_region=absorption_by_region, diffusion_by_region=diffusion_by_region)
 
-    def _assemble(self, *, wavelength: Quantity) -> tuple[OptiFEM.SparseMatrix, NDArray[np.float64], NDArray[np.float64]]:
+    def _solver(self, *, matrix: OptiFEM.SparseMatrix | OptiFEM.ElementOperator) -> OptiFEM.SparseLU | OptiFEM.LinearSolver:
+        """Keep retained adjoints independent of subsequent wavelength updates."""
+        if isinstance(matrix, OptiFEM.ElementOperator):
+            return OptiFEM.LinearSolver(matrix=matrix, method="cg", preconditioner="none", rtol=1e-12)
+        if self.direct is not None:
+            self.direct.refactor(matrix=matrix)
+            return self.direct
+        solver = matrix.factorize(method=self.method, preconditioner=self.preconditioner, rtol=1e-12)
+        if self.method == "ldlt" and not self.retain_adjoint:
+            self.direct = solver
+        return solver
+
+    def _assemble(self, *, wavelength: Quantity) -> tuple[OptiFEM.SparseMatrix | OptiFEM.ElementOperator, NDArray[np.float64], NDArray[np.float64]]:
         """Build the source-independent operator once per wavelength."""
         materials = _finite_materials_at(medium=self.medium, wavelength=wavelength)
 
@@ -424,6 +483,12 @@ class _PreparedDiffusion:
 
         diffusion_by_region = 1 / (3 * (absorption_by_region + scattering_by_region))
 
+        if self.method == "matrix_free":
+            matrix = self.geometry.space.matrix_free(diffusion=diffusion_by_region[self.labels], reaction=absorption_by_region[self.labels], boundary=self.leakage_weights, workers=self.workers)
+            return matrix, absorption_by_region, diffusion_by_region
+        if self.plan is not None:
+            matrix = self.plan.assemble(diffusion=diffusion_by_region[self.labels], reaction=absorption_by_region[self.labels], boundary=self.leakage_weights)
+            return matrix, absorption_by_region, diffusion_by_region
         matrix = self.boundary_matrix
 
         for label, (stiffness, mass) in self.region_matrices.items():
@@ -434,7 +499,7 @@ class _PreparedDiffusion:
     def solve_sources(self, *, sources: Mapping[str, MomentRT.source.UniformSurfaceSource], batch_size: int) -> Iterator[tuple[str, MomentRT.results.SimulationResult]]:
         """Reuse one LU across named, independently illuminated right-hand sides."""
         matrix, absorption, diffusion = self._assemble(wavelength=self.source.wavelength)
-        factors = matrix.factorize()
+        factors = self._solver(matrix=matrix)
         entries = list(sources.items())
         for start in range(0, len(entries), batch_size):
             batch = entries[start : start + batch_size]
@@ -457,8 +522,8 @@ class _PreparedDiffusion:
         source: MomentRT.source.UniformSurfaceSource,
         values: NDArray[np.float64],
         load: NDArray[np.float64],
-        matrix: OptiFEM.SparseMatrix,
-        factors: OptiFEM.SparseLU | None,
+        matrix: OptiFEM.SparseMatrix | OptiFEM.ElementOperator,
+        factors: OptiFEM.SparseLU | OptiFEM.LinearSolver | None,
         absorption_by_region: NDArray[np.float64],
         diffusion_by_region: NDArray[np.float64],
     ) -> MomentRT.results.SimulationResult:
@@ -545,6 +610,9 @@ class _PreparedDiffusion:
             diagnostics={
                 "fem_backend": geometry.backend,
                 "linear_solver": "OptiFEM",
+                "method": self.method,
+                "workers": self.workers,
+                "preconditioner": self.preconditioner,
                 "linear_relative_residual": relative_residual,
                 "source_quadrature_area": self.source_sampled_area * MomentRT.units.ureg.meter**2,
                 "source_geometric_area": self.source_geometric_area * MomentRT.units.ureg.meter**2,
@@ -578,8 +646,8 @@ class _P1Adjoint:
     source: MomentRT.source.UniformSurfaceSource
     medium: MomentRT.medium.StructuredMedium
     labels: NDArray[np.int64]
-    factors: OptiFEM.SparseLU
-    matrix: OptiFEM.SparseMatrix
+    factors: OptiFEM.SparseLU | OptiFEM.LinearSolver
+    matrix: OptiFEM.SparseMatrix | OptiFEM.ElementOperator
     geometry: MomentRT.fem.FiniteElementGeometry
     values: NDArray[np.float64]
     diffusion: NDArray[np.float64]
@@ -630,7 +698,7 @@ class _P1Adjoint:
     def _derivative(self, *, load: NDArray[np.float64], adjoint: NDArray[np.float64], power: Quantity, forward: NDArray[np.float64], forward_gradient: NDArray[np.float64], result: MomentRT.results.SimulationResult) -> MomentRT.results.DetectorSensitivity:
         """Contract an individual adjoint with the shared forward field."""
         geometry = self.geometry
-        residual = np.linalg.norm(adjoint @ self.matrix - load)
+        residual = np.linalg.norm(self.matrix @ adjoint - load)
         if np.any(load):
             residual /= np.linalg.norm(load)
         if not np.isfinite(residual) or residual > 1e-8:

@@ -6,6 +6,8 @@ The compatibility and deprecation policy is in [CONTRIBUTING.rst](CONTRIBUTING.r
 
 ## [Unreleased]
 
+## [0.16.1] - 2026-12-16
+
 - Add interactive 3D sensitivity banana examples with adjustable isosurfaces,
   horizontal depth slices and predicted detector power loss for a moving absorber.
 
@@ -197,7 +199,8 @@ The compatibility and deprecation policy is in [CONTRIBUTING.rst](CONTRIBUTING.r
 - An initial layered-sensor Monte Carlo comparison and published reference
   report. Its reference data are superseded by the correction under Unreleased.
 
-[Unreleased]: https://github.com/MartinPdeS/MomentRT/compare/v0.16.0...HEAD
+[Unreleased]: https://github.com/MartinPdeS/MomentRT/compare/v0.16.1...HEAD
+[0.16.1]: https://github.com/MartinPdeS/MomentRT/releases/tag/v0.16.1
 [0.16.0]: https://github.com/MartinPdeS/MomentRT/releases/tag/v0.16.0
 [0.15.4]: https://github.com/MartinPdeS/MomentRT/releases/tag/v0.15.4
 [0.15.3]: https://github.com/MartinPdeS/MomentRT/releases/tag/v0.15.3

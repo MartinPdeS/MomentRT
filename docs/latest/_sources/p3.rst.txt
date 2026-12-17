@@ -116,11 +116,10 @@ The degree-zero drive is unchanged. For degree two the multiplier is
 collimated ray tracing or automatic Fresnel losses.
 
 The outgoing face partial current is the reconstructed net normal current
-plus the incoming partial current. The existing contact detector integrates
-that escaping field over its aperture and applies its **separate Lambertian
-angular-acceptance approximation**. It does not yet integrate the reconstructed
-P3 radiance over a fiber's acceptance cone, and does not model fiber modes or
-Fresnel transmission.
+plus the incoming partial current. Fiber detectors integrate outgoing
+radiance from the even boundary trace. The uniform-cone formula above
+assumes a normal axis without interface losses. Tilted and shaped cones
+use projected quadrature as described in :doc:`detectors`.
 
 Numerical checks and limits
 ---------------------------

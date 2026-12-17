@@ -7,7 +7,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
-    <title>Python class reference &#8212; MomentRT 0.18.1 documentation</title>
+    <title>Python class reference &#8212; MomentRT 0.19.0 documentation</title>
   
   
   
@@ -45,7 +45,7 @@
   <link rel="preload" as="script" href="_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08" />
 <link rel="preload" as="script" href="_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08" />
 
-    <script src="_static/documentation_options.js?v=478834ab"></script>
+    <script src="_static/documentation_options.js?v=8a079089"></script>
     <script src="_static/doctools.js?v=fd6eb6e6"></script>
     <script src="_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="_static/sg-tags.js?v=d80f6fa4"></script>
@@ -54,7 +54,7 @@
     <script>
         DOCUMENTATION_OPTIONS.theme_version = '0.25.0';
         DOCUMENTATION_OPTIONS.theme_switcher_json_url = 'https://raw.githubusercontent.com/MartinPdeS/MomentRT/documentation_page/version_switcher.json';
-        DOCUMENTATION_OPTIONS.theme_switcher_version_match = '0.18.1';
+        DOCUMENTATION_OPTIONS.theme_switcher_version_match = '0.19.0';
         DOCUMENTATION_OPTIONS.show_version_warning_banner =
             true;
         </script>
@@ -68,7 +68,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.18.1" />
+  <meta name="docsearch:version" content="0.19.0" />
   
     
     <script src="_static/searchtools.js"></script>
@@ -2616,7 +2616,7 @@ optical_power. Default is None.</p></td>
 </dl>
 <p class="rubric">Notes</p>
 <p>Power is incoming diffuse power already coupled into the sample.
-Collimated propagation and specular Fresnel entry losses are not modeled.
+Fiber launch can include single-pass Fresnel loss. Reflected rays are not tracked.
 The solver applies the Robin source factor separately.</p>
 <p class="mpd-used-by"><strong>Examples  </strong><a class="reference internal" href="gallery/getting_started/structured_sample.html">A heterogeneous layered sample</a> · <a class="reference internal" href="gallery/getting_started/surface_diffusion.html">Surface illumination and FEM diffusion</a> · <a class="reference internal" href="gallery/inverse_problems/epidermis_change.html">Recover an epidermis change</a> · <a class="reference internal" href="gallery/inverse_problems/mesh_convergence.html">Check detector mesh convergence</a> · <a class="reference internal" href="gallery/parameter_studies/reflectance_sweep.html">Changing the diffuse boundary reflectance</a> · <a class="reference internal" href="gallery/samples_and_meshes/sample_models.html">Build samples with named models</a> · <a class="reference internal" href="gallery/sources_and_detectors/detector_convergence.html">Choose a mesh for detector collection</a> · <a class="reference internal" href="gallery/sources_and_detectors/surface_detector.html">Collect light with finite apertures</a> · <a class="reference internal" href="gallery/sources_and_detectors/uniform_surface_source.html">Uniform illumination on a sample face</a> · <a class="reference internal" href="gallery/spectral/sp3_spectral_anisotropy.html">Sweep wavelength-dependent scattering anisotropy</a> · <a class="reference internal" href="gallery/spectral/spectral_detectors.html">Sweep wavelengths with a fixed sensor geometry</a> · <a class="reference internal" href="gallery/transport_models/compare_sp3.html">Compare P1 and SP3 transport</a> · <a class="reference internal" href="gallery/transport_models/telegrapher_slab.html">Solve the telegrapher equation in a modulated slab</a> · <a class="reference internal" href="gallery/validation/mesh_refinement.html">Check finite-element mesh refinement</a> · <a class="reference internal" href="gallery/validation/planar_slab_references.html">Compare P1 and SP3 with independent planar slab references</a></p>
 </dd></dl>
@@ -2689,7 +2689,7 @@ does not establish that the disk edge is spatially resolved.</p>
 
 <dl class="py method">
 <dt class="sig sig-object py" id="MomentRT.source.SurfaceSource.fiber_on_face">
-<span class="property"><span class="k"><span class="pre">classmethod</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">fiber_on_face</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">sample</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">face</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">coordinates</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">core_diameter</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">coupling_efficiency</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">numerical_aperture</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">coupling_index</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">wavelength</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">launched_power</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">spectrum</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">name</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'Launch</span> <span class="pre">fiber'</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="_modules/MomentRT/source.html#SurfaceSource.fiber_on_face"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#MomentRT.source.SurfaceSource.fiber_on_face" title="Link to this definition">#</a></dt>
+<span class="property"><span class="k"><span class="pre">classmethod</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">fiber_on_face</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">sample</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">face</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">coordinates</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">core_diameter</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">coupling_efficiency</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">numerical_aperture</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">coupling_index</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">core_index</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">launch_axis</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">gaussian_width</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">angular_profile</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">wavelength</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">launched_power</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">spectrum</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">name</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'Launch</span> <span class="pre">fiber'</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="_modules/MomentRT/source.html#SurfaceSource.fiber_on_face"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#MomentRT.source.SurfaceSource.fiber_on_face" title="Link to this definition">#</a></dt>
 <dd><p>Launch a uniform disk with constant radiance inside a normal cone.</p>
 <dl class="field-list">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
@@ -2722,6 +2722,19 @@ parameters for diffuse illumination over the inward hemisphere.</p></td>
 <tr class="row-even"><td><p><strong>coupling_index</strong> (<em>float</em><em>, </em><em>optional</em>)</p></td>
 <td><p>Refractive index immediately outside the emitting core.</p></td>
 </tr>
+<tr class="row-odd"><td><p><strong>core_index</strong> (<em>float</em><em>, </em><em>optional</em>)</p></td>
+<td><p>Enable one-pass unpolarized Fresnel loss at this core index.</p></td>
+</tr>
+<tr class="row-even"><td><p><strong>launch_axis</strong> (<em>iterable</em><em> of </em><em>float</em><em>, </em><em>optional</em>)</p></td>
+<td><p>Three Cartesian components pointing into the sample.</p></td>
+</tr>
+<tr class="row-odd"><td><p><strong>gaussian_width</strong> (<em>pint.Quantity</em><em>, </em><em>optional</em>)</p></td>
+<td><p>Angular standard deviation of a Gaussian radiance, truncated at the NA.</p></td>
+</tr>
+<tr class="row-even"><td><p><strong>angular_profile</strong> (<em>iterable</em><em> of </em><em>float</em><em>, </em><em>optional</em>)</p></td>
+<td><p>Relative radiance samples at equal angles from the axis to the cone rim.
+Specify either this or a Gaussian width. Directions are sample-side.</p></td>
+</tr>
 <tr class="row-odd"><td><p><strong>wavelength</strong> (<em>pint.Quantity</em><em> or </em><em>None</em><em>, </em><em>optional</em>)</p></td>
 <td><p>Vacuum wavelength for monochromatic launch.</p></td>
 </tr>
@@ -2741,7 +2754,7 @@ parameters for diffuse illumination over the inward hemisphere.</p></td>
 <dt class="field-even">Returns<span class="colon">:</span></dt>
 <dd class="field-even"><p>Uniform disk with coupled power. P1 uses only the incident partial
 current. Higher orders project the cone onto boundary moments.
-Fresnel losses and mode structure are not computed.</p>
+Coupling efficiency precedes optional interface losses.</p>
 </dd>
 <dt class="field-odd">Return type<span class="colon">:</span></dt>
 <dd class="field-odd"><p><a class="reference internal" href="#MomentRT.source.SurfaceSource" title="MomentRT.source.SurfaceSource">SurfaceSource</a></p>
@@ -2817,8 +2830,8 @@ optical_power. Default is None.</p></td>
 <p>collection_axis points along collected ray propagation, out of the sample.
 The aperture lies in the configured face even when the collection axis is
 tilted. acceptance_angle is the cone half-angle, with explicit angular units.
-This is a passive contact measurement with Lambertian escaping radiance;
-it does not alter the transport boundary or model refraction and lenses.</p>
+Fiber contacts integrate available outgoing angular moments. P1 uses a
+Lambertian estimate. The passive contact leaves transport boundaries unchanged.</p>
 <dl class="field-list">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><div class="pst-scrollable-table-container"><table class="api-fields api-parameters table">
@@ -2860,9 +2873,7 @@ power without photocurrent. Default is None.</p></td>
 </dd>
 </dl>
 <p class="rubric">Notes</p>
-<p>This is a passive contact measurement assuming Lambertian escaping
-radiance. It does not change the transport boundary or model lenses,
-refraction, or angle-resolved Fresnel transmission. For a cone wholly
+<p>For Lambertian radiance without interface losses and a cone wholly
 inside the outward hemisphere, the accepted fraction is
 cos(tilt) * sin(acceptance_angle)**2.</p>
 <dl class="py method">
@@ -2929,8 +2940,8 @@ power without photocurrent. Default is None.</p></td>
 
 <dl class="py method">
 <dt class="sig sig-object py" id="MomentRT.detector.SurfaceDetector.fiber_on_face">
-<span class="property"><span class="k"><span class="pre">classmethod</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">fiber_on_face</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">sample</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">face</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">coordinates</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">core_diameter</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">numerical_aperture</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">coupling_index</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">name</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'Collection</span> <span class="pre">fiber'</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="_modules/MomentRT/detector.html#SurfaceDetector.fiber_on_face"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#MomentRT.detector.SurfaceDetector.fiber_on_face" title="Link to this definition">#</a></dt>
-<dd><p>Place a normal multimode fiber with a geometric acceptance cone.</p>
+<span class="property"><span class="k"><span class="pre">classmethod</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">fiber_on_face</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">sample</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">face</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">coordinates</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">core_diameter</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">numerical_aperture</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">coupling_index</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">core_index</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">collection_axis</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">name</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'Collection</span> <span class="pre">fiber'</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="_modules/MomentRT/detector.html#SurfaceDetector.fiber_on_face"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#MomentRT.detector.SurfaceDetector.fiber_on_face" title="Link to this definition">#</a></dt>
+<dd><p>Place a collection fiber with a sample-side acceptance cone.</p>
 <dl class="field-list">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><div class="pst-scrollable-table-container"><table class="api-fields api-parameters table">
@@ -2958,6 +2969,12 @@ power without photocurrent. Default is None.</p></td>
 <tr class="row-odd"><td><p><strong>coupling_index</strong> (<em>float</em>)</p></td>
 <td><p>Positive index immediately outside the fiber.</p></td>
 </tr>
+<tr class="row-even"><td><p><strong>core_index</strong> (<em>float</em><em>, </em><em>optional</em>)</p></td>
+<td><p>Enable unpolarized transmission from the sample into this core.</p></td>
+</tr>
+<tr class="row-odd"><td><p><strong>collection_axis</strong> (<em>array_like</em><em>, </em><em>optional</em>)</p></td>
+<td><p>Three outward Cartesian components. Defaults to the face normal.</p></td>
+</tr>
 <tr class="row-even"><td><p><strong>name</strong> (<em>str</em><em>, </em><em>optional</em>)</p></td>
 <td><p>Display label. Default is Collection fiber.</p></td>
 </tr>
@@ -2966,8 +2983,7 @@ power without photocurrent. Default is None.</p></td>
 </div>
 </dd>
 <dt class="field-even">Returns<span class="colon">:</span></dt>
-<dd class="field-even"><p>Lambertian disk detector with half-angle arcsin(NA / index).
-Assumes direct coupling without Fresnel or mode-overlap losses.</p>
+<dd class="field-even"><p>Integrates the outgoing moments where available, with Lambertian fallback for P1.</p>
 </dd>
 <dt class="field-odd">Return type<span class="colon">:</span></dt>
 <dd class="field-odd"><p><a class="reference internal" href="#MomentRT.detector.SurfaceDetector" title="MomentRT.detector.SurfaceDetector">SurfaceDetector</a></p>
@@ -3757,7 +3773,7 @@ is applied. The observation window does not truncate the medium.</p>
 
 <dl class="py class">
 <dt class="sig sig-object py" id="MomentRT.transport.P1">
-<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">P1</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">boundaries</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">retain_adjoint</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">linear_solver</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'lu'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">preconditioner</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'auto'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">workers</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">1</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="_modules/MomentRT/transport/p1.html#P1"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#MomentRT.transport.P1" title="Link to this definition">#</a></dt>
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">P1</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">boundaries</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">retain_adjoint</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">linear_solver</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">backend</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'cpu'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">precision</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'float64'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">preconditioner</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'auto'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">workers</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">1</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="_modules/MomentRT/transport/p1.html#P1"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#MomentRT.transport.P1" title="Link to this definition">#</a></dt>
 <dd><p>Bases: <code class="xref py py-class docutils literal notranslate"><span class="pre">object</span></code></p>
 <p>Steady-state P1 diffusion with linear tetrahedral finite elements.</p>
 <p>Geometry preparation is scoped to a solve or wavelength sweep. No persistent
@@ -3780,13 +3796,19 @@ carry illumination.</p></td>
 Default is False. Each retained wavelength needs its own factors.</p></td>
 </tr>
 <tr class="row-even"><td><p><strong>linear_solver</strong> (<em>str</em><em>, </em><em>optional</em>)</p></td>
-<td><p>Choose lu (default), ldlt, cg, auto (CG), or matrix_free (unpreconditioned CG).</p></td>
+<td><p>Choose lu, ldlt, cg, auto (CG), or matrix_free. Defaults to LU on CPU and CG for device requests.</p></td>
+</tr>
+<tr class="row-odd"><td><p><strong>backend</strong> (<em>str</em><em>, </em><em>optional</em>)</p></td>
+<td><p>Choose cpu (default), auto, metal or cuda. GPU support requires assembled CG.</p></td>
+</tr>
+<tr class="row-even"><td><p><strong>precision</strong> (<em>str</em><em>, </em><em>optional</em>)</p></td>
+<td><p>Choose float64 (default) or mixed with double-precision residual checks. Metal requires mixed.</p></td>
 </tr>
 <tr class="row-odd"><td><p><strong>preconditioner</strong> (<em>str</em><em>, </em><em>optional</em>)</p></td>
 <td><p>Choose auto, none, jacobi, incomplete_cholesky or amg for assembled CG.</p></td>
 </tr>
 <tr class="row-even"><td><p><strong>workers</strong> (<em>int</em><em>, </em><em>optional</em>)</p></td>
-<td><p>Native worker limit from 1 to 64 for planned assembly.</p></td>
+<td><p>Native worker limit from 1 to 64 for planned assembly and independent CPU CG source columns.</p></td>
 </tr>
 </tbody>
 </table>
@@ -4035,7 +4057,7 @@ jumps. SP3 is an approximation, and agreement with SP3 slab references does
 not establish accuracy against radiative transfer for a particular sensor.</p>
 <dl class="py attribute">
 <dt class="sig sig-object py" id="MomentRT.transport.SP3.model_notes">
-<span class="sig-name descname"><span class="pre">model_notes</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">tuple</span><span class="p"><span class="pre">[</span></span><span class="pre">str</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="p"><span class="pre">...</span></span><span class="p"><span class="pre">]</span></span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">(&quot;SP3</span> <span class="pre">is</span> <span class="pre">a</span> <span class="pre">steady-state</span> <span class="pre">simplified</span> <span class="pre">P3</span> <span class="pre">angular-moment</span> <span class="pre">approximation;</span> <span class="pre">it</span> <span class="pre">uses</span> <span class="pre">each</span> <span class="pre">material's</span> <span class="pre">normalized</span> <span class="pre">phase-function</span> <span class="pre">moments</span> <span class="pre">through</span> <span class="pre">degree</span> <span class="pre">3.&quot;,</span> <span class="pre">'SP3</span> <span class="pre">projects</span> <span class="pre">uniform</span> <span class="pre">launch</span> <span class="pre">cones</span> <span class="pre">onto</span> <span class="pre">Marshak</span> <span class="pre">moments,</span> <span class="pre">requires</span> <span class="pre">zero-reflectance</span> <span class="pre">Robin</span> <span class="pre">conditions</span> <span class="pre">on</span> <span class="pre">illuminated</span> <span class="pre">faces,</span> <span class="pre">permits</span> <span class="pre">reflecting</span> <span class="pre">unilluminated</span> <span class="pre">faces,</span> <span class="pre">and</span> <span class="pre">requires</span> <span class="pre">equal</span> <span class="pre">internal</span> <span class="pre">refractive</span> <span class="pre">indices.',</span> <span class="pre">'SP3</span> <span class="pre">agreement</span> <span class="pre">with</span> <span class="pre">a</span> <span class="pre">slab</span> <span class="pre">reference</span> <span class="pre">verifies</span> <span class="pre">this</span> <span class="pre">implementation</span> <span class="pre">for</span> <span class="pre">that</span> <span class="pre">case,</span> <span class="pre">not</span> <span class="pre">accuracy</span> <span class="pre">for</span> <span class="pre">arbitrary</span> <span class="pre">geometries</span> <span class="pre">or</span> <span class="pre">sensors.',</span> <span class="pre">'Detector</span> <span class="pre">angular</span> <span class="pre">acceptance</span> <span class="pre">uses</span> <span class="pre">a</span> <span class="pre">separate</span> <span class="pre">Lambertian</span> <span class="pre">approximation.')</span></span><a class="headerlink" href="#MomentRT.transport.SP3.model_notes" title="Link to this definition">#</a></dt>
+<span class="sig-name descname"><span class="pre">model_notes</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">tuple</span><span class="p"><span class="pre">[</span></span><span class="pre">str</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="p"><span class="pre">...</span></span><span class="p"><span class="pre">]</span></span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">(&quot;SP3</span> <span class="pre">is</span> <span class="pre">a</span> <span class="pre">steady-state</span> <span class="pre">simplified</span> <span class="pre">P3</span> <span class="pre">angular-moment</span> <span class="pre">approximation;</span> <span class="pre">it</span> <span class="pre">uses</span> <span class="pre">each</span> <span class="pre">material's</span> <span class="pre">normalized</span> <span class="pre">phase-function</span> <span class="pre">moments</span> <span class="pre">through</span> <span class="pre">degree</span> <span class="pre">3.&quot;,</span> <span class="pre">'SP3</span> <span class="pre">projects</span> <span class="pre">angular</span> <span class="pre">launch</span> <span class="pre">profiles</span> <span class="pre">onto</span> <span class="pre">Marshak</span> <span class="pre">moments,</span> <span class="pre">requires</span> <span class="pre">zero-reflectance</span> <span class="pre">Robin</span> <span class="pre">conditions</span> <span class="pre">on</span> <span class="pre">illuminated</span> <span class="pre">faces,</span> <span class="pre">permits</span> <span class="pre">reflecting</span> <span class="pre">unilluminated</span> <span class="pre">faces,</span> <span class="pre">and</span> <span class="pre">requires</span> <span class="pre">equal</span> <span class="pre">internal</span> <span class="pre">refractive</span> <span class="pre">indices.',</span> <span class="pre">'SP3</span> <span class="pre">agreement</span> <span class="pre">with</span> <span class="pre">a</span> <span class="pre">slab</span> <span class="pre">reference</span> <span class="pre">verifies</span> <span class="pre">this</span> <span class="pre">implementation</span> <span class="pre">for</span> <span class="pre">that</span> <span class="pre">case,</span> <span class="pre">not</span> <span class="pre">accuracy</span> <span class="pre">for</span> <span class="pre">arbitrary</span> <span class="pre">geometries</span> <span class="pre">or</span> <span class="pre">sensors.',</span> <span class="pre">'Fiber</span> <span class="pre">collection</span> <span class="pre">uses</span> <span class="pre">an</span> <span class="pre">axisymmetric</span> <span class="pre">even-parity</span> <span class="pre">trace.')</span></span><a class="headerlink" href="#MomentRT.transport.SP3.model_notes" title="Link to this definition">#</a></dt>
 <dd></dd></dl>
 
 <dl class="py method">
@@ -4092,12 +4114,12 @@ index-mismatched boundaries are not implemented by this P3 solver.</p>
 <p class="rubric">Notes</p>
 <p>Six even harmonics are solved with linear tetrahedral FEM; ten odd
 harmonics are reconstructed elementwise. Materials provide normalized
-scattering phase-function moments. Incident radiance is uniform
-within each launch cone. P3 is an angular approximation and requires
+scattering phase-function moments. Incident radiance can vary
+with angle within each launch cone. P3 is an angular approximation and requires
 validation for the intended configuration.</p>
 <dl class="py attribute">
 <dt class="sig sig-object py" id="MomentRT.transport.P3.model_notes">
-<span class="sig-name descname"><span class="pre">model_notes</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">tuple</span><span class="p"><span class="pre">[</span></span><span class="pre">str</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="p"><span class="pre">...</span></span><span class="p"><span class="pre">]</span></span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">('P3</span> <span class="pre">is</span> <span class="pre">a</span> <span class="pre">steady-state</span> <span class="pre">full</span> <span class="pre">three-dimensional</span> <span class="pre">angular-moment</span> <span class="pre">approximation</span> <span class="pre">through</span> <span class="pre">degree</span> <span class="pre">3,</span> <span class="pre">not</span> <span class="pre">a</span> <span class="pre">solution</span> <span class="pre">of</span> <span class="pre">the</span> <span class="pre">full</span> <span class="pre">radiative</span> <span class="pre">transfer</span> <span class="pre">equation.',</span> <span class="pre">'P3</span> <span class="pre">projects</span> <span class="pre">uniform</span> <span class="pre">launch</span> <span class="pre">cones</span> <span class="pre">and</span> <span class="pre">supports</span> <span class="pre">only</span> <span class="pre">zero-reflectance</span> <span class="pre">Robin</span> <span class="pre">faces</span> <span class="pre">with</span> <span class="pre">equal</span> <span class="pre">refractive</span> <span class="pre">index</span> <span class="pre">throughout;</span> <span class="pre">reflecting</span> <span class="pre">faces</span> <span class="pre">and</span> <span class="pre">index</span> <span class="pre">jumps</span> <span class="pre">are</span> <span class="pre">unsupported.',</span> <span class="pre">'Detector</span> <span class="pre">angular</span> <span class="pre">acceptance</span> <span class="pre">uses</span> <span class="pre">a</span> <span class="pre">Lambertian</span> <span class="pre">approximation;</span> <span class="pre">validate</span> <span class="pre">the</span> <span class="pre">selected</span> <span class="pre">model</span> <span class="pre">against</span> <span class="pre">an</span> <span class="pre">independent</span> <span class="pre">reference</span> <span class="pre">for</span> <span class="pre">the</span> <span class="pre">intended</span> <span class="pre">use.')</span></span><a class="headerlink" href="#MomentRT.transport.P3.model_notes" title="Link to this definition">#</a></dt>
+<span class="sig-name descname"><span class="pre">model_notes</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">tuple</span><span class="p"><span class="pre">[</span></span><span class="pre">str</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="p"><span class="pre">...</span></span><span class="p"><span class="pre">]</span></span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">('P3</span> <span class="pre">is</span> <span class="pre">a</span> <span class="pre">steady-state</span> <span class="pre">full</span> <span class="pre">three-dimensional</span> <span class="pre">angular-moment</span> <span class="pre">approximation</span> <span class="pre">through</span> <span class="pre">degree</span> <span class="pre">3,</span> <span class="pre">not</span> <span class="pre">a</span> <span class="pre">solution</span> <span class="pre">of</span> <span class="pre">the</span> <span class="pre">full</span> <span class="pre">radiative</span> <span class="pre">transfer</span> <span class="pre">equation.',</span> <span class="pre">'P3</span> <span class="pre">projects</span> <span class="pre">angular</span> <span class="pre">launch</span> <span class="pre">profiles</span> <span class="pre">and</span> <span class="pre">supports</span> <span class="pre">only</span> <span class="pre">zero-reflectance</span> <span class="pre">Robin</span> <span class="pre">faces</span> <span class="pre">with</span> <span class="pre">equal</span> <span class="pre">refractive</span> <span class="pre">index</span> <span class="pre">throughout;</span> <span class="pre">reflecting</span> <span class="pre">faces</span> <span class="pre">and</span> <span class="pre">index</span> <span class="pre">jumps</span> <span class="pre">are</span> <span class="pre">unsupported.',</span> <span class="pre">'Fiber</span> <span class="pre">collection</span> <span class="pre">integrates</span> <span class="pre">the</span> <span class="pre">even-parity</span> <span class="pre">trace;</span> <span class="pre">validate</span> <span class="pre">the</span> <span class="pre">selected</span> <span class="pre">model</span> <span class="pre">against</span> <span class="pre">an</span> <span class="pre">independent</span> <span class="pre">reference</span> <span class="pre">for</span> <span class="pre">the</span> <span class="pre">intended</span> <span class="pre">use.')</span></span><a class="headerlink" href="#MomentRT.transport.P3.model_notes" title="Link to this definition">#</a></dt>
 <dd></dd></dl>
 
 <dl class="py attribute">
@@ -4279,7 +4301,7 @@ endpoints; refine that grid to assess spectral quadrature error.</p>
 <dl class="py method">
 <dt class="sig sig-object py" id="MomentRT.simulation.Simulation.iter_sources">
 <span class="sig-name descname"><span class="pre">iter_sources</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">sources</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">batch_size</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">8</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="_modules/MomentRT/simulation.html#Simulation.iter_sources"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#MomentRT.simulation.Simulation.iter_sources" title="Link to this definition">#</a></dt>
-<dd><p>Stream independent monochromatic P1 illuminations with one factorization.</p>
+<dd><p>Stream monochromatic illuminations with one shared solver setup.</p>
 <dl class="field-list">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><div class="pst-scrollable-table-container"><table class="api-fields api-parameters table">
@@ -4307,7 +4329,7 @@ before advancing to limit memory. Retained adjoints share the LU.</p>
 <dt class="field-odd">Raises<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
 <li><p><strong>ValueError</strong> – For empty mappings, invalid batch sizes or incompatible sources.</p></li>
-<li><p><strong>TypeError</strong> – If the solver is not steady-state P1.</p></li>
+<li><p><strong>TypeError</strong> – If the solver cannot reuse a steady transport operator.</p></li>
 </ul>
 </dd>
 <dt class="field-even">Return type<span class="colon">:</span></dt>
@@ -4319,7 +4341,7 @@ before advancing to limit memory. Retained adjoints share the LU.</p>
 <dl class="py method">
 <dt class="sig sig-object py" id="MomentRT.simulation.Simulation.run_sources">
 <span class="sig-name descname"><span class="pre">run_sources</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">sources</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">batch_size</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">8</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="_modules/MomentRT/simulation.html#Simulation.run_sources"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#MomentRT.simulation.Simulation.run_sources" title="Link to this definition">#</a></dt>
-<dd><p>Collect independent steady-state P1 results in a single dictionary.</p>
+<dd><p>Collect independent steady-state transport results in a single dictionary.</p>
 <dl class="field-list">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><div class="pst-scrollable-table-container"><table class="api-fields api-parameters table">
@@ -4428,7 +4450,7 @@ operator and sparse factorization.</p>
 
 <dl class="py method">
 <dt class="sig sig-object py" id="MomentRT.simulation.Simulation.run_adaptive">
-<span class="sig-name descname"><span class="pre">run_adaptive</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">detector</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">tolerance</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">0.005</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">max_iterations</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">6</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">fraction</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">0.5</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">area_tolerance</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">0.05</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">retain_meshes</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="_modules/MomentRT/simulation.html#Simulation.run_adaptive"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#MomentRT.simulation.Simulation.run_adaptive" title="Link to this definition">#</a></dt>
+<span class="sig-name descname"><span class="pre">run_adaptive</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">detector</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">tolerance</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">0.005</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">max_iterations</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">6</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">fraction</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">0.5</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">area_tolerance</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">0.05</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">retain_meshes</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">max_nodes</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">refine_interfaces</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">all_detectors</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">per_source</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="_modules/MomentRT/simulation.html#Simulation.run_adaptive"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#MomentRT.simulation.Simulation.run_adaptive" title="Link to this definition">#</a></dt>
 <dd><p>Refine using products of forward and adjoint residual indicators.</p>
 <dl class="field-list">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
@@ -4456,6 +4478,18 @@ operator and sparse factorization.</p>
 </tr>
 <tr class="row-odd"><td><p><strong>retain_meshes</strong> (<em>bool</em>)</p></td>
 <td><p>Store each mesh for the optional refinement slider.</p></td>
+</tr>
+<tr class="row-even"><td><p><strong>max_nodes</strong> (<em>int</em><em>, </em><em>optional</em>)</p></td>
+<td><p>Stop before solving a refined mesh exceeding this node budget.</p></td>
+</tr>
+<tr class="row-odd"><td><p><strong>refine_interfaces</strong> (<em>bool</em>)</p></td>
+<td><p>Also mark cells touching jumps in the sampled material labels.</p></td>
+</tr>
+<tr class="row-even"><td><p><strong>all_detectors</strong> (<em>bool</em>)</p></td>
+<td><p>Require convergence at every detector, retaining detector as the primary trace.</p></td>
+</tr>
+<tr class="row-odd"><td><p><strong>per_source</strong> (<em>bool</em>)</p></td>
+<td><p>Check individual illuminations as well as combined power using one setup per mesh.</p></td>
 </tr>
 </tbody>
 </table>
@@ -6818,7 +6852,7 @@ or uncertainty bound is implied. Supply measured spectra when available.</p>
 
 <dl class="py class">
 <dt class="sig sig-object py" id="MomentRT.convergence.AdaptiveScan">
-<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">AdaptiveScan</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">simulation</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">detector</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">tolerance</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">max_iterations</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">fraction</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">area_tolerance</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">retain_meshes</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="_modules/MomentRT/convergence.html#AdaptiveScan"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#MomentRT.convergence.AdaptiveScan" title="Link to this definition">#</a></dt>
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">AdaptiveScan</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">simulation</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">detector</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">tolerance</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">max_iterations</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">fraction</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">area_tolerance</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">retain_meshes</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">max_nodes</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">refine_interfaces</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">all_detectors</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">per_source</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="_modules/MomentRT/convergence.html#AdaptiveScan"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#MomentRT.convergence.AdaptiveScan" title="Link to this definition">#</a></dt>
 <dd><p>Bases: <code class="xref py py-class docutils literal notranslate"><span class="pre">object</span></code></p>
 <p>Track detector power and mesh history during local P1 refinement.</p>
 <dl class="field-list simple">
@@ -6828,6 +6862,12 @@ or uncertainty bound is implied. Supply measured spectra when available.</p>
 <li><p><strong>powers</strong> (<em>pint.Quantity</em>) – Accepted power in watts on each mesh.</p></li>
 <li><p><strong>cells</strong> (<em>tuple</em><em> of </em><em>int</em>) – Tetrahedron counts in solve order.</p></li>
 <li><p><strong>converged</strong> (<em>bool</em>) – Two successive stable power changes with resolved sampled areas.</p></li>
+<li><p><strong>area_errors</strong> (<em>list</em><em> of </em><em>float</em>) – Maximum relative sampled-area error among the sources and monitored detector.</p></li>
+<li><p><strong>budget_reached</strong> (<em>bool</em>) – True when the refinement has exhausted the node budget.</p></li>
+<li><p><strong>channel_powers</strong> (<em>dict</em>) – Power histories in watts by illumination and detector.</p></li>
+<li><p><strong>changes</strong> (<em>list</em>) – Largest fractional change among monitored channels, initially None.</p></li>
+<li><p><strong>estimated_error</strong> (<em>float</em><em> or </em><em>None</em>) – Maximum of the last two changes, a mesh sensitivity estimate without a guaranteed bound.</p></li>
+<li><p><strong>stagnated</strong> (<em>bool</em>) – True after repeated lack of progress above the target.</p></li>
 </ul>
 </dd>
 <dt class="field-even">Parameters<span class="colon">:</span></dt>
@@ -6839,6 +6879,10 @@ or uncertainty bound is implied. Supply measured spectra when available.</p>
 <li><p><strong>fraction</strong> (<em>float</em>)</p></li>
 <li><p><strong>area_tolerance</strong> (<em>float</em>)</p></li>
 <li><p><strong>retain_meshes</strong> (<em>bool</em>)</p></li>
+<li><p><strong>max_nodes</strong> (<em>int</em><em> | </em><em>None</em>)</p></li>
+<li><p><strong>refine_interfaces</strong> (<em>bool</em>)</p></li>
+<li><p><strong>all_detectors</strong> (<em>bool</em>)</p></li>
+<li><p><strong>per_source</strong> (<em>bool</em>)</p></li>
 </ul>
 </dd>
 </dl>

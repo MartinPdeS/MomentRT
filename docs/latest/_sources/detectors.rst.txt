@@ -111,7 +111,7 @@ it must be subtracted so that a detector reads the transmitted outward
 partial current rather than the gross Robin leakage or the net current.
 
 An effective diffuse reflectance alone does not specify the transmitted
-angular distribution. ``SurfaceDetector`` therefore makes an additional,
+angular distribution. P1 and conventional disk contacts use an additional,
 explicit Lambertian escape assumption:
 
 .. math::
@@ -187,6 +187,39 @@ A positive reading may still contain negative local samples, reported in
 ``minimum_escaping_irradiance``. To inspect the signed field after rejection,
 solve without attached detectors and inspect ``result.boundary_fields[face]``.
 
+Fiber coupling and angular traces
+----------------------------------
+
+For ``SurfaceDetector.fiber_on_face`` with steady SP3 or P3, the model
+integrates projected radiance over the part of the acceptance cone above
+the surface. At each boundary quadrature point the even-parity closure gives
+
+.. math::
+
+   L_{\rm out}(\mathbf s) = 2L_{\rm even}(\mathbf s)-L_{\rm in}(-\mathbf s).
+
+The detector integrates this estimate against
+:math:`T(\mu)\mu\,d\Omega`, with :math:`\mu=\mathbf n\cdot\mathbf s`.
+The incident term matters when the source and detector overlap.
+``angular_model`` records the collection method. ``angular_fraction``
+remains the Lambertian reference and cannot rescale higher-order readings.
+The angular quadrature splits at profile knots and cone tangencies, then uses 32 Gauss nodes per polar and azimuthal interval. Check narrow
+overlaps and grazing cones independently. See :doc:`sensor_validation`.
+
+Use ``launch_axis`` pointing into the sample and ``collection_axis``
+pointing out. Supply Cartesian three-vectors. The footprint remains a
+circular disk in its face. Launch radiance is uniform by default.
+``gaussian_width`` is an angular standard deviation with units.
+``angular_profile`` accepts 2 to 32 relative radiances sampled at equal
+angles from axis to rim. Both are truncated at the NA half-angle.
+SP3 retains polar moments. P3 also retains azimuthal information.
+
+A positive ``core_index`` enables reciprocal unpolarized Fresnel power
+transmission between the coupling medium and the fiber. All directions
+and profiles refer to the sample side. Coupling efficiency precedes this
+loss. Avoid counting it twice. This is a single pass with no reflected
+power fed back into the sample and no fiber mode calculation.
+
 Scope of the measurement
 -------------------------
 
@@ -199,8 +232,7 @@ This detector model applies to finite ``P1``, ``SP3``, and ``P3`` results. An ob
 window from ``InfiniteP1`` is not a sample surface and cannot supply
 these measurements. Reflecting faces have zero modeled escape.
 
-The detector does not model angle-dependent Fresnel transmission, refraction,
-lenses, a stand-off distance, or noise. A supplied ``DetectorResponsivity``
+The model excludes lenses, stand-off distance and noise. A supplied ``DetectorResponsivity``
 table adds a linear A/W conversion after optical collection. Use an explicit acceptance half-angle or pass numerical aperture and
 coupling index to ``SurfaceDetector.fiber_on_face``. Detector results retain a copy of the aperture
 configuration, wavelength, and angular model for provenance.

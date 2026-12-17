@@ -6,7 +6,7 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>MomentRT.transport.p1 &#8212; MomentRT 0.18.1 documentation</title>
+    <title>MomentRT.transport.p1 &#8212; MomentRT 0.19.0 documentation</title>
   
   
   
@@ -44,7 +44,7 @@
   <link rel="preload" as="script" href="../../../_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08" />
 <link rel="preload" as="script" href="../../../_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08" />
 
-    <script src="../../../_static/documentation_options.js?v=478834ab"></script>
+    <script src="../../../_static/documentation_options.js?v=8a079089"></script>
     <script src="../../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../../_static/sg-tags.js?v=d80f6fa4"></script>
@@ -53,7 +53,7 @@
     <script>
         DOCUMENTATION_OPTIONS.theme_version = '0.25.0';
         DOCUMENTATION_OPTIONS.theme_switcher_json_url = 'https://raw.githubusercontent.com/MartinPdeS/MomentRT/documentation_page/version_switcher.json';
-        DOCUMENTATION_OPTIONS.theme_switcher_version_match = '0.18.1';
+        DOCUMENTATION_OPTIONS.theme_switcher_version_match = '0.19.0';
         DOCUMENTATION_OPTIONS.show_version_warning_banner =
             true;
         </script>
@@ -65,7 +65,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.18.1" />
+  <meta name="docsearch:version" content="0.19.0" />
   
     
     <script src="../../../_static/searchtools.js"></script>
@@ -530,6 +530,7 @@
 
 <span class="kn">from</span><span class="w"> </span><span class="nn">__future__</span><span class="w"> </span><span class="kn">import</span> <span class="n">annotations</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">copy</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">time</span><span class="w"> </span><span class="kn">import</span> <span class="n">perf_counter</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">functools</span><span class="w"> </span><span class="kn">import</span> <span class="n">reduce</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">collections.abc</span><span class="w"> </span><span class="kn">import</span> <span class="n">Iterator</span><span class="p">,</span> <span class="n">Mapping</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">dataclasses</span><span class="w"> </span><span class="kn">import</span> <span class="n">dataclass</span>
@@ -539,6 +540,7 @@
 <span class="kn">from</span><span class="w"> </span><span class="nn">pint</span><span class="w"> </span><span class="kn">import</span> <span class="n">Quantity</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">OptiFEM</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">MomentRT</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">MomentRT._fiber</span><span class="w"> </span><span class="kn">import</span> <span class="n">Cone</span>
 
 
 <span class="k">def</span><span class="w"> </span><span class="nf">_finite_materials_at</span><span class="p">(</span><span class="o">*</span><span class="p">,</span> <span class="n">medium</span><span class="p">:</span> <span class="n">MomentRT</span><span class="o">.</span><span class="n">medium</span><span class="o">.</span><span class="n">StructuredMedium</span><span class="p">,</span> <span class="n">wavelength</span><span class="p">:</span> <span class="n">Quantity</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">list</span><span class="p">[</span><span class="n">MomentRT</span><span class="o">.</span><span class="n">material</span><span class="o">.</span><span class="n">Material</span><span class="p">]:</span>
@@ -593,11 +595,15 @@
 <span class="sd">        Keep the prepared solver and FEM data for detector sensitivities.</span>
 <span class="sd">        Default is False. Each retained wavelength needs its own factors.</span>
 <span class="sd">    linear_solver : str, optional</span>
-<span class="sd">        Choose lu (default), ldlt, cg, auto (CG), or matrix_free (unpreconditioned CG).</span>
+<span class="sd">        Choose lu, ldlt, cg, auto (CG), or matrix_free. Defaults to LU on CPU and CG for device requests.</span>
+<span class="sd">    backend : str, optional</span>
+<span class="sd">        Choose cpu (default), auto, metal or cuda. GPU support requires assembled CG.</span>
+<span class="sd">    precision : str, optional</span>
+<span class="sd">        Choose float64 (default) or mixed with double-precision residual checks. Metal requires mixed.</span>
 <span class="sd">    preconditioner : str, optional</span>
 <span class="sd">        Choose auto, none, jacobi, incomplete_cholesky or amg for assembled CG.</span>
 <span class="sd">    workers : int, optional</span>
-<span class="sd">        Native worker limit from 1 to 64 for planned assembly.</span>
+<span class="sd">        Native worker limit from 1 to 64 for planned assembly and independent CPU CG source columns.</span>
 
 <span class="sd">    Notes</span>
 <span class="sd">    -----</span>
@@ -624,7 +630,9 @@
             <span class="n">MomentRT</span><span class="o">.</span><span class="n">boundary</span><span class="o">.</span><span class="n">RobinBoundary</span> <span class="o">|</span> <span class="n">MomentRT</span><span class="o">.</span><span class="n">boundary</span><span class="o">.</span><span class="n">ReflectingBoundary</span><span class="p">,</span>
         <span class="p">],</span>
         <span class="n">retain_adjoint</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">False</span><span class="p">,</span>
-        <span class="n">linear_solver</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">"lu"</span><span class="p">,</span>
+        <span class="n">linear_solver</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+        <span class="n">backend</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">"cpu"</span><span class="p">,</span>
+        <span class="n">precision</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">"float64"</span><span class="p">,</span>
         <span class="n">preconditioner</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">"auto"</span><span class="p">,</span>
         <span class="n">workers</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">1</span><span class="p">,</span>
     <span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
@@ -640,11 +648,15 @@
 <span class="sd">            Keep the prepared solver and FEM data for detector sensitivities.</span>
 <span class="sd">            Default is False. Each retained wavelength needs its own factors.</span>
 <span class="sd">        linear_solver : str, optional</span>
-<span class="sd">            Choose lu (default), ldlt, cg, auto (CG), or matrix_free (unpreconditioned CG).</span>
+<span class="sd">            Choose lu, ldlt, cg, auto (CG), or matrix_free. Defaults to LU on CPU and CG for device requests.</span>
+<span class="sd">        backend : str, optional</span>
+<span class="sd">            Choose cpu (default), auto, metal or cuda. GPU support requires assembled CG.</span>
+<span class="sd">        precision : str, optional</span>
+<span class="sd">            Choose float64 (default) or mixed with double-precision residual checks. Metal requires mixed.</span>
 <span class="sd">        preconditioner : str, optional</span>
 <span class="sd">            Choose auto, none, jacobi, incomplete_cholesky or amg for assembled CG.</span>
 <span class="sd">        workers : int, optional</span>
-<span class="sd">            Native worker limit from 1 to 64 for planned assembly.</span>
+<span class="sd">            Native worker limit from 1 to 64 for planned assembly and independent CPU CG source columns.</span>
 <span class="sd">        """</span>
 
         <span class="k">if</span> <span class="nb">set</span><span class="p">(</span><span class="n">boundaries</span><span class="p">)</span> <span class="o">!=</span> <span class="nb">set</span><span class="p">(</span><span class="n">MomentRT</span><span class="o">.</span><span class="n">boundary</span><span class="o">.</span><span class="n">FACES</span><span class="p">):</span>
@@ -659,6 +671,16 @@
         <span class="p">):</span>
             <span class="k">raise</span> <span class="ne">TypeError</span><span class="p">(</span><span class="s2">"Each face requires RobinBoundary or ReflectingBoundary."</span><span class="p">)</span>
 
+        <span class="k">if</span> <span class="n">backend</span> <span class="ow">not</span> <span class="ow">in</span> <span class="p">(</span><span class="s2">"auto"</span><span class="p">,</span> <span class="s2">"cpu"</span><span class="p">,</span> <span class="s2">"metal"</span><span class="p">,</span> <span class="s2">"cuda"</span><span class="p">)</span> <span class="ow">or</span> <span class="n">precision</span> <span class="ow">not</span> <span class="ow">in</span> <span class="p">(</span><span class="s2">"float64"</span><span class="p">,</span> <span class="s2">"mixed"</span><span class="p">):</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"P1 requires cpu, auto, metal or cuda and float64 or mixed precision."</span><span class="p">)</span>
+        <span class="k">if</span> <span class="n">backend</span> <span class="o">==</span> <span class="s2">"metal"</span> <span class="ow">and</span> <span class="n">precision</span> <span class="o">!=</span> <span class="s2">"mixed"</span><span class="p">:</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"Metal requires mixed precision for P1."</span><span class="p">)</span>
+        <span class="k">if</span> <span class="n">linear_solver</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="n">linear_solver</span> <span class="o">=</span> <span class="s2">"lu"</span> <span class="k">if</span> <span class="n">backend</span> <span class="o">==</span> <span class="s2">"cpu"</span> <span class="ow">and</span> <span class="n">precision</span> <span class="o">==</span> <span class="s2">"float64"</span> <span class="k">else</span> <span class="s2">"cg"</span>
+        <span class="k">if</span> <span class="p">(</span><span class="n">backend</span> <span class="ow">in</span> <span class="p">(</span><span class="s2">"metal"</span><span class="p">,</span> <span class="s2">"cuda"</span><span class="p">)</span> <span class="ow">or</span> <span class="n">precision</span> <span class="o">==</span> <span class="s2">"mixed"</span><span class="p">)</span> <span class="ow">and</span> <span class="p">(</span><span class="n">linear_solver</span> <span class="ow">not</span> <span class="ow">in</span> <span class="p">(</span><span class="s2">"auto"</span><span class="p">,</span> <span class="s2">"cg"</span><span class="p">)</span> <span class="ow">or</span> <span class="n">preconditioner</span> <span class="ow">not</span> <span class="ow">in</span> <span class="p">(</span><span class="s2">"auto"</span><span class="p">,</span> <span class="s2">"none"</span><span class="p">,</span> <span class="s2">"jacobi"</span><span class="p">)):</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"GPU and mixed precision require assembled CG with Jacobi or no preconditioner."</span><span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">backend</span> <span class="o">=</span> <span class="n">backend</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">precision</span> <span class="o">=</span> <span class="n">precision</span>
         <span class="k">if</span> <span class="n">linear_solver</span> <span class="ow">not</span> <span class="ow">in</span> <span class="p">(</span><span class="s2">"lu"</span><span class="p">,</span> <span class="s2">"ldlt"</span><span class="p">,</span> <span class="s2">"cg"</span><span class="p">,</span> <span class="s2">"matrix_free"</span><span class="p">,</span> <span class="s2">"auto"</span><span class="p">):</span>
             <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"Unsupported P1 linear solver."</span><span class="p">)</span>
         <span class="k">if</span> <span class="nb">type</span><span class="p">(</span><span class="n">workers</span><span class="p">)</span> <span class="ow">is</span> <span class="ow">not</span> <span class="nb">int</span> <span class="ow">or</span> <span class="ow">not</span> <span class="mi">1</span> <span class="o">&lt;=</span> <span class="n">workers</span> <span class="o">&lt;=</span> <span class="mi">64</span><span class="p">:</span>
@@ -668,7 +690,7 @@
         <span class="bp">self</span><span class="o">.</span><span class="n">linear_solver</span> <span class="o">=</span> <span class="s2">"cg"</span> <span class="k">if</span> <span class="n">linear_solver</span> <span class="o">==</span> <span class="s2">"auto"</span> <span class="k">else</span> <span class="n">linear_solver</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">preconditioner</span> <span class="o">=</span> <span class="n">preconditioner</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">workers</span> <span class="o">=</span> <span class="n">workers</span>
-        <span class="bp">self</span><span class="o">.</span><span class="n">boundaries</span> <span class="o">=</span> <span class="nb">dict</span><span class="p">(</span><span class="n">boundaries</span><span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">boundaries</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="n">MomentRT</span><span class="o">.</span><span class="n">boundary</span><span class="o">.</span><span class="n">Face</span><span class="p">,</span> <span class="n">MomentRT</span><span class="o">.</span><span class="n">boundary</span><span class="o">.</span><span class="n">RobinBoundary</span> <span class="o">|</span> <span class="n">MomentRT</span><span class="o">.</span><span class="n">boundary</span><span class="o">.</span><span class="n">ReflectingBoundary</span><span class="p">]</span> <span class="o">=</span> <span class="nb">dict</span><span class="p">(</span><span class="n">boundaries</span><span class="p">)</span>
 
         <span class="bp">self</span><span class="o">.</span><span class="n">retain_adjoint</span> <span class="o">=</span> <span class="n">retain_adjoint</span>
 
@@ -837,6 +859,9 @@
 
         <span class="bp">self</span><span class="o">.</span><span class="n">labels</span><span class="p">:</span> <span class="n">NDArray</span><span class="p">[</span><span class="n">np</span><span class="o">.</span><span class="n">int64</span><span class="p">]</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">medium</span><span class="o">.</span><span class="n">material_labels</span><span class="p">(</span><span class="n">points</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">geometry</span><span class="o">.</span><span class="n">centers</span> <span class="o">*</span> <span class="n">MomentRT</span><span class="o">.</span><span class="n">units</span><span class="o">.</span><span class="n">ureg</span><span class="o">.</span><span class="n">meter</span><span class="p">)</span>
 
+        <span class="bp">self</span><span class="o">.</span><span class="n">backend</span> <span class="o">=</span> <span class="n">options</span><span class="o">.</span><span class="n">backend</span> <span class="k">if</span> <span class="n">options</span> <span class="k">else</span> <span class="s2">"cpu"</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">precision</span> <span class="o">=</span> <span class="n">options</span><span class="o">.</span><span class="n">precision</span> <span class="k">if</span> <span class="n">options</span> <span class="k">else</span> <span class="s2">"float64"</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">active_backend</span> <span class="o">=</span> <span class="s2">"cpu"</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">method</span> <span class="o">=</span> <span class="n">options</span><span class="o">.</span><span class="n">linear_solver</span> <span class="k">if</span> <span class="n">options</span> <span class="k">else</span> <span class="s2">"lu"</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">preconditioner</span> <span class="o">=</span> <span class="n">options</span><span class="o">.</span><span class="n">preconditioner</span> <span class="k">if</span> <span class="n">options</span> <span class="k">else</span> <span class="s2">"auto"</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">workers</span> <span class="o">=</span> <span class="n">options</span><span class="o">.</span><span class="n">workers</span> <span class="k">if</span> <span class="n">options</span> <span class="k">else</span> <span class="mi">1</span>
@@ -939,25 +964,18 @@
         <span class="n">members</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">source</span><span class="o">.</span><span class="n">sources</span> <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">source</span><span class="p">,</span> <span class="n">MomentRT</span><span class="o">.</span><span class="n">source</span><span class="o">.</span><span class="n">SurfaceSourceGroup</span><span class="p">)</span> <span class="k">else</span> <span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">source</span><span class="p">,)</span>
         <span class="n">total_power</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">source</span><span class="o">.</span><span class="n">optical_power</span><span class="o">.</span><span class="n">to</span><span class="p">(</span><span class="s2">"W"</span><span class="p">)</span><span class="o">.</span><span class="n">magnitude</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">source_sampled_area</span> <span class="o">=</span> <span class="mf">0.0</span>
-        <span class="n">by_cone</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">float</span><span class="p">,</span> <span class="n">NDArray</span><span class="p">[</span><span class="n">np</span><span class="o">.</span><span class="n">float64</span><span class="p">]]</span> <span class="o">=</span> <span class="p">{}</span>
+        <span class="n">indices</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">geometry</span><span class="o">.</span><span class="n">faces</span><span class="p">[</span><span class="bp">self</span><span class="o">.</span><span class="n">source</span><span class="o">.</span><span class="n">face</span><span class="p">]</span><span class="o">.</span><span class="n">ravel</span><span class="p">()</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">launches</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="nb">tuple</span><span class="p">[</span><span class="n">Cone</span> <span class="o">|</span> <span class="kc">None</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">]]</span> <span class="o">=</span> <span class="p">[]</span>
         <span class="k">for</span> <span class="n">member</span> <span class="ow">in</span> <span class="n">members</span><span class="p">:</span>
             <span class="n">irradiance</span><span class="p">,</span> <span class="n">area</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">geometry</span><span class="o">.</span><span class="n">source_irradiance</span><span class="p">(</span><span class="n">source</span><span class="o">=</span><span class="n">member</span><span class="p">)</span>
             <span class="bp">self</span><span class="o">.</span><span class="n">source_sampled_area</span> <span class="o">+=</span> <span class="n">area</span>
             <span class="n">irradiance</span> <span class="o">/=</span> <span class="n">total_power</span>
-            <span class="n">extent</span> <span class="o">=</span> <span class="n">member</span><span class="o">.</span><span class="n">launch_sine_squared</span> <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">member</span><span class="p">,</span> <span class="n">MomentRT</span><span class="o">.</span><span class="n">source</span><span class="o">.</span><span class="n">SurfaceSource</span><span class="p">)</span> <span class="k">else</span> <span class="mf">1.0</span>
-            <span class="k">if</span> <span class="n">extent</span> <span class="ow">in</span> <span class="n">by_cone</span><span class="p">:</span>
-                <span class="n">by_cone</span><span class="p">[</span><span class="n">extent</span><span class="p">]</span> <span class="o">+=</span> <span class="n">irradiance</span>
-            <span class="k">else</span><span class="p">:</span>
-                <span class="n">by_cone</span><span class="p">[</span><span class="n">extent</span><span class="p">]</span> <span class="o">=</span> <span class="n">irradiance</span>
-
-        <span class="n">indices</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">geometry</span><span class="o">.</span><span class="n">faces</span><span class="p">[</span><span class="bp">self</span><span class="o">.</span><span class="n">source</span><span class="o">.</span><span class="n">face</span><span class="p">]</span><span class="o">.</span><span class="n">ravel</span><span class="p">()</span>
-        <span class="bp">self</span><span class="o">.</span><span class="n">cone_loads</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">float</span><span class="p">,</span> <span class="n">NDArray</span><span class="p">[</span><span class="n">np</span><span class="o">.</span><span class="n">float64</span><span class="p">]]</span> <span class="o">=</span> <span class="p">{}</span>
-        <span class="k">for</span> <span class="n">extent</span><span class="p">,</span> <span class="n">irradiance</span> <span class="ow">in</span> <span class="n">by_cone</span><span class="o">.</span><span class="n">items</span><span class="p">():</span>
             <span class="n">local</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">einsum</span><span class="p">(</span><span class="s2">"tq,qa-&gt;ta"</span><span class="p">,</span> <span class="n">weights</span> <span class="o">*</span> <span class="n">irradiance</span><span class="p">,</span> <span class="n">barycentric</span><span class="p">)</span>
-            <span class="bp">self</span><span class="o">.</span><span class="n">cone_loads</span><span class="p">[</span><span class="n">extent</span><span class="p">]</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">bincount</span><span class="p">(</span><span class="n">indices</span><span class="p">,</span> <span class="n">weights</span><span class="o">=</span><span class="n">local</span><span class="o">.</span><span class="n">ravel</span><span class="p">(),</span> <span class="n">minlength</span><span class="o">=</span><span class="n">node_count</span><span class="p">)</span> <span class="o">*</span> <span class="n">condition</span><span class="o">.</span><span class="n">source_factor</span>
+            <span class="n">load</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">bincount</span><span class="p">(</span><span class="n">indices</span><span class="p">,</span> <span class="n">weights</span><span class="o">=</span><span class="n">local</span><span class="o">.</span><span class="n">ravel</span><span class="p">(),</span> <span class="n">minlength</span><span class="o">=</span><span class="n">node_count</span><span class="p">)</span> <span class="o">*</span> <span class="n">condition</span><span class="o">.</span><span class="n">source_factor</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="n">np</span><span class="o">.</span><span class="n">float64</span><span class="p">)</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">launches</span><span class="o">.</span><span class="n">append</span><span class="p">((</span><span class="nb">getattr</span><span class="p">(</span><span class="n">member</span><span class="p">,</span> <span class="s2">"_launch"</span><span class="p">,</span> <span class="kc">None</span><span class="p">),</span> <span class="n">irradiance</span><span class="p">,</span> <span class="n">load</span><span class="p">))</span>
 
-        <span class="bp">self</span><span class="o">.</span><span class="n">unit_irradiance</span> <span class="o">=</span> <span class="n">reduce</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">add</span><span class="p">,</span> <span class="n">by_cone</span><span class="o">.</span><span class="n">values</span><span class="p">())</span>
-        <span class="bp">self</span><span class="o">.</span><span class="n">unit_load</span> <span class="o">=</span> <span class="n">reduce</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">add</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">cone_loads</span><span class="o">.</span><span class="n">values</span><span class="p">())</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">unit_irradiance</span> <span class="o">=</span> <span class="n">reduce</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">add</span><span class="p">,</span> <span class="p">(</span><span class="n">entry</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span> <span class="k">for</span> <span class="n">entry</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">launches</span><span class="p">))</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">unit_load</span> <span class="o">=</span> <span class="n">reduce</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">add</span><span class="p">,</span> <span class="p">(</span><span class="n">entry</span><span class="p">[</span><span class="mi">2</span><span class="p">]</span> <span class="k">for</span> <span class="n">entry</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">launches</span><span class="p">))</span>
 
     <span class="k">def</span><span class="w"> </span><span class="nf">solve</span><span class="p">(</span>
         <span class="bp">self</span><span class="p">,</span>
@@ -993,12 +1011,15 @@
             <span class="n">positive</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
         <span class="p">)</span>
 
+        <span class="n">start</span> <span class="o">=</span> <span class="n">perf_counter</span><span class="p">()</span>
         <span class="n">matrix</span><span class="p">,</span> <span class="n">absorption_by_region</span><span class="p">,</span> <span class="n">diffusion_by_region</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_assemble</span><span class="p">(</span><span class="n">wavelength</span><span class="o">=</span><span class="n">source</span><span class="o">.</span><span class="n">wavelength</span><span class="p">)</span>
+        <span class="n">assembled</span> <span class="o">=</span> <span class="n">perf_counter</span><span class="p">()</span>
         <span class="n">power</span> <span class="o">=</span> <span class="n">source</span><span class="o">.</span><span class="n">optical_power</span><span class="o">.</span><span class="n">to</span><span class="p">(</span><span class="s2">"W"</span><span class="p">)</span><span class="o">.</span><span class="n">magnitude</span>
 
         <span class="n">load</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">unit_load</span> <span class="o">*</span> <span class="n">power</span>
 
         <span class="n">solver</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_solver</span><span class="p">(</span><span class="n">matrix</span><span class="o">=</span><span class="n">matrix</span><span class="p">)</span>
+        <span class="n">prepared</span> <span class="o">=</span> <span class="n">perf_counter</span><span class="p">()</span>
         <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">solver</span><span class="p">,</span> <span class="n">OptiFEM</span><span class="o">.</span><span class="n">LinearSolver</span><span class="p">)</span> <span class="ow">and</span> <span class="bp">self</span><span class="o">.</span><span class="n">method</span> <span class="ow">in</span> <span class="p">(</span><span class="s2">"cg"</span><span class="p">,</span> <span class="s2">"matrix_free"</span><span class="p">):</span>
             <span class="n">values</span> <span class="o">=</span> <span class="n">solver</span><span class="o">.</span><span class="n">solve</span><span class="p">(</span><span class="n">rhs</span><span class="o">=</span><span class="n">load</span><span class="p">,</span> <span class="n">initial</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">previous</span><span class="p">)</span>
             <span class="bp">self</span><span class="o">.</span><span class="n">previous</span> <span class="o">=</span> <span class="n">values</span><span class="o">.</span><span class="n">copy</span><span class="p">()</span>
@@ -1006,7 +1027,14 @@
             <span class="n">values</span> <span class="o">=</span> <span class="n">solver</span><span class="o">.</span><span class="n">solve</span><span class="p">(</span><span class="n">rhs</span><span class="o">=</span><span class="n">load</span><span class="p">)</span>
         <span class="n">factors</span> <span class="o">=</span> <span class="n">solver</span> <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">retain_adjoint</span> <span class="k">else</span> <span class="kc">None</span>
 
-        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_result</span><span class="p">(</span><span class="n">source</span><span class="o">=</span><span class="n">source</span><span class="p">,</span> <span class="n">values</span><span class="o">=</span><span class="n">values</span><span class="p">,</span> <span class="n">load</span><span class="o">=</span><span class="n">load</span><span class="p">,</span> <span class="n">matrix</span><span class="o">=</span><span class="n">matrix</span><span class="p">,</span> <span class="n">factors</span><span class="o">=</span><span class="n">factors</span><span class="p">,</span> <span class="n">absorption_by_region</span><span class="o">=</span><span class="n">absorption_by_region</span><span class="p">,</span> <span class="n">diffusion_by_region</span><span class="o">=</span><span class="n">diffusion_by_region</span><span class="p">)</span>
+        <span class="n">solved</span> <span class="o">=</span> <span class="n">perf_counter</span><span class="p">()</span>
+        <span class="n">result</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_result</span><span class="p">(</span><span class="n">source</span><span class="o">=</span><span class="n">source</span><span class="p">,</span> <span class="n">values</span><span class="o">=</span><span class="n">values</span><span class="p">,</span> <span class="n">load</span><span class="o">=</span><span class="n">load</span><span class="p">,</span> <span class="n">matrix</span><span class="o">=</span><span class="n">matrix</span><span class="p">,</span> <span class="n">factors</span><span class="o">=</span><span class="n">factors</span><span class="p">,</span> <span class="n">absorption_by_region</span><span class="o">=</span><span class="n">absorption_by_region</span><span class="p">,</span> <span class="n">diffusion_by_region</span><span class="o">=</span><span class="n">diffusion_by_region</span><span class="p">)</span>
+        <span class="n">result</span><span class="o">.</span><span class="n">diagnostics</span><span class="o">.</span><span class="n">update</span><span class="p">(</span><span class="n">assembly_seconds</span><span class="o">=</span><span class="n">assembled</span> <span class="o">-</span> <span class="n">start</span><span class="p">,</span> <span class="n">setup_seconds</span><span class="o">=</span><span class="n">prepared</span> <span class="o">-</span> <span class="n">assembled</span><span class="p">,</span> <span class="n">linear_solve_seconds</span><span class="o">=</span><span class="n">solved</span> <span class="o">-</span> <span class="n">prepared</span><span class="p">)</span>
+        <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">solver</span><span class="p">,</span> <span class="n">OptiFEM</span><span class="o">.</span><span class="n">LinearSolver</span><span class="p">)</span> <span class="ow">and</span> <span class="n">solver</span><span class="o">.</span><span class="n">iterations</span><span class="p">:</span>
+            <span class="n">result</span><span class="o">.</span><span class="n">diagnostics</span><span class="p">[</span><span class="s2">"iterations"</span><span class="p">]</span> <span class="o">=</span> <span class="n">solver</span><span class="o">.</span><span class="n">iterations</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span>
+        <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">matrix</span><span class="p">,</span> <span class="n">OptiFEM</span><span class="o">.</span><span class="n">SparseMatrix</span><span class="p">)</span> <span class="ow">and</span> <span class="nb">hasattr</span><span class="p">(</span><span class="n">matrix</span><span class="p">,</span> <span class="s2">"storage_bytes"</span><span class="p">):</span>
+            <span class="n">result</span><span class="o">.</span><span class="n">diagnostics</span><span class="p">[</span><span class="s2">"matrix_bytes"</span><span class="p">]</span> <span class="o">=</span> <span class="n">matrix</span><span class="o">.</span><span class="n">storage_bytes</span>
+        <span class="k">return</span> <span class="n">result</span>
 
     <span class="k">def</span><span class="w"> </span><span class="nf">_solver</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">matrix</span><span class="p">:</span> <span class="n">OptiFEM</span><span class="o">.</span><span class="n">SparseMatrix</span> <span class="o">|</span> <span class="n">OptiFEM</span><span class="o">.</span><span class="n">ElementOperator</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">OptiFEM</span><span class="o">.</span><span class="n">SparseLU</span> <span class="o">|</span> <span class="n">OptiFEM</span><span class="o">.</span><span class="n">LinearSolver</span><span class="p">:</span>
 <span class="w">        </span><span class="sd">"""Keep retained adjoints independent of subsequent wavelength updates."""</span>
@@ -1015,7 +1043,13 @@
         <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">direct</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
             <span class="bp">self</span><span class="o">.</span><span class="n">direct</span><span class="o">.</span><span class="n">refactor</span><span class="p">(</span><span class="n">matrix</span><span class="o">=</span><span class="n">matrix</span><span class="p">)</span>
             <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">direct</span>
-        <span class="n">solver</span> <span class="o">=</span> <span class="n">matrix</span><span class="o">.</span><span class="n">factorize</span><span class="p">(</span><span class="n">method</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">method</span><span class="p">,</span> <span class="n">preconditioner</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">preconditioner</span><span class="p">,</span> <span class="n">rtol</span><span class="o">=</span><span class="mf">1e-12</span><span class="p">)</span>
+        <span class="k">if</span> <span class="nb">hasattr</span><span class="p">(</span><span class="n">OptiFEM</span><span class="p">,</span> <span class="s2">"available_backends"</span><span class="p">):</span>
+            <span class="n">solver</span> <span class="o">=</span> <span class="n">matrix</span><span class="o">.</span><span class="n">factorize</span><span class="p">(</span><span class="n">method</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">method</span><span class="p">,</span> <span class="n">preconditioner</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">preconditioner</span><span class="p">,</span> <span class="n">rtol</span><span class="o">=</span><span class="mf">1e-12</span><span class="p">,</span> <span class="n">backend</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">backend</span><span class="p">,</span> <span class="n">precision</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">precision</span><span class="p">,</span> <span class="n">workers</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">workers</span><span class="p">)</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">active_backend</span> <span class="o">=</span> <span class="nb">getattr</span><span class="p">(</span><span class="n">solver</span><span class="p">,</span> <span class="s2">"backend"</span><span class="p">,</span> <span class="s2">"cpu"</span><span class="p">)</span>
+        <span class="k">elif</span> <span class="bp">self</span><span class="o">.</span><span class="n">backend</span> <span class="ow">in</span> <span class="p">(</span><span class="s2">"cpu"</span><span class="p">,</span> <span class="s2">"auto"</span><span class="p">)</span> <span class="ow">and</span> <span class="bp">self</span><span class="o">.</span><span class="n">precision</span> <span class="o">==</span> <span class="s2">"float64"</span><span class="p">:</span>
+            <span class="n">solver</span> <span class="o">=</span> <span class="n">matrix</span><span class="o">.</span><span class="n">factorize</span><span class="p">(</span><span class="n">method</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">method</span><span class="p">,</span> <span class="n">preconditioner</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">preconditioner</span><span class="p">,</span> <span class="n">rtol</span><span class="o">=</span><span class="mf">1e-12</span><span class="p">)</span>
+        <span class="k">else</span><span class="p">:</span>
+            <span class="k">raise</span> <span class="ne">RuntimeError</span><span class="p">(</span><span class="s2">"Install an OptiFEM build with computing backend support."</span><span class="p">)</span>
         <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">method</span> <span class="o">==</span> <span class="s2">"ldlt"</span> <span class="ow">and</span> <span class="ow">not</span> <span class="bp">self</span><span class="o">.</span><span class="n">retain_adjoint</span><span class="p">:</span>
             <span class="bp">self</span><span class="o">.</span><span class="n">direct</span> <span class="o">=</span> <span class="n">solver</span>
         <span class="k">return</span> <span class="n">solver</span>
@@ -1044,7 +1078,7 @@
         <span class="k">return</span> <span class="n">matrix</span><span class="p">,</span> <span class="n">absorption_by_region</span><span class="p">,</span> <span class="n">diffusion_by_region</span>
 
     <span class="k">def</span><span class="w"> </span><span class="nf">solve_sources</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">sources</span><span class="p">:</span> <span class="n">Mapping</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">MomentRT</span><span class="o">.</span><span class="n">source</span><span class="o">.</span><span class="n">UniformSurfaceSource</span><span class="p">],</span> <span class="n">batch_size</span><span class="p">:</span> <span class="nb">int</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Iterator</span><span class="p">[</span><span class="nb">tuple</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">MomentRT</span><span class="o">.</span><span class="n">results</span><span class="o">.</span><span class="n">SimulationResult</span><span class="p">]]:</span>
-<span class="w">        </span><span class="sd">"""Reuse one LU across named, independently illuminated right-hand sides."""</span>
+<span class="w">        </span><span class="sd">"""Reuse one prepared solver across named, independently illuminated right-hand sides."""</span>
         <span class="n">matrix</span><span class="p">,</span> <span class="n">absorption</span><span class="p">,</span> <span class="n">diffusion</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_assemble</span><span class="p">(</span><span class="n">wavelength</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">source</span><span class="o">.</span><span class="n">wavelength</span><span class="p">)</span>
         <span class="n">factors</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_solver</span><span class="p">(</span><span class="n">matrix</span><span class="o">=</span><span class="n">matrix</span><span class="p">)</span>
         <span class="n">entries</span> <span class="o">=</span> <span class="nb">list</span><span class="p">(</span><span class="n">sources</span><span class="o">.</span><span class="n">items</span><span class="p">())</span>
@@ -1159,6 +1193,8 @@
                 <span class="s2">"linear_solver"</span><span class="p">:</span> <span class="s2">"OptiFEM"</span><span class="p">,</span>
                 <span class="s2">"method"</span><span class="p">:</span> <span class="bp">self</span><span class="o">.</span><span class="n">method</span><span class="p">,</span>
                 <span class="s2">"workers"</span><span class="p">:</span> <span class="bp">self</span><span class="o">.</span><span class="n">workers</span><span class="p">,</span>
+                <span class="s2">"backend"</span><span class="p">:</span> <span class="bp">self</span><span class="o">.</span><span class="n">active_backend</span><span class="p">,</span>
+                <span class="s2">"precision"</span><span class="p">:</span> <span class="bp">self</span><span class="o">.</span><span class="n">precision</span><span class="p">,</span>
                 <span class="s2">"preconditioner"</span><span class="p">:</span> <span class="bp">self</span><span class="o">.</span><span class="n">preconditioner</span><span class="p">,</span>
                 <span class="s2">"linear_relative_residual"</span><span class="p">:</span> <span class="n">relative_residual</span><span class="p">,</span>
                 <span class="s2">"source_quadrature_area"</span><span class="p">:</span> <span class="bp">self</span><span class="o">.</span><span class="n">source_sampled_area</span> <span class="o">*</span> <span class="n">MomentRT</span><span class="o">.</span><span class="n">units</span><span class="o">.</span><span class="n">ureg</span><span class="o">.</span><span class="n">meter</span><span class="o">**</span><span class="mi">2</span><span class="p">,</span>
@@ -1274,6 +1310,23 @@
                 <span class="n">metadata</span><span class="o">=</span><span class="n">result</span><span class="o">.</span><span class="n">fluence</span><span class="o">.</span><span class="n">metadata</span><span class="p">,</span>
             <span class="p">),</span>
         <span class="p">)</span>
+
+
+<span class="k">class</span><span class="w"> </span><span class="nc">_PreparedMoments</span><span class="p">(</span><span class="n">_PreparedDiffusion</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""Reuse a higher-order factorization only within a fixed-wavelength batch."""</span>
+
+    <span class="n">_batch</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">False</span>
+    <span class="n">_system</span><span class="p">:</span> <span class="nb">tuple</span><span class="p">[</span><span class="n">OptiFEM</span><span class="o">.</span><span class="n">SparseMatrix</span><span class="p">,</span> <span class="n">OptiFEM</span><span class="o">.</span><span class="n">SparseLU</span> <span class="o">|</span> <span class="n">OptiFEM</span><span class="o">.</span><span class="n">LinearSolver</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">solve_sources</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">sources</span><span class="p">:</span> <span class="n">Mapping</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">MomentRT</span><span class="o">.</span><span class="n">source</span><span class="o">.</span><span class="n">UniformSurfaceSource</span><span class="p">],</span> <span class="n">batch_size</span><span class="p">:</span> <span class="nb">int</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Iterator</span><span class="p">[</span><span class="nb">tuple</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">MomentRT</span><span class="o">.</span><span class="n">results</span><span class="o">.</span><span class="n">SimulationResult</span><span class="p">]]:</span>
+<span class="w">        </span><span class="sd">"""Stream one load at a time to bound memory for block angular systems."""</span>
+        <span class="n">problem</span> <span class="o">=</span> <span class="n">copy</span><span class="o">.</span><span class="n">copy</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span>
+        <span class="n">problem</span><span class="o">.</span><span class="n">_batch</span> <span class="o">=</span> <span class="kc">True</span>
+        <span class="k">for</span> <span class="n">index</span><span class="p">,</span> <span class="p">(</span><span class="n">name</span><span class="p">,</span> <span class="n">source</span><span class="p">)</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">sources</span><span class="o">.</span><span class="n">items</span><span class="p">()):</span>
+            <span class="k">if</span> <span class="n">index</span><span class="p">:</span>
+                <span class="n">problem</span><span class="o">.</span><span class="n">source</span> <span class="o">=</span> <span class="n">source</span>
+                <span class="n">problem</span><span class="o">.</span><span class="n">_sample_source</span><span class="p">()</span>
+            <span class="k">yield</span> <span class="n">name</span><span class="p">,</span> <span class="n">problem</span><span class="o">.</span><span class="n">solve</span><span class="p">(</span><span class="n">medium</span><span class="o">=</span><span class="n">problem</span><span class="o">.</span><span class="n">medium</span><span class="p">,</span> <span class="n">source</span><span class="o">=</span><span class="n">source</span><span class="p">,</span> <span class="n">mesh</span><span class="o">=</span><span class="n">problem</span><span class="o">.</span><span class="n">mesh</span><span class="p">)</span>
 </pre></div>
 
   

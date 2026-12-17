@@ -7,7 +7,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
-    <title>Sweep wavelength-dependent scattering anisotropy &#8212; MomentRT 0.18.1 documentation</title>
+    <title>Sweep wavelength-dependent scattering anisotropy &#8212; MomentRT 0.19.0 documentation</title>
   
   
   
@@ -45,7 +45,7 @@
   <link rel="preload" as="script" href="../../_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08" />
 <link rel="preload" as="script" href="../../_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08" />
 
-    <script src="../../_static/documentation_options.js?v=478834ab"></script>
+    <script src="../../_static/documentation_options.js?v=8a079089"></script>
     <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../_static/sg-tags.js?v=d80f6fa4"></script>
@@ -54,7 +54,7 @@
     <script>
         DOCUMENTATION_OPTIONS.theme_version = '0.25.0';
         DOCUMENTATION_OPTIONS.theme_switcher_json_url = 'https://raw.githubusercontent.com/MartinPdeS/MomentRT/documentation_page/version_switcher.json';
-        DOCUMENTATION_OPTIONS.theme_switcher_version_match = '0.18.1';
+        DOCUMENTATION_OPTIONS.theme_switcher_version_match = '0.19.0';
         DOCUMENTATION_OPTIONS.show_version_warning_banner =
             true;
         </script>
@@ -68,7 +68,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.18.1" />
+  <meta name="docsearch:version" content="0.19.0" />
   
     
     <script src="../../_static/searchtools.js"></script>
@@ -740,9 +740,9 @@ Geometry and boundary quadrature are prepared once for the sweep.</p>
 </span>    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;</span><span class="si">{</span><span class="n">wavelength</span><span class="si">:</span><span class="s2">~P</span><span class="si">}</span><span class="s2">: dermis g=</span><span class="si">{</span><a class="sphx-glr-backref-module-MomentRT sphx-glr-backref-type-py-class sphx-glr-backref-instance reference internal" href="../../python_api.html#MomentRT.material.Material" title="MomentRT.Material"><span class="n">dermis_at_wavelength</span></a><span class="o">.</span><span class="n">anisotropy</span><span class="si">:</span><span class="s2">.3f</span><span class="si">}</span><span class="s2">, epidermis g=</span><span class="si">{</span><a class="sphx-glr-backref-module-MomentRT sphx-glr-backref-type-py-class sphx-glr-backref-instance reference internal" href="../../python_api.html#MomentRT.material.Material" title="MomentRT.Material"><span class="n">epidermis_at_wavelength</span></a><span class="o">.</span><span class="n">anisotropy</span><span class="si">:</span><span class="s2">.3f</span><span class="si">}</span><span class="s2">, collected power=</span><span class="si">{</span><span class="n">power</span><span class="o">.</span><span class="n">to</span><span class="p">(</span><span class="s1">'</span><span class="s1">mW</span><span class="s1">'</span><span class="p">)</span><span class="si">:</span><span class="s2">~P</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span><span class="w">
 </span></pre></div></div>
 <div class="sphx-glr-script-out highlight-none notranslate"><div class="highlight"><pre><span></span>700 nm: dermis g=0.750, epidermis g=0.600, collected power=0.0047991766635346106 mW
-750 nm: dermis g=0.775, epidermis g=0.625, collected power=0.005352912876820761 mW
-800 nm: dermis g=0.800, epidermis g=0.650, collected power=0.005952296585705308 mW
-850 nm: dermis g=0.820, epidermis g=0.675, collected power=0.006177590096104311 mW
+750 nm: dermis g=0.775, epidermis g=0.625, collected power=0.0053529128768207606 mW
+800 nm: dermis g=0.800, epidermis g=0.650, collected power=0.005952296585705307 mW
+850 nm: dermis g=0.820, epidermis g=0.675, collected power=0.0061775900961043104 mW
 900 nm: dermis g=0.840, epidermis g=0.700, collected power=0.006424848263514709 mW
 </pre></div>
 </div>
@@ -771,7 +771,7 @@ and compare with a transport reference for the intended application.</p>
 <p>This view shows the configured geometry and instrument footprints.</p>
 <div class="highlight-Python notranslate"><div class="highlight"><pre><span class="n">gallery_system_figure</span> <span class="o">=</span> <a class="sphx-glr-backref-module-MomentRT sphx-glr-backref-type-py-method reference internal" href="../../python_api.html#MomentRT.simulation.Simulation.plot_system" title="MomentRT.Simulation.plot_system"><span class="n">simulation</span><span class="o">.</span><span class="n">plot_system</span></a><span class="p">(</span><span class="n">show</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span><span class="w">
 </span></pre></div></div>
-<iframe src="../../_static/gallery/sp3_spectral_anisotropy-3.html" title="Sample geometry" width="100%" height="600" loading="lazy" style="border:0;"></iframe><p class="sphx-glr-timing"><strong>Total running time of the script:</strong> (0 minutes 0.743 seconds)</p>
+<iframe src="../../_static/gallery/sp3_spectral_anisotropy-3.html" title="Sample geometry" width="100%" height="600" loading="lazy" style="border:0;"></iframe><p class="sphx-glr-timing"><strong>Total running time of the script:</strong> (0 minutes 0.779 seconds)</p>
 <div class="sphx-glr-footer sphx-glr-footer-example docutils container" id="sphx-glr-download-gallery-spectral-sp3-spectral-anisotropy-py">
 <div class="sphx-glr-download sphx-glr-download-jupyter docutils container">
 <p><a class="reference download internal" download="" href="../../_downloads/b8fcb82b5dc1f508865316581172a2a9/sp3_spectral_anisotropy.ipynb"><code class="xref download docutils literal notranslate"><span class="pre">Download</span> <span class="pre">Jupyter</span> <span class="pre">notebook:</span> <span class="pre">sp3_spectral_anisotropy.ipynb</span></code></a></p>

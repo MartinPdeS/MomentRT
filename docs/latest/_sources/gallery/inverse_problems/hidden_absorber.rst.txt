@@ -112,7 +112,7 @@ The assumed 1 pW uncertainty sets the weight of the data term.
  .. code-block:: none
 
     Rank 4 Converged True
-    Estimated absorption changes in inverse metres [0.00000000e+00 0.00000000e+00 1.99947327e+00 6.57795790e-05]
+    Estimated absorption changes in inverse metres [0.00000000e+00 0.00000000e+00 1.99947327e+00 6.57795791e-05]
 
 
 
@@ -164,7 +164,7 @@ Compare the four recovered coefficients on a common scale.
 
 .. rst-class:: sphx-glr-timing
 
-   **Total running time of the script:** (0 minutes 0.421 seconds)
+   **Total running time of the script:** (0 minutes 0.460 seconds)
 
 
 .. _sphx_glr_download_gallery_inverse_problems_hidden_absorber.py:

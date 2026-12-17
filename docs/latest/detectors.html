@@ -7,7 +7,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
-    <title>Finite-aperture surface detectors &#8212; MomentRT 0.18.1 documentation</title>
+    <title>Finite-aperture surface detectors &#8212; MomentRT 0.19.0 documentation</title>
   
   
   
@@ -45,7 +45,7 @@
   <link rel="preload" as="script" href="_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08" />
 <link rel="preload" as="script" href="_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08" />
 
-    <script src="_static/documentation_options.js?v=478834ab"></script>
+    <script src="_static/documentation_options.js?v=8a079089"></script>
     <script src="_static/doctools.js?v=fd6eb6e6"></script>
     <script src="_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="_static/sg-tags.js?v=d80f6fa4"></script>
@@ -55,7 +55,7 @@
     <script>
         DOCUMENTATION_OPTIONS.theme_version = '0.25.0';
         DOCUMENTATION_OPTIONS.theme_switcher_json_url = 'https://raw.githubusercontent.com/MartinPdeS/MomentRT/documentation_page/version_switcher.json';
-        DOCUMENTATION_OPTIONS.theme_switcher_version_match = '0.18.1';
+        DOCUMENTATION_OPTIONS.theme_switcher_version_match = '0.19.0';
         DOCUMENTATION_OPTIONS.show_version_warning_banner =
             true;
         </script>
@@ -69,7 +69,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.18.1" />
+  <meta name="docsearch:version" content="0.19.0" />
   
     
     <script src="_static/searchtools.js"></script>
@@ -661,7 +661,7 @@ attach a new detector measurement to the result.</p>
 it must be subtracted so that a detector reads the transmitted outward
 partial current rather than the gross Robin leakage or the net current.</p>
 <p>An effective diffuse reflectance alone does not specify the transmitted
-angular distribution. <code class="docutils literal notranslate"><span class="pre">SurfaceDetector</span></code> therefore makes an additional,
+angular distribution. P1 and conventional disk contacts use an additional,
 explicit Lambertian escape assumption:</p>
 <div class="math notranslate nohighlight">
 \[L_{\mathrm{esc}}(\mathbf r,\mathbf s)=\frac{E_{\mathrm{esc}}(\mathbf r)}{\pi},
@@ -720,6 +720,33 @@ A positive reading may still contain negative local samples, reported in
 <code class="docutils literal notranslate"><span class="pre">minimum_escaping_irradiance</span></code>. To inspect the signed field after rejection,
 solve without attached detectors and inspect <code class="docutils literal notranslate"><span class="pre">result.boundary_fields[face]</span></code>.</p>
 </section>
+<section id="fiber-coupling-and-angular-traces">
+<h2>Fiber coupling and angular traces<a class="headerlink" href="#fiber-coupling-and-angular-traces" title="Link to this heading">#</a></h2>
+<p>For <code class="docutils literal notranslate"><span class="pre">SurfaceDetector.fiber_on_face</span></code> with steady SP3 or P3, the model
+integrates projected radiance over the part of the acceptance cone above
+the surface. At each boundary quadrature point the even-parity closure gives</p>
+<div class="math notranslate nohighlight">
+\[L_{\rm out}(\mathbf s) = 2L_{\rm even}(\mathbf s)-L_{\rm in}(-\mathbf s).\]</div>
+<p>The detector integrates this estimate against
+<span class="math notranslate nohighlight">\(T(\mu)\mu\,d\Omega\)</span>, with <span class="math notranslate nohighlight">\(\mu=\mathbf n\cdot\mathbf s\)</span>.
+The incident term matters when the source and detector overlap.
+<code class="docutils literal notranslate"><span class="pre">angular_model</span></code> records the collection method. <code class="docutils literal notranslate"><span class="pre">angular_fraction</span></code>
+remains the Lambertian reference and cannot rescale higher-order readings.
+The angular quadrature splits at profile knots and cone tangencies, then uses 32 Gauss nodes per polar and azimuthal interval. Check narrow
+overlaps and grazing cones independently. See <a class="reference internal" href="sensor_validation.html"><span class="doc">Sensor-focused model validation</span></a>.</p>
+<p>Use <code class="docutils literal notranslate"><span class="pre">launch_axis</span></code> pointing into the sample and <code class="docutils literal notranslate"><span class="pre">collection_axis</span></code>
+pointing out. Supply Cartesian three-vectors. The footprint remains a
+circular disk in its face. Launch radiance is uniform by default.
+<code class="docutils literal notranslate"><span class="pre">gaussian_width</span></code> is an angular standard deviation with units.
+<code class="docutils literal notranslate"><span class="pre">angular_profile</span></code> accepts 2 to 32 relative radiances sampled at equal
+angles from axis to rim. Both are truncated at the NA half-angle.
+SP3 retains polar moments. P3 also retains azimuthal information.</p>
+<p>A positive <code class="docutils literal notranslate"><span class="pre">core_index</span></code> enables reciprocal unpolarized Fresnel power
+transmission between the coupling medium and the fiber. All directions
+and profiles refer to the sample side. Coupling efficiency precedes this
+loss. Avoid counting it twice. This is a single pass with no reflected
+power fed back into the sample and no fiber mode calculation.</p>
+</section>
 <section id="scope-of-the-measurement">
 <h2>Scope of the measurement<a class="headerlink" href="#scope-of-the-measurement" title="Link to this heading">#</a></h2>
 <p>Use <a class="reference internal" href="convergence.html"><span class="doc">Choosing a mesh for detector collection</span></a> to compare collected power and sampled source and
@@ -729,8 +756,7 @@ criteria hold at the fine end of the sequence.</p>
 <p>This detector model applies to finite <code class="docutils literal notranslate"><span class="pre">P1</span></code>, <code class="docutils literal notranslate"><span class="pre">SP3</span></code>, and <code class="docutils literal notranslate"><span class="pre">P3</span></code> results. An observation
 window from <code class="docutils literal notranslate"><span class="pre">InfiniteP1</span></code> is not a sample surface and cannot supply
 these measurements. Reflecting faces have zero modeled escape.</p>
-<p>The detector does not model angle-dependent Fresnel transmission, refraction,
-lenses, a stand-off distance, or noise. A supplied <code class="docutils literal notranslate"><span class="pre">DetectorResponsivity</span></code>
+<p>The model excludes lenses, stand-off distance and noise. A supplied <code class="docutils literal notranslate"><span class="pre">DetectorResponsivity</span></code>
 table adds a linear A/W conversion after optical collection. Use an explicit acceptance half-angle or pass numerical aperture and
 coupling index to <code class="docutils literal notranslate"><span class="pre">SurfaceDetector.fiber_on_face</span></code>. Detector results retain a copy of the aperture
 configuration, wavelength, and angular model for provenance.</p>
@@ -790,6 +816,7 @@ collection axes. <code class="docutils literal notranslate"><span class="pre">fu
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#defining-a-detector">Defining a detector</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#escaping-flux-and-angular-acceptance">Escaping flux and angular acceptance</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#quadrature-and-resolution">Quadrature and resolution</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#fiber-coupling-and-angular-traces">Fiber coupling and angular traces</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#scope-of-the-measurement">Scope of the measurement</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#spectral-measurements">Spectral measurements</a></li>
 </ul>

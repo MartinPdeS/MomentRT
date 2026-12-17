@@ -185,9 +185,9 @@ Geometry and boundary quadrature are prepared once for the sweep.
  .. code-block:: none
 
     700 nm: dermis g=0.750, epidermis g=0.600, collected power=0.0047991766635346106 mW
-    750 nm: dermis g=0.775, epidermis g=0.625, collected power=0.005352912876820761 mW
-    800 nm: dermis g=0.800, epidermis g=0.650, collected power=0.005952296585705308 mW
-    850 nm: dermis g=0.820, epidermis g=0.675, collected power=0.006177590096104311 mW
+    750 nm: dermis g=0.775, epidermis g=0.625, collected power=0.0053529128768207606 mW
+    800 nm: dermis g=0.800, epidermis g=0.650, collected power=0.005952296585705307 mW
+    850 nm: dermis g=0.820, epidermis g=0.675, collected power=0.0061775900961043104 mW
     900 nm: dermis g=0.840, epidermis g=0.700, collected power=0.006424848263514709 mW
 
 
@@ -272,7 +272,7 @@ This view shows the configured geometry and instrument footprints.
 
 .. rst-class:: sphx-glr-timing
 
-   **Total running time of the script:** (0 minutes 0.743 seconds)
+   **Total running time of the script:** (0 minutes 0.779 seconds)
 
 
 .. _sphx_glr_download_gallery_spectral_sp3_spectral_anisotropy.py:

@@ -7,7 +7,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
-    <title>Use different anisotropies in a layered sample &#8212; MomentRT 0.18.1 documentation</title>
+    <title>Use different anisotropies in a layered sample &#8212; MomentRT 0.19.0 documentation</title>
   
   
   
@@ -45,7 +45,7 @@
   <link rel="preload" as="script" href="../../_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08" />
 <link rel="preload" as="script" href="../../_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08" />
 
-    <script src="../../_static/documentation_options.js?v=478834ab"></script>
+    <script src="../../_static/documentation_options.js?v=8a079089"></script>
     <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../_static/sg-tags.js?v=d80f6fa4"></script>
@@ -54,7 +54,7 @@
     <script>
         DOCUMENTATION_OPTIONS.theme_version = '0.25.0';
         DOCUMENTATION_OPTIONS.theme_switcher_json_url = 'https://raw.githubusercontent.com/MartinPdeS/MomentRT/documentation_page/version_switcher.json';
-        DOCUMENTATION_OPTIONS.theme_switcher_version_match = '0.18.1';
+        DOCUMENTATION_OPTIONS.theme_switcher_version_match = '0.19.0';
         DOCUMENTATION_OPTIONS.show_version_warning_banner =
             true;
         </script>
@@ -68,7 +68,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.18.1" />
+  <meta name="docsearch:version" content="0.19.0" />
   
     
     <script src="../../_static/searchtools.js"></script>
@@ -736,9 +736,9 @@ The displayed surfaces show the geometry used to construct the sample.</p>
 <div class="sphx-glr-script-out highlight-none notranslate"><div class="highlight"><pre><span></span>Configuration valid
 Warning: Footprint sampling alone does not establish mesh convergence or transport accuracy.
 Model note: SP3 is a steady-state simplified P3 angular-moment approximation; it uses each material's normalized phase-function moments through degree 3.
-Model note: SP3 projects uniform launch cones onto Marshak moments, requires zero-reflectance Robin conditions on illuminated faces, permits reflecting unilluminated faces, and requires equal internal refractive indices.
+Model note: SP3 projects angular launch profiles onto Marshak moments, requires zero-reflectance Robin conditions on illuminated faces, permits reflecting unilluminated faces, and requires equal internal refractive indices.
 Model note: SP3 agreement with a slab reference verifies this implementation for that case, not accuracy for arbitrary geometries or sensors.
-Model note: Detector angular acceptance uses a separate Lambertian approximation.
+Model note: Fiber collection uses an axisymmetric even-parity trace.
 Source sampled area: 3.1020408163265303×10⁻⁶ m²
 Detector contact sampled area: 2.01360544217687×10⁻⁶ m²
 </pre></div>
@@ -764,9 +764,9 @@ Detector contact: 5.4396957210127544×10⁻⁶ W (sampled area 2.01360544217687�
 Source sampled area: 3.1020408163265303×10⁻⁶ m²; geometric area: 3.141592653589793×10⁻⁶ m²
 Incoming power: 1 mW
 Absorbed power: 0.00019123440812157162 W
-Escaping power: 0.0008087655918784234 W
-Residual power: 4.9873299934333204×10⁻¹⁸ W
-Linear relative residual: 1.41e-15
+Escaping power: 0.0008087655918784236 W
+Residual power: 4.7704895589362195×10⁻¹⁸ W
+Linear relative residual: 1.4e-15
 Warning: minimum fluence is negative: -0.09377683188983502 W/m²
 </pre></div>
 </div>
@@ -789,7 +789,7 @@ an approximation and this plot does not establish transport accuracy.</p>
 <p>This view shows the configured geometry and instrument footprints.</p>
 <div class="highlight-Python notranslate"><div class="highlight"><pre><span class="n">gallery_system_figure</span> <span class="o">=</span> <a class="sphx-glr-backref-module-MomentRT sphx-glr-backref-type-py-method reference internal" href="../../python_api.html#MomentRT.simulation.Simulation.plot_system" title="MomentRT.Simulation.plot_system"><span class="n">simulation</span><span class="o">.</span><span class="n">plot_system</span></a><span class="p">(</span><span class="n">show</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span><span class="w">
 </span></pre></div></div>
-<iframe src="../../_static/gallery/sp3_layered_anisotropy-3.html" title="Sample geometry" width="100%" height="600" loading="lazy" style="border:0;"></iframe><p class="sphx-glr-timing"><strong>Total running time of the script:</strong> (0 minutes 0.296 seconds)</p>
+<iframe src="../../_static/gallery/sp3_layered_anisotropy-3.html" title="Sample geometry" width="100%" height="600" loading="lazy" style="border:0;"></iframe><p class="sphx-glr-timing"><strong>Total running time of the script:</strong> (0 minutes 0.315 seconds)</p>
 <div class="sphx-glr-footer sphx-glr-footer-example docutils container" id="sphx-glr-download-gallery-transport-models-sp3-layered-anisotropy-py">
 <div class="sphx-glr-download sphx-glr-download-jupyter docutils container">
 <p><a class="reference download internal" download="" href="../../_downloads/c0589f89c37321a3a120ab5e23948cc6/sp3_layered_anisotropy.ipynb"><code class="xref download docutils literal notranslate"><span class="pre">Download</span> <span class="pre">Jupyter</span> <span class="pre">notebook:</span> <span class="pre">sp3_layered_anisotropy.ipynb</span></code></a></p>

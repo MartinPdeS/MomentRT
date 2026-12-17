@@ -248,7 +248,7 @@ factors are needed for this readout.
 
 .. rst-class:: sphx-glr-timing
 
-   **Total running time of the script:** (0 minutes 0.979 seconds)
+   **Total running time of the script:** (0 minutes 1.058 seconds)
 
 
 .. _sphx_glr_download_gallery_spectral_perfused_probe.py:

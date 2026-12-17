@@ -207,14 +207,14 @@ source power, aperture radius, or angular acceptance.
  .. code-block:: none
 
     Mesh 1, dermal absorption 0.055 1/mm: 85042 tetrahedra, energy residual / input = 9.65e-15, minimum fluence = -0.0058379258324288 W/m²
-    Mesh 1, dermal absorption 0.165 1/mm: 85042 tetrahedra, energy residual / input = 1.21e-14, minimum fluence = -0.002612603245048238 W/m²
+    Mesh 1, dermal absorption 0.165 1/mm: 85042 tetrahedra, energy residual / input = 1.21e-14, minimum fluence = -0.002612603245048236 W/m²
     Mesh 1, dermal absorption 0.55 1/mm: 85042 tetrahedra, energy residual / input = 1.79e-15, minimum fluence = -0.00015845945299866086 W/m²
-    Mesh 2, dermal absorption 0.055 1/mm: 163504 tetrahedra, energy residual / input = 7.70e-15, minimum fluence = -9.737267292371332e-05 W/m²
-    Mesh 2, dermal absorption 0.165 1/mm: 163504 tetrahedra, energy residual / input = 1.30e-15, minimum fluence = -4.61786221732408e-05 W/m²
+    Mesh 2, dermal absorption 0.055 1/mm: 163504 tetrahedra, energy residual / input = 7.81e-15, minimum fluence = -9.737267292371325e-05 W/m²
+    Mesh 2, dermal absorption 0.165 1/mm: 163504 tetrahedra, energy residual / input = 1.52e-15, minimum fluence = -4.6178622173240835e-05 W/m²
     Mesh 2, dermal absorption 0.55 1/mm: 163504 tetrahedra, energy residual / input = 3.79e-15, minimum fluence = -0.004894388832035456 W/m²
-    Mesh 3, dermal absorption 0.055 1/mm: 299578 tetrahedra, energy residual / input = 1.60e-14, minimum fluence = 0.00014452158968067242 W/m²
-    Mesh 3, dermal absorption 0.165 1/mm: 299578 tetrahedra, energy residual / input = 5.85e-15, minimum fluence = 3.1572531888214044×10⁻⁵ W/m²
-    Mesh 3, dermal absorption 0.55 1/mm: 299578 tetrahedra, energy residual / input = -6.51e-16, minimum fluence = -0.0006351799751422135 W/m²
+    Mesh 3, dermal absorption 0.055 1/mm: 299578 tetrahedra, energy residual / input = 1.60e-14, minimum fluence = 0.00014452158968067237 W/m²
+    Mesh 3, dermal absorption 0.165 1/mm: 299578 tetrahedra, energy residual / input = 5.85e-15, minimum fluence = 3.157253188821401×10⁻⁵ W/m²
+    Mesh 3, dermal absorption 0.55 1/mm: 299578 tetrahedra, energy residual / input = -6.51e-16, minimum fluence = -0.000635179975142214 W/m²
 
 
 
@@ -394,7 +394,7 @@ preserves any negative nodal artifacts reported in the diagnostics above.
 
 .. rst-class:: sphx-glr-timing
 
-   **Total running time of the script:** (0 minutes 49.353 seconds)
+   **Total running time of the script:** (0 minutes 56.191 seconds)
 
 
 .. _sphx_glr_download_gallery_parameter_studies_skin_fiber_separation.py:

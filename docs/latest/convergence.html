@@ -7,7 +7,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
-    <title>Choosing a mesh for detector collection &#8212; MomentRT 0.18.1 documentation</title>
+    <title>Choosing a mesh for detector collection &#8212; MomentRT 0.19.0 documentation</title>
   
   
   
@@ -45,7 +45,7 @@
   <link rel="preload" as="script" href="_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08" />
 <link rel="preload" as="script" href="_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08" />
 
-    <script src="_static/documentation_options.js?v=478834ab"></script>
+    <script src="_static/documentation_options.js?v=8a079089"></script>
     <script src="_static/doctools.js?v=fd6eb6e6"></script>
     <script src="_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="_static/sg-tags.js?v=d80f6fa4"></script>
@@ -55,7 +55,7 @@
     <script>
         DOCUMENTATION_OPTIONS.theme_version = '0.25.0';
         DOCUMENTATION_OPTIONS.theme_switcher_json_url = 'https://raw.githubusercontent.com/MartinPdeS/MomentRT/documentation_page/version_switcher.json';
-        DOCUMENTATION_OPTIONS.theme_switcher_version_match = '0.18.1';
+        DOCUMENTATION_OPTIONS.theme_switcher_version_match = '0.19.0';
         DOCUMENTATION_OPTIONS.show_version_warning_banner =
             true;
         </script>
@@ -69,7 +69,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.18.1" />
+  <meta name="docsearch:version" content="0.19.0" />
   
     
     <script src="_static/searchtools.js"></script>
@@ -795,6 +795,23 @@ only a mesher request, so use the reported element counts when comparing
 meshes. The results characterize current direct-solver scaling; they do not
 estimate accuracy or recommend a mesh.</p>
 </section>
+<section id="monitoring-a-source-matrix">
+<h2>Monitoring a source matrix<a class="headerlink" href="#monitoring-a-source-matrix" title="Link to this heading">#</a></h2>
+<p>For steady monochromatic P1 with a surface source group, use
+<code class="docutils literal notranslate"><span class="pre">simulation.run_adaptive(detector=&quot;D1&quot;,</span> <span class="pre">all_detectors=True,</span>
+<span class="pre">per_source=True,</span> <span class="pre">refine_interfaces=True,</span> <span class="pre">max_nodes=25000)</span></code>.
+The primary trace is the combined D1 measurement. Each pass shares a
+solver setup across the total and individual illuminations. The
+<code class="docutils literal notranslate"><span class="pre">channel_powers</span></code> mapping contains each trace in watts.</p>
+<p><code class="docutils literal notranslate"><span class="pre">changes</span></code> reports the worst relative change among selected channels,
+using current power as the denominator. The first entry is undefined.
+<code class="docutils literal notranslate"><span class="pre">estimated_error</span></code> is the larger of the last two changes once available.
+This heuristic can miss systematic bias. The scan requires two passing
+steps and resolved contact areas. Four consecutive failing steps with
+less than 1% improvement over the first of those four trigger stagnation.
+The node limit bounds longest-edge marks before allocating the next mesh.
+Native solver memory also depends on matrix fill and preconditioning.</p>
+</section>
 </section>
 
 
@@ -828,6 +845,7 @@ estimate accuracy or recommend a mesh.</p>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#inspecting-the-report">Inspecting the report</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#unresolved-levels-and-configuration-errors">Unresolved levels and configuration errors</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#performance-measurements">Performance measurements</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#monitoring-a-source-matrix">Monitoring a source matrix</a></li>
 </ul>
   </nav></div>
 

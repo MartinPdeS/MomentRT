@@ -234,7 +234,7 @@ check using two additional simulations, see :doc:`adjoint_spacing`.
 
 .. rst-class:: sphx-glr-timing
 
-   **Total running time of the script:** (0 minutes 15.490 seconds)
+   **Total running time of the script:** (0 minutes 17.015 seconds)
 
 
 .. _sphx_glr_download_gallery_inverse_problems_banana_absorber.py:

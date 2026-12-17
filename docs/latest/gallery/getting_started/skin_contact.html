@@ -7,7 +7,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
-    <title>Simulate a contact sensor on layered skin &#8212; MomentRT 0.18.1 documentation</title>
+    <title>Simulate a contact sensor on layered skin &#8212; MomentRT 0.19.0 documentation</title>
   
   
   
@@ -45,7 +45,7 @@
   <link rel="preload" as="script" href="../../_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08" />
 <link rel="preload" as="script" href="../../_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08" />
 
-    <script src="../../_static/documentation_options.js?v=478834ab"></script>
+    <script src="../../_static/documentation_options.js?v=8a079089"></script>
     <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../_static/sg-tags.js?v=d80f6fa4"></script>
@@ -54,7 +54,7 @@
     <script>
         DOCUMENTATION_OPTIONS.theme_version = '0.25.0';
         DOCUMENTATION_OPTIONS.theme_switcher_json_url = 'https://raw.githubusercontent.com/MartinPdeS/MomentRT/documentation_page/version_switcher.json';
-        DOCUMENTATION_OPTIONS.theme_switcher_version_match = '0.18.1';
+        DOCUMENTATION_OPTIONS.theme_switcher_version_match = '0.19.0';
         DOCUMENTATION_OPTIONS.show_version_warning_banner =
             true;
         </script>
@@ -68,7 +68,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.18.1" />
+  <meta name="docsearch:version" content="0.19.0" />
   
     
     <script src="../../_static/searchtools.js"></script>
@@ -700,7 +700,7 @@ source/detector sampling need a separate mesh-convergence study.</p>
 </span><a class="sphx-glr-backref-module-MomentRT sphx-glr-backref-type-py-class sphx-glr-backref-instance reference internal" href="../../python_api.html#MomentRT.results.DetectorResult" title="MomentRT.DetectorResult"><span class="n">measurement</span></a> <span class="o">=</span> <a class="sphx-glr-backref-module-MomentRT sphx-glr-backref-type-py-class sphx-glr-backref-instance reference internal" href="../../python_api.html#MomentRT.results.SimulationResult" title="MomentRT.SimulationResult"><span class="n">result</span></a><span class="o">.</span><span class="n">detectors</span><span class="p">[</span><span class="s2">&quot;</span><span class="s2">contact</span><span class="s2">&quot;</span><span class="p">]</span><span class="w">
 </span><span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;</span><span class="s2">Collected power: </span><span class="si">{</span><a class="sphx-glr-backref-module-MomentRT sphx-glr-backref-type-py-class sphx-glr-backref-instance reference internal" href="../../python_api.html#MomentRT.results.DetectorResult" title="MomentRT.DetectorResult"><span class="n">measurement</span></a><span class="o">.</span><span class="n">collected_power</span><span class="o">.</span><span class="n">to</span><span class="p">(</span><span class="s1">'</span><span class="s1">uW</span><span class="s1">'</span><span class="p">)</span><span class="si">:</span><span class="s2">~P</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span><span class="w">
 </span></pre></div></div>
-<div class="sphx-glr-script-out highlight-none notranslate"><div class="highlight"><pre><span></span>Collected power: 12.668243320750834 µW
+<div class="sphx-glr-script-out highlight-none notranslate"><div class="highlight"><pre><span></span>Collected power: 12.668243320750836 µW
 </pre></div>
 </div>
 </section>
@@ -736,7 +736,7 @@ Model: steady-state tetrahedral P1 FEM diffusion
 Wavelength: 850 nm
 Mesh shape: (7086,)
 Convergence study: not supplied; convergence is not established.
-Detector contact: 1.2668243320750834×10⁻⁵ W (sampled area 2.0533333333333333×10⁻⁶ m²; geometric area 2.0106192982974678 mm²)
+Detector contact: 1.2668243320750836×10⁻⁵ W (sampled area 2.0533333333333333×10⁻⁶ m²; geometric area 2.0106192982974678 mm²)
 Warning: detector contact sampled area differs from geometric area by 2.1%.
 Source sampled area: 2.0533333333333333×10⁻⁶ m²; geometric area: 2.0106192982974676×10⁻⁶ m²
 Warning: source sampled area differs from geometric area by 2.1%.
@@ -744,7 +744,7 @@ Incoming power: 1 mW
 Absorbed power: 0.0003055662126852048 W
 Escaping power: 0.0006944337873147924 W
 Residual power: 2.8189256484623115×10⁻¹⁸ W
-Linear relative residual: 3.86e-15
+Linear relative residual: 3.91e-15
 Warning: minimum fluence is negative: -0.20025722869193796 W/m²
 </pre></div>
 </div>
@@ -764,7 +764,7 @@ computed range and inspect the minimum before interpreting the tail.</p>
 <iframe src="../../_static/gallery/skin_contact-3.html" title="Fluence rate — volume (linear scale) — interpolated display" width="100%" height="600" loading="lazy" style="border:0;"></iframe><div class="sphx-glr-script-out highlight-none notranslate"><div class="highlight"><pre><span></span>Minimum nodal fluence rate: -0.20025722869193796 W/m²
 </pre></div>
 </div>
-<p class="sphx-glr-timing"><strong>Total running time of the script:</strong> (0 minutes 1.489 seconds)</p>
+<p class="sphx-glr-timing"><strong>Total running time of the script:</strong> (0 minutes 1.731 seconds)</p>
 <div class="sphx-glr-footer sphx-glr-footer-example docutils container" id="sphx-glr-download-gallery-getting-started-skin-contact-py">
 <div class="sphx-glr-download sphx-glr-download-jupyter docutils container">
 <p><a class="reference download internal" download="" href="../../_downloads/9ebef71c6fc726d01f8851cddc14271e/skin_contact.ipynb"><code class="xref download docutils literal notranslate"><span class="pre">Download</span> <span class="pre">Jupyter</span> <span class="pre">notebook:</span> <span class="pre">skin_contact.ipynb</span></code></a></p>

@@ -262,3 +262,23 @@ compare runs on the same machine and software configuration. Target size is
 only a mesher request, so use the reported element counts when comparing
 meshes. The results characterize current direct-solver scaling; they do not
 estimate accuracy or recommend a mesh.
+
+
+Monitoring a source matrix
+--------------------------
+
+For steady monochromatic P1 with a surface source group, use
+``simulation.run_adaptive(detector="D1", all_detectors=True,
+per_source=True, refine_interfaces=True, max_nodes=25000)``.
+The primary trace is the combined D1 measurement. Each pass shares a
+solver setup across the total and individual illuminations. The
+``channel_powers`` mapping contains each trace in watts.
+
+``changes`` reports the worst relative change among selected channels,
+using current power as the denominator. The first entry is undefined.
+``estimated_error`` is the larger of the last two changes once available.
+This heuristic can miss systematic bias. The scan requires two passing
+steps and resolved contact areas. Four consecutive failing steps with
+less than 1% improvement over the first of those four trigger stagnation.
+The node limit bounds longest-edge marks before allocating the next mesh.
+Native solver memory also depends on matrix fill and preconditioning.

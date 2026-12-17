@@ -109,11 +109,10 @@ By default this is diffuse input. Supply both ``numerical_aperture`` and
 ``coupling_index`` to specify constant radiance inside a normal launch
 cone. The half-angle in the coupling medium is
 :math:`\arcsin(\mathrm{NA}/n)`. A 1 mW launch with 80% efficiency injects
-0.8 mW at any NA. Changing NA at fixed injected power affects SP3 and P3
+0.8 mW at any NA with interface losses disabled. Changing NA at fixed injected power affects SP3 and P3
 through their angular boundary moments. P1 retains only the incoming
 partial current, so its fluence is independent of launch NA at fixed
-footprint and coupled power. The model omits modal structure and
-angle-dependent entrance loss.
+footprint and coupled power. The model omits modal structure.
 
 A Gaussian spectrum from ``rt.models.spectrum.Gaussian``
 approximates an LED on a finite wavelength grid.
@@ -123,8 +122,8 @@ approximates an LED on a finite wavelength grid.
 coupling index :math:`n`. The Lambertian power fraction is
 :math:`(\mathrm{NA}/n)^2`. See R. Paschotta,
 `Acceptance Angle in Fiber Optics <https://www.rp-photonics.com/acceptance_angle_in_fiber_optics.html>`_,
-RP Photonics Encyclopedia. The approximation excludes mode overlap,
-Fresnel losses and additional refraction between sample and fiber.
+RP Photonics Encyclopedia. This baseline assumes no mode overlap or Fresnel loss.
+See :doc:`detectors` for angular profiles and optional interface transmission.
 
 ``Photodiode.read`` starts with accepted optical power, ignoring any previous
 electrical conversion. It integrates spectral power times the filter's

@@ -7,7 +7,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
-    <title>Perfused dermis and fiber probes &#8212; MomentRT 0.18.1 documentation</title>
+    <title>Perfused dermis and fiber probes &#8212; MomentRT 0.19.0 documentation</title>
   
   
   
@@ -45,7 +45,7 @@
   <link rel="preload" as="script" href="_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08" />
 <link rel="preload" as="script" href="_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08" />
 
-    <script src="_static/documentation_options.js?v=478834ab"></script>
+    <script src="_static/documentation_options.js?v=8a079089"></script>
     <script src="_static/doctools.js?v=fd6eb6e6"></script>
     <script src="_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="_static/sg-tags.js?v=d80f6fa4"></script>
@@ -55,7 +55,7 @@
     <script>
         DOCUMENTATION_OPTIONS.theme_version = '0.25.0';
         DOCUMENTATION_OPTIONS.theme_switcher_json_url = 'https://raw.githubusercontent.com/MartinPdeS/MomentRT/documentation_page/version_switcher.json';
-        DOCUMENTATION_OPTIONS.theme_switcher_version_match = '0.18.1';
+        DOCUMENTATION_OPTIONS.theme_switcher_version_match = '0.19.0';
         DOCUMENTATION_OPTIONS.show_version_warning_banner =
             true;
         </script>
@@ -69,7 +69,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.18.1" />
+  <meta name="docsearch:version" content="0.19.0" />
   
     
     <script src="_static/searchtools.js"></script>
@@ -668,11 +668,10 @@ By default this is diffuse input. Supply both <code class="docutils literal notr
 <code class="docutils literal notranslate"><span class="pre">coupling_index</span></code> to specify constant radiance inside a normal launch
 cone. The half-angle in the coupling medium is
 <span class="math notranslate nohighlight">\(\arcsin(\mathrm{NA}/n)\)</span>. A 1 mW launch with 80% efficiency injects
-0.8 mW at any NA. Changing NA at fixed injected power affects SP3 and P3
+0.8 mW at any NA with interface losses disabled. Changing NA at fixed injected power affects SP3 and P3
 through their angular boundary moments. P1 retains only the incoming
 partial current, so its fluence is independent of launch NA at fixed
-footprint and coupled power. The model omits modal structure and
-angle-dependent entrance loss.</p>
+footprint and coupled power. The model omits modal structure.</p>
 <p>A Gaussian spectrum from <code class="docutils literal notranslate"><span class="pre">rt.models.spectrum.Gaussian</span></code>
 approximates an LED on a finite wavelength grid.</p>
 <p><code class="docutils literal notranslate"><span class="pre">SurfaceDetector.fiber_on_face</span></code> uses the geometric half-angle
@@ -680,8 +679,8 @@ approximates an LED on a finite wavelength grid.</p>
 coupling index <span class="math notranslate nohighlight">\(n\)</span>. The Lambertian power fraction is
 <span class="math notranslate nohighlight">\((\mathrm{NA}/n)^2\)</span>. See R. Paschotta,
 <a class="reference external" href="https://www.rp-photonics.com/acceptance_angle_in_fiber_optics.html">Acceptance Angle in Fiber Optics</a>,
-RP Photonics Encyclopedia. The approximation excludes mode overlap,
-Fresnel losses and additional refraction between sample and fiber.</p>
+RP Photonics Encyclopedia. This baseline assumes no mode overlap or Fresnel loss.
+See <a class="reference internal" href="detectors.html"><span class="doc">Finite-aperture surface detectors</span></a> for angular profiles and optional interface transmission.</p>
 <p><code class="docutils literal notranslate"><span class="pre">Photodiode.read</span></code> starts with accepted optical power, ignoring any previous
 electrical conversion. It integrates spectral power times the filter’s
 power transmission and responsivity using the measurement grid. Include

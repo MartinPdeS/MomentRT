@@ -7,7 +7,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
-    <title>SP3 transport model &#8212; MomentRT 0.18.1 documentation</title>
+    <title>SP3 transport model &#8212; MomentRT 0.19.0 documentation</title>
   
   
   
@@ -45,7 +45,7 @@
   <link rel="preload" as="script" href="_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08" />
 <link rel="preload" as="script" href="_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08" />
 
-    <script src="_static/documentation_options.js?v=478834ab"></script>
+    <script src="_static/documentation_options.js?v=8a079089"></script>
     <script src="_static/doctools.js?v=fd6eb6e6"></script>
     <script src="_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="_static/sg-tags.js?v=d80f6fa4"></script>
@@ -55,7 +55,7 @@
     <script>
         DOCUMENTATION_OPTIONS.theme_version = '0.25.0';
         DOCUMENTATION_OPTIONS.theme_switcher_json_url = 'https://raw.githubusercontent.com/MartinPdeS/MomentRT/documentation_page/version_switcher.json';
-        DOCUMENTATION_OPTIONS.theme_switcher_version_match = '0.18.1';
+        DOCUMENTATION_OPTIONS.theme_switcher_version_match = '0.19.0';
         DOCUMENTATION_OPTIONS.show_version_warning_banner =
             true;
         </script>
@@ -69,7 +69,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.18.1" />
+  <meta name="docsearch:version" content="0.19.0" />
   
     
     <script src="_static/searchtools.js"></script>
@@ -647,9 +647,9 @@ matched-index boundary model.</p>
 <p>On a nonreflecting face the outgoing partial current is
 <span class="math notranslate nohighlight">\(j_1+I_{\mathrm{in}} = u/2-v/8-I_{\mathrm{in}}\)</span>. These values are
 integrated at boundary quadrature points for face powers and detector
-apertures. Detector angular acceptance continues to use MomentRT’s separate
-Lambertian escape approximation; SP3 does not provide Fresnel-resolved
-detector optics. Negative fields are retained and reported rather than clipped.</p>
+apertures. Fiber contacts reconstruct the outgoing polar distribution
+from the two even moments. See <a class="reference internal" href="detectors.html"><span class="doc">Finite-aperture surface detectors</span></a> for angular integration
+and single-pass Fresnel loss. Negative fields are retained and reported.</p>
 </section>
 <section id="finite-element-workflow">
 <h2>Finite-element workflow<a class="headerlink" href="#finite-element-workflow" title="Link to this heading">#</a></h2>

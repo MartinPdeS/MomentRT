@@ -253,9 +253,9 @@ analytical references are distinct even when the numerical mesh is shared.
     Configuration valid
     Warning: Footprint sampling alone does not establish mesh convergence or transport accuracy.
     Model note: SP3 is a steady-state simplified P3 angular-moment approximation; it uses each material's normalized phase-function moments through degree 3.
-    Model note: SP3 projects uniform launch cones onto Marshak moments, requires zero-reflectance Robin conditions on illuminated faces, permits reflecting unilluminated faces, and requires equal internal refractive indices.
+    Model note: SP3 projects angular launch profiles onto Marshak moments, requires zero-reflectance Robin conditions on illuminated faces, permits reflecting unilluminated faces, and requires equal internal refractive indices.
     Model note: SP3 agreement with a slab reference verifies this implementation for that case, not accuracy for arbitrary geometries or sensors.
-    Model note: Detector angular acceptance uses a separate Lambertian approximation.
+    Model note: Fiber collection uses an axisymmetric even-parity trace.
     Source sampled area: 4×10⁻⁶ m²
     SP3 relative L2 error against its slab reference: 0.044%
 
@@ -265,7 +265,7 @@ analytical references are distinct even when the numerical mesh is shared.
 
 .. rst-class:: sphx-glr-timing
 
-   **Total running time of the script:** (0 minutes 0.247 seconds)
+   **Total running time of the script:** (0 minutes 0.258 seconds)
 
 
 .. _sphx_glr_download_gallery_validation_planar_slab_references.py:

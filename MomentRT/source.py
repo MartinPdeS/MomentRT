@@ -709,6 +709,7 @@ class SurfaceSource(UniformSurfaceSource):
             face=face,
             coordinates=coordinates,
             radius=core_diameter / 2,
+            name=name,
             wavelength=wavelength,
             optical_power=None if launched_power is None else launched_power * coupling_efficiency,
             spectrum=spectrum,

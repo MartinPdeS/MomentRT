@@ -199,7 +199,8 @@ def test_launch_cone(*, slab: rt.Simulation, solver: type) -> None:
     options = dict(sample=slab.medium, face="z_min", coordinates=(-0.8, 0) * u.mm, core_diameter=1.3 * u.mm, wavelength=850 * u.nm, launched_power=2 * u.mW, coupling_efficiency=0.5, coupling_index=1.4)
     slab.source = rt.SurfaceSource.fiber_on_face(**options, numerical_aperture=1.4)
     np.testing.assert_allclose(slab.run().fluence.values.magnitude, diffuse, atol=1e-10)
-    narrow = rt.SurfaceSource.fiber_on_face(**options, numerical_aperture=0.22)
+    narrow = rt.SurfaceSource.fiber_on_face(**options, numerical_aperture=0.22, name="Narrow")
+    assert narrow.name == "Narrow"
     slab.source = narrow
     result = slab.run()
     assert result.energy_balance["incoming_power"].to("mW").magnitude == pytest.approx(1)
@@ -210,7 +211,8 @@ def test_launch_cone(*, slab: rt.Simulation, solver: type) -> None:
         slab.solver = rt.SPN(order=3, boundaries=slab.solver.boundaries)
         np.testing.assert_allclose(slab.run().fluence.values.magnitude, field, atol=1e-9)
         slab.solver = solver(boundaries=slab.solver.boundaries)
-    second = rt.SurfaceSource.fiber_on_face(**{**options, "coordinates": (-0.8, 1) * u.mm}, numerical_aperture=1.1)
+    second = rt.SurfaceSource.fiber_on_face(**{**options, "coordinates": (-0.8, 1) * u.mm}, numerical_aperture=1.1, name="Wide")
+    assert second.name == "Wide"
     slab.source = second
     other = slab.run().fluence.values.magnitude
     slab.source = rt.SurfaceSourceGroup(sources=[narrow, second])

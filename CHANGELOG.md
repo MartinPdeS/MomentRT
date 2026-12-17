@@ -6,6 +6,8 @@ The compatibility and deprecation policy is in [CONTRIBUTING.rst](CONTRIBUTING.r
 
 ## [Unreleased]
 
+- Preserve custom launch fiber names so named source batches keep one entry per emitter. This is the first published 0.18 release and includes the launch-cone features below.
+
 ## [0.18.0] - 2026-12-17
 
 - Add optional numerical aperture and coupling index to SurfaceSource.fiber_on_face. SP3, P3 and the higher-order moment solvers now project uniform launch cones onto their angular boundary moments.

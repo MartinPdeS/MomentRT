@@ -6,6 +6,8 @@ The compatibility and deprecation policy is in [CONTRIBUTING.rst](CONTRIBUTING.r
 
 ## [Unreleased]
 
+## [0.18.1] - 2026-12-17
+
 - Preserve custom launch fiber names so named source batches keep one entry per emitter. This is the first published 0.18 release and includes the launch-cone features below.
 
 ## [0.18.0] - 2026-12-17
@@ -214,7 +216,8 @@ The compatibility and deprecation policy is in [CONTRIBUTING.rst](CONTRIBUTING.r
 - An initial layered-sensor Monte Carlo comparison and published reference
   report. Its reference data are superseded by the correction under Unreleased.
 
-[Unreleased]: https://github.com/MartinPdeS/MomentRT/compare/v0.18.0...HEAD
+[Unreleased]: https://github.com/MartinPdeS/MomentRT/compare/v0.18.1...HEAD
+[0.18.1]: https://github.com/MartinPdeS/MomentRT/releases/tag/v0.18.1
 [0.18.0]: https://github.com/MartinPdeS/MomentRT/releases/tag/v0.18.0
 [0.17.0]: https://github.com/MartinPdeS/MomentRT/releases/tag/v0.17.0
 [0.16.1]: https://github.com/MartinPdeS/MomentRT/releases/tag/v0.16.1

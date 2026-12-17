@@ -3,24 +3,31 @@ MomentRT
 
 .. image:: https://raw.githubusercontent.com/MartinPdeS/MomentRT/HEAD/docs/images/logo-light.svg#gh-light-mode-only
    :alt: MomentRT logo
-   :width: 100%
+   :width: 360px
 
 .. image:: https://raw.githubusercontent.com/MartinPdeS/MomentRT/HEAD/docs/images/logo-dark.svg#gh-dark-mode-only
    :alt: MomentRT logo
-   :width: 100%
-
-Python tools for deterministic light transport in scattering media using diffusion and spherical-harmonic finite-element models.
+   :width: 360px
 
 |mps-pypi| |mps-downloads| |mps-pypi-release|
 
 |mps-conda| |mps-conda-downloads| |mps-conda-release|
 
-Model diffuse fluence in scattering materials and the power collected by a contact
-sensor. The layered-skin example uses coefficients from one ex vivo dataset near 850
-nm. Its P1 and detector approximations need independent validation for each intended
-sensor.
+**How much light reaches a detector, and which part of the sample changes the signal?**
 
-See the `usage guide <https://github.com/MartinPdeS/MomentRT/blob/HEAD/USAGE.rst>`__ for further examples and implementation details.
+MomentRT solves light transport in scattering media with finite elements in Python.
+Define the sample, source and detector in physical units. Choose P1 diffusion,
+simplified P3 (SP3) or full P3, then inspect the field and the power collected
+at each aperture.
+
+.. image:: https://raw.githubusercontent.com/MartinPdeS/MomentRT/HEAD/docs/images/readme-contact.png
+   :alt: Three-layer skin with two surface contacts, a locally refined tetrahedral mesh and the resulting fluence rate
+   :width: 100%
+
+*One 850 nm simulation from geometry to fluence. The mesh view shows a subset
+of edges. The asinh color scale brings out the weak tail of the field.*
+
+`Documentation <https://martinpdes.github.io/MomentRT/docs/latest/>`__ · `Usage guide <https://github.com/MartinPdeS/MomentRT/blob/HEAD/USAGE.rst>`__ · `Python examples <https://github.com/MartinPdeS/MomentRT/tree/HEAD/docs/examples>`__ · `Interactive Studio <https://github.com/MartinPdeS/MomentRT-Studio>`__
 
 |mps-docs| |mps-python|
 
@@ -41,8 +48,12 @@ Requires Python ``>=3.12``.
 
    conda install -c martinpdes momentrt
 
-Model a contact sensor on layered skin
---------------------------------------
+How much of 1 mW comes back?
+----------------------------
+
+Place a source and a detector 2 mm apart on the same surface of a three-layer
+skin model. Both have a radius of 0.8 mm. Positive z points into the sample.
+Refine the mesh near both disks to resolve their footprints.
 
 .. code-block:: python
 
@@ -100,35 +111,71 @@ Model a contact sensor on layered skin
 
    print(f"Collected power: {measurement.collected_power.to('uW'):~P}")
 
-.. figure:: https://raw.githubusercontent.com/MartinPdeS/MomentRT/HEAD/docs/images/readme-skin-fluence.png
-
-   Simulated fluence in the layered-skin contact-sensor model.
-
 `View the example source <https://github.com/MartinPdeS/MomentRT/blob/HEAD/docs/quickstart.py>`__.
 
-Documentation
--------------
+Read the power balance
+----------------------
 
-Use the `MomentRT documentation <https://martinpdes.github.io/MomentRT/docs/latest/>`__ to work through
-examples and look up the inputs and return values of individual functions.
-
-Check the setup
----------------
-
-Before a run, inspect the solver assumptions and sampled contact areas.
+The example run collected **12.67 µW**, about **1.27%** of the injected power.
+Of the original 1 mW, about 306 µW was absorbed and 694 µW escaped.
+The detector collects part of that escaping light. Adding its reading again
+would double-count it.
 
 .. code-block:: python
 
    print(simulation.validate().summary())
+   print(result.summary())
 
-Inspect the solution
+The sampled disk areas in this run were about 2.1% larger than their geometric
+areas. A few nodes in the weak tail had negative fluence. Refine the mesh and
+compare detector readings before interpreting small changes. Energy balance
+alone cannot establish convergence or validate P1. The skin coefficients
+come from one ex vivo dataset.
+
+Where does absorption matter most?
+----------------------------------
+
+Move the contacts to **6 mm separation** and solve the P1 adjoint for the
+detector. The map shows where a small increase in absorption would most
+reduce its signal. Halfway between these contacts, the peak in the central
+strip lies **1.25 mm below the surface**.
+
+.. image:: https://raw.githubusercontent.com/MartinPdeS/MomentRT/HEAD/docs/images/readme-sensitivity.png
+   :alt: Absorption sensitivity at 850 nm with a curved ridge reaching 1.25 mm into the dermis midway between the contacts
+   :width: 100%
+
+The dots follow the local peak of sensitivity. They do not trace photon paths.
+`Run the adjoint example <https://github.com/MartinPdeS/MomentRT/blob/HEAD/docs/examples/inverse_problems/adjoint_banana.py>`__
+to see how the element derivatives become a depth map.
+
+Choose an experiment
 --------------------
 
-After a run, review the detector measurements, energy balance, and diagnostics.
+.. list-table::
+   :header-rows: 1
 
-.. code-block:: python
+   * - Question
+     - Executable example
+   * - How does the angular approximation affect a probe?
+     - `Compare P1, SP3 and P3 <https://github.com/MartinPdeS/MomentRT/blob/HEAD/docs/examples/transport_models/compare_p3.py>`__
+   * - What reaches the detector after a pulse?
+     - `Time-dependent P1 <https://github.com/MartinPdeS/MomentRT/blob/HEAD/docs/examples/transport_models/transient_p1.py>`__
+   * - How does detector responsivity weight a spectrum?
+     - `Broadband detection <https://github.com/MartinPdeS/MomentRT/blob/HEAD/docs/examples/spectral/broadband_detector.py>`__
+   * - Can four illuminations locate a buried absorber?
+     - `Recover absorption from 16 readings <https://github.com/MartinPdeS/MomentRT/blob/HEAD/docs/examples/inverse_problems/hidden_absorber.py>`__
 
-   print(result.summary())
+Explore the model in a browser
+------------------------------
+
+`MomentRT Studio <https://github.com/MartinPdeS/MomentRT-Studio>`__ is the local
+graphical editor. Move contacts in 3D, inspect cross-sections and export a
+Python script to continue your experiment here.
+
+.. code-block:: bash
+
+   python -m pip install MomentRT-Studio
+   MomentRT-Studio
 
 Citation
 --------

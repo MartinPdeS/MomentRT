@@ -6,6 +6,8 @@ The compatibility and deprecation policy is in [CONTRIBUTING.rst](CONTRIBUTING.r
 
 ## [Unreleased]
 
+## [0.19.0] - 2026-12-18
+
 - Share one solver setup across independent monochromatic P1, SP3 and P3 source batches.
 - Integrate angular boundary traces for fiber receivers and support tilt, shaped emission and single-pass Fresnel transmission. P1 retains its Lambertian approximation.
 - Monitor individual source and detector channels during adaptive refinement with stagnation detection and node budgets.
@@ -222,7 +224,8 @@ The compatibility and deprecation policy is in [CONTRIBUTING.rst](CONTRIBUTING.r
 - An initial layered-sensor Monte Carlo comparison and published reference
   report. Its reference data are superseded by the correction under Unreleased.
 
-[Unreleased]: https://github.com/MartinPdeS/MomentRT/compare/v0.18.1...HEAD
+[Unreleased]: https://github.com/MartinPdeS/MomentRT/compare/v0.19.0...HEAD
+[0.19.0]: https://github.com/MartinPdeS/MomentRT/releases/tag/v0.19.0
 [0.18.1]: https://github.com/MartinPdeS/MomentRT/releases/tag/v0.18.1
 [0.18.0]: https://github.com/MartinPdeS/MomentRT/releases/tag/v0.18.0
 [0.17.0]: https://github.com/MartinPdeS/MomentRT/releases/tag/v0.17.0

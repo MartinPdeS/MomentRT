@@ -97,6 +97,7 @@ class BroadbandDetectorResult:
             if len(self.reference_measurements) != len(wavelengths):
                 raise ValueError("Supply one reference measurement per wavelength.")
             first = self.reference_measurements[0]
+            self.angular_model = first.angular_model
             for index, measurement in enumerate(self.reference_measurements):
                 if not np.isclose(
                     measurement.wavelength.to("m").magnitude,

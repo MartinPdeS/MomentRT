@@ -6,6 +6,12 @@ The compatibility and deprecation policy is in [CONTRIBUTING.rst](CONTRIBUTING.r
 
 ## [Unreleased]
 
+- Share one solver setup across independent monochromatic P1, SP3 and P3 source batches.
+- Integrate angular boundary traces for fiber receivers and support tilt, shaped emission and single-pass Fresnel transmission. P1 retains its Lambertian approximation.
+- Monitor individual source and detector channels during adaptive refinement with stagnation detection and node budgets.
+- Document Monte Carlo comparisons and near-source accuracy limits. Negative angular predictions raise an error.
+- Require OptiFEM 0.12 or later. GPU execution requires a device-enabled build.
+
 ## [0.18.1] - 2026-12-17
 
 - Preserve custom launch fiber names so named source batches keep one entry per emitter. This is the first published 0.18 release and includes the launch-cone features below.

@@ -157,3 +157,61 @@ times that signal. The largest power change between its two meshes is about
 support a thickness trend. These comparisons share a dermal absorption of
 0.165 inverse mm and a fixed outer sample; changing thickness also replaces
 one scattering material with another.
+
+
+Angle-gated fiber benchmark
+---------------------------
+
+Run ``python tools/validate_fibers.py --photons 250000`` for a separate
+matched-index check. The Monte Carlo reference samples incident current
+uniformly in squared sine angle and gates photons by their actual exit
+direction. Each NA has its own random stream. The detectors at the two
+offsets share histories. Uncertainties are one Monte Carlo standard error.
+
+A 1 mW source and receivers have 1 mm diameter and equal NA on the top
+of a 6 × 6 × 2 mm slab. The material has index 1.4, isotropic scattering
+1.6/mm and absorption 0.06/mm. The comparison uses normal axes, uniform
+launch radiance and no interface loss. All powers below are in µW.
+The script covers five meshes from 400 to 3,872 nodes.
+
+=========  ===========  ===============  =============  =============
+NA         Offset (mm)  Monte Carlo      P3 (2,527)     P3 (3,872)
+=========  ===========  ===============  =============  =============
+0.39       1.25         1.125 ± 0.060    2.204          2.251
+0.39       2.00         0.312 ± 0.030    0.294          0.265
+0.80       1.25         5.058 ± 0.128    6.986          7.159
+0.80       2.00         1.397 ± 0.064    1.176          1.093
+=========  ===========  ===============  =============  =============
+
+At 1.25 mm and NA 0.39 the finest P3 calculation overestimates collection
+by 100%. SP3 gives 6.996 µW in this case. Spatial refinement alone cannot
+establish quantitative accuracy near the launch. This normal-axis comparison excludes
+shaped and index-mismatched probes. Check the intended
+instrument against independent transport data before fitting measurements.
+
+
+Tilted Gaussian launch
+----------------------
+
+Run ``python tools/validate_fibers.py --tilted`` with the same slab and
+250,000 histories per NA. A Gaussian with angular standard deviation
+8 degrees is tilted 25 degrees toward positive x. The photon reference
+samples the launch angle by inverse cumulative probability and samples
+azimuth by rejection with the projected cosine weight. Receivers point
+out along the surface normal. Powers are in µW at 3,872 nodes.
+
+=========  ===========  ===============  =========
+NA         x (mm)       Monte Carlo      P3
+=========  ===========  ===============  =========
+0.39       -1.25        0.688 ± 0.046    -0.033
+0.39       +1.25        1.765 ± 0.076     2.920
+0.80       -1.25        3.416 ± 0.104     0.834
+0.80       +1.25        7.631 ± 0.158    11.283
+=========  ===========  ===============  =========
+
+The negative estimate is a failed channel. Production measurements raise
+``NegativeDetectorPowerError``. The validation script records the signed
+value for diagnosis. The directional trend alone is insufficient to
+establish accuracy. These comparisons assume no interface loss. Separate
+quadrature tests check single-pass Fresnel weighting against independent
+angular samples.

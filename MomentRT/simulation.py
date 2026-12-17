@@ -571,7 +571,7 @@ class Simulation:
         batch_size: int = 8,
     ) -> Iterator[tuple[str, MomentRT.results.SimulationResult]]:
         """
-        Stream independent monochromatic P1 illuminations with one factorization.
+        Stream monochromatic illuminations with one shared solver setup.
 
         Parameters
         ----------
@@ -592,10 +592,10 @@ class Simulation:
         ValueError
             For empty mappings, invalid batch sizes or incompatible sources.
         TypeError
-            If the solver is not steady-state P1.
+            If the solver cannot reuse a steady transport operator.
         """
-        if not isinstance(self.solver, MomentRT.transport.P1):
-            raise TypeError("Independent source batches require steady-state P1.")
+        if not isinstance(self.solver, (MomentRT.transport.P1, MomentRT.transport.P3, MomentRT.transport.SP3)):
+            raise TypeError("Independent source batches require steady-state P1, SP3 or P3.")
         if not isinstance(self.medium, MomentRT.medium.StructuredMedium):
             raise TypeError("Independent source batches require a finite StructuredMedium.")
         if type(batch_size) is not int or batch_size < 1:
@@ -623,7 +623,7 @@ class Simulation:
         batch_size: int = 8,
     ) -> dict[str, MomentRT.results.SimulationResult]:
         """
-        Collect independent steady-state P1 results in a single dictionary.
+        Collect independent steady-state transport results in a single dictionary.
 
         Parameters
         ----------
@@ -798,7 +798,9 @@ class Simulation:
             },
         )
 
-    def run_adaptive(self, *, detector: str, tolerance: float = 0.005, max_iterations: int = 6, fraction: float = 0.5, area_tolerance: float = 0.05, retain_meshes: bool = False) -> MomentRT.convergence.AdaptiveScan:
+    def run_adaptive(
+        self, *, detector: str, tolerance: float = 0.005, max_iterations: int = 6, fraction: float = 0.5, area_tolerance: float = 0.05, retain_meshes: bool = False, max_nodes: int | None = None, refine_interfaces: bool = False, all_detectors: bool = False, per_source: bool = False
+    ) -> MomentRT.convergence.AdaptiveScan:
         """
         Refine using products of forward and adjoint residual indicators.
 
@@ -816,13 +818,23 @@ class Simulation:
             Maximum relative source and detector area error.
         retain_meshes : bool
             Store each mesh for the optional refinement slider.
+        max_nodes : int, optional
+            Stop before solving a refined mesh exceeding this node budget.
+        refine_interfaces : bool
+            Also mark cells touching jumps in the sampled material labels.
+        all_detectors : bool
+            Require convergence at every detector, retaining detector as the primary trace.
+        per_source : bool
+            Check individual illuminations as well as combined power using one setup per mesh.
 
         Returns
         -------
         AdaptiveScan
             Mesh sizes, powers and final result. Stability is a heuristic.
         """
-        return MomentRT.convergence.AdaptiveScan(simulation=self, detector=detector, tolerance=tolerance, max_iterations=max_iterations, fraction=fraction, area_tolerance=area_tolerance, retain_meshes=retain_meshes)
+        return MomentRT.convergence.AdaptiveScan(
+            simulation=self, detector=detector, tolerance=tolerance, max_iterations=max_iterations, fraction=fraction, area_tolerance=area_tolerance, retain_meshes=retain_meshes, max_nodes=max_nodes, refine_interfaces=refine_interfaces, all_detectors=all_detectors, per_source=per_source
+        )
 
     def mesh_convergence(
         self,

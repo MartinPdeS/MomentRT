@@ -1,4 +1,4 @@
-"""Contact-aperture detection with an explicit Lambertian escape assumption."""
+"""Contact detection using angular boundary traces or Lambertian escape."""
 
 from __future__ import annotations
 import copy
@@ -9,6 +9,7 @@ import TypedUnit
 from numpy.typing import ArrayLike, NDArray
 from pint import Quantity
 import MomentRT
+from MomentRT._fiber import Cone
 
 
 class DetectorResolutionError(ValueError):
@@ -22,7 +23,10 @@ class NegativeDetectorPowerError(ValueError):
         """Record the signed accepted power and resolved quadrature area."""
         self.power = power
         self.sampled_area = sampled_area
-        super().__init__(f"Detector {detector.name!r} on {detector.face} has negative collected power ({power.to('W'):~P}). Inspect the signed boundary field for this aperture.")
+        message = f"Detector {detector.name!r} on {detector.face} has negative collected power ({power.to('W'):~P}). Inspect the signed boundary field for this aperture."
+        if detector._cone is not None:
+            message += " Truncated angular moments can predict negative radiance, especially near the launch. Check spatial convergence and compare with photon transport before interpreting this channel."
+        super().__init__(message)
 
 
 class DetectorResponsivity:
@@ -165,8 +169,8 @@ class SurfaceDetector:
     collection_axis points along collected ray propagation, out of the sample.
     The aperture lies in the configured face even when the collection axis is
     tilted. acceptance_angle is the cone half-angle, with explicit angular units.
-    This is a passive contact measurement with Lambertian escaping radiance;
-    it does not alter the transport boundary or model refraction and lenses.
+    Fiber contacts integrate available outgoing angular moments. P1 uses a
+    Lambertian estimate. The passive contact leaves transport boundaries unchanged.
 
     Parameters
     ----------
@@ -191,9 +195,7 @@ class SurfaceDetector:
 
     Notes
     -----
-    This is a passive contact measurement assuming Lambertian escaping
-    radiance. It does not change the transport boundary or model lenses,
-    refraction, or angle-resolved Fresnel transmission. For a cone wholly
+    For Lambertian radiance without interface losses and a cone wholly
     inside the outward hemisphere, the accepted fraction is
     cos(tilt) * sin(acceptance_angle)**2.
     """
@@ -309,6 +311,7 @@ class SurfaceDetector:
 
         self.radius = radius.copy()
 
+        self._cone: Cone | None = None
         self.collection_axis = direction.copy()
 
         self.acceptance_angle = acceptance_angle.copy()
@@ -411,10 +414,12 @@ class SurfaceDetector:
         core_diameter: Quantity,
         numerical_aperture: float,
         coupling_index: float,
+        core_index: float | None = None,
+        collection_axis: ArrayLike | None = None,
         name: str = "Collection fiber",
     ) -> SurfaceDetector:
         """
-        Place a normal multimode fiber with a geometric acceptance cone.
+        Place a collection fiber with a sample-side acceptance cone.
 
         Parameters
         ----------
@@ -430,17 +435,24 @@ class SurfaceDetector:
             Positive dimensionless fiber NA, at most the coupling index.
         coupling_index : float
             Positive index immediately outside the fiber.
+        core_index : float, optional
+            Enable unpolarized transmission from the sample into this core.
+        collection_axis : array_like, optional
+            Three outward Cartesian components. Defaults to the face normal.
         name : str, optional
             Display label. Default is Collection fiber.
 
         Returns
         -------
         SurfaceDetector
-            Lambertian disk detector with half-angle arcsin(NA / index).
-            Assumes direct coupling without Fresnel or mode-overlap losses.
+            Integrates the outgoing moments where available, with Lambertian fallback for P1.
         """
         MomentRT._face_geometry.validate_fiber_cone(numerical_aperture=numerical_aperture, coupling_index=coupling_index)
-        return cls.on_face(sample=sample, face=face, coordinates=coordinates, radius=core_diameter / 2, acceptance_angle=np.arcsin(numerical_aperture / coupling_index) * MomentRT.units.ureg.radian, name=name)
+        cone = Cone.integrate(face=face, extent=(numerical_aperture / coupling_index) ** 2, index=coupling_index, core_index=core_index, axis=collection_axis)
+        detector = cls.on_face(sample=sample, face=face, coordinates=coordinates, radius=core_diameter / 2, acceptance_angle=np.arcsin(numerical_aperture / coupling_index) * MomentRT.units.ureg.radian, name=name)
+        detector.collection_axis = cone.axis.copy()
+        detector._cone = cone
+        return detector
 
     @classmethod
     def full_hemisphere_on_face(
@@ -510,6 +522,8 @@ class SurfaceDetector:
 
         axis = "xyz".index(self.face[0])
 
+        if self._cone is not None and self._cone.interface is not None:
+            return float(self._cone.weights.sum() / np.pi)
         cosine_tilt = self.collection_axis[axis] * (-1 if self.face.endswith("min") else 1)
 
         half_angle = float(self.acceptance_angle.to("radian").magnitude)
@@ -662,11 +676,15 @@ class SurfaceDetector:
 
         fraction = self.angular_fraction
 
-        contributions = field.escaping_irradiance[selected] * field.area_weights[selected]
-        power = contributions.sum() * fraction
+        if field._angular is not None and self._cone is not None:
+            accepted = field._angular.accepted(cone=self._cone, fraction=fraction)
+            contributions = accepted[selected] * (MomentRT.ureg.W / MomentRT.ureg.m**2) * field.area_weights[selected]
+        else:
+            contributions = field.escaping_irradiance[selected] * field.area_weights[selected] * fraction
+        power = contributions.sum()
         if power.magnitude < 0:
             # Bound cancellation at the scale of this aperture, in its own units.
-            tolerance = 8 * np.finfo(float).eps * abs(contributions).sum() * fraction
+            tolerance = 8 * np.finfo(float).eps * abs(contributions).sum()
             if -power > tolerance:
                 raise NegativeDetectorPowerError(detector=self, power=power, sampled_area=sampled_area)
             power = 0 * power.units
@@ -703,7 +721,7 @@ class SurfaceDetector:
 
         photocurrent = None if self.responsivity is None else power * self.responsivity.at(wavelength=field.wavelength)
 
-        return MomentRT.results.DetectorResult(
+        measurement = MomentRT.results.DetectorResult(
             collected_power=power,
             photocurrent=photocurrent,
             sampled_area=sampled_area,
@@ -711,14 +729,8 @@ class SurfaceDetector:
             angular_fraction=fraction,
             wavelength=field.wavelength,
             minimum_escaping_irradiance=field.escaping_irradiance[selected].min(),
-            detector=SurfaceDetector(
-                face=self.face,
-                position=self.position,
-                radius=self.radius,
-                collection_axis=self.collection_axis,
-                acceptance_angle=self.acceptance_angle,
-                responsivity=copy.deepcopy(self.responsivity),
-                name=self.name,
-                color=self.color,
-            ),
+            detector=copy.deepcopy(self),
         )
+        if self._cone is not None and field._angular is not None:
+            measurement.angular_model = "Even-parity boundary radiance"
+        return measurement

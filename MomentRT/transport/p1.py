@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 import copy
+from time import perf_counter
 from functools import reduce
 from collections.abc import Iterator, Mapping
 from dataclasses import dataclass
@@ -11,6 +12,7 @@ from numpy.typing import NDArray
 from pint import Quantity
 import OptiFEM
 import MomentRT
+from MomentRT._fiber import Cone
 
 
 def _finite_materials_at(*, medium: MomentRT.medium.StructuredMedium, wavelength: Quantity) -> list[MomentRT.material.Material]:
@@ -63,11 +65,15 @@ class P1:
         Keep the prepared solver and FEM data for detector sensitivities.
         Default is False. Each retained wavelength needs its own factors.
     linear_solver : str, optional
-        Choose lu (default), ldlt, cg, auto (CG), or matrix_free (unpreconditioned CG).
+        Choose lu, ldlt, cg, auto (CG), or matrix_free. Defaults to LU on CPU and CG for device requests.
+    backend : str, optional
+        Choose cpu (default), auto, metal or cuda. GPU support requires assembled CG.
+    precision : str, optional
+        Choose float64 (default) or mixed with double-precision residual checks. Metal requires mixed.
     preconditioner : str, optional
         Choose auto, none, jacobi, incomplete_cholesky or amg for assembled CG.
     workers : int, optional
-        Native worker limit from 1 to 64 for planned assembly.
+        Native worker limit from 1 to 64 for planned assembly and independent CPU CG source columns.
 
     Notes
     -----
@@ -94,7 +100,9 @@ class P1:
             MomentRT.boundary.RobinBoundary | MomentRT.boundary.ReflectingBoundary,
         ],
         retain_adjoint: bool = False,
-        linear_solver: str = "lu",
+        linear_solver: str | None = None,
+        backend: str = "cpu",
+        precision: str = "float64",
         preconditioner: str = "auto",
         workers: int = 1,
     ) -> None:
@@ -110,11 +118,15 @@ class P1:
             Keep the prepared solver and FEM data for detector sensitivities.
             Default is False. Each retained wavelength needs its own factors.
         linear_solver : str, optional
-            Choose lu (default), ldlt, cg, auto (CG), or matrix_free (unpreconditioned CG).
+            Choose lu, ldlt, cg, auto (CG), or matrix_free. Defaults to LU on CPU and CG for device requests.
+        backend : str, optional
+            Choose cpu (default), auto, metal or cuda. GPU support requires assembled CG.
+        precision : str, optional
+            Choose float64 (default) or mixed with double-precision residual checks. Metal requires mixed.
         preconditioner : str, optional
             Choose auto, none, jacobi, incomplete_cholesky or amg for assembled CG.
         workers : int, optional
-            Native worker limit from 1 to 64 for planned assembly.
+            Native worker limit from 1 to 64 for planned assembly and independent CPU CG source columns.
         """
 
         if set(boundaries) != set(MomentRT.boundary.FACES):
@@ -129,6 +141,16 @@ class P1:
         ):
             raise TypeError("Each face requires RobinBoundary or ReflectingBoundary.")
 
+        if backend not in ("auto", "cpu", "metal", "cuda") or precision not in ("float64", "mixed"):
+            raise ValueError("P1 requires cpu, auto, metal or cuda and float64 or mixed precision.")
+        if backend == "metal" and precision != "mixed":
+            raise ValueError("Metal requires mixed precision for P1.")
+        if linear_solver is None:
+            linear_solver = "lu" if backend == "cpu" and precision == "float64" else "cg"
+        if (backend in ("metal", "cuda") or precision == "mixed") and (linear_solver not in ("auto", "cg") or preconditioner not in ("auto", "none", "jacobi")):
+            raise ValueError("GPU and mixed precision require assembled CG with Jacobi or no preconditioner.")
+        self.backend = backend
+        self.precision = precision
         if linear_solver not in ("lu", "ldlt", "cg", "matrix_free", "auto"):
             raise ValueError("Unsupported P1 linear solver.")
         if type(workers) is not int or not 1 <= workers <= 64:
@@ -138,7 +160,7 @@ class P1:
         self.linear_solver = "cg" if linear_solver == "auto" else linear_solver
         self.preconditioner = preconditioner
         self.workers = workers
-        self.boundaries = dict(boundaries)
+        self.boundaries: dict[MomentRT.boundary.Face, MomentRT.boundary.RobinBoundary | MomentRT.boundary.ReflectingBoundary] = dict(boundaries)
 
         self.retain_adjoint = retain_adjoint
 
@@ -303,6 +325,9 @@ class _PreparedDiffusion:
 
         self.labels: NDArray[np.int64] = self.medium.material_labels(points=self.geometry.centers * MomentRT.units.ureg.meter)
 
+        self.backend = options.backend if options else "cpu"
+        self.precision = options.precision if options else "float64"
+        self.active_backend = "cpu"
         self.method = options.linear_solver if options else "lu"
         self.preconditioner = options.preconditioner if options else "auto"
         self.workers = options.workers if options else 1
@@ -405,25 +430,18 @@ class _PreparedDiffusion:
         members = self.source.sources if isinstance(self.source, MomentRT.source.SurfaceSourceGroup) else (self.source,)
         total_power = self.source.optical_power.to("W").magnitude
         self.source_sampled_area = 0.0
-        by_cone: dict[float, NDArray[np.float64]] = {}
+        indices = self.geometry.faces[self.source.face].ravel()
+        self.launches: list[tuple[Cone | None, np.ndarray, np.ndarray]] = []
         for member in members:
             irradiance, area = self.geometry.source_irradiance(source=member)
             self.source_sampled_area += area
             irradiance /= total_power
-            extent = member.launch_sine_squared if isinstance(member, MomentRT.source.SurfaceSource) else 1.0
-            if extent in by_cone:
-                by_cone[extent] += irradiance
-            else:
-                by_cone[extent] = irradiance
-
-        indices = self.geometry.faces[self.source.face].ravel()
-        self.cone_loads: dict[float, NDArray[np.float64]] = {}
-        for extent, irradiance in by_cone.items():
             local = np.einsum("tq,qa->ta", weights * irradiance, barycentric)
-            self.cone_loads[extent] = np.bincount(indices, weights=local.ravel(), minlength=node_count) * condition.source_factor
+            load = np.asarray(np.bincount(indices, weights=local.ravel(), minlength=node_count) * condition.source_factor, dtype=np.float64)
+            self.launches.append((getattr(member, "_launch", None), irradiance, load))
 
-        self.unit_irradiance = reduce(np.add, by_cone.values())
-        self.unit_load = reduce(np.add, self.cone_loads.values())
+        self.unit_irradiance = reduce(np.add, (entry[1] for entry in self.launches))
+        self.unit_load = reduce(np.add, (entry[2] for entry in self.launches))
 
     def solve(
         self,
@@ -459,12 +477,15 @@ class _PreparedDiffusion:
             positive=True,
         )
 
+        start = perf_counter()
         matrix, absorption_by_region, diffusion_by_region = self._assemble(wavelength=source.wavelength)
+        assembled = perf_counter()
         power = source.optical_power.to("W").magnitude
 
         load = self.unit_load * power
 
         solver = self._solver(matrix=matrix)
+        prepared = perf_counter()
         if isinstance(solver, OptiFEM.LinearSolver) and self.method in ("cg", "matrix_free"):
             values = solver.solve(rhs=load, initial=self.previous)
             self.previous = values.copy()
@@ -472,7 +493,14 @@ class _PreparedDiffusion:
             values = solver.solve(rhs=load)
         factors = solver if self.retain_adjoint else None
 
-        return self._result(source=source, values=values, load=load, matrix=matrix, factors=factors, absorption_by_region=absorption_by_region, diffusion_by_region=diffusion_by_region)
+        solved = perf_counter()
+        result = self._result(source=source, values=values, load=load, matrix=matrix, factors=factors, absorption_by_region=absorption_by_region, diffusion_by_region=diffusion_by_region)
+        result.diagnostics.update(assembly_seconds=assembled - start, setup_seconds=prepared - assembled, linear_solve_seconds=solved - prepared)
+        if isinstance(solver, OptiFEM.LinearSolver) and solver.iterations:
+            result.diagnostics["iterations"] = solver.iterations[0]
+        if isinstance(matrix, OptiFEM.SparseMatrix) and hasattr(matrix, "storage_bytes"):
+            result.diagnostics["matrix_bytes"] = matrix.storage_bytes
+        return result
 
     def _solver(self, *, matrix: OptiFEM.SparseMatrix | OptiFEM.ElementOperator) -> OptiFEM.SparseLU | OptiFEM.LinearSolver:
         """Keep retained adjoints independent of subsequent wavelength updates."""
@@ -481,7 +509,13 @@ class _PreparedDiffusion:
         if self.direct is not None:
             self.direct.refactor(matrix=matrix)
             return self.direct
-        solver = matrix.factorize(method=self.method, preconditioner=self.preconditioner, rtol=1e-12)
+        if hasattr(OptiFEM, "available_backends"):
+            solver = matrix.factorize(method=self.method, preconditioner=self.preconditioner, rtol=1e-12, backend=self.backend, precision=self.precision, workers=self.workers)
+            self.active_backend = getattr(solver, "backend", "cpu")
+        elif self.backend in ("cpu", "auto") and self.precision == "float64":
+            solver = matrix.factorize(method=self.method, preconditioner=self.preconditioner, rtol=1e-12)
+        else:
+            raise RuntimeError("Install an OptiFEM build with computing backend support.")
         if self.method == "ldlt" and not self.retain_adjoint:
             self.direct = solver
         return solver
@@ -510,7 +544,7 @@ class _PreparedDiffusion:
         return matrix, absorption_by_region, diffusion_by_region
 
     def solve_sources(self, *, sources: Mapping[str, MomentRT.source.UniformSurfaceSource], batch_size: int) -> Iterator[tuple[str, MomentRT.results.SimulationResult]]:
-        """Reuse one LU across named, independently illuminated right-hand sides."""
+        """Reuse one prepared solver across named, independently illuminated right-hand sides."""
         matrix, absorption, diffusion = self._assemble(wavelength=self.source.wavelength)
         factors = self._solver(matrix=matrix)
         entries = list(sources.items())
@@ -625,6 +659,8 @@ class _PreparedDiffusion:
                 "linear_solver": "OptiFEM",
                 "method": self.method,
                 "workers": self.workers,
+                "backend": self.active_backend,
+                "precision": self.precision,
                 "preconditioner": self.preconditioner,
                 "linear_relative_residual": relative_residual,
                 "source_quadrature_area": self.source_sampled_area * MomentRT.units.ureg.meter**2,
@@ -740,3 +776,20 @@ class _P1Adjoint:
                 metadata=result.fluence.metadata,
             ),
         )
+
+
+class _PreparedMoments(_PreparedDiffusion):
+    """Reuse a higher-order factorization only within a fixed-wavelength batch."""
+
+    _batch: bool = False
+    _system: tuple[OptiFEM.SparseMatrix, OptiFEM.SparseLU | OptiFEM.LinearSolver] | None = None
+
+    def solve_sources(self, *, sources: Mapping[str, MomentRT.source.UniformSurfaceSource], batch_size: int) -> Iterator[tuple[str, MomentRT.results.SimulationResult]]:
+        """Stream one load at a time to bound memory for block angular systems."""
+        problem = copy.copy(self)
+        problem._batch = True
+        for index, (name, source) in enumerate(sources.items()):
+            if index:
+                problem.source = source
+                problem._sample_source()
+            yield name, problem.solve(medium=problem.medium, source=source, mesh=problem.mesh)

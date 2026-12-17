@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 import numpy as np
+import OptiFEM
 import pytest
 import MomentRT as rt
 
@@ -25,6 +26,19 @@ def test_prepared_solver(slab, method, preconditioner):
     result = slab.run()
     np.testing.assert_allclose(result.fluence.values.magnitude, baseline.fluence.values.magnitude, rtol=1e-8)
     np.testing.assert_allclose(result.sensitivity(detector="probe").absorption.magnitude, baseline.sensitivity(detector="probe").absorption.magnitude, rtol=1e-7, atol=1e-19)
+
+
+@pytest.mark.parametrize("backend", getattr(OptiFEM, "available_backends", lambda: ())())
+def test_device_detector(slab, backend):
+    """Match mixed-precision fluence, detector power and adjoint against direct LU."""
+    reference = slab.run()
+    slab.solver = rt.P1(boundaries=slab.solver.boundaries, backend=backend, precision="mixed", retain_adjoint=True)
+    result = slab.run()
+    assert result.diagnostics["backend"] == backend
+    assert result.linear_relative_residual <= 1e-12
+    np.testing.assert_allclose(result.detector_power["probe"].magnitude, reference.detector_power["probe"].magnitude, rtol=1e-9)
+    np.testing.assert_allclose(result.fluence.values.magnitude, reference.fluence.values.magnitude, rtol=1e-8)
+    np.testing.assert_allclose(result.sensitivity(detector="probe").absorption.magnitude, reference.sensitivity(detector="probe").absorption.magnitude, rtol=1e-7, atol=1e-19)
 
 
 def test_detector_adaptation(slab):
@@ -230,3 +244,86 @@ def test_launch_constraints(*, slab: rt.Simulation) -> None:
     for options in ({"numerical_aperture": 0.3}, {"coupling_index": 1.4}, {"numerical_aperture": 1.5, "coupling_index": 1.4}, {"numerical_aperture": 0, "coupling_index": 1.4}):
         with pytest.raises(ValueError):
             rt.SurfaceSource.fiber_on_face(sample=slab.medium, face="z_min", coordinates=(0, 0) * u.mm, core_diameter=1 * u.mm, wavelength=850 * u.nm, launched_power=1 * u.mW, coupling_efficiency=1, **options)
+
+
+@pytest.mark.parametrize("model", [rt.P1, rt.SP3, rt.P3])
+def test_fiber_hemisphere(slab, model):
+    """Check flux normalization and off-axis collection at an isolated receiver."""
+    slab.solver = model(boundaries=slab.solver.boundaries)
+    settings = dict(sample=slab.medium, face="z_min", coordinates=(0.8, 0) * u.mm, core_diameter=1.3 * u.mm, coupling_index=1.4)
+    slab.detectors["full"] = rt.SurfaceDetector.fiber_on_face(**settings, numerical_aperture=1.4)
+    for sign in (-1, 1):
+        slab.detectors[str(sign)] = rt.SurfaceDetector.fiber_on_face(**settings, numerical_aperture=0.5, collection_axis=(0.25 * sign, 0, -1))
+    readings = slab.run().detector_power
+    assert readings["full"].magnitude == pytest.approx(readings["probe"].magnitude, rel=1e-10)
+    if model is rt.P3:
+        assert not np.isclose(readings["1"].magnitude, readings["-1"].magnitude, atol=0)
+    else:
+        np.testing.assert_allclose(readings["1"].magnitude, readings["-1"].magnitude, rtol=1e-10)
+
+
+def test_fiber_interface_and_profiles(slab):
+    """Recover normal Fresnel transmission and verify profile normalization."""
+    settings = dict(sample=slab.medium, face="z_min", core_diameter=1.3 * u.mm, coupling_index=1.4)
+    launch = dict(**settings, coordinates=(-0.8, 0) * u.mm, wavelength=850 * u.nm, launched_power=1 * u.mW, coupling_efficiency=1)
+    transmission = 1 - ((1.4 - 1.6) / 3) ** 2
+    slab.source = rt.SurfaceSource.fiber_on_face(**launch, core_index=1.6, numerical_aperture=0.01)
+    detector = rt.SurfaceDetector.fiber_on_face(**settings, coordinates=(0.8, 0) * u.mm, core_index=1.6, numerical_aperture=0.01)
+    assert detector.angular_fraction == pytest.approx(transmission * (0.01 / 1.4) ** 2, rel=1e-9)
+    assert slab.run().energy_balance["incoming_power"].to("mW").magnitude == pytest.approx(transmission, rel=1e-9)
+    slab.solver = rt.P3(boundaries=slab.solver.boundaries)
+    powers = []
+    for profile in ({}, dict(gaussian_width=5 * u.degree), dict(angular_profile=[0, 0.5, 1])):
+        slab.source = rt.SurfaceSource.fiber_on_face(**launch, numerical_aperture=1, launch_axis=(0.25, 0, 1), **profile)
+        result = slab.run()
+        assert result.energy_balance["incoming_power"].to("mW").magnitude == pytest.approx(1)
+        powers.append(result.detector_power["probe"].to("uW").magnitude)
+    assert len(set(np.round(powers, 6))) == 3
+    for invalid in (dict(angular_profile=[0, 0]), dict(launch_axis=(0, 0, -1)), dict(gaussian_width=0 * u.degree)):
+        with pytest.raises(ValueError):
+            rt.SurfaceSource.fiber_on_face(**launch, numerical_aperture=1, **invalid)
+
+
+@pytest.mark.parametrize("model", [rt.SP3, rt.P3])
+def test_shared_moment_system(slab, model):
+    """Compare independent and shared solves with distinct angular loads."""
+    slab.solver = model(boundaries=slab.solver.boundaries)
+    sources = {
+        "disk": slab.source,
+        "fiber": rt.SurfaceSource.fiber_on_face(sample=slab.medium, face="z_min", coordinates=(-1, 0) * u.mm, core_diameter=1.2 * u.mm, numerical_aperture=0.5, coupling_index=1.4, launch_axis=(0.2, 0, 1), wavelength=850 * u.nm, launched_power=2 * u.mW, coupling_efficiency=0.75),
+    }
+    results = slab.run_sources(sources=sources)
+    for name, source in sources.items():
+        slab.source = source
+        reference = slab.run()
+        np.testing.assert_allclose(results[name].fluence.values.magnitude, reference.fluence.values.magnitude, rtol=1e-10, atol=1e-12)
+        np.testing.assert_allclose(results[name].detector_power["probe"].magnitude, reference.detector_power["probe"].magnitude, rtol=1e-10)
+
+
+def test_adaptive_channels_and_preallocation(slab, monkeypatch):
+    """Require one trace per channel and reject a full mesh before refinement."""
+    slab.detectors["other"] = rt.SurfaceDetector.full_hemisphere_on_face(sample=slab.medium, face="z_min", coordinates=(1, 0.6) * u.mm, radius=0.6 * u.mm)
+    slab.source = rt.SurfaceSourceGroup(sources=[slab.source, rt.SurfaceSource.on_face(sample=slab.medium, face="z_min", coordinates=(-1, 0.6) * u.mm, radius=0.5 * u.mm, wavelength=850 * u.nm, optical_power=0.05 * u.mW)])
+    scan = slab.run_adaptive(detector="probe", per_source=True, all_detectors=True, max_iterations=3)
+    assert len(scan.channel_powers) == 6
+    for name in slab.detectors:
+        np.testing.assert_allclose(scan.channel_powers["Total / " + name], np.array(scan.channel_powers["S1 / " + name]) + scan.channel_powers["S2 / " + name], rtol=1e-10)
+    values = np.asarray(list(scan.channel_powers.values()))
+    assert scan.estimated_error == pytest.approx(np.max(np.abs(np.diff(values)) / values[:, 1:]))
+    monkeypatch.setattr(OptiFEM.FunctionSpace, "refine", lambda self, *, marked: pytest.fail("Allocated a mesh beyond budget"))
+    scan = slab.run_adaptive(detector="probe", max_nodes=int(np.prod(slab.mesh.shape)))
+    assert scan.budget_reached and len(scan.cells) == 1 and scan.estimated_error is None
+
+
+@pytest.mark.parametrize("backend", getattr(OptiFEM, "available_backends", lambda: ())())
+def test_device_source_batch(slab, backend):
+    """Match mixed-precision independent columns and their sum against direct CPU."""
+    sources = {"left": slab.source, "lower": rt.SurfaceSource.on_face(sample=slab.medium, face="z_min", coordinates=(-1, -0.75) * u.mm, radius=0.55 * u.mm, wavelength=850 * u.nm, optical_power=0.7 * u.mW)}
+    direct = slab.run_sources(sources=sources)
+    slab.solver = rt.P1(boundaries=slab.solver.boundaries, backend=backend, precision="mixed", linear_solver="cg")
+    results = slab.run_sources(sources=sources, batch_size=2)
+    for name in sources:
+        assert results[name].diagnostics["backend"] == backend
+        np.testing.assert_allclose(results[name].fluence.values.magnitude, direct[name].fluence.values.magnitude, rtol=1e-8, atol=1e-12)
+    slab.source = rt.SurfaceSourceGroup(sources=list(sources.values()))
+    assert slab.run().detector_power["probe"].magnitude == pytest.approx(sum(row.detector_power["probe"].magnitude for row in results.values()), rel=1e-9)

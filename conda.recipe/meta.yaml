@@ -1,6 +1,6 @@
 package:
   name: momentrt
-  version: "0.18.1"
+  version: "0.19.0.dev0"
 
 source:
   # Build the checked-out revision, including uncommitted local changes.
@@ -20,7 +20,7 @@ requirements:
   run:
     - python >=3.12
     - numpy >=2.0
-    - optifem >=0.4.0
+    - optifem >=0.12.0
     - pint >=0.24,<0.26
     - typedunit >=0.6.0,<0.7
     - matplotlib >=3.8

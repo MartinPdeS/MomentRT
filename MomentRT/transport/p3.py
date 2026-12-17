@@ -8,7 +8,8 @@ import numpy as np
 import TypedUnit
 import OptiFEM
 import MomentRT
-from MomentRT.transport.p1 import _PreparedDiffusion
+from MomentRT._fiber import AngularTrace
+from MomentRT.transport.p1 import _PreparedMoments
 
 
 class P3:
@@ -25,15 +26,15 @@ class P3:
     -----
     Six even harmonics are solved with linear tetrahedral FEM; ten odd
     harmonics are reconstructed elementwise. Materials provide normalized
-    scattering phase-function moments. Incident radiance is uniform
-    within each launch cone. P3 is an angular approximation and requires
+    scattering phase-function moments. Incident radiance can vary
+    with angle within each launch cone. P3 is an angular approximation and requires
     validation for the intended configuration.
     """
 
     model_notes: tuple[str, ...] = (
         "P3 is a steady-state full three-dimensional angular-moment approximation through degree 3, not a solution of the full radiative transfer equation.",
-        "P3 projects uniform launch cones and supports only zero-reflectance Robin faces with equal refractive index throughout; reflecting faces and index jumps are unsupported.",
-        "Detector angular acceptance uses a Lambertian approximation; validate the selected model against an independent reference for the intended use.",
+        "P3 projects angular launch profiles and supports only zero-reflectance Robin faces with equal refractive index throughout; reflecting faces and index jumps are unsupported.",
+        "Fiber collection integrates the even-parity trace; validate the selected model against an independent reference for the intended use.",
     )
 
     order = 3
@@ -169,7 +170,7 @@ class P3:
         if unsupported:
             raise ValueError(f"P3 supports only zero-reflectance Robin boundaries on all faces. Unsupported faces: {', '.join(unsupported)}.")
 
-        self.boundaries = validated.boundaries
+        self.boundaries: dict[MomentRT.boundary.Face, MomentRT.boundary.RobinBoundary | MomentRT.boundary.ReflectingBoundary] = validated.boundaries
 
     def _prepare(
         self,
@@ -250,7 +251,7 @@ class PN(P3):
             super().__init__(boundaries=boundaries)
         self.order = order
         self.linear_solver = linear_solver
-        self.model_notes = (f"Experimental {'simplified' if self.simplified else 'full'} angular order {order} with uniform cone illumination and Lambertian detection.",)
+        self.model_notes = (f"Experimental {'simplified' if self.simplified else 'full'} angular order {order} with angular fiber illumination and collection.",)
 
 
 class SPN(PN):
@@ -270,7 +271,7 @@ class SPN(PN):
     simplified = True
 
 
-class _PreparedP3(_PreparedDiffusion):
+class _PreparedP3(_PreparedMoments):
     """Prepare physical geometry once for one solve or wavelength sweep."""
 
     model: P3
@@ -337,80 +338,78 @@ class _PreparedP3(_PreparedDiffusion):
         geometry = self.geometry
 
         count = len(geometry.points)
-        elements = geometry.tetrahedra
-        element_count = len(elements)
-        local_shape = (element_count, 4, 4)
-        rows = np.broadcast_to(elements[:, :, None], local_shape).ravel()
-        columns = np.broadcast_to(elements[:, None, :], local_shape).ravel()
+        if self._system is None:
+            elements = geometry.tetrahedra
+            element_count = len(elements)
+            local_shape = (element_count, 4, 4)
+            rows = np.broadcast_to(elements[:, :, None], local_shape).ravel()
+            columns = np.broadcast_to(elements[:, None, :], local_shape).ravel()
 
-        blocks: list[list[OptiFEM.SparseMatrix]] = []
+            blocks: list[list[OptiFEM.SparseMatrix]] = []
 
-        region_operators = {}
+            region_operators = {}
 
-        for label in self.region_matrices:
-            selection = self.labels == label
+            for label in self.region_matrices:
+                selection = self.labels == label
 
-            odd_sigma = np.array([absorption[label] + scattering[label] * factors[label, degree] for degree, _ in odd_modes])
+                odd_sigma = np.array([absorption[label] + scattering[label] * factors[label, degree] for degree, _ in odd_modes])
 
-            diffusion = np.einsum("ioe,o,jof->eijf", streaming, 1 / odd_sigma, streaming)
+                diffusion = np.einsum("ioe,o,jof->eijf", streaming, 1 / odd_sigma, streaming)
 
-            even_sigma = np.array([absorption[label] if degree == 0 else absorption[label] + scattering[label] * factors[label, degree] for degree, _ in even_modes])
+                even_sigma = np.array([absorption[label] if degree == 0 else absorption[label] + scattering[label] * factors[label, degree] for degree, _ in even_modes])
 
-            region_operators[label] = (selection, diffusion, even_sigma)
+                region_operators[label] = (selection, diffusion, even_sigma)
 
-        for a in range(len(even_modes)):
-            blocks.append([])
-            for b in range(len(even_modes)):
-                local = np.zeros(local_shape)
-
-                for selection, diffusion, _ in region_operators.values():
-                    gradients = geometry.gradients[selection]
-                    volumes = geometry.volumes[selection]
-
-                    local[selection] = volumes[:, None, None] * np.einsum(
-                        "tai,ij,tbj->tab",
-                        gradients,
-                        diffusion[a, :, :, b],
-                        gradients,
-                    )
-
-                blocks[a].append(OptiFEM.SparseMatrix.from_coo(size=count, rows=rows, columns=columns, values=local.ravel()))
-
-                if a == b:
-                    for label, (_, _, even_sigma) in region_operators.items():
-                        blocks[a][b] += even_sigma[a] * self.region_matrices[label][1]
-
-        for face, matrix in self._face_masses.items():
             for a in range(len(even_modes)):
+                blocks.append([])
                 for b in range(len(even_modes)):
-                    blocks[a][b] += face_matrices[face][a, b] * matrix
+                    local = np.zeros(local_shape)
 
-        operator = OptiFEM.SparseMatrix.from_blocks(blocks=blocks)
+                    for selection, diffusion, _ in region_operators.values():
+                        gradients = geometry.gradients[selection]
+                        volumes = geometry.volumes[selection]
+
+                        local[selection] = volumes[:, None, None] * np.einsum(
+                            "tai,ij,tbj->tab",
+                            gradients,
+                            diffusion[a, :, :, b],
+                            gradients,
+                        )
+
+                    blocks[a].append(OptiFEM.SparseMatrix.from_coo(size=count, rows=rows, columns=columns, values=local.ravel()))
+
+                    if a == b:
+                        for label, (_, _, even_sigma) in region_operators.items():
+                            blocks[a][b] += even_sigma[a] * self.region_matrices[label][1]
+
+            for face, matrix in self._face_masses.items():
+                for a in range(len(even_modes)):
+                    for b in range(len(even_modes)):
+                        blocks[a][b] += face_matrices[face][a, b] * matrix
+
+            operator = OptiFEM.SparseMatrix.from_blocks(blocks=blocks)
+            if self._batch:
+                solver = operator.factorize(method="gmres", preconditioner="block_jacobi", blocks=len(even_modes)) if self.model.linear_solver == "gmres" and len(even_modes) > 1 else operator.factorize()
+                self._system = (operator, solver)
+        else:
+            operator, _ = self._system
 
         power = source.optical_power.to("W").magnitude
 
         # Diffuse disks share the same projection. Finite cones require
         # individual angular projections even when their footprints overlap.
-        if self.cone_loads.keys() == {1.0}:
-            drive = face_source[self.source.face][:, None] * self.unit_load
-        else:
-            drive = np.zeros((len(even_modes), count))
-            # The azimuthal mean of Y_lm on a ring is Y_lm(normal) P_l(mu).
-            # Even parity makes the inward and outward normals equivalent.
-            normal = np.zeros((1, 3))
-            normal[0, 2 if self.model.simplified else "xyz".index(self.source.face[0])] = 1
-            axial = P3._harmonics(directions=normal, modes=even_modes)[0]
-            degrees = [degree for degree, _ in even_modes]
-            # Uniform radiance weights sin²(theta) uniformly in incident
-            # current. Each even Legendre polynomial has degree l/2 in sin².
-            abscissae, weights = np.polynomial.legendre.leggauss((order + 3) // 4)
-            for extent, component in self.cone_loads.items():
-                cosines = np.sqrt(1 - extent * (abscissae + 1) / 2)
-                moments = (weights / 2) @ np.polynomial.legendre.legvander(cosines, order)
-                drive += (axial * moments[degrees])[:, None] * component
+        drive = np.zeros((len(even_modes), count))
+        for cone, _, component in self.launches:
+            projection = face_source[self.source.face]
+            if cone is not None:
+                # The antipodal ray has identical even harmonics.
+                projection = np.average(cone.basis(modes=even_modes, simplified=self.model.simplified), axis=0, weights=cone.weights)
+            drive += projection[:, None] * component
         load = drive.ravel() * power
 
-        if self.model.linear_solver == "gmres" and len(even_modes) > 1:
+        if self._system is not None:
+            solution = self._system[1].solve(rhs=load)
+        elif self.model.linear_solver == "gmres" and len(even_modes) > 1:
             solution = operator.factorize(method="gmres", preconditioner="block_jacobi", blocks=len(even_modes)).solve(rhs=load)
         else:
             solution = operator.solve(rhs=load)
@@ -471,6 +470,9 @@ class _PreparedP3(_PreparedDiffusion):
                 sample_size=self.medium.size,
                 wavelength=source.wavelength,
             )
+            if isinstance(self.boundaries[face], MomentRT.boundary.RobinBoundary):
+                incident = [(cone, irradiance * power) for cone, irradiance, _ in self.launches] if face == self.source.face else []
+                boundary_fields[face]._angular = AngularTrace(even_face, even_modes, self.model.simplified, incident)
 
         result_mesh = self.mesh.copy()
 

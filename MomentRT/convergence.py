@@ -661,18 +661,41 @@ class AdaptiveScan:
         Tetrahedron counts in solve order.
     converged : bool
         Two successive stable power changes with resolved sampled areas.
+    area_errors : list of float
+        Maximum relative sampled-area error among the sources and monitored detector.
+    budget_reached : bool
+        True when the refinement has exhausted the node budget.
+    channel_powers : dict
+        Power histories in watts by illumination and detector.
+    changes : list
+        Largest fractional change among monitored channels, initially None.
+    estimated_error : float or None
+        Maximum of the last two changes, a mesh sensitivity estimate without a guaranteed bound.
+    stagnated : bool
+        True after repeated lack of progress above the target.
     """
 
-    def __init__(self, *, simulation: MomentRT.simulation.Simulation, detector: str, tolerance: float, max_iterations: int, fraction: float, area_tolerance: float, retain_meshes: bool = False) -> None:
+    def __init__(
+        self, *, simulation: MomentRT.simulation.Simulation, detector: str, tolerance: float, max_iterations: int, fraction: float, area_tolerance: float, retain_meshes: bool = False, max_nodes: int | None = None, refine_interfaces: bool = False, all_detectors: bool = False, per_source: bool = False
+    ) -> None:
         """Run the detector-specific refinement requested by Simulation.run_adaptive."""
         if not isinstance(simulation.solver, MomentRT.transport.P1) or simulation.source.spectrum is not None:
             raise ValueError("Adaptive scans require steady monochromatic P1.")
         if detector not in simulation.detectors or not (0 < tolerance < 1 and 0 < fraction <= 1 and 0 < area_tolerance < 1) or type(max_iterations) is not int or max_iterations < 1:
             raise ValueError("Invalid detector or adaptive controls.")
+        if max_nodes is not None and (type(max_nodes) is not int or max_nodes < np.prod(simulation.mesh.shape)):
+            raise ValueError("The initial mesh exceeds the adaptive node budget.")
+        self.budget_reached = False
+        self.area_errors: list[float] = []
         current = copy.copy(simulation)
         current.solver = copy.copy(simulation.solver)
         current.solver.retain_adjoint = True
-        sensor = current.detectors[detector]
+        monitored = tuple(current.detectors) if all_detectors else (detector,)
+        self.changes: list[float | None] = []
+        self.channel_powers: dict[str, list[float]] = {}
+        self.estimated_error: float | None = None
+        self.stagnated = False
+        scores: list[float] = []
         if not isinstance(current.source, MomentRT.source.UniformSurfaceSource) or not isinstance(current.medium, MomentRT.medium.StructuredMedium):
             raise TypeError("Refinement requires a finite sample with surface illumination.")
         self.meshes: list[MomentRT.mesh.CartesianMesh | MomentRT.mesh.TetrahedralMesh] = []
@@ -681,52 +704,119 @@ class AdaptiveScan:
         stable = 0
         units = MomentRT.units.ureg
         for iteration in range(max_iterations):
-            result = current._run_monochromatic()
-            measurement = result.detectors[detector]
-            power = float(measurement.collected_power.to("W").magnitude)
-            if power <= 0:
-                raise ValueError("Adaptive scans require positive detector power.")
+            sources = {"Total": current.source}
+            if per_source and isinstance(current.source, MomentRT.source.SurfaceSourceGroup):
+                sources.update({f"S{i}": member for i, member in enumerate(current.source.sources, 1)})
+            rows = current.iter_sources(sources=sources, batch_size=4) if len(sources) > 1 else iter([("Total", current._run_monochromatic())])
+            changes = []
+            for source_name, row in rows:
+                if source_name == "Total":
+                    result = row
+                for name in monitored:
+                    value = float(row.detectors[name].collected_power.to("W").magnitude)
+                    if not np.isfinite(value) or value <= 0:
+                        raise ValueError(f"Adaptive scans require positive detector power at {source_name} / {name}.")
+                    trace = self.channel_powers.setdefault(f"{source_name} / {name}", [])
+                    if trace:
+                        changes.append(abs(value - trace[-1]) / value)
+                    trace.append(value)
+            del row, rows
+            power = self.channel_powers[f"Total / {detector}"][-1]
+            change = max(changes) if changes else None
+            self.changes.append(change)
+            if iteration >= 2:
+                self.estimated_error = max(float(v) for v in self.changes[-2:] if v is not None)
             sampled = result.diagnostics["source_quadrature_area"]
             geometric = result.diagnostics["source_geometric_area"]
             assert isinstance(sampled, Quantity) and isinstance(geometric, Quantity)
-            area_error = max(abs(float(measurement.sampled_area / measurement.geometric_area) - 1), abs(float(sampled / geometric) - 1))
-            stable = stable + 1 if history and abs(power - history[-1]) <= tolerance * power and area_error <= area_tolerance else 0
+            area_error = abs(float(sampled / geometric) - 1)
+            for name in monitored:
+                measurement = result.detectors[name]
+                area_error = max(area_error, abs(float(measurement.sampled_area / measurement.geometric_area) - 1))
+            if isinstance(current.source, MomentRT.source.SurfaceSourceGroup):
+                assert result._adjoint is not None
+                for member in current.source.sources:
+                    _, area = result._adjoint.geometry.source_irradiance(source=member)
+                    area_error = max(area_error, abs(area / (np.pi * member.radius.to("m").magnitude ** 2) - 1))
+            self.area_errors.append(area_error)
+            stable = stable + 1 if change is not None and change <= tolerance and area_error <= area_tolerance else 0
+            if change is not None:
+                scores.append(max(change / tolerance, area_error / area_tolerance))
+                if len(scores) >= 4 and min(scores[-4:]) > 1 and min(scores[-3:]) >= 0.99 * scores[-4]:
+                    self.stagnated = True
             history.append(power)
             sizes.append(result.diagnostics["tetrahedron_count"])
             if retain_meshes:
                 self.meshes.append(result.fluence.mesh)
-            if stable >= 2 or iteration + 1 == max_iterations:
+            if self.stagnated or stable >= 2 or iteration + 1 == max_iterations:
                 break
             context = result._adjoint
-            sensitivity = result.sensitivity(detector=detector)
-            assert context is not None and sensitivity.adjoint is not None
+            assert context is not None
             geometry = context.geometry
             space = geometry.space
+            if max_nodes is not None and len(space.points) >= max_nodes:
+                self.budget_reached = True
+                break
             leakage = np.zeros(len(space.boundary_facets))
             drive = np.zeros_like(leakage)
             aperture = np.zeros_like(leakage)
-            selected, _, _, acceptance = sensor._sample_power(result=result)
             for face, indices in geometry._boundary_indices.items():
                 leakage[indices] = context.leakage[face]
-                weights = geometry.quadrature[face][2]
-                if face == sensor.face:
-                    aperture[indices] = context.leakage[face] * acceptance * (selected * weights).sum(axis=1) / weights.sum(axis=1)
-                if face == current.source.face:
-                    incoming, _ = geometry.source_irradiance(source=current.source)
-                    condition = current.solver.boundaries[face]
-                    assert isinstance(condition, MomentRT.boundary.RobinBoundary)
-                    drive[indices] = condition.source_factor * (incoming * weights).sum(axis=1) / weights.sum(axis=1)
             materials = MomentRT.transport.p1._finite_materials_at(medium=current.medium, wavelength=current.source.wavelength)
             reaction = np.array([item.absorption.to("1/m").magnitude for item in materials])[context.labels]
-            # Use facet means only for marking. Each solve resamples the exact disk quadrature.
-            indicators = []
-            for field, load in ((context.values, drive), (sensitivity.adjoint.values.magnitude.ravel(), aperture)):
-                squared, _ = space._space.indicators(field, context.diffusion, reaction, np.zeros_like(reaction), leakage, load)
-                indicators.append(np.sqrt(squared))
-            weights = indicators[0] * indicators[1]
+            zero = np.zeros_like(reaction)
+            source_face = current.source.face
+            incoming, _ = geometry.source_irradiance(source=current.source)
+            condition = current.solver.boundaries[source_face]
+            assert isinstance(condition, MomentRT.boundary.RobinBoundary)
+            surface = geometry.quadrature[source_face][2]
+            drive[geometry._boundary_indices[source_face]] = condition.source_factor * (incoming * surface).sum(axis=1) / surface.sum(axis=1)
+            forward, _ = space._space.indicators(context.values, context.diffusion, reaction, zero, leakage, drive)
+            weights = np.zeros_like(forward)
+            for name in monitored:
+                sensor = current.detectors[name]
+                sensitivity = result.sensitivity(detector=name)
+                assert sensitivity.adjoint is not None
+                selected, _, _, acceptance = sensor._sample_power(result=result)
+                surface = geometry.quadrature[sensor.face][2]
+                load = np.zeros_like(leakage)
+                load[geometry._boundary_indices[sensor.face]] = context.leakage[sensor.face] * acceptance * (selected * surface).sum(axis=1) / surface.sum(axis=1)
+                aperture += load
+                backward, _ = space._space.indicators(sensitivity.adjoint.values.magnitude.ravel(), context.diffusion, reaction, zero, leakage, load)
+                indicator = np.sqrt(forward) * np.sqrt(backward)
+                # Equal weight per receiver keeps weak channels in the marking objective.
+                if indicator.sum() > 0:
+                    weights += indicator / indicator.sum()
             ranked = np.argsort(-weights, kind="stable")
             count = 1 + np.searchsorted(np.cumsum(weights[ranked]), fraction * weights.sum())
-            refined = space.refine(marked=ranked[:count])
+            marked = ranked[:count]
+            if refine_interfaces:
+                # A vertex shared by different materials marks a sampled interface.
+                low = np.full(len(space.points), context.labels.max())
+                high = np.full(len(space.points), context.labels.min())
+                np.minimum.at(low, space.cells, context.labels[:, None])
+                np.maximum.at(high, space.cells, context.labels[:, None])
+                interface = (low != high)[space.cells].any(axis=1)
+                # Keep a share of the refinement work for interfaces without
+                # letting a large planar layer consume the entire mesh budget.
+                candidates = ranked[interface[ranked]]
+                marked = np.union1d(marked, candidates[: max(1, count // 4)])
+                for footprint in (drive, aperture):
+                    nodes = np.unique(space.boundary_facets[footprint != 0])
+                    touching = np.asarray(np.isin(space.cells, nodes).any(axis=1))
+                    marked = np.union1d(marked, ranked[touching[ranked]][: max(1, count // 8)])
+            if area_error > area_tolerance:
+                contact_nodes = np.unique(space.boundary_facets[(drive != 0) | (aperture != 0)])
+                marked = np.union1d(marked, np.flatnonzero(np.asarray(np.isin(space.cells, contact_nodes).any(axis=1))))
+            if max_nodes is not None:
+                # OptiFEM inserts at most one longest-edge midpoint per mark.
+                remaining = max_nodes - len(space.points)
+                if len(marked) > remaining:
+                    marked = marked[np.argsort(-weights[marked], kind="stable")[:remaining]]
+            refined = space.refine(marked=marked)
+            if max_nodes is not None and len(refined.points) > max_nodes:
+                self.budget_reached = True
+                break
             current.mesh = MomentRT.mesh.TetrahedralMesh(points=refined.points * units.m, tetrahedra=refined.cells)
         self.result = result
         self.converged = stable >= 2

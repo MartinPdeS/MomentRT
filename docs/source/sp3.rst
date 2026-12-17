@@ -104,9 +104,9 @@ matched-index boundary model.
 On a nonreflecting face the outgoing partial current is
 :math:`j_1+I_{\mathrm{in}} = u/2-v/8-I_{\mathrm{in}}`. These values are
 integrated at boundary quadrature points for face powers and detector
-apertures. Detector angular acceptance continues to use MomentRT's separate
-Lambertian escape approximation; SP3 does not provide Fresnel-resolved
-detector optics. Negative fields are retained and reported rather than clipped.
+apertures. Fiber contacts reconstruct the outgoing polar distribution
+from the two even moments. See :doc:`detectors` for angular integration
+and single-pass Fresnel loss. Negative fields are retained and reported.
 
 Finite-element workflow
 -----------------------

@@ -6,7 +6,8 @@ import numpy as np
 import TypedUnit
 import OptiFEM
 import MomentRT
-from MomentRT.transport.p1 import _PreparedDiffusion
+from MomentRT._fiber import AngularTrace
+from MomentRT.transport.p1 import _PreparedMoments
 
 
 class SP3:
@@ -33,9 +34,9 @@ class SP3:
 
     model_notes: tuple[str, ...] = (
         "SP3 is a steady-state simplified P3 angular-moment approximation; it uses each material's normalized phase-function moments through degree 3.",
-        "SP3 projects uniform launch cones onto Marshak moments, requires zero-reflectance Robin conditions on illuminated faces, permits reflecting unilluminated faces, and requires equal internal refractive indices.",
+        "SP3 projects angular launch profiles onto Marshak moments, requires zero-reflectance Robin conditions on illuminated faces, permits reflecting unilluminated faces, and requires equal internal refractive indices.",
         "SP3 agreement with a slab reference verifies this implementation for that case, not accuracy for arbitrary geometries or sensors.",
-        "Detector angular acceptance uses a separate Lambertian approximation.",
+        "Fiber collection uses an axisymmetric even-parity trace.",
     )
 
     def __init__(
@@ -61,7 +62,7 @@ class SP3:
         if unsupported:
             raise ValueError(f"SP3 supports only zero-reflectance Robin boundaries. Unsupported faces: {', '.join(unsupported)}.")
 
-        self.boundaries = validated.boundaries
+        self.boundaries: dict[MomentRT.boundary.Face, MomentRT.boundary.RobinBoundary | MomentRT.boundary.ReflectingBoundary] = validated.boundaries
 
     def _prepare(
         self,
@@ -110,7 +111,7 @@ class SP3:
         return prepared.solve(medium=medium, source=source, mesh=mesh)
 
 
-class _PreparedSP3(_PreparedDiffusion):
+class _PreparedSP3(_PreparedMoments):
     """Reuse the finite geometry and source quadrature during a sweep."""
 
     def __init__(
@@ -167,20 +168,25 @@ class _PreparedSP3(_PreparedDiffusion):
 
         mu_3 = mu_a + mu_s1 * factors[:, 3]
 
-        first = self.boundary_matrix
+        if self._system is None:
+            first = self.boundary_matrix
 
-        second = self.boundary_matrix * (7 / 12)
+            second = self.boundary_matrix * (7 / 12)
 
-        coupling = self.boundary_matrix * (-1 / 4)
+            coupling = self.boundary_matrix * (-1 / 4)
 
-        for label, (stiffness, mass) in self.region_matrices.items():
-            first += stiffness * (1 / (3 * mu_1[label])) + mu_a[label] * mass
+            for label, (stiffness, mass) in self.region_matrices.items():
+                first += stiffness * (1 / (3 * mu_1[label])) + mu_a[label] * mass
 
-            second += stiffness * (1 / (7 * mu_3[label])) + (4 * mu_a[label] + 5 * mu_2[label]) / 9 * mass
+                second += stiffness * (1 / (7 * mu_3[label])) + (4 * mu_a[label] + 5 * mu_2[label]) / 9 * mass
 
-            coupling += (-2 / 3) * mu_a[label] * mass
+                coupling += (-2 / 3) * mu_a[label] * mass
 
-        matrix = OptiFEM.SparseMatrix.from_blocks(blocks=[[first, coupling], [coupling, second]])
+            matrix = OptiFEM.SparseMatrix.from_blocks(blocks=[[first, coupling], [coupling, second]])
+            if self._batch:
+                self._system = (matrix, matrix.factorize())
+        else:
+            matrix, _ = self._system
 
         power = source.optical_power.to("W").magnitude
 
@@ -189,11 +195,12 @@ class _PreparedSP3(_PreparedDiffusion):
         # The second Marshak drive averages (5 mu² - 3)/2 with the
         # incident-current measure. Uniform radiance makes mu² uniform.
         second_drive = np.zeros_like(drive)
-        for extent, component in self.cone_loads.items():
-            second_drive += (1 - 1.25 * extent) * component
+        for cone, _, component in self.launches:
+            mean_square = 0.5 if cone is None else np.average(cone.cosine**2, weights=cone.weights)
+            second_drive += (5 * mean_square - 3) / 2 * component
         load = np.concatenate((drive, power * second_drive))
 
-        solution = matrix.solve(rhs=load)
+        solution = matrix.solve(rhs=load) if self._system is None else self._system[1].solve(rhs=load)
 
         if not np.all(np.isfinite(solution)):
             raise RuntimeError("The SP3 solve returned nonfinite moments.")
@@ -262,6 +269,11 @@ class _PreparedSP3(_PreparedDiffusion):
                 sample_size=self.medium.size,
                 wavelength=source.wavelength,
             )
+            if isinstance(self.boundaries[face], MomentRT.boundary.RobinBoundary):
+                incident = [(cone, irradiance * power) for cone, irradiance, _ in self.launches] if face == self.source.face else []
+                # SP3 variables satisfy phi0 = u - 2v/3 and phi2 = v/3.
+                coefficients = np.stack((u_face - 2 * v_face / 3, np.sqrt(5) * v_face / 3)) / np.sqrt(4 * np.pi)
+                boundary_fields[face]._angular = AngularTrace(coefficients, [(0, 0), (2, 0)], True, incident)
 
         flux_values = -np.einsum("ti,tij->tj", u[geometry.tetrahedra], geometry.gradients) / (3 * mu_1[self.labels, None])
 

@@ -8,6 +8,7 @@ import numpy as np
 import TypedUnit
 from pint import Quantity
 import MomentRT
+from MomentRT._fiber import Cone
 
 
 class SourceResolutionError(ValueError):
@@ -395,7 +396,7 @@ class UniformSurfaceSource(_SourceEmission):
     Notes
     -----
     Power is incoming diffuse power already coupled into the sample.
-    Collimated propagation and specular Fresnel entry losses are not modeled.
+    Fiber launch can include single-pass Fresnel loss. Reflected rays are not tracked.
     The solver applies the Robin source factor separately.
     """
 
@@ -626,12 +627,14 @@ class SurfaceSource(UniformSurfaceSource):
         self.position = position.copy()
 
         self.radius = radius.copy()
+        self._launch: Cone | None = None
         self.numerical_aperture: float | None = None
         self.coupling_index: float | None = None
 
     @property
     def launch_sine_squared(self) -> float:
-        """Return the angular extent of the incident radiance.
+        """
+        Return the angular extent of the incident radiance.
 
         Returns
         -------
@@ -653,6 +656,10 @@ class SurfaceSource(UniformSurfaceSource):
         coupling_efficiency: float,
         numerical_aperture: float | None = None,
         coupling_index: float | None = None,
+        core_index: float | None = None,
+        launch_axis: Iterable[float] | None = None,
+        gaussian_width: Quantity | None = None,
+        angular_profile: Iterable[float] | None = None,
         wavelength: Quantity | None = None,
         launched_power: Quantity | None = None,
         spectrum: SourceSpectrum | None = None,
@@ -678,6 +685,15 @@ class SurfaceSource(UniformSurfaceSource):
             parameters for diffuse illumination over the inward hemisphere.
         coupling_index : float, optional
             Refractive index immediately outside the emitting core.
+        core_index : float, optional
+            Enable one-pass unpolarized Fresnel loss at this core index.
+        launch_axis : iterable of float, optional
+            Three Cartesian components pointing into the sample.
+        gaussian_width : pint.Quantity, optional
+            Angular standard deviation of a Gaussian radiance, truncated at the NA.
+        angular_profile : iterable of float, optional
+            Relative radiance samples at equal angles from the axis to the cone rim.
+            Specify either this or a Gaussian width. Directions are sample-side.
         wavelength : pint.Quantity or None, optional
             Vacuum wavelength for monochromatic launch.
         launched_power : pint.Quantity or None, optional
@@ -692,7 +708,7 @@ class SurfaceSource(UniformSurfaceSource):
         SurfaceSource
             Uniform disk with coupled power. P1 uses only the incident partial
             current. Higher orders project the cone onto boundary moments.
-            Fresnel losses and mode structure are not computed.
+            Coupling efficiency precedes optional interface losses.
         """
         if (numerical_aperture is None) != (coupling_index is None):
             raise ValueError("Supply numerical_aperture and coupling_index together.")
@@ -702,6 +718,21 @@ class SurfaceSource(UniformSurfaceSource):
         TypedUnit.validate_annotation(coupling_efficiency, annotation=TypedUnit.NoUnit[TypedUnit.Scalar, TypedUnit.Finite], name="coupling_efficiency")
         if not 0 < coupling_efficiency <= 1:
             raise ValueError("coupling_efficiency must be in (0, 1].")
+        launch = None
+        if numerical_aperture is not None and coupling_index is not None:
+            width = None
+            if gaussian_width is not None:
+                if not isinstance(gaussian_width, Quantity) or gaussian_width.units not in (MomentRT.ureg.degree, MomentRT.ureg.radian):
+                    raise ValueError("Specify Gaussian width in degrees or radians.")
+                width = float(gaussian_width.to("radian").magnitude)
+            launch = Cone.integrate(
+                face=face, extent=(numerical_aperture / coupling_index) ** 2, index=coupling_index, core_index=core_index, axis=None if launch_axis is None else -np.asarray(tuple(launch_axis), dtype=float), gaussian_width=width, profile=None if angular_profile is None else tuple(angular_profile)
+            )
+            if launch.throughput <= 0:
+                raise ValueError("The launch cone has no transmitted power at this interface.")
+            coupling_efficiency *= launch.throughput
+        elif any(value is not None for value in (core_index, launch_axis, gaussian_width, angular_profile)):
+            raise ValueError("Launch optics require numerical_aperture and coupling_index.")
         if spectrum is not None:
             spectrum = SourceSpectrum(wavelengths=spectrum.wavelengths, spectral_power=spectrum.spectral_power * coupling_efficiency)
         source = cls.on_face(
@@ -714,6 +745,7 @@ class SurfaceSource(UniformSurfaceSource):
             optical_power=None if launched_power is None else launched_power * coupling_efficiency,
             spectrum=spectrum,
         )
+        source._launch = launch
         source.numerical_aperture = numerical_aperture
         source.coupling_index = coupling_index
         return source

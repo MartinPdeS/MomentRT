@@ -76,6 +76,10 @@ def simulate_layered_slab_reference(
     seed: int,
     optical_power_w: float = 1e-3,
     batch_size: int = 20_000,
+    launch_sine: float = 1.0,
+    collection_sine: float = 1.0,
+    tilt_rad: float = 0.0,
+    sigma_rad: float | None = None,
 ) -> dict[str, Any]:
     """Estimate diffuse detector powers by boundary-injected photon transport.
 
@@ -86,9 +90,7 @@ def simulate_layered_slab_reference(
     a new scattering distance in the next layer uses exponential memorylessness.
     Every sample face is index matched
     and transmitting; there is no Fresnel reflection. The output is outward
-    power crossing each detector aperture, multiplied by the same explicit
-    Lambertian detector acceptance fraction used by MomentRT (one for the full
-    hemisphere). The independent trajectories provide standard errors, per-face
+    power crossing each detector aperture inside its actual acceptance cone. The independent trajectories provide standard errors, per-face
     escape and unscattered powers, and absorbed-power and balance diagnostics.
 
     All lengths and inverse-length coefficients in this standalone numerical
@@ -110,6 +112,12 @@ def simulate_layered_slab_reference(
         Empty collects only whole-face and absorption diagnostics.
     detector_radius_mm : float
         Common aperture radius in millimeters.
+    launch_sine, collection_sine : float
+        Sines of the launch and normal collection half-angles, NA divided by external index.
+    tilt_rad : float
+        Launch tilt from positive z toward positive x in radians. The entire cone must point inward.
+    sigma_rad : float or None
+        Optional Gaussian radiance width in radians. The numerical inverse CDF uses 8193 angles.
     photon_count : int
         Number of independent histories, at least two.
     seed : int
@@ -159,6 +167,18 @@ def simulate_layered_slab_reference(
         raise ValueError("Source and detector radii must be positive.")
     if not np.isfinite(optical_power_w) or optical_power_w <= 0:
         raise ValueError("optical_power_w must be finite and positive.")
+    if not (0 < launch_sine <= 1 and 0 < collection_sine <= 1):
+        raise ValueError("Cone sines must be in (0, 1].")
+    half_angle = np.arcsin(launch_sine)
+    if not np.isfinite(tilt_rad) or abs(tilt_rad) + half_angle > np.pi / 2:
+        raise ValueError("The launch cone must fit inside the inward hemisphere.")
+    if sigma_rad is not None:
+        if not np.isfinite(sigma_rad) or sigma_rad <= 0:
+            raise ValueError("Use a positive Gaussian width.")
+        angles = np.linspace(0, min(half_angle, 9 * sigma_rad), 8193)
+        density = np.exp(-0.5 * (angles / sigma_rad) ** 2) * np.sin(angles) * np.cos(angles)
+        radial_cdf = np.r_[0, np.cumsum(density[1:] + density[:-1])]
+        radial_cdf /= radial_cdf[-1]
     detector_offsets = np.asarray(detector_offsets_mm, dtype=float)
     if detector_offsets.ndim != 1 or not np.all(np.isfinite(detector_offsets)):
         raise ValueError("Detector offsets must be a finite vector.")
@@ -186,8 +206,19 @@ def simulate_layered_slab_reference(
         source_azimuth = 2 * np.pi * rng.random(count)
         positions[:, 0] = sample_width_mm / 2 + source_radius * np.cos(source_azimuth)
         positions[:, 1] = sample_width_mm / 2 + source_radius * np.sin(source_azimuth)
-        cosine_in = np.sqrt(rng.random(count))
+        cosine_in = np.sqrt(1 - launch_sine**2 * (1 - rng.random(count))) if launch_sine != 1 else np.sqrt(rng.random(count))
+        if sigma_rad is not None:
+            cosine_in = np.cos(np.interp(rng.random(count), radial_cdf, angles))
         azimuth = 2 * np.pi * rng.random(count)
+        if tilt_rad:
+            # At fixed polar angle the projected density is proportional to
+            # 1 - tan(tilt)*tan(theta)*cos(phi). Rejection keeps the radial law.
+            modulation = np.tan(tilt_rad) * np.sqrt(1 - cosine_in**2) / cosine_in
+            pending = np.arange(count)
+            while pending.size:
+                probability = (1 - modulation[pending] * np.cos(azimuth[pending])) / (1 + abs(modulation[pending]))
+                pending = pending[rng.random(pending.size) > probability]
+                azimuth[pending] = 2 * np.pi * rng.random(pending.size)
         directions = np.column_stack(
             (
                 np.sqrt(1 - cosine_in**2) * np.cos(azimuth),
@@ -195,6 +226,9 @@ def simulate_layered_slab_reference(
                 cosine_in,
             )
         )
+        if tilt_rad:
+            sine, cosine = np.sin(tilt_rad), np.cos(tilt_rad)
+            directions[:, [0, 2]] = directions[:, [0, 2]] @ np.array([[cosine, -sine], [sine, cosine]])
         weights = np.ones(count)
         active = np.ones(count, dtype=bool)
         layer_indices = np.zeros(count, dtype=np.intp)
@@ -294,6 +328,8 @@ def simulate_layered_slab_reference(
                     dx = escaped_positions[:, 0, None] - sample_width_mm / 2 - detector_offsets
                     dy = escaped_positions[:, 1, None] - sample_width_mm / 2
                     hit = dx**2 + dy**2 <= detector_radius_mm**2
+                    exit_cosine = -directions[boundary_indices[top_escape_local], 2]
+                    hit &= exit_cosine[:, None] >= np.sqrt(1 - collection_sine**2)
                     packet_scores = weights[boundary_indices[top_escape_local], None] * hit
                     scores[:, boundary_indices[top_escape_local]] = packet_scores.T
 

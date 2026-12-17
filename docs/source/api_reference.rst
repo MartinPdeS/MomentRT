@@ -114,8 +114,8 @@ is a cone half-angle around the collection axis.
 ``measure(result=...)`` returns a ``DetectorResult`` with
 ``collected_power``, ``sampled_area``, ``geometric_area``,
 ``angular_fraction``, ``minimum_escaping_irradiance``, wavelength,
-and a snapshot of the detector configuration. This uses a Lambertian escape
-assumption. See :doc:`detectors` for the integral, conventions, and limits.
+and a snapshot of the detector configuration. See :doc:`detectors` for
+angular fiber collection, Lambertian fallback and limitations.
 
 Meshes and solvers
 ------------------

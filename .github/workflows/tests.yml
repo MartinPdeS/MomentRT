@@ -17,3 +17,20 @@ jobs:
       install-command: >-
         python -m pip install --upgrade pip && python -m pip install -e ".[testing]"
       test-command: python -m pytest -q
+
+  platform:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, macos-latest, ubuntu-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - run: python -m pip install ".[testing]"
+      - name: Check CPU and all detected acceleration backends
+        run: |
+          python -c "import OptiFEM as f; print(getattr(f, 'available_backends', lambda: ('cpu',))())"
+          python -m pytest -q tests/numerics/test_expansion.py tests/numerics/test_fiber_overlap.py tests/reference/test_sensor_monte_carlo_reference.py

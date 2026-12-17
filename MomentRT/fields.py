@@ -8,6 +8,7 @@ import numpy as np
 import TypedUnit
 from pint import Quantity
 import MomentRT
+from MomentRT._fiber import AngularTrace
 
 
 class ScalarField:
@@ -322,6 +323,7 @@ class BoundaryField:
         self.area_weights = area_weights.copy()
 
         self.escaping_irradiance = escaping_irradiance.copy()
+        self._angular: AngularTrace | None = None
 
         self.sample_origin = sample_origin.copy()
 

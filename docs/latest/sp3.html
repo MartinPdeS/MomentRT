@@ -7,7 +7,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
-    <title>SP3 transport model &#8212; MomentRT 0.17.0 documentation</title>
+    <title>SP3 transport model &#8212; MomentRT 0.18.1 documentation</title>
   
   
   
@@ -45,7 +45,7 @@
   <link rel="preload" as="script" href="_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08" />
 <link rel="preload" as="script" href="_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08" />
 
-    <script src="_static/documentation_options.js?v=9b4af9f2"></script>
+    <script src="_static/documentation_options.js?v=478834ab"></script>
     <script src="_static/doctools.js?v=fd6eb6e6"></script>
     <script src="_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="_static/sg-tags.js?v=d80f6fa4"></script>
@@ -55,7 +55,7 @@
     <script>
         DOCUMENTATION_OPTIONS.theme_version = '0.25.0';
         DOCUMENTATION_OPTIONS.theme_switcher_json_url = 'https://raw.githubusercontent.com/MartinPdeS/MomentRT/documentation_page/version_switcher.json';
-        DOCUMENTATION_OPTIONS.theme_switcher_version_match = '0.17.0';
+        DOCUMENTATION_OPTIONS.theme_switcher_version_match = '0.18.1';
         DOCUMENTATION_OPTIONS.show_version_warning_banner =
             true;
         </script>
@@ -69,7 +69,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.17.0" />
+  <meta name="docsearch:version" content="0.18.1" />
   
     
     <script src="_static/searchtools.js"></script>
@@ -631,9 +631,12 @@ j_2 &amp;= -\tfrac18 u+\tfrac7{24}v+\tfrac12 I_{\mathrm{in}}.\end{split}\]</div>
 <p>The second source term follows from integrating
 <span class="math notranslate nohighlight">\((5|\mu|^3-3|\mu|)\)</span> over the inward hemisphere. It cannot be inferred
 from incoming power for an arbitrary angular distribution; the isotropic
-incoming assumption fixes it. <code class="docutils literal notranslate"><span class="pre">UniformSurfaceSource</span></code> and <code class="docutils literal notranslate"><span class="pre">SurfaceSource</span></code>
-use their usual spatial footprints and coupled optical power, now with this
-explicit angular assumption. A reflecting face has <span class="math notranslate nohighlight">\(j_1=j_2=0\)</span> and
+incoming assumption fixes it for diffuse disks. For a fiber with uniform
+radiance inside a normal cone, write <span class="math notranslate nohighlight">\(s=(\mathrm{NA}/n)^2\)</span>.
+Averaging <span class="math notranslate nohighlight">\((5\mu^2-3)/2\)</span> with the incident-current measure gives
+<span class="math notranslate nohighlight">\(1-5s/4\)</span>. The two load components become
+<span class="math notranslate nohighlight">\(2I_{\mathrm{in}}(1,1-5s/4)\)</span>, recovering the diffuse case at
+<span class="math notranslate nohighlight">\(s=1\)</span>. Contributions from different launch cones add linearly. A reflecting face has <span class="math notranslate nohighlight">\(j_1=j_2=0\)</span> and
 cannot be illuminated.</p>
 <p>Only <code class="docutils literal notranslate"><span class="pre">RobinBoundary(effective_reflectance=0)</span></code> is supported by SP3. A single
 P1 effective reflectance does not specify the higher angular reflection
@@ -653,7 +656,7 @@ detector optics. Negative fields are retained and reported rather than clipped.<
 <p>Multiplying each bulk equation by a nodal test function and integrating by
 parts gives two diffusion stiffness matrices, three bulk mass terms, and a
 coupled boundary mass matrix with coefficients <span class="math notranslate nohighlight">\(1/2\)</span>, <span class="math notranslate nohighlight">\(-1/8\)</span>,
-and <span class="math notranslate nohighlight">\(7/24\)</span>. The boundary load is <span class="math notranslate nohighlight">\((2I_{\mathrm{in}},
+and <span class="math notranslate nohighlight">\(7/24\)</span>. For diffuse illumination the boundary load is <span class="math notranslate nohighlight">\((2I_{\mathrm{in}},
 -I_{\mathrm{in}}/2)\)</span>. The resulting symmetric sparse system has twice as many
 nodal unknowns as P1. Material coefficients are sampled at tetrahedron
 centroids; source and detector footprints use boundary triangle quadrature.

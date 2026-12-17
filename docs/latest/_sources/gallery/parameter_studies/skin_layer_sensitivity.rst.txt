@@ -221,13 +221,13 @@ Hypodermis includes both its named region and the background below that region.
  .. code-block:: none
 
     Mesh 1, Baseline: 124706 tetrahedra, maximum source/aperture area error = 3.54%, energy residual / input = 4.55e-15, minimum fluence = -0.0003429711969562316 W/m²
-    Mesh 1, Epidermis + absorption: 124706 tetrahedra, maximum source/aperture area error = 3.54%, energy residual / input = 1.73e-15, minimum fluence = -0.0013608315997397254 W/m²
+    Mesh 1, Epidermis + absorption: 124706 tetrahedra, maximum source/aperture area error = 3.54%, energy residual / input = 1.95e-15, minimum fluence = -0.0013608315997397254 W/m²
     Mesh 1, Dermis + absorption: 124706 tetrahedra, maximum source/aperture area error = 3.54%, energy residual / input = 1.07e-14, minimum fluence = -0.0005110248939701639 W/m²
-    Mesh 1, Hypodermis + absorption: 124706 tetrahedra, maximum source/aperture area error = 3.54%, energy residual / input = 4.88e-15, minimum fluence = -0.0003430257663157633 W/m²
-    Mesh 2, Baseline: 275366 tetrahedra, maximum source/aperture area error = 0.97%, energy residual / input = 1.37e-14, minimum fluence = 0.00014450971107052572 W/m²
-    Mesh 2, Epidermis + absorption: 275366 tetrahedra, maximum source/aperture area error = 0.97%, energy residual / input = 1.68e-14, minimum fluence = 0.00011931103468600455 W/m²
+    Mesh 1, Hypodermis + absorption: 124706 tetrahedra, maximum source/aperture area error = 3.54%, energy residual / input = 4.88e-15, minimum fluence = -0.00034302576631576676 W/m²
+    Mesh 2, Baseline: 275366 tetrahedra, maximum source/aperture area error = 0.97%, energy residual / input = 1.39e-14, minimum fluence = 0.0001445097110705256 W/m²
+    Mesh 2, Epidermis + absorption: 275366 tetrahedra, maximum source/aperture area error = 0.97%, energy residual / input = 1.70e-14, minimum fluence = 0.00011931103468600455 W/m²
     Mesh 2, Dermis + absorption: 275366 tetrahedra, maximum source/aperture area error = 0.97%, energy residual / input = 1.57e-14, minimum fluence = 3.580317735039178×10⁻⁵ W/m²
-    Mesh 2, Hypodermis + absorption: 275366 tetrahedra, maximum source/aperture area error = 0.97%, energy residual / input = 1.34e-14, minimum fluence = 1.2308387780518262×10⁻⁵ W/m²
+    Mesh 2, Hypodermis + absorption: 275366 tetrahedra, maximum source/aperture area error = 0.97%, energy residual / input = 1.32e-14, minimum fluence = 1.2308387780518262×10⁻⁵ W/m²
 
 
 
@@ -391,7 +391,7 @@ the interpolated field; sampled layer surfaces are construction overlays.
 
 .. rst-class:: sphx-glr-timing
 
-   **Total running time of the script:** (1 minutes 0.258 seconds)
+   **Total running time of the script:** (0 minutes 43.840 seconds)
 
 
 .. _sphx_glr_download_gallery_parameter_studies_skin_layer_sensitivity.py:

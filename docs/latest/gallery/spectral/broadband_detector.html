@@ -7,7 +7,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
-    <title>Integrate a source spectrum and detector response &#8212; MomentRT 0.17.0 documentation</title>
+    <title>Integrate a source spectrum and detector response &#8212; MomentRT 0.18.1 documentation</title>
   
   
   
@@ -45,7 +45,7 @@
   <link rel="preload" as="script" href="../../_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08" />
 <link rel="preload" as="script" href="../../_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08" />
 
-    <script src="../../_static/documentation_options.js?v=9b4af9f2"></script>
+    <script src="../../_static/documentation_options.js?v=478834ab"></script>
     <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../_static/sg-tags.js?v=d80f6fa4"></script>
@@ -54,7 +54,7 @@
     <script>
         DOCUMENTATION_OPTIONS.theme_version = '0.25.0';
         DOCUMENTATION_OPTIONS.theme_switcher_json_url = 'https://raw.githubusercontent.com/MartinPdeS/MomentRT/documentation_page/version_switcher.json';
-        DOCUMENTATION_OPTIONS.theme_switcher_version_match = '0.17.0';
+        DOCUMENTATION_OPTIONS.theme_switcher_version_match = '0.18.1';
         DOCUMENTATION_OPTIONS.show_version_warning_banner =
             true;
         </script>
@@ -68,7 +68,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.17.0" />
+  <meta name="docsearch:version" content="0.18.1" />
   
     
     <script src="../../_static/searchtools.js"></script>
@@ -735,7 +735,7 @@ quadrature on the stated grid, over its endpoints without extrapolation.</p>
 </span><span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;</span><span class="s2">Geometric detector area: </span><span class="si">{</span><a class="sphx-glr-backref-module-MomentRT sphx-glr-backref-type-py-class sphx-glr-backref-instance reference internal" href="../../python_api.html#MomentRT.results.BroadbandDetectorResult" title="MomentRT.BroadbandDetectorResult"><span class="n">measurement</span></a><span class="o">.</span><span class="n">geometric_area</span><span class="o">.</span><span class="n">to</span><span class="p">(</span><span class="s1">'</span><span class="s1">mm^2</span><span class="s1">'</span><span class="p">)</span><span class="si">:</span><span class="s2">~P</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span><span class="w">
 </span></pre></div></div>
 <div class="sphx-glr-script-out highlight-none notranslate"><div class="highlight"><pre><span></span>Incoming optical power: 312.2816362777524 µW
-Collected optical power: 11.265842540457246 µW
+Collected optical power: 11.265842540457244 µW
 Photocurrent: 5.708705968667657 µA
 Geometry preparations: 1
 Sampled detector area: 1.5000000000000004 mm²
@@ -805,16 +805,16 @@ by default. Inspect its actual grids and failures before using a recommendation.
 </span><span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;</span><span class="s2">Recommended wavelength samples: </span><span class="si">{</span><span class="kc">None</span><span class="w"> </span><span class="k">if</span><span class="w"> </span><span class="n">recommended</span><span class="w"> </span><span class="ow">is</span><span class="w"> </span><span class="kc">None</span><span class="w"> </span><span class="k">else</span><span class="w"> </span><span class="nb">len</span><span class="p">(</span><span class="n">recommended</span><span class="p">)</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span><span class="w">
 </span></pre></div></div>
 <div class="sphx-glr-script-out highlight-none notranslate"><div class="highlight"><pre><span></span>Level 0: 31 wavelengths; meets tolerances: False; errors: {}
-  sensor: collected power 1.1265842540457246×10⁻⁵ W; relative change nan; photocurrent 5.708705968667657×10⁻⁶ A; relative change nan
+  sensor: collected power 1.1265842540457244×10⁻⁵ W; relative change nan; photocurrent 5.708705968667657×10⁻⁶ A; relative change nan
 Level 1: 61 wavelengths; meets tolerances: True; errors: {}
-  sensor: collected power 1.126587035762883×10⁻⁵ W; relative change 2.47e-06; photocurrent 5.708443133939203×10⁻⁶ A; relative change 4.6e-05
+  sensor: collected power 1.126587035762883×10⁻⁵ W; relative change 2.47e-06; photocurrent 5.708443133939201×10⁻⁶ A; relative change 4.6e-05
 Level 2: 121 wavelengths; meets tolerances: True; errors: {}
   sensor: collected power 1.1265877311989164×10⁻⁵ W; relative change 6.17e-07; photocurrent 5.70837742506743×10⁻⁶ A; relative change 1.15e-05
 Converged: True; recommended index: 2
 Recommended wavelength samples: 121
 </pre></div>
 </div>
-<p class="sphx-glr-timing"><strong>Total running time of the script:</strong> (0 minutes 18.718 seconds)</p>
+<p class="sphx-glr-timing"><strong>Total running time of the script:</strong> (0 minutes 14.331 seconds)</p>
 <div class="sphx-glr-footer sphx-glr-footer-example docutils container" id="sphx-glr-download-gallery-spectral-broadband-detector-py">
 <div class="sphx-glr-download sphx-glr-download-jupyter docutils container">
 <p><a class="reference download internal" download="" href="../../_downloads/64682ca30ed321c9f26f2fc2d0f4c4cb/broadband_detector.ipynb"><code class="xref download docutils literal notranslate"><span class="pre">Download</span> <span class="pre">Jupyter</span> <span class="pre">notebook:</span> <span class="pre">broadband_detector.ipynb</span></code></a></p>

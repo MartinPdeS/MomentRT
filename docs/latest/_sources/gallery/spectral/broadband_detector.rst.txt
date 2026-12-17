@@ -178,7 +178,7 @@ quadrature on the stated grid, over its endpoints without extrapolation.
  .. code-block:: none
 
     Incoming optical power: 312.2816362777524 µW
-    Collected optical power: 11.265842540457246 µW
+    Collected optical power: 11.265842540457244 µW
     Photocurrent: 5.708705968667657 µA
     Geometry preparations: 1
     Sampled detector area: 1.5000000000000004 mm²
@@ -353,9 +353,9 @@ by default. Inspect its actual grids and failures before using a recommendation.
  .. code-block:: none
 
     Level 0: 31 wavelengths; meets tolerances: False; errors: {}
-      sensor: collected power 1.1265842540457246×10⁻⁵ W; relative change nan; photocurrent 5.708705968667657×10⁻⁶ A; relative change nan
+      sensor: collected power 1.1265842540457244×10⁻⁵ W; relative change nan; photocurrent 5.708705968667657×10⁻⁶ A; relative change nan
     Level 1: 61 wavelengths; meets tolerances: True; errors: {}
-      sensor: collected power 1.126587035762883×10⁻⁵ W; relative change 2.47e-06; photocurrent 5.708443133939203×10⁻⁶ A; relative change 4.6e-05
+      sensor: collected power 1.126587035762883×10⁻⁵ W; relative change 2.47e-06; photocurrent 5.708443133939201×10⁻⁶ A; relative change 4.6e-05
     Level 2: 121 wavelengths; meets tolerances: True; errors: {}
       sensor: collected power 1.1265877311989164×10⁻⁵ W; relative change 6.17e-07; photocurrent 5.70837742506743×10⁻⁶ A; relative change 1.15e-05
     Converged: True; recommended index: 2
@@ -367,7 +367,7 @@ by default. Inspect its actual grids and failures before using a recommendation.
 
 .. rst-class:: sphx-glr-timing
 
-   **Total running time of the script:** (0 minutes 18.718 seconds)
+   **Total running time of the script:** (0 minutes 14.331 seconds)
 
 
 .. _sphx_glr_download_gallery_spectral_broadband_detector.py:

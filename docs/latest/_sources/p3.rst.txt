@@ -106,8 +106,14 @@ two composite equations and Marshak coefficients documented in :doc:`sp3`.
 All six faces currently require ``RobinBoundary(effective_reflectance=0)``.
 Reflecting boundaries and index-mismatched or refracting interfaces are not
 implemented for P3 and are rejected explicitly. Surface sources specify
-incoming diffuse power already coupled into the sample; collimated fiber
-propagation and entry losses are outside this model.
+power already coupled into the sample. For a fiber with uniform radiance
+inside a cone of half-angle :math:`\alpha`, each even source coefficient
+is the harmonic evaluated on the face normal times the mean of
+:math:`P_l(\mu)` under the incident-current measure. Equivalently,
+:math:`1-\mu^2` is uniform from zero to :math:`\sin^2\alpha`.
+The degree-zero drive is unchanged. For degree two the multiplier is
+:math:`1-3\sin^2\alpha/4`. This is a boundary projection, without
+collimated ray tracing or automatic Fresnel losses.
 
 The outgoing face partial current is the reconstructed net normal current
 plus the incoming partial current. The existing contact detector integrates

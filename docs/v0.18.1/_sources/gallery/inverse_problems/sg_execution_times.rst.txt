@@ -1,0 +1,61 @@
+
+:orphan:
+
+.. _sphx_glr_gallery_inverse_problems_sg_execution_times:
+
+
+Computation times
+=================
+**07:45.903** total execution time for 9 files **from gallery/inverse_problems**:
+
+.. container::
+
+  .. raw:: html
+
+    <style scoped>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/twitter-bootstrap/5.3.0/css/bootstrap.min.css" rel="stylesheet" />
+    <link href="https://cdn.datatables.net/1.13.6/css/dataTables.bootstrap5.min.css" rel="stylesheet" />
+    </style>
+    <script src="https://code.jquery.com/jquery-3.7.0.js"></script>
+    <script src="https://cdn.datatables.net/1.13.6/js/jquery.dataTables.min.js"></script>
+    <script src="https://cdn.datatables.net/1.13.6/js/dataTables.bootstrap5.min.js"></script>
+    <script type="text/javascript" class="init">
+    $(document).ready( function () {
+        $('table.sg-datatable').DataTable({order: [[1, 'desc']]});
+    } );
+    </script>
+
+  .. list-table::
+   :header-rows: 1
+   :class: table table-striped sg-datatable
+
+   * - Example
+     - Time
+     - Mem (MB)
+   * - :ref:`sphx_glr_gallery_inverse_problems_epidermis_change.py` (``epidermis_change.py``)
+     - 04:06.597
+     - 0.0
+   * - :ref:`sphx_glr_gallery_inverse_problems_mesh_convergence.py` (``mesh_convergence.py``)
+     - 02:04.889
+     - 0.0
+   * - :ref:`sphx_glr_gallery_inverse_problems_adjoint_spacing.py` (``adjoint_spacing.py``)
+     - 00:46.552
+     - 0.0
+   * - :ref:`sphx_glr_gallery_inverse_problems_banana_depth.py` (``banana_depth.py``)
+     - 00:15.628
+     - 0.0
+   * - :ref:`sphx_glr_gallery_inverse_problems_banana_absorber.py` (``banana_absorber.py``)
+     - 00:15.490
+     - 0.0
+   * - :ref:`sphx_glr_gallery_inverse_problems_adjoint_banana.py` (``adjoint_banana.py``)
+     - 00:15.336
+     - 0.0
+   * - :ref:`sphx_glr_gallery_inverse_problems_adjoint_sensitivity.py` (``adjoint_sensitivity.py``)
+     - 00:00.854
+     - 0.0
+   * - :ref:`sphx_glr_gallery_inverse_problems_hidden_absorber.py` (``hidden_absorber.py``)
+     - 00:00.421
+     - 0.0
+   * - :ref:`sphx_glr_gallery_inverse_problems_objective_landscape.py` (``objective_landscape.py``)
+     - 00:00.137
+     - 0.0

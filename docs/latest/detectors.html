@@ -7,7 +7,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
-    <title>Finite-aperture surface detectors &#8212; MomentRT 0.17.0 documentation</title>
+    <title>Finite-aperture surface detectors &#8212; MomentRT 0.18.1 documentation</title>
   
   
   
@@ -45,7 +45,7 @@
   <link rel="preload" as="script" href="_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08" />
 <link rel="preload" as="script" href="_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08" />
 
-    <script src="_static/documentation_options.js?v=9b4af9f2"></script>
+    <script src="_static/documentation_options.js?v=478834ab"></script>
     <script src="_static/doctools.js?v=fd6eb6e6"></script>
     <script src="_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="_static/sg-tags.js?v=d80f6fa4"></script>
@@ -55,7 +55,7 @@
     <script>
         DOCUMENTATION_OPTIONS.theme_version = '0.25.0';
         DOCUMENTATION_OPTIONS.theme_switcher_json_url = 'https://raw.githubusercontent.com/MartinPdeS/MomentRT/documentation_page/version_switcher.json';
-        DOCUMENTATION_OPTIONS.theme_switcher_version_match = '0.17.0';
+        DOCUMENTATION_OPTIONS.theme_switcher_version_match = '0.18.1';
         DOCUMENTATION_OPTIONS.show_version_warning_banner =
             true;
         </script>
@@ -69,7 +69,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.17.0" />
+  <meta name="docsearch:version" content="0.18.1" />
   
     
     <script src="_static/searchtools.js"></script>
@@ -731,8 +731,8 @@ window from <code class="docutils literal notranslate"><span class="pre">Infinit
 these measurements. Reflecting faces have zero modeled escape.</p>
 <p>The detector does not model angle-dependent Fresnel transmission, refraction,
 lenses, a stand-off distance, or noise. A supplied <code class="docutils literal notranslate"><span class="pre">DetectorResponsivity</span></code>
-table adds a linear A/W conversion after optical collection. Acceptance is specified as an angular cone, not inferred from a
-numerical aperture. Detector results retain a copy of the aperture
+table adds a linear A/W conversion after optical collection. Use an explicit acceptance half-angle or pass numerical aperture and
+coupling index to <code class="docutils literal notranslate"><span class="pre">SurfaceDetector.fiber_on_face</span></code>. Detector results retain a copy of the aperture
 configuration, wavelength, and angular model for provenance.</p>
 <p>Several detectors read the same undisturbed field independently. Summing
 overlapping apertures can count the same escaping power more than once;

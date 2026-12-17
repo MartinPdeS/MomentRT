@@ -7,7 +7,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
-    <title>Benchmark P1, SP3, and P3 solver scaling &#8212; MomentRT 0.17.0 documentation</title>
+    <title>Benchmark P1, SP3, and P3 solver scaling &#8212; MomentRT 0.18.1 documentation</title>
   
   
   
@@ -45,7 +45,7 @@
   <link rel="preload" as="script" href="../../_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08" />
 <link rel="preload" as="script" href="../../_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08" />
 
-    <script src="../../_static/documentation_options.js?v=9b4af9f2"></script>
+    <script src="../../_static/documentation_options.js?v=478834ab"></script>
     <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../_static/sg-tags.js?v=d80f6fa4"></script>
@@ -54,7 +54,7 @@
     <script>
         DOCUMENTATION_OPTIONS.theme_version = '0.25.0';
         DOCUMENTATION_OPTIONS.theme_switcher_json_url = 'https://raw.githubusercontent.com/MartinPdeS/MomentRT/documentation_page/version_switcher.json';
-        DOCUMENTATION_OPTIONS.theme_switcher_version_match = '0.17.0';
+        DOCUMENTATION_OPTIONS.theme_switcher_version_match = '0.18.1';
         DOCUMENTATION_OPTIONS.show_version_warning_banner =
             true;
         </script>
@@ -68,7 +68,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.17.0" />
+  <meta name="docsearch:version" content="0.18.1" />
   
     
     <script src="../../_static/searchtools.js"></script>
@@ -676,15 +676,15 @@ still showing how the six-field P3 system begins to cost more than P1/SP3.</p>
 </span>    <span class="n">memory_mib</span> <span class="o">=</span> <span class="s2">&quot;</span><span class="s2">unavailable</span><span class="s2">&quot;</span> <span class="k">if</span> <span class="n">case</span><span class="p">[</span><span class="s2">&quot;</span><span class="s2">peak_process_rss_bytes</span><span class="s2">&quot;</span><span class="p">]</span> <span class="ow">is</span> <span class="kc">None</span> <span class="k">else</span> <span class="sa">f</span><span class="s2">&quot;</span><span class="si">{</span><span class="n">case</span><span class="p">[</span><span class="s1">'</span><span class="s1">peak_process_rss_bytes</span><span class="s1">'</span><span class="p">]</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="mi">2</span><span class="o">*</span><span class="o">*</span><span class="mi">20</span><span class="si">:</span><span class="s2">.1f</span><span class="si">}</span><span class="s2"> MiB</span><span class="s2">&quot;</span><span class="w">
 </span>    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;</span><span class="si">{</span><span class="n">case</span><span class="p">[</span><span class="s1">'</span><span class="s1">solver</span><span class="s1">'</span><span class="p">]</span><span class="o">.</span><span class="n">upper</span><span class="p">(</span><span class="p">)</span><span class="si">:</span><span class="s2">&gt;3</span><span class="si">}</span><span class="s2"> | </span><span class="si">{</span><span class="n">case</span><span class="p">[</span><span class="s1">'</span><span class="s1">tetrahedra</span><span class="s1">'</span><span class="p">]</span><span class="si">:</span><span class="s2">&gt;6</span><span class="si">}</span><span class="s2"> tetrahedra | solve </span><span class="si">{</span><span class="n">case</span><span class="p">[</span><span class="s1">'</span><span class="s1">solve_seconds</span><span class="s1">'</span><span class="p">]</span><span class="si">:</span><span class="s2">.4f</span><span class="si">}</span><span class="s2"> s | peak process RSS </span><span class="si">{</span><span class="n">memory_mib</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span><span class="w">
 </span></pre></div></div>
-<div class="sphx-glr-script-out highlight-none notranslate"><div class="highlight"><pre><span></span> P1 |    108 tetrahedra | solve 0.0081 s | peak process RSS 106.9 MiB
- P1 |    864 tetrahedra | solve 0.0111 s | peak process RSS 107.9 MiB
- P1 |   2304 tetrahedra | solve 0.0181 s | peak process RSS 110.1 MiB
-SP3 |    108 tetrahedra | solve 0.0089 s | peak process RSS 109.3 MiB
-SP3 |    864 tetrahedra | solve 0.0139 s | peak process RSS 110.7 MiB
-SP3 |   2304 tetrahedra | solve 0.0266 s | peak process RSS 114.0 MiB
- P3 |    108 tetrahedra | solve 0.0284 s | peak process RSS 112.3 MiB
- P3 |    864 tetrahedra | solve 0.0892 s | peak process RSS 121.2 MiB
- P3 |   2304 tetrahedra | solve 0.3237 s | peak process RSS 145.8 MiB
+<div class="sphx-glr-script-out highlight-none notranslate"><div class="highlight"><pre><span></span> P1 |    108 tetrahedra | solve 0.0046 s | peak process RSS 108.6 MiB
+ P1 |    864 tetrahedra | solve 0.0069 s | peak process RSS 109.6 MiB
+ P1 |   2304 tetrahedra | solve 0.0121 s | peak process RSS 111.4 MiB
+SP3 |    108 tetrahedra | solve 0.0051 s | peak process RSS 110.8 MiB
+SP3 |    864 tetrahedra | solve 0.0093 s | peak process RSS 112.4 MiB
+SP3 |   2304 tetrahedra | solve 0.0187 s | peak process RSS 116.0 MiB
+ P3 |    108 tetrahedra | solve 0.0175 s | peak process RSS 112.3 MiB
+ P3 |    864 tetrahedra | solve 0.0614 s | peak process RSS 121.8 MiB
+ P3 |   2304 tetrahedra | solve 0.1990 s | peak process RSS 143.3 MiB
 </pre></div>
 </div>
 </section>
@@ -750,10 +750,10 @@ and total memory; a lower memory estimate alone is not enough.</p>
 </span><span class="n">p3_time</span> <span class="o">=</span> <span class="n">finest_cases</span><span class="p">[</span><span class="s2">&quot;</span><span class="s2">p3</span><span class="s2">&quot;</span><span class="p">]</span><span class="p">[</span><span class="s2">&quot;</span><span class="s2">solve_seconds</span><span class="s2">&quot;</span><span class="p">]</span><span class="w">
 </span><span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;</span><span class="s2">At </span><span class="si">{</span><span class="n">finest_tetrahedra</span><span class="si">:</span><span class="s2">,</span><span class="si">}</span><span class="s2"> tetrahedra, P3 took </span><span class="si">{</span><span class="n">p3_time</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="n">p1_time</span><span class="si">:</span><span class="s2">.1f</span><span class="si">}</span><span class="s2">× the P1 solve time in this run.</span><span class="s2">&quot;</span><span class="p">)</span><span class="w">
 </span></pre></div></div>
-<div class="sphx-glr-script-out highlight-none notranslate"><div class="highlight"><pre><span></span>At 2,304 tetrahedra, P3 took 17.9× the P1 solve time in this run.
+<div class="sphx-glr-script-out highlight-none notranslate"><div class="highlight"><pre><span></span>At 2,304 tetrahedra, P3 took 16.5× the P1 solve time in this run.
 </pre></div>
 </div>
-<p class="sphx-glr-timing"><strong>Total running time of the script:</strong> (0 minutes 9.400 seconds)</p>
+<p class="sphx-glr-timing"><strong>Total running time of the script:</strong> (0 minutes 6.190 seconds)</p>
 <div class="sphx-glr-footer sphx-glr-footer-example docutils container" id="sphx-glr-download-gallery-parameter-studies-solver-scaling-py">
 <div class="sphx-glr-download sphx-glr-download-jupyter docutils container">
 <p><a class="reference download internal" download="" href="../../_downloads/6652754aef1265b177acf996f2314495/solver_scaling.ipynb"><code class="xref download docutils literal notranslate"><span class="pre">Download</span> <span class="pre">Jupyter</span> <span class="pre">notebook:</span> <span class="pre">solver_scaling.ipynb</span></code></a></p>

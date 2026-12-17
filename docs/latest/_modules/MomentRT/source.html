@@ -6,7 +6,7 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>MomentRT.source &#8212; MomentRT 0.17.0 documentation</title>
+    <title>MomentRT.source &#8212; MomentRT 0.18.1 documentation</title>
   
   
   
@@ -44,7 +44,7 @@
   <link rel="preload" as="script" href="../../_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08" />
 <link rel="preload" as="script" href="../../_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08" />
 
-    <script src="../../_static/documentation_options.js?v=9b4af9f2"></script>
+    <script src="../../_static/documentation_options.js?v=478834ab"></script>
     <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../_static/sg-tags.js?v=d80f6fa4"></script>
@@ -53,7 +53,7 @@
     <script>
         DOCUMENTATION_OPTIONS.theme_version = '0.25.0';
         DOCUMENTATION_OPTIONS.theme_switcher_json_url = 'https://raw.githubusercontent.com/MartinPdeS/MomentRT/documentation_page/version_switcher.json';
-        DOCUMENTATION_OPTIONS.theme_switcher_version_match = '0.17.0';
+        DOCUMENTATION_OPTIONS.theme_switcher_version_match = '0.18.1';
         DOCUMENTATION_OPTIONS.show_version_warning_banner =
             true;
         </script>
@@ -65,7 +65,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.17.0" />
+  <meta name="docsearch:version" content="0.18.1" />
   
     
     <script src="../../_static/searchtools.js"></script>
@@ -1072,7 +1072,7 @@
 <a class="viewcode-back" href="../../python_api.html#MomentRT.source.SurfaceSource">[docs]</a>
 <span class="k">class</span><span class="w"> </span><span class="nc">SurfaceSource</span><span class="p">(</span><span class="n">UniformSurfaceSource</span><span class="p">):</span>
 <span class="w">    </span><span class="sd">"""</span>
-<span class="sd">    Circular top-hat incoming diffuse illumination on an axis-aligned face.</span>
+<span class="sd">    Circular top-hat illumination on an axis-aligned face.</span>
 
 <span class="sd">    position is an absolute 3D surface coordinate; radius is the spot radius.</span>
 <span class="sd">    The entire disk must fit on the selected face. Surface quadrature samples</span>
@@ -1171,6 +1171,21 @@
         <span class="bp">self</span><span class="o">.</span><span class="n">position</span> <span class="o">=</span> <span class="n">position</span><span class="o">.</span><span class="n">copy</span><span class="p">()</span>
 
         <span class="bp">self</span><span class="o">.</span><span class="n">radius</span> <span class="o">=</span> <span class="n">radius</span><span class="o">.</span><span class="n">copy</span><span class="p">()</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">numerical_aperture</span><span class="p">:</span> <span class="nb">float</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">coupling_index</span><span class="p">:</span> <span class="nb">float</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span>
+
+    <span class="nd">@property</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">launch_sine_squared</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">float</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""Return the angular extent of the incident radiance.</span>
+
+<span class="sd">        Returns</span>
+<span class="sd">        -------</span>
+<span class="sd">        float</span>
+<span class="sd">            Squared sine of the cone half-angle, or one for diffuse illumination.</span>
+<span class="sd">        """</span>
+        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">numerical_aperture</span> <span class="ow">is</span> <span class="kc">None</span> <span class="ow">or</span> <span class="bp">self</span><span class="o">.</span><span class="n">coupling_index</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="k">return</span> <span class="mf">1.0</span>
+        <span class="k">return</span> <span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">numerical_aperture</span> <span class="o">/</span> <span class="bp">self</span><span class="o">.</span><span class="n">coupling_index</span><span class="p">)</span> <span class="o">**</span> <span class="mi">2</span>
 
 <div class="viewcode-block" id="SurfaceSource.fiber_on_face">
 <a class="viewcode-back" href="../../python_api.html#MomentRT.source.SurfaceSource.fiber_on_face">[docs]</a>
@@ -1183,13 +1198,15 @@
         <span class="n">coordinates</span><span class="p">:</span> <span class="n">Quantity</span><span class="p">,</span>
         <span class="n">core_diameter</span><span class="p">:</span> <span class="n">Quantity</span><span class="p">,</span>
         <span class="n">coupling_efficiency</span><span class="p">:</span> <span class="nb">float</span><span class="p">,</span>
+        <span class="n">numerical_aperture</span><span class="p">:</span> <span class="nb">float</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+        <span class="n">coupling_index</span><span class="p">:</span> <span class="nb">float</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
         <span class="n">wavelength</span><span class="p">:</span> <span class="n">Quantity</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
         <span class="n">launched_power</span><span class="p">:</span> <span class="n">Quantity</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
         <span class="n">spectrum</span><span class="p">:</span> <span class="n">SourceSpectrum</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
         <span class="n">name</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">"Launch fiber"</span><span class="p">,</span>
     <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">SurfaceSource</span><span class="p">:</span>
 <span class="w">        </span><span class="sd">"""</span>
-<span class="sd">        Represent a flush launch fiber by its coupled diffuse disk emission.</span>
+<span class="sd">        Launch a uniform disk with constant radiance inside a normal cone.</span>
 
 <span class="sd">        Parameters</span>
 <span class="sd">        ----------</span>
@@ -1202,7 +1219,12 @@
 <span class="sd">        core_diameter : pint.Quantity</span>
 <span class="sd">            Positive emitting diameter in length units.</span>
 <span class="sd">        coupling_efficiency : float</span>
-<span class="sd">            Wavelength-independent diffuse coupling fraction in (0, 1].</span>
+<span class="sd">            Fraction of launched power entering the sample, in (0, 1].</span>
+<span class="sd">        numerical_aperture : float, optional</span>
+<span class="sd">            Dimensionless fiber NA in (0, coupling_index]. Omit both angular</span>
+<span class="sd">            parameters for diffuse illumination over the inward hemisphere.</span>
+<span class="sd">        coupling_index : float, optional</span>
+<span class="sd">            Refractive index immediately outside the emitting core.</span>
 <span class="sd">        wavelength : pint.Quantity or None, optional</span>
 <span class="sd">            Vacuum wavelength for monochromatic launch.</span>
 <span class="sd">        launched_power : pint.Quantity or None, optional</span>
@@ -1215,15 +1237,33 @@
 <span class="sd">        Returns</span>
 <span class="sd">        -------</span>
 <span class="sd">        SurfaceSource</span>
-<span class="sd">            Uniform disk with coupled power. Launch angles and specular</span>
-<span class="sd">            reflection are not resolved by the diffuse source condition.</span>
+<span class="sd">            Uniform disk with coupled power. P1 uses only the incident partial</span>
+<span class="sd">            current. Higher orders project the cone onto boundary moments.</span>
+<span class="sd">            Fresnel losses and mode structure are not computed.</span>
 <span class="sd">        """</span>
+        <span class="k">if</span> <span class="p">(</span><span class="n">numerical_aperture</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">)</span> <span class="o">!=</span> <span class="p">(</span><span class="n">coupling_index</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">):</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"Supply numerical_aperture and coupling_index together."</span><span class="p">)</span>
+        <span class="k">if</span> <span class="n">numerical_aperture</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="ow">and</span> <span class="n">coupling_index</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="n">MomentRT</span><span class="o">.</span><span class="n">_face_geometry</span><span class="o">.</span><span class="n">validate_fiber_cone</span><span class="p">(</span><span class="n">numerical_aperture</span><span class="o">=</span><span class="n">numerical_aperture</span><span class="p">,</span> <span class="n">coupling_index</span><span class="o">=</span><span class="n">coupling_index</span><span class="p">)</span>
+
         <span class="n">TypedUnit</span><span class="o">.</span><span class="n">validate_annotation</span><span class="p">(</span><span class="n">coupling_efficiency</span><span class="p">,</span> <span class="n">annotation</span><span class="o">=</span><span class="n">TypedUnit</span><span class="o">.</span><span class="n">NoUnit</span><span class="p">[</span><span class="n">TypedUnit</span><span class="o">.</span><span class="n">Scalar</span><span class="p">,</span> <span class="n">TypedUnit</span><span class="o">.</span><span class="n">Finite</span><span class="p">],</span> <span class="n">name</span><span class="o">=</span><span class="s2">"coupling_efficiency"</span><span class="p">)</span>
         <span class="k">if</span> <span class="ow">not</span> <span class="mi">0</span> <span class="o">&lt;</span> <span class="n">coupling_efficiency</span> <span class="o">&lt;=</span> <span class="mi">1</span><span class="p">:</span>
             <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"coupling_efficiency must be in (0, 1]."</span><span class="p">)</span>
         <span class="k">if</span> <span class="n">spectrum</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
             <span class="n">spectrum</span> <span class="o">=</span> <span class="n">SourceSpectrum</span><span class="p">(</span><span class="n">wavelengths</span><span class="o">=</span><span class="n">spectrum</span><span class="o">.</span><span class="n">wavelengths</span><span class="p">,</span> <span class="n">spectral_power</span><span class="o">=</span><span class="n">spectrum</span><span class="o">.</span><span class="n">spectral_power</span> <span class="o">*</span> <span class="n">coupling_efficiency</span><span class="p">)</span>
-        <span class="k">return</span> <span class="bp">cls</span><span class="o">.</span><span class="n">on_face</span><span class="p">(</span><span class="n">sample</span><span class="o">=</span><span class="n">sample</span><span class="p">,</span> <span class="n">face</span><span class="o">=</span><span class="n">face</span><span class="p">,</span> <span class="n">coordinates</span><span class="o">=</span><span class="n">coordinates</span><span class="p">,</span> <span class="n">radius</span><span class="o">=</span><span class="n">core_diameter</span> <span class="o">/</span> <span class="mi">2</span><span class="p">,</span> <span class="n">name</span><span class="o">=</span><span class="n">name</span><span class="p">,</span> <span class="n">wavelength</span><span class="o">=</span><span class="n">wavelength</span><span class="p">,</span> <span class="n">optical_power</span><span class="o">=</span><span class="kc">None</span> <span class="k">if</span> <span class="n">launched_power</span> <span class="ow">is</span> <span class="kc">None</span> <span class="k">else</span> <span class="n">launched_power</span> <span class="o">*</span> <span class="n">coupling_efficiency</span><span class="p">,</span> <span class="n">spectrum</span><span class="o">=</span><span class="n">spectrum</span><span class="p">)</span></div>
+        <span class="n">source</span> <span class="o">=</span> <span class="bp">cls</span><span class="o">.</span><span class="n">on_face</span><span class="p">(</span>
+            <span class="n">sample</span><span class="o">=</span><span class="n">sample</span><span class="p">,</span>
+            <span class="n">face</span><span class="o">=</span><span class="n">face</span><span class="p">,</span>
+            <span class="n">coordinates</span><span class="o">=</span><span class="n">coordinates</span><span class="p">,</span>
+            <span class="n">radius</span><span class="o">=</span><span class="n">core_diameter</span> <span class="o">/</span> <span class="mi">2</span><span class="p">,</span>
+            <span class="n">name</span><span class="o">=</span><span class="n">name</span><span class="p">,</span>
+            <span class="n">wavelength</span><span class="o">=</span><span class="n">wavelength</span><span class="p">,</span>
+            <span class="n">optical_power</span><span class="o">=</span><span class="kc">None</span> <span class="k">if</span> <span class="n">launched_power</span> <span class="ow">is</span> <span class="kc">None</span> <span class="k">else</span> <span class="n">launched_power</span> <span class="o">*</span> <span class="n">coupling_efficiency</span><span class="p">,</span>
+            <span class="n">spectrum</span><span class="o">=</span><span class="n">spectrum</span><span class="p">,</span>
+        <span class="p">)</span>
+        <span class="n">source</span><span class="o">.</span><span class="n">numerical_aperture</span> <span class="o">=</span> <span class="n">numerical_aperture</span>
+        <span class="n">source</span><span class="o">.</span><span class="n">coupling_index</span> <span class="o">=</span> <span class="n">coupling_index</span>
+        <span class="k">return</span> <span class="n">source</span></div>
 
 
 <div class="viewcode-block" id="SurfaceSource.on_face">

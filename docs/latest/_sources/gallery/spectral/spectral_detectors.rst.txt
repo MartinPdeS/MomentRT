@@ -224,8 +224,8 @@ The original sample, source wavelength, and detector geometry are retained.
  .. code-block:: none
 
     Geometry preparations: 1
-    Preparation time: 0.08266699299997526 s
-    Per-wavelength run times: [0.04755628199995954 0.047595624999985375 0.04696254599991789 0.047048496999991585 0.047805987999936406] s
+    Preparation time: 0.059847524999995017 s
+    Per-wavelength run times: [0.036465155000001914 0.03533200900000111 0.035161798000004296 0.03509577100000172 0.03517488900000387] s
 
 
 
@@ -267,10 +267,10 @@ The original sample, source wavelength, and detector geometry are retained.
  .. code-block:: none
 
     Reflection at 700 nm: 0.0019590985219869396 mW
-    Reflection at 750 nm: 0.0022726091120239883 mW
+    Reflection at 750 nm: 0.002272609112023988 mW
     Reflection at 800 nm: 0.0023677074555548076 mW
-    Reflection at 850 nm: 0.0024643911018476443 mW
-    Reflection at 900 nm: 0.0023171020916768073 mW
+    Reflection at 850 nm: 0.0024643911018476447 mW
+    Reflection at 900 nm: 0.0023171020916768078 mW
 
 
 
@@ -335,7 +335,7 @@ This view shows the configured geometry and instrument footprints.
 
 .. rst-class:: sphx-glr-timing
 
-   **Total running time of the script:** (0 minutes 0.479 seconds)
+   **Total running time of the script:** (0 minutes 0.332 seconds)
 
 
 .. _sphx_glr_download_gallery_spectral_spectral_detectors.py:

@@ -227,12 +227,12 @@ At each refinement level the same target sizes and contact refinements apply.
 
  .. code-block:: none
 
-    Mesh 1, Dermis 0.5 mm: 122750 tetrahedra, maximum source/aperture area error = 3.54%, energy residual / input = 1.07e-14, minimum fluence = -0.0007660077353856073 W/m²
-    Mesh 1, Dermis 1.5 mm: 122726 tetrahedra, maximum source/aperture area error = 3.54%, energy residual / input = 1.01e-14, minimum fluence = -0.0004997467596274738 W/m²
+    Mesh 1, Dermis 0.5 mm: 122750 tetrahedra, maximum source/aperture area error = 3.54%, energy residual / input = 1.07e-14, minimum fluence = -0.0007660077353856108 W/m²
+    Mesh 1, Dermis 1.5 mm: 122726 tetrahedra, maximum source/aperture area error = 3.54%, energy residual / input = 1.01e-14, minimum fluence = -0.0004997467596274729 W/m²
     Mesh 1, Dermis 2.5 mm: 122726 tetrahedra, maximum source/aperture area error = 3.54%, energy residual / input = 1.17e-14, minimum fluence = -0.0004382786231312293 W/m²
-    Mesh 2, Dermis 0.5 mm: 322110 tetrahedra, maximum source/aperture area error = 0.97%, energy residual / input = 4.23e-14, minimum fluence = 0.000167340867110759 W/m²
+    Mesh 2, Dermis 0.5 mm: 322110 tetrahedra, maximum source/aperture area error = 0.97%, energy residual / input = 4.21e-14, minimum fluence = 0.00016734086711075885 W/m²
     Mesh 2, Dermis 1.5 mm: 275366 tetrahedra, maximum source/aperture area error = 0.97%, energy residual / input = 7.05e-15, minimum fluence = 3.1569193804748205×10⁻⁵ W/m²
-    Mesh 2, Dermis 2.5 mm: 283890 tetrahedra, maximum source/aperture area error = 0.97%, energy residual / input = 1.65e-14, minimum fluence = 8.067615592972475×10⁻⁶ W/m²
+    Mesh 2, Dermis 2.5 mm: 283890 tetrahedra, maximum source/aperture area error = 0.97%, energy residual / input = 1.65e-14, minimum fluence = 8.067615592972474×10⁻⁶ W/m²
 
 
 
@@ -389,7 +389,7 @@ the interpolated field; sampled layer surfaces are construction overlays.
 
 .. rst-class:: sphx-glr-timing
 
-   **Total running time of the script:** (1 minutes 8.888 seconds)
+   **Total running time of the script:** (0 minutes 50.131 seconds)
 
 
 .. _sphx_glr_download_gallery_parameter_studies_skin_dermis_thickness.py:

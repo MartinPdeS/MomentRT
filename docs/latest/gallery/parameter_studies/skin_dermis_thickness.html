@@ -7,7 +7,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
-    <title>How dermis thickness changes a two-fiber scan &#8212; MomentRT 0.17.0 documentation</title>
+    <title>How dermis thickness changes a two-fiber scan &#8212; MomentRT 0.18.1 documentation</title>
   
   
   
@@ -45,7 +45,7 @@
   <link rel="preload" as="script" href="../../_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08" />
 <link rel="preload" as="script" href="../../_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08" />
 
-    <script src="../../_static/documentation_options.js?v=9b4af9f2"></script>
+    <script src="../../_static/documentation_options.js?v=478834ab"></script>
     <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../_static/sg-tags.js?v=d80f6fa4"></script>
@@ -54,7 +54,7 @@
     <script>
         DOCUMENTATION_OPTIONS.theme_version = '0.25.0';
         DOCUMENTATION_OPTIONS.theme_switcher_json_url = 'https://raw.githubusercontent.com/MartinPdeS/MomentRT/documentation_page/version_switcher.json';
-        DOCUMENTATION_OPTIONS.theme_switcher_version_match = '0.17.0';
+        DOCUMENTATION_OPTIONS.theme_switcher_version_match = '0.18.1';
         DOCUMENTATION_OPTIONS.show_version_warning_banner =
             true;
         </script>
@@ -68,7 +68,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.17.0" />
+  <meta name="docsearch:version" content="0.18.1" />
   
     
     <script src="../../_static/searchtools.js"></script>
@@ -795,12 +795,12 @@ At each refinement level the same target sizes and contact refinements apply.</p
 </span><span class="w">
 </span>        <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;</span><span class="s2">Mesh </span><span class="si">{</span><span class="n">level</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="mi">1</span><span class="si">}</span><span class="s2">, </span><span class="si">{</span><span class="n">case_names</span><span class="p">[</span><span class="n">case</span><span class="p">]</span><span class="si">}</span><span class="s2">: </span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><a class="sphx-glr-backref-module-MomentRT sphx-glr-backref-type-py-property reference internal" href="../../python_api.html#MomentRT.mesh.TetrahedralMesh.tetrahedra" title="MomentRT.TetrahedralMesh.tetrahedra"><span class="n">mesh</span><span class="o">.</span><span class="n">tetrahedra</span></a><span class="p">)</span><span class="si">}</span><span class="s2"> tetrahedra, maximum source/aperture area error = </span><span class="si">{</span><span class="n">area_errors</span><span class="p">[</span><span class="n">level</span><span class="p">,</span><span class="w"> </span><span class="n">case</span><span class="p">]</span><span class="si">:</span><span class="s2">.2%</span><span class="si">}</span><span class="s2">, energy residual / input = </span><span class="si">{</span><span class="n">residual_fraction</span><span class="si">:</span><span class="s2">.2e</span><span class="si">}</span><span class="s2">, minimum fluence = </span><span class="si">{</span><a class="sphx-glr-backref-module-MomentRT sphx-glr-backref-type-py-class sphx-glr-backref-instance reference internal" href="../../python_api.html#MomentRT.results.SimulationResult" title="MomentRT.SimulationResult"><span class="n">result</span></a><span class="o">.</span><span class="n">fluence</span><span class="o">.</span><span class="n">values</span><span class="o">.</span><span class="n">min</span><span class="p">(</span><span class="p">)</span><span class="o">.</span><span class="n">to</span><span class="p">(</span><span class="s1">'</span><span class="s1">W/m^2</span><span class="s1">'</span><span class="p">)</span><span class="si">:</span><span class="s2">~P</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span><span class="w">
 </span></pre></div></div>
-<div class="sphx-glr-script-out highlight-none notranslate"><div class="highlight"><pre><span></span>Mesh 1, Dermis 0.5 mm: 122750 tetrahedra, maximum source/aperture area error = 3.54%, energy residual / input = 1.07e-14, minimum fluence = -0.0007660077353856073 W/m²
-Mesh 1, Dermis 1.5 mm: 122726 tetrahedra, maximum source/aperture area error = 3.54%, energy residual / input = 1.01e-14, minimum fluence = -0.0004997467596274738 W/m²
+<div class="sphx-glr-script-out highlight-none notranslate"><div class="highlight"><pre><span></span>Mesh 1, Dermis 0.5 mm: 122750 tetrahedra, maximum source/aperture area error = 3.54%, energy residual / input = 1.07e-14, minimum fluence = -0.0007660077353856108 W/m²
+Mesh 1, Dermis 1.5 mm: 122726 tetrahedra, maximum source/aperture area error = 3.54%, energy residual / input = 1.01e-14, minimum fluence = -0.0004997467596274729 W/m²
 Mesh 1, Dermis 2.5 mm: 122726 tetrahedra, maximum source/aperture area error = 3.54%, energy residual / input = 1.17e-14, minimum fluence = -0.0004382786231312293 W/m²
-Mesh 2, Dermis 0.5 mm: 322110 tetrahedra, maximum source/aperture area error = 0.97%, energy residual / input = 4.23e-14, minimum fluence = 0.000167340867110759 W/m²
+Mesh 2, Dermis 0.5 mm: 322110 tetrahedra, maximum source/aperture area error = 0.97%, energy residual / input = 4.21e-14, minimum fluence = 0.00016734086711075885 W/m²
 Mesh 2, Dermis 1.5 mm: 275366 tetrahedra, maximum source/aperture area error = 0.97%, energy residual / input = 7.05e-15, minimum fluence = 3.1569193804748205×10⁻⁵ W/m²
-Mesh 2, Dermis 2.5 mm: 283890 tetrahedra, maximum source/aperture area error = 0.97%, energy residual / input = 1.65e-14, minimum fluence = 8.067615592972475×10⁻⁶ W/m²
+Mesh 2, Dermis 2.5 mm: 283890 tetrahedra, maximum source/aperture area error = 0.97%, energy residual / input = 1.65e-14, minimum fluence = 8.067615592972474×10⁻⁶ W/m²
 </pre></div>
 </div>
 </section>
@@ -896,7 +896,7 @@ the interpolated field; sampled layer surfaces are construction overlays.</p>
 </span>    <span class="n">show</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span><span class="w">
 </span><span class="p">)</span><span class="w">
 </span></pre></div></div>
-<iframe src="../../_static/gallery/skin_dermis_thickness-1.html" title="Fluence rate — volume (linear scale) — interpolated display" width="100%" height="600" loading="lazy" style="border:0;"></iframe><p class="sphx-glr-timing"><strong>Total running time of the script:</strong> (1 minutes 8.888 seconds)</p>
+<iframe src="../../_static/gallery/skin_dermis_thickness-1.html" title="Fluence rate — volume (linear scale) — interpolated display" width="100%" height="600" loading="lazy" style="border:0;"></iframe><p class="sphx-glr-timing"><strong>Total running time of the script:</strong> (0 minutes 50.131 seconds)</p>
 <div class="sphx-glr-footer sphx-glr-footer-example docutils container" id="sphx-glr-download-gallery-parameter-studies-skin-dermis-thickness-py">
 <div class="sphx-glr-download sphx-glr-download-jupyter docutils container">
 <p><a class="reference download internal" download="" href="../../_downloads/e2d82738cd202a87fa8579a06e36d8b3/skin_dermis_thickness.ipynb"><code class="xref download docutils literal notranslate"><span class="pre">Download</span> <span class="pre">Jupyter</span> <span class="pre">notebook:</span> <span class="pre">skin_dermis_thickness.ipynb</span></code></a></p>

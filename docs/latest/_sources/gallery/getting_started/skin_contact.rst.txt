@@ -130,7 +130,7 @@ source/detector sampling need a separate mesh-convergence study.
 
  .. code-block:: none
 
-    Collected power: 12.668243320750836 µW
+    Collected power: 12.668243320750834 µW
 
 
 
@@ -208,15 +208,15 @@ Check mesh convergence separately when interpreting a detector prediction.
     Wavelength: 850 nm
     Mesh shape: (7086,)
     Convergence study: not supplied; convergence is not established.
-    Detector contact: 1.2668243320750836×10⁻⁵ W (sampled area 2.0533333333333333×10⁻⁶ m²; geometric area 2.0106192982974678 mm²)
+    Detector contact: 1.2668243320750834×10⁻⁵ W (sampled area 2.0533333333333333×10⁻⁶ m²; geometric area 2.0106192982974678 mm²)
     Warning: detector contact sampled area differs from geometric area by 2.1%.
     Source sampled area: 2.0533333333333333×10⁻⁶ m²; geometric area: 2.0106192982974676×10⁻⁶ m²
     Warning: source sampled area differs from geometric area by 2.1%.
     Incoming power: 1 mW
     Absorbed power: 0.0003055662126852048 W
-    Escaping power: 0.0006944337873147922 W
-    Residual power: 3.0357660829594124×10⁻¹⁸ W
-    Linear relative residual: 3.91e-15
+    Escaping power: 0.0006944337873147924 W
+    Residual power: 2.8189256484623115×10⁻¹⁸ W
+    Linear relative residual: 3.86e-15
     Warning: minimum fluence is negative: -0.20025722869193796 W/m²
 
 
@@ -262,7 +262,7 @@ computed range and inspect the minimum before interpreting the tail.
 
 .. rst-class:: sphx-glr-timing
 
-   **Total running time of the script:** (0 minutes 2.451 seconds)
+   **Total running time of the script:** (0 minutes 1.489 seconds)
 
 
 .. _sphx_glr_download_gallery_getting_started_skin_contact.py:

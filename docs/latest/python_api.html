@@ -7,7 +7,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
-    <title>Python class reference &#8212; MomentRT 0.17.0 documentation</title>
+    <title>Python class reference &#8212; MomentRT 0.18.1 documentation</title>
   
   
   
@@ -45,7 +45,7 @@
   <link rel="preload" as="script" href="_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08" />
 <link rel="preload" as="script" href="_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08" />
 
-    <script src="_static/documentation_options.js?v=9b4af9f2"></script>
+    <script src="_static/documentation_options.js?v=478834ab"></script>
     <script src="_static/doctools.js?v=fd6eb6e6"></script>
     <script src="_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="_static/sg-tags.js?v=d80f6fa4"></script>
@@ -54,7 +54,7 @@
     <script>
         DOCUMENTATION_OPTIONS.theme_version = '0.25.0';
         DOCUMENTATION_OPTIONS.theme_switcher_json_url = 'https://raw.githubusercontent.com/MartinPdeS/MomentRT/documentation_page/version_switcher.json';
-        DOCUMENTATION_OPTIONS.theme_switcher_version_match = '0.17.0';
+        DOCUMENTATION_OPTIONS.theme_switcher_version_match = '0.18.1';
         DOCUMENTATION_OPTIONS.show_version_warning_banner =
             true;
         </script>
@@ -68,7 +68,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.17.0" />
+  <meta name="docsearch:version" content="0.18.1" />
   
     
     <script src="_static/searchtools.js"></script>
@@ -2625,7 +2625,7 @@ The solver applies the Robin source factor separately.</p>
 <dt class="sig sig-object py" id="MomentRT.source.SurfaceSource">
 <span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">SurfaceSource</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">face</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">position</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">radius</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">wavelength</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">optical_power</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">spectrum</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">name</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'Illumination</span> <span class="pre">spot'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">color</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'crimson'</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="_modules/MomentRT/source.html#SurfaceSource"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#MomentRT.source.SurfaceSource" title="Link to this definition">#</a></dt>
 <dd><p>Bases: <a class="reference internal" href="#MomentRT.source.UniformSurfaceSource" title="MomentRT.source.UniformSurfaceSource"><code class="xref py py-class docutils literal notranslate"><span class="pre">UniformSurfaceSource</span></code></a></p>
-<p>Circular top-hat incoming diffuse illumination on an axis-aligned face.</p>
+<p>Circular top-hat illumination on an axis-aligned face.</p>
 <p>position is an absolute 3D surface coordinate; radius is the spot radius.
 The entire disk must fit on the selected face. Surface quadrature samples
 its footprint and is normalized to optical_power; refine the mesh to
@@ -2673,10 +2673,24 @@ optical_power. Default is None.</p></td>
 <p>The entire disk must fit on the selected Robin face. Boundary quadrature
 is normalized to the specified incoming power; energy conservation alone
 does not establish that the disk edge is spatially resolved.</p>
+<dl class="py property">
+<dt class="sig sig-object py" id="MomentRT.source.SurfaceSource.launch_sine_squared">
+<span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">launch_sine_squared</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">float</span></span><a class="headerlink" href="#MomentRT.source.SurfaceSource.launch_sine_squared" title="Link to this definition">#</a></dt>
+<dd><p>Return the angular extent of the incident radiance.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Returns<span class="colon">:</span></dt>
+<dd class="field-odd"><p>Squared sine of the cone half-angle, or one for diffuse illumination.</p>
+</dd>
+<dt class="field-even">Return type<span class="colon">:</span></dt>
+<dd class="field-even"><p>float</p>
+</dd>
+</dl>
+</dd></dl>
+
 <dl class="py method">
 <dt class="sig sig-object py" id="MomentRT.source.SurfaceSource.fiber_on_face">
-<span class="property"><span class="k"><span class="pre">classmethod</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">fiber_on_face</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">sample</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">face</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">coordinates</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">core_diameter</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">coupling_efficiency</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">wavelength</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">launched_power</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">spectrum</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">name</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'Launch</span> <span class="pre">fiber'</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="_modules/MomentRT/source.html#SurfaceSource.fiber_on_face"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#MomentRT.source.SurfaceSource.fiber_on_face" title="Link to this definition">#</a></dt>
-<dd><p>Represent a flush launch fiber by its coupled diffuse disk emission.</p>
+<span class="property"><span class="k"><span class="pre">classmethod</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">fiber_on_face</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">sample</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">face</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">coordinates</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">core_diameter</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">coupling_efficiency</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">numerical_aperture</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">coupling_index</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">wavelength</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">launched_power</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">spectrum</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">name</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'Launch</span> <span class="pre">fiber'</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="_modules/MomentRT/source.html#SurfaceSource.fiber_on_face"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#MomentRT.source.SurfaceSource.fiber_on_face" title="Link to this definition">#</a></dt>
+<dd><p>Launch a uniform disk with constant radiance inside a normal cone.</p>
 <dl class="field-list">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><div class="pst-scrollable-table-container"><table class="api-fields api-parameters table">
@@ -2699,7 +2713,14 @@ does not establish that the disk edge is spatially resolved.</p>
 <td><p>Positive emitting diameter in length units.</p></td>
 </tr>
 <tr class="row-even"><td><p><strong>coupling_efficiency</strong> (<em>float</em>)</p></td>
-<td><p>Wavelength-independent diffuse coupling fraction in (0, 1].</p></td>
+<td><p>Fraction of launched power entering the sample, in (0, 1].</p></td>
+</tr>
+<tr class="row-odd"><td><p><strong>numerical_aperture</strong> (<em>float</em><em>, </em><em>optional</em>)</p></td>
+<td><p>Dimensionless fiber NA in (0, coupling_index]. Omit both angular
+parameters for diffuse illumination over the inward hemisphere.</p></td>
+</tr>
+<tr class="row-even"><td><p><strong>coupling_index</strong> (<em>float</em><em>, </em><em>optional</em>)</p></td>
+<td><p>Refractive index immediately outside the emitting core.</p></td>
 </tr>
 <tr class="row-odd"><td><p><strong>wavelength</strong> (<em>pint.Quantity</em><em> or </em><em>None</em><em>, </em><em>optional</em>)</p></td>
 <td><p>Vacuum wavelength for monochromatic launch.</p></td>
@@ -2718,8 +2739,9 @@ does not establish that the disk edge is spatially resolved.</p>
 </div>
 </dd>
 <dt class="field-even">Returns<span class="colon">:</span></dt>
-<dd class="field-even"><p>Uniform disk with coupled power. Launch angles and specular
-reflection are not resolved by the diffuse source condition.</p>
+<dd class="field-even"><p>Uniform disk with coupled power. P1 uses only the incident partial
+current. Higher orders project the cone onto boundary moments.
+Fresnel losses and mode structure are not computed.</p>
 </dd>
 <dt class="field-odd">Return type<span class="colon">:</span></dt>
 <dd class="field-odd"><p><a class="reference internal" href="#MomentRT.source.SurfaceSource" title="MomentRT.source.SurfaceSource">SurfaceSource</a></p>
@@ -4006,14 +4028,14 @@ reflectance, corresponding to a matched-index vacuum boundary.</p>
 <p>Each material supplies its phase function. Henyey–Greenstein materials
 require anisotropy; isotropic, Rayleigh, and tabulated functions provide
 their own first three normalized Legendre moments.
-Illumination is isotropic over the incoming hemisphere. Fluence is the
+Radiance is uniform within each incoming cone. Fluence is the
 zeroth moment, not the first composite unknown. The implementation assumes
 continuous composite moments across internal interfaces and rejects index
 jumps. SP3 is an approximation, and agreement with SP3 slab references does
 not establish accuracy against radiative transfer for a particular sensor.</p>
 <dl class="py attribute">
 <dt class="sig sig-object py" id="MomentRT.transport.SP3.model_notes">
-<span class="sig-name descname"><span class="pre">model_notes</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">tuple</span><span class="p"><span class="pre">[</span></span><span class="pre">str</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="p"><span class="pre">...</span></span><span class="p"><span class="pre">]</span></span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">(&quot;SP3</span> <span class="pre">is</span> <span class="pre">a</span> <span class="pre">steady-state</span> <span class="pre">simplified</span> <span class="pre">P3</span> <span class="pre">angular-moment</span> <span class="pre">approximation;</span> <span class="pre">it</span> <span class="pre">uses</span> <span class="pre">each</span> <span class="pre">material's</span> <span class="pre">normalized</span> <span class="pre">phase-function</span> <span class="pre">moments</span> <span class="pre">through</span> <span class="pre">degree</span> <span class="pre">3.&quot;,</span> <span class="pre">'SP3</span> <span class="pre">assumes</span> <span class="pre">isotropic</span> <span class="pre">incoming</span> <span class="pre">diffuse</span> <span class="pre">radiance,</span> <span class="pre">requires</span> <span class="pre">zero-reflectance</span> <span class="pre">Robin</span> <span class="pre">conditions</span> <span class="pre">on</span> <span class="pre">illuminated</span> <span class="pre">faces,</span> <span class="pre">permits</span> <span class="pre">reflecting</span> <span class="pre">unilluminated</span> <span class="pre">faces,</span> <span class="pre">and</span> <span class="pre">requires</span> <span class="pre">equal</span> <span class="pre">internal</span> <span class="pre">refractive</span> <span class="pre">indices.',</span> <span class="pre">'SP3</span> <span class="pre">agreement</span> <span class="pre">with</span> <span class="pre">a</span> <span class="pre">slab</span> <span class="pre">reference</span> <span class="pre">verifies</span> <span class="pre">this</span> <span class="pre">implementation</span> <span class="pre">for</span> <span class="pre">that</span> <span class="pre">case,</span> <span class="pre">not</span> <span class="pre">accuracy</span> <span class="pre">for</span> <span class="pre">arbitrary</span> <span class="pre">geometries</span> <span class="pre">or</span> <span class="pre">sensors.',</span> <span class="pre">'Detector</span> <span class="pre">angular</span> <span class="pre">acceptance</span> <span class="pre">uses</span> <span class="pre">a</span> <span class="pre">separate</span> <span class="pre">Lambertian</span> <span class="pre">approximation.')</span></span><a class="headerlink" href="#MomentRT.transport.SP3.model_notes" title="Link to this definition">#</a></dt>
+<span class="sig-name descname"><span class="pre">model_notes</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">tuple</span><span class="p"><span class="pre">[</span></span><span class="pre">str</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="p"><span class="pre">...</span></span><span class="p"><span class="pre">]</span></span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">(&quot;SP3</span> <span class="pre">is</span> <span class="pre">a</span> <span class="pre">steady-state</span> <span class="pre">simplified</span> <span class="pre">P3</span> <span class="pre">angular-moment</span> <span class="pre">approximation;</span> <span class="pre">it</span> <span class="pre">uses</span> <span class="pre">each</span> <span class="pre">material's</span> <span class="pre">normalized</span> <span class="pre">phase-function</span> <span class="pre">moments</span> <span class="pre">through</span> <span class="pre">degree</span> <span class="pre">3.&quot;,</span> <span class="pre">'SP3</span> <span class="pre">projects</span> <span class="pre">uniform</span> <span class="pre">launch</span> <span class="pre">cones</span> <span class="pre">onto</span> <span class="pre">Marshak</span> <span class="pre">moments,</span> <span class="pre">requires</span> <span class="pre">zero-reflectance</span> <span class="pre">Robin</span> <span class="pre">conditions</span> <span class="pre">on</span> <span class="pre">illuminated</span> <span class="pre">faces,</span> <span class="pre">permits</span> <span class="pre">reflecting</span> <span class="pre">unilluminated</span> <span class="pre">faces,</span> <span class="pre">and</span> <span class="pre">requires</span> <span class="pre">equal</span> <span class="pre">internal</span> <span class="pre">refractive</span> <span class="pre">indices.',</span> <span class="pre">'SP3</span> <span class="pre">agreement</span> <span class="pre">with</span> <span class="pre">a</span> <span class="pre">slab</span> <span class="pre">reference</span> <span class="pre">verifies</span> <span class="pre">this</span> <span class="pre">implementation</span> <span class="pre">for</span> <span class="pre">that</span> <span class="pre">case,</span> <span class="pre">not</span> <span class="pre">accuracy</span> <span class="pre">for</span> <span class="pre">arbitrary</span> <span class="pre">geometries</span> <span class="pre">or</span> <span class="pre">sensors.',</span> <span class="pre">'Detector</span> <span class="pre">angular</span> <span class="pre">acceptance</span> <span class="pre">uses</span> <span class="pre">a</span> <span class="pre">separate</span> <span class="pre">Lambertian</span> <span class="pre">approximation.')</span></span><a class="headerlink" href="#MomentRT.transport.SP3.model_notes" title="Link to this definition">#</a></dt>
 <dd></dd></dl>
 
 <dl class="py method">
@@ -4070,12 +4092,12 @@ index-mismatched boundaries are not implemented by this P3 solver.</p>
 <p class="rubric">Notes</p>
 <p>Six even harmonics are solved with linear tetrahedral FEM; ten odd
 harmonics are reconstructed elementwise. Materials provide normalized
-scattering phase-function moments. Illumination is isotropic over
-the incoming hemisphere. P3 is an angular approximation and requires
+scattering phase-function moments. Incident radiance is uniform
+within each launch cone. P3 is an angular approximation and requires
 validation for the intended configuration.</p>
 <dl class="py attribute">
 <dt class="sig sig-object py" id="MomentRT.transport.P3.model_notes">
-<span class="sig-name descname"><span class="pre">model_notes</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">tuple</span><span class="p"><span class="pre">[</span></span><span class="pre">str</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="p"><span class="pre">...</span></span><span class="p"><span class="pre">]</span></span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">('P3</span> <span class="pre">is</span> <span class="pre">a</span> <span class="pre">steady-state</span> <span class="pre">full</span> <span class="pre">three-dimensional</span> <span class="pre">angular-moment</span> <span class="pre">approximation</span> <span class="pre">through</span> <span class="pre">degree</span> <span class="pre">3,</span> <span class="pre">not</span> <span class="pre">a</span> <span class="pre">solution</span> <span class="pre">of</span> <span class="pre">the</span> <span class="pre">full</span> <span class="pre">radiative</span> <span class="pre">transfer</span> <span class="pre">equation.',</span> <span class="pre">'P3</span> <span class="pre">assumes</span> <span class="pre">isotropic</span> <span class="pre">incoming</span> <span class="pre">diffuse</span> <span class="pre">radiance</span> <span class="pre">and</span> <span class="pre">supports</span> <span class="pre">only</span> <span class="pre">zero-reflectance</span> <span class="pre">Robin</span> <span class="pre">faces</span> <span class="pre">with</span> <span class="pre">equal</span> <span class="pre">refractive</span> <span class="pre">index</span> <span class="pre">throughout;</span> <span class="pre">reflecting</span> <span class="pre">faces</span> <span class="pre">and</span> <span class="pre">index</span> <span class="pre">jumps</span> <span class="pre">are</span> <span class="pre">unsupported.',</span> <span class="pre">'Detector</span> <span class="pre">angular</span> <span class="pre">acceptance</span> <span class="pre">uses</span> <span class="pre">a</span> <span class="pre">Lambertian</span> <span class="pre">approximation;</span> <span class="pre">validate</span> <span class="pre">the</span> <span class="pre">selected</span> <span class="pre">model</span> <span class="pre">against</span> <span class="pre">an</span> <span class="pre">independent</span> <span class="pre">reference</span> <span class="pre">for</span> <span class="pre">the</span> <span class="pre">intended</span> <span class="pre">use.')</span></span><a class="headerlink" href="#MomentRT.transport.P3.model_notes" title="Link to this definition">#</a></dt>
+<span class="sig-name descname"><span class="pre">model_notes</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">tuple</span><span class="p"><span class="pre">[</span></span><span class="pre">str</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="p"><span class="pre">...</span></span><span class="p"><span class="pre">]</span></span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">('P3</span> <span class="pre">is</span> <span class="pre">a</span> <span class="pre">steady-state</span> <span class="pre">full</span> <span class="pre">three-dimensional</span> <span class="pre">angular-moment</span> <span class="pre">approximation</span> <span class="pre">through</span> <span class="pre">degree</span> <span class="pre">3,</span> <span class="pre">not</span> <span class="pre">a</span> <span class="pre">solution</span> <span class="pre">of</span> <span class="pre">the</span> <span class="pre">full</span> <span class="pre">radiative</span> <span class="pre">transfer</span> <span class="pre">equation.',</span> <span class="pre">'P3</span> <span class="pre">projects</span> <span class="pre">uniform</span> <span class="pre">launch</span> <span class="pre">cones</span> <span class="pre">and</span> <span class="pre">supports</span> <span class="pre">only</span> <span class="pre">zero-reflectance</span> <span class="pre">Robin</span> <span class="pre">faces</span> <span class="pre">with</span> <span class="pre">equal</span> <span class="pre">refractive</span> <span class="pre">index</span> <span class="pre">throughout;</span> <span class="pre">reflecting</span> <span class="pre">faces</span> <span class="pre">and</span> <span class="pre">index</span> <span class="pre">jumps</span> <span class="pre">are</span> <span class="pre">unsupported.',</span> <span class="pre">'Detector</span> <span class="pre">angular</span> <span class="pre">acceptance</span> <span class="pre">uses</span> <span class="pre">a</span> <span class="pre">Lambertian</span> <span class="pre">approximation;</span> <span class="pre">validate</span> <span class="pre">the</span> <span class="pre">selected</span> <span class="pre">model</span> <span class="pre">against</span> <span class="pre">an</span> <span class="pre">independent</span> <span class="pre">reference</span> <span class="pre">for</span> <span class="pre">the</span> <span class="pre">intended</span> <span class="pre">use.')</span></span><a class="headerlink" href="#MomentRT.transport.P3.model_notes" title="Link to this definition">#</a></dt>
 <dd></dd></dl>
 
 <dl class="py attribute">
@@ -4110,7 +4132,7 @@ validation for the intended configuration.</p>
 <td><p>Finite sample with explicitly configured material anisotropies.</p></td>
 </tr>
 <tr class="row-odd"><td><p><strong>source</strong> (<a class="reference internal" href="#MomentRT.source.UniformSurfaceSource" title="MomentRT.source.UniformSurfaceSource"><em>UniformSurfaceSource</em></a><em> or </em><a class="reference internal" href="#MomentRT.source.SurfaceSource" title="MomentRT.source.SurfaceSource"><em>SurfaceSource</em></a>)</p></td>
-<td><p>Incoming isotropic diffuse source on a sample face.</p></td>
+<td><p>Incoming disk or full-face illumination.</p></td>
 </tr>
 <tr class="row-even"><td><p><strong>mesh</strong> (<a class="reference internal" href="#MomentRT.mesh.CartesianMesh" title="MomentRT.mesh.CartesianMesh"><em>CartesianMesh</em></a><em> or </em><a class="reference internal" href="#MomentRT.mesh.TetrahedralMesh" title="MomentRT.mesh.TetrahedralMesh"><em>TetrahedralMesh</em></a>)</p></td>
 <td><p>Nodes spanning the sample.</p></td>
@@ -7433,6 +7455,7 @@ and derivatives (D,G) in W m. Omission uses a local linear model.</p></td>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#MomentRT.source.PointSource"><code class="docutils literal notranslate"><span class="pre">PointSource</span></code></a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#MomentRT.source.UniformSurfaceSource"><code class="docutils literal notranslate"><span class="pre">UniformSurfaceSource</span></code></a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#MomentRT.source.SurfaceSource"><code class="docutils literal notranslate"><span class="pre">SurfaceSource</span></code></a><ul class="nav section-nav flex-column">
+<li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#MomentRT.source.SurfaceSource.launch_sine_squared"><code class="docutils literal notranslate"><span class="pre">SurfaceSource.launch_sine_squared</span></code></a></li>
 <li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#MomentRT.source.SurfaceSource.fiber_on_face"><code class="docutils literal notranslate"><span class="pre">SurfaceSource.fiber_on_face()</span></code></a></li>
 <li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#MomentRT.source.SurfaceSource.on_face"><code class="docutils literal notranslate"><span class="pre">SurfaceSource.on_face()</span></code></a></li>
 </ul>

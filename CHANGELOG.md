@@ -6,6 +6,8 @@ The compatibility and deprecation policy is in [CONTRIBUTING.rst](CONTRIBUTING.r
 
 ## [Unreleased]
 
+## [0.18.0] - 2026-12-17
+
 - Add optional numerical aperture and coupling index to SurfaceSource.fiber_on_face. SP3, P3 and the higher-order moment solvers now project uniform launch cones onto their angular boundary moments.
 - Support multiple launch cones on the same face while conserving injected power. Omitting both angular parameters preserves diffuse illumination. P1 still uses coupled power alone.
 
@@ -210,7 +212,8 @@ The compatibility and deprecation policy is in [CONTRIBUTING.rst](CONTRIBUTING.r
 - An initial layered-sensor Monte Carlo comparison and published reference
   report. Its reference data are superseded by the correction under Unreleased.
 
-[Unreleased]: https://github.com/MartinPdeS/MomentRT/compare/v0.17.0...HEAD
+[Unreleased]: https://github.com/MartinPdeS/MomentRT/compare/v0.18.0...HEAD
+[0.18.0]: https://github.com/MartinPdeS/MomentRT/releases/tag/v0.18.0
 [0.17.0]: https://github.com/MartinPdeS/MomentRT/releases/tag/v0.17.0
 [0.16.1]: https://github.com/MartinPdeS/MomentRT/releases/tag/v0.16.1
 [0.16.0]: https://github.com/MartinPdeS/MomentRT/releases/tag/v0.16.0

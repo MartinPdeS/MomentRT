@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 import copy
+from functools import reduce
 from collections.abc import Iterator, Mapping
 from dataclasses import dataclass
 import numpy as np
@@ -399,21 +400,30 @@ class _PreparedDiffusion:
 
         _, barycentric, weights = self.geometry.quadrature[self.source.face]
 
-        incoming, self.source_sampled_area = self.geometry.source_irradiance(
-            source=self.source,
-        )
+        # Keep distinct launch cones separate when disks share a face. Their
+        # scalar irradiances still add for P1 and for the boundary power balance.
+        members = self.source.sources if isinstance(self.source, MomentRT.source.SurfaceSourceGroup) else (self.source,)
+        total_power = self.source.optical_power.to("W").magnitude
+        self.source_sampled_area = 0.0
+        by_cone: dict[float, NDArray[np.float64]] = {}
+        for member in members:
+            irradiance, area = self.geometry.source_irradiance(source=member)
+            self.source_sampled_area += area
+            irradiance /= total_power
+            extent = member.launch_sine_squared if isinstance(member, MomentRT.source.SurfaceSource) else 1.0
+            if extent in by_cone:
+                by_cone[extent] += irradiance
+            else:
+                by_cone[extent] = irradiance
 
-        self.unit_irradiance = incoming / self.source.optical_power.to("W").magnitude
+        indices = self.geometry.faces[self.source.face].ravel()
+        self.cone_loads: dict[float, NDArray[np.float64]] = {}
+        for extent, irradiance in by_cone.items():
+            local = np.einsum("tq,qa->ta", weights * irradiance, barycentric)
+            self.cone_loads[extent] = np.bincount(indices, weights=local.ravel(), minlength=node_count) * condition.source_factor
 
-        local_load = np.einsum("tq,qa->ta", weights * self.unit_irradiance, barycentric)
-
-        self.unit_load = np.zeros(node_count)
-
-        np.add.at(
-            self.unit_load,
-            self.geometry.faces[self.source.face].ravel(),
-            local_load.ravel() * condition.source_factor,
-        )
+        self.unit_irradiance = reduce(np.add, by_cone.values())
+        self.unit_load = reduce(np.add, self.cone_loads.values())
 
     def solve(
         self,

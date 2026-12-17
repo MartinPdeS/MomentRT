@@ -201,8 +201,8 @@ these measurements. Reflecting faces have zero modeled escape.
 
 The detector does not model angle-dependent Fresnel transmission, refraction,
 lenses, a stand-off distance, or noise. A supplied ``DetectorResponsivity``
-table adds a linear A/W conversion after optical collection. Acceptance is specified as an angular cone, not inferred from a
-numerical aperture. Detector results retain a copy of the aperture
+table adds a linear A/W conversion after optical collection. Use an explicit acceptance half-angle or pass numerical aperture and
+coupling index to ``SurfaceDetector.fiber_on_face``. Detector results retain a copy of the aperture
 configuration, wavelength, and angular model for provenance.
 
 Several detectors read the same undisturbed field independently. Summing

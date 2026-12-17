@@ -24,7 +24,7 @@ class SP3:
     Each material supplies its phase function. Henyey–Greenstein materials
     require anisotropy; isotropic, Rayleigh, and tabulated functions provide
     their own first three normalized Legendre moments.
-    Illumination is isotropic over the incoming hemisphere. Fluence is the
+    Radiance is uniform within each incoming cone. Fluence is the
     zeroth moment, not the first composite unknown. The implementation assumes
     continuous composite moments across internal interfaces and rejects index
     jumps. SP3 is an approximation, and agreement with SP3 slab references does
@@ -33,7 +33,7 @@ class SP3:
 
     model_notes: tuple[str, ...] = (
         "SP3 is a steady-state simplified P3 angular-moment approximation; it uses each material's normalized phase-function moments through degree 3.",
-        "SP3 assumes isotropic incoming diffuse radiance, requires zero-reflectance Robin conditions on illuminated faces, permits reflecting unilluminated faces, and requires equal internal refractive indices.",
+        "SP3 projects uniform launch cones onto Marshak moments, requires zero-reflectance Robin conditions on illuminated faces, permits reflecting unilluminated faces, and requires equal internal refractive indices.",
         "SP3 agreement with a slab reference verifies this implementation for that case, not accuracy for arbitrary geometries or sensors.",
         "Detector angular acceptance uses a separate Lambertian approximation.",
     )
@@ -186,7 +186,12 @@ class _PreparedSP3(_PreparedDiffusion):
 
         drive = self.unit_load * power
 
-        load = np.concatenate((drive, -drive / 4))
+        # The second Marshak drive averages (5 mu² - 3)/2 with the
+        # incident-current measure. Uniform radiance makes mu² uniform.
+        second_drive = np.zeros_like(drive)
+        for extent, component in self.cone_loads.items():
+            second_drive += (1 - 1.25 * extent) * component
+        load = np.concatenate((drive, power * second_drive))
 
         solution = matrix.solve(rhs=load)
 

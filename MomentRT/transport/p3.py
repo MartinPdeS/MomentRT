@@ -25,14 +25,14 @@ class P3:
     -----
     Six even harmonics are solved with linear tetrahedral FEM; ten odd
     harmonics are reconstructed elementwise. Materials provide normalized
-    scattering phase-function moments. Illumination is isotropic over
-    the incoming hemisphere. P3 is an angular approximation and requires
+    scattering phase-function moments. Incident radiance is uniform
+    within each launch cone. P3 is an angular approximation and requires
     validation for the intended configuration.
     """
 
     model_notes: tuple[str, ...] = (
         "P3 is a steady-state full three-dimensional angular-moment approximation through degree 3, not a solution of the full radiative transfer equation.",
-        "P3 assumes isotropic incoming diffuse radiance and supports only zero-reflectance Robin faces with equal refractive index throughout; reflecting faces and index jumps are unsupported.",
+        "P3 projects uniform launch cones and supports only zero-reflectance Robin faces with equal refractive index throughout; reflecting faces and index jumps are unsupported.",
         "Detector angular acceptance uses a Lambertian approximation; validate the selected model against an independent reference for the intended use.",
     )
 
@@ -198,7 +198,7 @@ class P3:
         medium : StructuredMedium
             Finite sample with explicitly configured material anisotropies.
         source : UniformSurfaceSource or SurfaceSource
-            Incoming isotropic diffuse source on a sample face.
+            Incoming disk or full-face illumination.
         mesh : CartesianMesh or TetrahedralMesh
             Nodes spanning the sample.
 
@@ -250,7 +250,7 @@ class PN(P3):
             super().__init__(boundaries=boundaries)
         self.order = order
         self.linear_solver = linear_solver
-        self.model_notes = (f"Experimental {'simplified' if self.simplified else 'full'} angular order {order} with diffuse illumination and Lambertian detection.",)
+        self.model_notes = (f"Experimental {'simplified' if self.simplified else 'full'} angular order {order} with uniform cone illumination and Lambertian detection.",)
 
 
 class SPN(PN):
@@ -389,7 +389,26 @@ class _PreparedP3(_PreparedDiffusion):
 
         power = source.optical_power.to("W").magnitude
 
-        load = np.concatenate([self.unit_load * power * coefficient for coefficient in face_source[self.source.face]])
+        # Diffuse disks share the same projection. Finite cones require
+        # individual angular projections even when their footprints overlap.
+        if self.cone_loads.keys() == {1.0}:
+            drive = face_source[self.source.face][:, None] * self.unit_load
+        else:
+            drive = np.zeros((len(even_modes), count))
+            # The azimuthal mean of Y_lm on a ring is Y_lm(normal) P_l(mu).
+            # Even parity makes the inward and outward normals equivalent.
+            normal = np.zeros((1, 3))
+            normal[0, 2 if self.model.simplified else "xyz".index(self.source.face[0])] = 1
+            axial = P3._harmonics(directions=normal, modes=even_modes)[0]
+            degrees = [degree for degree, _ in even_modes]
+            # Uniform radiance weights sin²(theta) uniformly in incident
+            # current. Each even Legendre polynomial has degree l/2 in sin².
+            abscissae, weights = np.polynomial.legendre.leggauss((order + 3) // 4)
+            for extent, component in self.cone_loads.items():
+                cosines = np.sqrt(1 - extent * (abscissae + 1) / 2)
+                moments = (weights / 2) @ np.polynomial.legendre.legvander(cosines, order)
+                drive += (axial * moments[degrees])[:, None] * component
+        load = drive.ravel() * power
 
         if self.model.linear_solver == "gmres" and len(even_modes) > 1:
             solution = operator.factorize(method="gmres", preconditioner="block_jacobi", blocks=len(even_modes)).solve(rhs=load)

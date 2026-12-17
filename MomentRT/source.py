@@ -527,7 +527,7 @@ class UniformSurfaceSource(_SourceEmission):
 
 class SurfaceSource(UniformSurfaceSource):
     """
-    Circular top-hat incoming diffuse illumination on an axis-aligned face.
+    Circular top-hat illumination on an axis-aligned face.
 
     position is an absolute 3D surface coordinate; radius is the spot radius.
     The entire disk must fit on the selected face. Surface quadrature samples
@@ -626,6 +626,21 @@ class SurfaceSource(UniformSurfaceSource):
         self.position = position.copy()
 
         self.radius = radius.copy()
+        self.numerical_aperture: float | None = None
+        self.coupling_index: float | None = None
+
+    @property
+    def launch_sine_squared(self) -> float:
+        """Return the angular extent of the incident radiance.
+
+        Returns
+        -------
+        float
+            Squared sine of the cone half-angle, or one for diffuse illumination.
+        """
+        if self.numerical_aperture is None or self.coupling_index is None:
+            return 1.0
+        return (self.numerical_aperture / self.coupling_index) ** 2
 
     @classmethod
     def fiber_on_face(
@@ -636,13 +651,15 @@ class SurfaceSource(UniformSurfaceSource):
         coordinates: Quantity,
         core_diameter: Quantity,
         coupling_efficiency: float,
+        numerical_aperture: float | None = None,
+        coupling_index: float | None = None,
         wavelength: Quantity | None = None,
         launched_power: Quantity | None = None,
         spectrum: SourceSpectrum | None = None,
         name: str = "Launch fiber",
     ) -> SurfaceSource:
         """
-        Represent a flush launch fiber by its coupled diffuse disk emission.
+        Launch a uniform disk with constant radiance inside a normal cone.
 
         Parameters
         ----------
@@ -655,7 +672,12 @@ class SurfaceSource(UniformSurfaceSource):
         core_diameter : pint.Quantity
             Positive emitting diameter in length units.
         coupling_efficiency : float
-            Wavelength-independent diffuse coupling fraction in (0, 1].
+            Fraction of launched power entering the sample, in (0, 1].
+        numerical_aperture : float, optional
+            Dimensionless fiber NA in (0, coupling_index]. Omit both angular
+            parameters for diffuse illumination over the inward hemisphere.
+        coupling_index : float, optional
+            Refractive index immediately outside the emitting core.
         wavelength : pint.Quantity or None, optional
             Vacuum wavelength for monochromatic launch.
         launched_power : pint.Quantity or None, optional
@@ -668,15 +690,32 @@ class SurfaceSource(UniformSurfaceSource):
         Returns
         -------
         SurfaceSource
-            Uniform disk with coupled power. Launch angles and specular
-            reflection are not resolved by the diffuse source condition.
+            Uniform disk with coupled power. P1 uses only the incident partial
+            current. Higher orders project the cone onto boundary moments.
+            Fresnel losses and mode structure are not computed.
         """
+        if (numerical_aperture is None) != (coupling_index is None):
+            raise ValueError("Supply numerical_aperture and coupling_index together.")
+        if numerical_aperture is not None and coupling_index is not None:
+            MomentRT._face_geometry.validate_fiber_cone(numerical_aperture=numerical_aperture, coupling_index=coupling_index)
+
         TypedUnit.validate_annotation(coupling_efficiency, annotation=TypedUnit.NoUnit[TypedUnit.Scalar, TypedUnit.Finite], name="coupling_efficiency")
         if not 0 < coupling_efficiency <= 1:
             raise ValueError("coupling_efficiency must be in (0, 1].")
         if spectrum is not None:
             spectrum = SourceSpectrum(wavelengths=spectrum.wavelengths, spectral_power=spectrum.spectral_power * coupling_efficiency)
-        return cls.on_face(sample=sample, face=face, coordinates=coordinates, radius=core_diameter / 2, name=name, wavelength=wavelength, optical_power=None if launched_power is None else launched_power * coupling_efficiency, spectrum=spectrum)
+        source = cls.on_face(
+            sample=sample,
+            face=face,
+            coordinates=coordinates,
+            radius=core_diameter / 2,
+            wavelength=wavelength,
+            optical_power=None if launched_power is None else launched_power * coupling_efficiency,
+            spectrum=spectrum,
+        )
+        source.numerical_aperture = numerical_aperture
+        source.coupling_index = coupling_index
+        return source
 
     @classmethod
     def on_face(

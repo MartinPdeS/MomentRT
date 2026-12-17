@@ -6,6 +6,9 @@ The compatibility and deprecation policy is in [CONTRIBUTING.rst](CONTRIBUTING.r
 
 ## [Unreleased]
 
+- Add optional numerical aperture and coupling index to SurfaceSource.fiber_on_face. SP3, P3 and the higher-order moment solvers now project uniform launch cones onto their angular boundary moments.
+- Support multiple launch cones on the same face while conserving injected power. Omitting both angular parameters preserves diffuse illumination. P1 still uses coupled power alone.
+
 ## [0.17.0] - 2026-12-16
 
 - Require OptiFEM 0.4 or newer for planned assembly, additional direct and iterative P1 solvers and detector-guided refinement.

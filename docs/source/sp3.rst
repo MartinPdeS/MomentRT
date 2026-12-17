@@ -86,9 +86,12 @@ Solving these two equations for the outward currents gives
 The second source term follows from integrating
 :math:`(5|\mu|^3-3|\mu|)` over the inward hemisphere. It cannot be inferred
 from incoming power for an arbitrary angular distribution; the isotropic
-incoming assumption fixes it. ``UniformSurfaceSource`` and ``SurfaceSource``
-use their usual spatial footprints and coupled optical power, now with this
-explicit angular assumption. A reflecting face has :math:`j_1=j_2=0` and
+incoming assumption fixes it for diffuse disks. For a fiber with uniform
+radiance inside a normal cone, write :math:`s=(\mathrm{NA}/n)^2`.
+Averaging :math:`(5\mu^2-3)/2` with the incident-current measure gives
+:math:`1-5s/4`. The two load components become
+:math:`2I_{\mathrm{in}}(1,1-5s/4)`, recovering the diffuse case at
+:math:`s=1`. Contributions from different launch cones add linearly. A reflecting face has :math:`j_1=j_2=0` and
 cannot be illuminated.
 
 Only ``RobinBoundary(effective_reflectance=0)`` is supported by SP3. A single
@@ -111,7 +114,7 @@ Finite-element workflow
 Multiplying each bulk equation by a nodal test function and integrating by
 parts gives two diffusion stiffness matrices, three bulk mass terms, and a
 coupled boundary mass matrix with coefficients :math:`1/2`, :math:`-1/8`,
-and :math:`7/24`. The boundary load is :math:`(2I_{\mathrm{in}},
+and :math:`7/24`. For diffuse illumination the boundary load is :math:`(2I_{\mathrm{in}},
 -I_{\mathrm{in}}/2)`. The resulting symmetric sparse system has twice as many
 nodal unknowns as P1. Material coefficients are sampled at tetrahedron
 centroids; source and detector footprints use boundary triangle quadrature.

@@ -439,10 +439,7 @@ class SurfaceDetector:
             Lambertian disk detector with half-angle arcsin(NA / index).
             Assumes direct coupling without Fresnel or mode-overlap losses.
         """
-        for key, value in (("numerical_aperture", numerical_aperture), ("coupling_index", coupling_index)):
-            TypedUnit.validate_annotation(value, annotation=TypedUnit.NoUnit[TypedUnit.Scalar, TypedUnit.Finite], name=key)
-        if not 0 < numerical_aperture <= coupling_index:
-            raise ValueError("Fiber numerical aperture must be positive and no greater than the coupling index.")
+        MomentRT._face_geometry.validate_fiber_cone(numerical_aperture=numerical_aperture, coupling_index=coupling_index)
         return cls.on_face(sample=sample, face=face, coordinates=coordinates, radius=core_diameter / 2, acceptance_angle=np.arcsin(numerical_aperture / coupling_index) * MomentRT.units.ureg.radian, name=name)
 
     @classmethod

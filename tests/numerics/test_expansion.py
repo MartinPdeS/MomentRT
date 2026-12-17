@@ -181,3 +181,50 @@ def test_disk_reciprocity(slab):
         result = slab.run()
         responses.append((result.detector_power["probe"] / result.detectors["probe"].sampled_area).to("W/m**2").magnitude)
     np.testing.assert_allclose(*responses, rtol=1e-11)
+
+
+@pytest.mark.parametrize("solver", [rt.P1, rt.SP3, rt.P3])
+def test_launch_cone(*, slab: rt.Simulation, solver: type) -> None:
+    """Check flux normalization, angular response and linearity for mixed cones.
+
+    Parameters
+    ----------
+    slab : Simulation
+        Homogeneous Cartesian test problem.
+    solver : type
+        Angular closure to test.
+    """
+    slab.solver = solver(boundaries=slab.solver.boundaries)
+    diffuse = slab.run().fluence.values.magnitude
+    options = dict(sample=slab.medium, face="z_min", coordinates=(-0.8, 0) * u.mm, core_diameter=1.3 * u.mm, wavelength=850 * u.nm, launched_power=2 * u.mW, coupling_efficiency=0.5, coupling_index=1.4)
+    slab.source = rt.SurfaceSource.fiber_on_face(**options, numerical_aperture=1.4)
+    np.testing.assert_allclose(slab.run().fluence.values.magnitude, diffuse, atol=1e-10)
+    narrow = rt.SurfaceSource.fiber_on_face(**options, numerical_aperture=0.22)
+    slab.source = narrow
+    result = slab.run()
+    assert result.energy_balance["incoming_power"].to("mW").magnitude == pytest.approx(1)
+    assert abs(result.energy_balance["residual_power"].to("W").magnitude) < 1e-12
+    field = result.fluence.values.magnitude
+    assert np.allclose(field, diffuse) == (solver is rt.P1)
+    if solver is rt.SP3:
+        slab.solver = rt.SPN(order=3, boundaries=slab.solver.boundaries)
+        np.testing.assert_allclose(slab.run().fluence.values.magnitude, field, atol=1e-9)
+        slab.solver = solver(boundaries=slab.solver.boundaries)
+    second = rt.SurfaceSource.fiber_on_face(**{**options, "coordinates": (-0.8, 1) * u.mm}, numerical_aperture=1.1)
+    slab.source = second
+    other = slab.run().fluence.values.magnitude
+    slab.source = rt.SurfaceSourceGroup(sources=[narrow, second])
+    np.testing.assert_allclose(slab.run().fluence.values.magnitude, field + other, atol=1e-9)
+
+
+def test_launch_constraints(*, slab: rt.Simulation) -> None:
+    """Reject incomplete and impossible cones.
+
+    Parameters
+    ----------
+    slab : Simulation
+        Sample supporting a 1 mm fiber.
+    """
+    for options in ({"numerical_aperture": 0.3}, {"coupling_index": 1.4}, {"numerical_aperture": 1.5, "coupling_index": 1.4}, {"numerical_aperture": 0, "coupling_index": 1.4}):
+        with pytest.raises(ValueError):
+            rt.SurfaceSource.fiber_on_face(sample=slab.medium, face="z_min", coordinates=(0, 0) * u.mm, core_diameter=1 * u.mm, wavelength=850 * u.nm, launched_power=1 * u.mW, coupling_efficiency=1, **options)

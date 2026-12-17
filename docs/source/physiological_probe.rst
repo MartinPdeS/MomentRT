@@ -105,8 +105,17 @@ From optical power to photocurrent
 
 ``SurfaceSource.fiber_on_face`` applies an explicit coupling efficiency to
 the launched power or spectrum and illuminates a disk of the core diameter.
-This is diffuse input. It cannot resolve the angular distribution of a
-collimated launch. A Gaussian spectrum from ``rt.models.spectrum.Gaussian``
+By default this is diffuse input. Supply both ``numerical_aperture`` and
+``coupling_index`` to specify constant radiance inside a normal launch
+cone. The half-angle in the coupling medium is
+:math:`\arcsin(\mathrm{NA}/n)`. A 1 mW launch with 80% efficiency injects
+0.8 mW at any NA. Changing NA at fixed injected power affects SP3 and P3
+through their angular boundary moments. P1 retains only the incoming
+partial current, so its fluence is independent of launch NA at fixed
+footprint and coupled power. The model omits modal structure and
+angle-dependent entrance loss.
+
+A Gaussian spectrum from ``rt.models.spectrum.Gaussian``
 approximates an LED on a finite wavelength grid.
 
 ``SurfaceDetector.fiber_on_face`` uses the geometric half-angle

@@ -8,6 +8,22 @@ from pint import Quantity
 import MomentRT
 
 
+def validate_fiber_cone(*, numerical_aperture: float, coupling_index: float) -> None:
+    """Check that the numerical aperture defines a real half-angle.
+
+    Parameters
+    ----------
+    numerical_aperture : float
+        Positive dimensionless numerical aperture.
+    coupling_index : float
+        Refractive index just outside the core, at least the numerical aperture.
+    """
+    for key, value in (("numerical_aperture", numerical_aperture), ("coupling_index", coupling_index)):
+        TypedUnit.validate_annotation(value, annotation=TypedUnit.NoUnit[TypedUnit.Scalar, TypedUnit.Finite], name=key)
+    if not 0 < numerical_aperture <= coupling_index:
+        raise ValueError("Fiber numerical aperture must be positive and no greater than the coupling index.")
+
+
 def face_position(
     *,
     sample: MomentRT.medium.StructuredMedium,

@@ -66,7 +66,7 @@ Issues = "https://github.com/MartinPdeS/MomentRT/issues"
 Documentation = "https://martinpdes.github.io/MomentRT/docs/latest/"
 
 [tool.setuptools.package-data]
-MomentRT = ["py.typed", "surface_depth.js", "materials/*.csv", "references/*.npz"]
+MomentRT = ["py.typed", "surface_depth.js", "studio/*.html", "studio/*.js", "studio/*.css", "studio/*.svg", "materials/*.csv", "references/*.npz"]
 
 [tool.setuptools.packages.find]
 include = ["MomentRT*"]

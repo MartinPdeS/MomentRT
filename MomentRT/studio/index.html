@@ -1,0 +1,263 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>MomentRT Studio</title>
+    <link rel="icon" type="image/svg+xml" href="/radiance.svg" />
+    <link rel="stylesheet" href="/studio.css" />
+    <script defer src="/plotly.js"></script>
+    <script defer src="/viewport.js"></script>
+    <script defer src="/studio.js"></script>
+    <script defer src="/analysis.js"></script>
+  </head>
+  <body>
+    <header>
+      <button class="brand" id="back" aria-label="MomentRT Studio · Workspace home" title="Workspace home" disabled>
+        <img class="darkLogo" src="/logo-dark.svg" alt="" />
+        <img class="lightLogo" src="/logo-light.svg" alt="" />
+        <img class="compactLogo" src="/radiance.svg" alt="" />
+        <span>Studio</span>
+      </button>
+      <span id="mark">Finite-element light transport</span>
+      <nav hidden id="actions">
+        <button data-i="plus" class="new" title="New">New</button
+        ><button class="open" data-i="folder" title="Open">Open</button
+        ><button id="save" data-i="save" title="Save JSON">Save JSON</button>
+        <button id="copyTab" title="Copy project" data-i="copy">Copy</button>
+        <button id="python" title="Show Python" data-i="code">Python</button>
+        <div id="tabs"></div>
+      </nav>
+      <button id="theme" title="Switch theme"></button>
+    </header>
+    <input hidden type="file" id="file" accept=".json" />
+    <main id="home">
+      <aside>
+        <h1>Workspace</h1>
+        <button class="primary new" data-i="plus">New simulation</button
+        ><button class="open" data-i="folder">Open project</button
+        ><button id="resume" hidden data-i="box">Return to editor</button>
+        <p>Or drop a project JSON file here.</p>
+        <h4 id="savedHeading" data-i="clock" hidden>Saved in this browser</h4>
+        <div id="copies"></div>
+      </aside>
+      <section>
+        <div class="spread">
+          <h2>Explore models</h2>
+        </div>
+        <div id="filters"></div>
+        <div id="gallery"></div>
+        <p>Illustrative contact configurations · Schematic previews</p>
+      </section>
+    </main>
+    <main id="editor" hidden>
+      <div class="workflow">
+        <nav id="sections" aria-label="Simulation sections"></nav>
+        <button id="undo" title="Undo (⌘/Ctrl Z)">↶</button>
+        <button id="redo" title="Redo (⌘/Ctrl Shift Z)">↷</button>
+
+        <button id="check" data-i="check">Validate</button>
+        <button id="cancel" hidden>Cancel</button><button class="primary" id="run" data-i="play">Run simulation</button>
+      </div>
+      <div class="workspace" id="workspace">
+        <section id="viewport">
+          <span class="grip left"></span>
+          <button
+            id="inspectorToggle"
+            title="Hide inspector"
+            aria-label="Hide inspector"
+            aria-expanded="true"
+            aria-controls="inspector"
+          >
+            <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M10 3 5 8l5 5" /></svg>
+          </button>
+          <section id="study" hidden>
+            <div class="spread">
+              <h2>Detector response</h2>
+              <div class="tools">
+                <button id="loadSweep">Open study</button
+                ><input id="sweepFile" hidden type="file" accept=".json" /><button id="saveSweep">Save study</button
+                ><button id="playStudy" hidden>Play</button><button id="studySVG" hidden>SVG</button
+                ><button id="studyPNG" hidden>PNG</button><button id="studyCSV" disabled>Export CSV</button>
+              </div>
+            </div>
+            <p id="progress" role="status"></p>
+            <div id="chart"></div>
+            <div id="runs"></div>
+          </section>
+          <div class="spread">
+            <div id="outputs" hidden></div>
+            <div id="displayTools" hidden>
+              <select id="fieldDisplay" aria-label="Field display">
+                <option value="volume">Volume</option>
+                <option value="single">Single isosurface</option>
+                <option value="isosurfaces">Isosurfaces</option>
+                <option value="slices">Slices</option>
+              </select>
+              <button id="contrast" hidden>Inclusion effect</button>
+              <input id="isoValue" type="number" step="any" placeholder="Auto" aria-label="Isosurface threshold" />
+            </div>
+            <div id="colorTools" hidden>
+              <label
+                >Scale
+                <select id="colorScale" data-info="Scale">
+                  <option value="asinh">Asinh</option>
+                  <option value="linear">Linear</option>
+                  <option value="log">Log</option>
+                </select></label
+              >
+              <label
+                >Palette<select id="palette">
+                  <option>Marine</option>
+                  <option>Viridis</option>
+                  <option>Inferno</option>
+                  <option>Turbo</option>
+                  <option>Coolwarm</option>
+                </select></label
+              >
+            </div>
+            <button id="sceneButton" hidden popovertarget="sceneMenu" data-i="layers">Scene</button>
+            <div id="camera">
+              <button id="iso">3D</button><button id="topView">Top</button><button id="front">Front</button>
+              <button id="perspective" title="Toggle perspective projection">Perspective</button>
+            </div>
+            <div id="meshViews" role="group" aria-label="Mesh view" hidden>
+              <button id="mesh3D">3D edges</button><button id="meshFace">Top face</button>
+            </div>
+          </div>
+          <section id="stage">
+            <div id="views">
+              <div id="scene">
+                <svg id="cube" viewBox="0 0 84 84" aria-label="Orientation cube"></svg>
+                <span class="viewName" hidden></span>
+                <canvas id="volume" hidden></canvas
+                ><canvas id="drawing" aria-label="Interactive sample geometry"></canvas>
+                <div id="legend" hidden></div>
+              </div>
+              <div id="second" hidden>
+                <canvas class="volume"></canvas><canvas class="drawing"></canvas><span class="viewName"></span>
+              </div>
+            </div>
+            <div id="transfer" hidden>
+              <label>Cut X<input class="clip" type="range" value="0" max="99" /></label>
+              <label>Y<input class="clip" type="range" value="0" max="99" /></label>
+              <label>Z<input class="clip" type="range" value="0" max="99" /></label>
+              <div id="comparisonTools"></div>
+            </div>
+            <div id="flowTools" hidden>
+              <label
+                >Flow<select id="flowMode">
+                  <option>Arrows</option>
+                  <option>Streamlines</option>
+                </select></label
+              ><label>Arrow density<input type="range" id="density" min="5" max="16" value="10" /></label>
+              <label
+                >Region<select id="region">
+                  <option value="all">Whole sample</option>
+                </select></label
+              >
+              <span>Surface z = 0 · +z into sample</span>
+            </div>
+            <div id="probe"></div>
+          </section>
+          <div id="plot" hidden></div>
+          <div id="splitter" hidden title="Drag to resize results"></div>
+          <div id="dashboard" hidden></div>
+          <div id="message" role="status"></div>
+        </section>
+        <aside id="inspector">
+          <div id="inspectorScroll">
+            <h3 class="spread"><span id="heading"></span><button id="visibility" hidden></button></h3>
+            <div id="fields"></div>
+            <div id="studyControls" hidden>
+              <div id="studyTargets"></div>
+              <label
+                >Vary<select id="parameter">
+                  <option value="solver">Solver</option>
+                  <option value="step">Global mesh size (mm)</option>
+                  <option value="distance">S1 to D1 (mm)</option>
+                  <option value="power">S1 power (mW)</option>
+                  <option value="baseAbsorption">Base absorption (mm⁻¹)</option>
+                </select></label
+              >
+              <label
+                >Spacing<select id="spacing">
+                  <option>List</option>
+                  <option>Linear</option>
+                  <option>Log</option>
+                </select></label
+              >
+              <label><span id="seriesLabel">Values</span><input id="series" /></label>
+              <label
+                >Also vary<select id="secondKey">
+                  <option value="">None</option>
+                </select></label
+              >
+              <div id="axisB" hidden>
+                <label
+                  >Spacing<select id="spacingB">
+                    <option>List</option>
+                    <option>Linear</option>
+                    <option>Log</option>
+                  </select></label
+                >
+                <label><span id="labelB">Values</span><input id="seriesB" /></label
+                ><label>Map<select id="mapDetector"></select></label>
+              </div>
+              <p>
+                List up to 12 values per axis. For linear or log spacing enter start, end, count. Runs use independent
+                copies.
+              </p>
+              <label
+                >Plot<select id="metric">
+                  <option value="coupling">Coupling (%)</option>
+                  <option value="power">Collected power (µW)</option>
+                </select></label
+              >
+              <p>Coupling is the share of total injected power collected by each detector. All sources are active.</p>
+              <div class="tools">
+                <button id="startStudy" class="primary">Run study</button><button id="pauseStudy">Pause</button
+                ><button id="stopStudy" disabled>Stop after run</button>
+              </div>
+            </div>
+          </div>
+          <section id="infoView" aria-label="Info View">
+            <div>
+              <svg aria-hidden="true" viewBox="0 0 16 16">
+                <circle cx="8" cy="8" r="6.5" />
+                <path d="M8 7v5M8 4v1.5" /></svg
+              ><strong id="infoTitle">Info View</strong>
+            </div>
+            <p id="infoText">Hover over a control or use Tab to learn what it does.</p>
+          </section>
+        </aside>
+      </div>
+    </main>
+    <footer id="statusbar">
+      <div id="simulationStatus">
+        <span id="state" role="status"></span><button hidden id="previous">Previous solution</button
+        ><button id="diagnostics"></button>
+      </div>
+      <small class="author">Author <strong>Martin Poinsinet de Sivry-Houle</strong></small>
+    </footer>
+    <section id="sceneMenu" popover="auto" aria-label="Scene options"></section>
+    <dialog id="paletteDialog">
+      <div class="spread">
+        <input id="query" placeholder="Find a command…" aria-label="Find a command" /><button
+          onclick="this.closest('dialog').close()"
+        >
+          Close
+        </button>
+      </div>
+      <div id="matches"></div>
+    </dialog>
+    <dialog id="reportDialog">
+      <div class="spread">
+        <h2 id="reportTitle"></h2>
+        <button id="downloadCode">Download .py</button><button id="closeReport">Close</button>
+      </div>
+      <pre id="reportBody"></pre>
+    </dialog>
+    <div id="notice" hidden role="alert"></div>
+  </body>
+</html>

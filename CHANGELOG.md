@@ -6,6 +6,8 @@ The compatibility and deprecation policy is in [CONTRIBUTING.rst](CONTRIBUTING.r
 
 ## [Unreleased]
 
+## [0.19.1] - 2026-12-23
+
 - Add coverage, browser asset and README checks to the development workflow.
 - Include test configuration, supporting tools and example scripts in the source distribution.
 
@@ -227,7 +229,8 @@ The compatibility and deprecation policy is in [CONTRIBUTING.rst](CONTRIBUTING.r
 - An initial layered-sensor Monte Carlo comparison and published reference
   report. Its reference data are superseded by the correction under Unreleased.
 
-[Unreleased]: https://github.com/MartinPdeS/MomentRT/compare/v0.19.0...HEAD
+[Unreleased]: https://github.com/MartinPdeS/MomentRT/compare/v0.19.1...HEAD
+[0.19.1]: https://github.com/MartinPdeS/MomentRT/releases/tag/v0.19.1
 [0.19.0]: https://github.com/MartinPdeS/MomentRT/releases/tag/v0.19.0
 [0.18.1]: https://github.com/MartinPdeS/MomentRT/releases/tag/v0.18.1
 [0.18.0]: https://github.com/MartinPdeS/MomentRT/releases/tag/v0.18.0

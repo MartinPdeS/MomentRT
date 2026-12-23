@@ -307,7 +307,7 @@ the P1 approximation limit the interpretation of near-surface values.
 
 .. rst-class:: sphx-glr-timing
 
-   **Total running time of the script:** (0 minutes 16.859 seconds)
+   **Total running time of the script:** (0 minutes 16.318 seconds)
 
 
 .. _sphx_glr_download_gallery_inverse_problems_adjoint_banana.py:

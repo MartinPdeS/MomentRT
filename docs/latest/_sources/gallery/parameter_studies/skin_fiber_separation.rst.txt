@@ -394,7 +394,7 @@ preserves any negative nodal artifacts reported in the diagnostics above.
 
 .. rst-class:: sphx-glr-timing
 
-   **Total running time of the script:** (0 minutes 56.191 seconds)
+   **Total running time of the script:** (0 minutes 54.443 seconds)
 
 
 .. _sphx_glr_download_gallery_parameter_studies_skin_fiber_separation.py:

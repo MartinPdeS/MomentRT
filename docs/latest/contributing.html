@@ -7,7 +7,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
-    <title>Contributing to MomentRT &#8212; MomentRT 0.19.0 documentation</title>
+    <title>Contributing to MomentRT &#8212; MomentRT 0.19.1 documentation</title>
   
   
   
@@ -36,7 +36,7 @@
     <link rel="stylesheet" type="text/css" href="_static/sg_gallery-rendered-html.css?v=1277b6f3" />
     <link rel="stylesheet" type="text/css" href="_static/sphinx-design.min.css?v=6a604523" />
     <link rel="stylesheet" type="text/css" href="_static/martinpdes_layout.css?v=47ef99a5" />
-    <link rel="stylesheet" type="text/css" href="_static/martinpdes_brand.css?v=0a4cfd6e" />
+    <link rel="stylesheet" type="text/css" href="_static/martinpdes_brand.css?v=050412cf" />
     <link rel="stylesheet" type="text/css" href="_static/layout.css?v=1307682e" />
   
   <!-- So that users can add custom icons -->
@@ -45,7 +45,7 @@
   <link rel="preload" as="script" href="_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08" />
 <link rel="preload" as="script" href="_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08" />
 
-    <script src="_static/documentation_options.js?v=8a079089"></script>
+    <script src="_static/documentation_options.js?v=2347e4ef"></script>
     <script src="_static/doctools.js?v=fd6eb6e6"></script>
     <script src="_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="_static/sg-tags.js?v=d80f6fa4"></script>
@@ -54,7 +54,7 @@
     <script>
         DOCUMENTATION_OPTIONS.theme_version = '0.25.0';
         DOCUMENTATION_OPTIONS.theme_switcher_json_url = 'https://raw.githubusercontent.com/MartinPdeS/MomentRT/documentation_page/version_switcher.json';
-        DOCUMENTATION_OPTIONS.theme_switcher_version_match = '0.19.0';
+        DOCUMENTATION_OPTIONS.theme_switcher_version_match = '0.19.1';
         DOCUMENTATION_OPTIONS.show_version_warning_banner =
             true;
         </script>
@@ -67,7 +67,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.19.0" />
+  <meta name="docsearch:version" content="0.19.1" />
   
     
     <script src="_static/searchtools.js"></script>
@@ -591,6 +591,13 @@ GNU Make is optional: the module commands below can be run directly.</p>
 </section>
 <section id="checks-before-submitting-a-change">
 <h2>Checks before submitting a change<a class="headerlink" href="#checks-before-submitting-a-change" title="Link to this heading">#</a></h2>
+<p>Run <code class="docutils literal notranslate"><span class="pre">.venv/bin/python</span> <span class="pre">-m</span> <span class="pre">pre_commit</span> <span class="pre">install</span></code> to enable local hooks.
+Use <code class="docutils literal notranslate"><span class="pre">make</span> <span class="pre">coverage</span> <span class="pre">PYTHON=.venv/bin/python</span></code> for branch coverage in
+<code class="docutils literal notranslate"><span class="pre">htmlcov/index.html</span></code> and <code class="docutils literal notranslate"><span class="pre">coverage.xml</span></code>. For browser changes, run
+<code class="docutils literal notranslate"><span class="pre">make</span> <span class="pre">frontend-check</span></code> with Node.js 22 to verify JavaScript syntax,
+element IDs and asset references. The bundled editor lives in
+<code class="docutils literal notranslate"><span class="pre">MomentRT/studio/</span></code>. The standalone application has its own
+<a class="reference external" href="https://github.com/MartinPdeS/MomentRT-Studio">MomentRT-Studio repository</a>.</p>
 <div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="go">make check typecheck docstring-check PYTHON=.venv/bin/python</span>
 <span class="go">git diff --check</span>
 </pre></div>
@@ -706,7 +713,7 @@ workflow and package artifacts.</p>
 <p>Edit <code class="docutils literal notranslate"><span class="pre">readme.yml</span></code> and run the following commands from the repository root. Commit the generated README with its inputs.</p>
 <div class="highlight-sh notranslate"><div class="highlight"><pre><span></span>python<span class="w"> </span>-m<span class="w"> </span>pip<span class="w"> </span>install<span class="w"> </span>--group<span class="w"> </span>readme
 make<span class="w"> </span>readme<span class="w"> </span><span class="nv">PYTHON</span><span class="o">=</span>python
-mps-maintenance<span class="w"> </span>readme<span class="w"> </span>--check
+make<span class="w"> </span>readme-check<span class="w"> </span><span class="nv">PYTHON</span><span class="o">=</span>python
 </pre></div>
 </div>
 </section>

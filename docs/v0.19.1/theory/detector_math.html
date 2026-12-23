@@ -1,0 +1,795 @@
+<!DOCTYPE html>
+
+
+<html lang="en" data-content_root="../" data-theme="auto">
+
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+    <title>From a matrix solve to a sensitivity banana &#8212; MomentRT 0.19.1 documentation</title>
+  
+  
+  
+  <script data-cfasync="false">
+    document.documentElement.dataset.mode = localStorage.getItem("mode") || "auto";
+    document.documentElement.dataset.theme = localStorage.getItem("theme") || "auto";
+  </script>
+  <!--
+    this give us a css class that will be invisible only if js is disabled
+  -->
+  <noscript>
+    <style>
+      .pst-js-only { display: none !important; }
+
+    </style>
+  </noscript>
+  
+  <!-- Loaded before other Sphinx assets -->
+  <link href="../_static/styles/theme.css?digest=635c5482e65e7b04ff08" rel="stylesheet" />
+<link href="../_static/styles/pydata-sphinx-theme.css?digest=635c5482e65e7b04ff08" rel="stylesheet" />
+
+    <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=03e43079" />
+    <link rel="stylesheet" type="text/css" href="../_static/sg_gallery.css?v=c83e6b79" />
+    <link rel="stylesheet" type="text/css" href="../_static/sg_gallery-binder.css?v=f4aeca0c" />
+    <link rel="stylesheet" type="text/css" href="../_static/sg_gallery-dataframe.css?v=2082cf3c" />
+    <link rel="stylesheet" type="text/css" href="../_static/sg_gallery-rendered-html.css?v=1277b6f3" />
+    <link rel="stylesheet" type="text/css" href="../_static/sphinx-design.min.css?v=6a604523" />
+    <link rel="stylesheet" type="text/css" href="../_static/martinpdes_layout.css?v=47ef99a5" />
+    <link rel="stylesheet" type="text/css" href="../_static/martinpdes_brand.css?v=050412cf" />
+    <link rel="stylesheet" type="text/css" href="../_static/layout.css?v=1307682e" />
+  
+  <!-- So that users can add custom icons -->
+  <script defer src="../_static/scripts/fontawesome.js?digest=635c5482e65e7b04ff08"></script>
+  <!-- Pre-loaded scripts that we'll load fully later -->
+  <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08" />
+<link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08" />
+
+    <script src="../_static/documentation_options.js?v=2347e4ef"></script>
+    <script src="../_static/doctools.js?v=fd6eb6e6"></script>
+    <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
+    <script src="../_static/sg-tags.js?v=d80f6fa4"></script>
+    <script data-sd-tabs-storage-prefix="sphinx-design-tab-id-" src="../_static/design-tabs.js?v=fcb327ea"></script>
+    <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-mml-chtml.js"></script>
+    <script>DOCUMENTATION_OPTIONS.pagename = 'theory/detector_math';</script>
+    <script>
+        DOCUMENTATION_OPTIONS.theme_version = '0.25.0';
+        DOCUMENTATION_OPTIONS.theme_switcher_json_url = 'https://raw.githubusercontent.com/MartinPdeS/MomentRT/documentation_page/version_switcher.json';
+        DOCUMENTATION_OPTIONS.theme_switcher_version_match = '0.19.1';
+        DOCUMENTATION_OPTIONS.show_version_warning_banner =
+            true;
+        </script>
+    <script>DOCUMENTATION_OPTIONS.search_as_you_type = false;</script>
+    <script src="../_static/martinpdes_ui.js?v=30bbec54"></script>
+    <link rel="icon" href="../_static/radiance.svg"/>
+    <link rel="index" title="Index" href="../genindex.html" />
+    <link rel="search" title="Search" href="../search.html" />
+    <link rel="next" title="Which tissue changes can a sensor distinguish?" href="inference.html" />
+    <link rel="prev" title="Modulation, angular order and refracting interfaces" href="transport_extensions.html" />
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <meta name="color-scheme" content="light dark"/>
+  <meta name="docsearch:language" content="en"/>
+  <meta name="docsearch:version" content="0.19.1" />
+  
+    
+    <script src="../_static/searchtools.js"></script>
+    <script src="../_static/language_data.js"></script>
+    <script src="../searchindex.js"></script>
+  
+  </head>
+  
+    
+    <body data-default-mode="auto"
+          data-mpd-layout="docs"
+          >
+  
+
+  
+  
+  <div id="pst-skip-link" class="skip-link d-print-none"><a href="#main-content">Skip to main content</a></div>
+
+  
+    
+    <div class="mpd-masthead d-print-none">
+      <div class="mpd-masthead-inner bd-page-width">
+        <span class="mpd-byline">
+          <span class="mpd-mark" aria-hidden="true"></span>
+          <span>Martin Poinsinet de Sivry-Houle</span>
+        </span>
+        
+          <details class="mpd-projects"><summary>Projects</summary><nav>
+            <a href="https://martinpdes.github.io/PyMieSim/">PyMieSim</a><a href="https://martinpdes.github.io/DeepPeak/">DeepPeak</a><a href="https://martinpdes.github.io/TypedUnit/">TypedUnit</a>
+          </nav></details>
+        
+      </div>
+    </div>
+  
+
+  
+  <div id="pst-scroll-pixel-helper"></div>
+  
+  <button type="button" class="btn rounded-pill" id="pst-back-to-top">
+    <i class="fa-solid fa-arrow-up"></i>Back to top</button>
+  
+  
+  
+  
+  <dialog id="pst-search-dialog">
+    
+<form class="bd-search d-flex align-items-center"
+      action="../search.html"
+      method="get">
+  <i class="fa-solid fa-magnifying-glass"></i>
+  <input type="search"
+         class="form-control"
+         name="q"
+         placeholder="Search the docs ..."
+         aria-label="Search the docs ..."
+         autocomplete="off"
+         autocorrect="off"
+         autocapitalize="off"
+         spellcheck="false"/>
+  <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd>K</kbd></span>
+</form>
+  </dialog>
+
+  <div class="pst-async-banner-revealer d-none">
+  <aside id="bd-header-version-warning" class="d-none d-print-none" aria-label="Version warning"></aside>
+</div>
+
+  
+    <header id="pst-header" class="bd-header navbar navbar-expand-lg bd-navbar d-print-none">
+<div class="bd-header__inner bd-page-width">
+  <button type="button" class="pst-navbar-icon sidebar-toggle primary-toggle" aria-label="Site navigation" aria-expanded="false" aria-controls="pst-primary-sidebar-modal">
+    <span class="fa-solid fa-bars"></span>
+  </button>
+  
+  
+  <div class="col-lg-3 navbar-header-items__start">
+    
+      <div class="navbar-item">
+
+  
+    
+  
+
+<a class="navbar-brand logo" href="../index.html">
+  
+  
+  
+  
+  
+    
+    
+      
+    
+    
+    <img src="../_static/logo-light.svg" class="logo__image only-light" alt="MomentRT deterministic light transport"/>
+    <img src="../_static/logo-dark.svg" class="logo__image only-dark pst-js-only" alt="MomentRT deterministic light transport"/>
+  
+  
+</a></div>
+    
+  </div>
+  
+  <div class="col-lg-9 navbar-header-items">
+    
+    <div class="me-auto navbar-header-items__center">
+      
+        <div class="navbar-item">
+<nav>
+  <ul class="bd-navbar-elements navbar-nav">
+    
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../getting_started.html">
+    Start
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../guide.html">
+    Guide
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../gallery/index.html">
+    Examples
+  </a>
+</li>
+
+
+<li class="nav-item current active">
+  <a class="nav-link nav-internal" href="index.html">
+    Theory
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../reference/index.html">
+    Reference
+  </a>
+</li>
+
+  </ul>
+</nav></div>
+      
+    </div>
+    
+    
+    <div class="navbar-header-items__end">
+      
+        <div class="navbar-item navbar-persistent--container">
+          
+
+<button type="button" class="btn search-button-field search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+ <i class="fa-solid fa-magnifying-glass"></i>
+ <span class="search-button__default-text">Search</span>
+ <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd class="kbd-shortcut__modifier">K</kbd></span>
+</button>
+        </div>
+      
+      
+        <div class="navbar-item">
+<div class="version-switcher__container dropdown pst-js-only">
+  <button id="pst-version-switcher-button-2"
+    type="button"
+    class="version-switcher__button btn btn-sm dropdown-toggle"
+    data-bs-toggle="dropdown"
+    aria-haspopup="listbox"
+    aria-controls="pst-version-switcher-list-2"
+    aria-label="Version switcher list"
+  >
+    Choose version  <!-- this text may get changed later by javascript -->
+    <span class="caret"></span>
+  </button>
+  <div id="pst-version-switcher-list-2"
+    class="version-switcher__menu dropdown-menu list-group-flush py-0"
+    role="listbox" aria-labelledby="pst-version-switcher-button-2">
+    <!-- dropdown will be populated by javascript on page load -->
+  </div>
+</div></div>
+      
+        <div class="navbar-item">
+
+<div class="theme-switch-container dropdown pst-js-only" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Color mode">
+  <button type="button" class="btn btn-sm nav-link pst-navbar-icon theme-switch-button dropdown-toggle" aria-label="Color mode" data-bs-toggle="dropdown">
+    <i class="theme-switch fa-solid fa-sun fa-lg" data-mode="light" title="Light"></i>
+    <i class="theme-switch fa-solid fa-moon fa-lg" data-mode="dark" title="Dark"></i>
+    <i class="theme-switch fa-solid fa-circle-half-stroke fa-lg" data-mode="auto" title="System Settings"></i>
+  </button>
+  <ul class="dropdown-menu dropdown-menu-end">
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="auto"><i class="fa-solid fa-circle-half-stroke fa-lg me-1"></i>System Settings</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="light"><i class="fa-solid fa-sun fa-lg me-1"></i>Light</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="dark"><i class="fa-solid fa-moon fa-lg me-1"></i>Dark</button></li>
+  </ul>
+</div></div>
+      
+        <div class="navbar-item"><ul class="navbar-icon-links"
+    aria-label="Icon Links">
+        <li class="nav-item">
+          
+          
+          
+          
+          
+          
+          
+          
+          <a href="https://github.com/MartinPdeS/MomentRT" title="GitHub" class="nav-link pst-navbar-icon" rel="noopener" target="_blank" data-bs-toggle="tooltip" data-bs-placement="bottom"><i class="fa-brands fa-github fa-lg" aria-hidden="true"></i><span class="visually-hidden">GitHub</span></a>
+        </li>
+        <li class="nav-item">
+          
+          
+          
+          
+          
+          
+          
+          
+          <a href="https://pypi.org/project/MomentRT/" title="PyPI" class="nav-link pst-navbar-icon" rel="noopener" target="_blank" data-bs-toggle="tooltip" data-bs-placement="bottom"><i class="fa-solid fa-box fa-lg" aria-hidden="true"></i><span class="visually-hidden">PyPI</span></a>
+        </li>
+        <li class="nav-item">
+          
+          
+          
+          
+          
+          
+          
+          
+          <a href="https://anaconda.org/MartinPdeS/MomentRT" title="Anaconda" class="nav-link pst-navbar-icon" rel="noopener" target="_blank" data-bs-toggle="tooltip" data-bs-placement="bottom"><i class="fa-brands fa-python fa-lg" aria-hidden="true"></i><span class="visually-hidden">Anaconda</span></a>
+        </li>
+</ul></div>
+      
+    </div>
+    
+  </div>
+  
+  
+    <div class="navbar-persistent--mobile">
+
+<button type="button" class="btn search-button-field search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+ <i class="fa-solid fa-magnifying-glass"></i>
+ <span class="search-button__default-text">Search</span>
+ <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd class="kbd-shortcut__modifier">K</kbd></span>
+</button>
+    </div>
+  
+
+  
+    <button type="button" class="pst-navbar-icon sidebar-toggle secondary-toggle" aria-label="On this page" aria-expanded="false" aria-controls="pst-secondary-sidebar-modal">
+      <span class="fa-solid fa-outdent"></span>
+    </button>
+  
+</div>
+
+    </header>
+  
+  
+
+
+  <div class="bd-container">
+    <div class="bd-container__inner bd-page-width">
+      
+      
+      
+      <dialog id="pst-primary-sidebar-modal" tabindex="-1"></dialog>
+      <div id="pst-primary-sidebar" class="bd-sidebar-primary bd-sidebar">
+        
+
+  
+  <div class="sidebar-header-items sidebar-primary__section">
+    
+    
+      <div class="sidebar-header-items__center">
+        
+          
+          
+            <div class="navbar-item">
+<nav>
+  <ul class="bd-navbar-elements navbar-nav">
+    
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../getting_started.html">
+    Start
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../guide.html">
+    Guide
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../gallery/index.html">
+    Examples
+  </a>
+</li>
+
+
+<li class="nav-item current active">
+  <a class="nav-link nav-internal" href="index.html">
+    Theory
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../reference/index.html">
+    Reference
+  </a>
+</li>
+
+  </ul>
+</nav></div>
+          
+        
+      </div>
+    
+    
+    
+      <div class="sidebar-header-items__end">
+        
+          <div class="navbar-item">
+<div class="version-switcher__container dropdown pst-js-only">
+  <button id="pst-version-switcher-button-3"
+    type="button"
+    class="version-switcher__button btn btn-sm dropdown-toggle"
+    data-bs-toggle="dropdown"
+    aria-haspopup="listbox"
+    aria-controls="pst-version-switcher-list-3"
+    aria-label="Version switcher list"
+  >
+    Choose version  <!-- this text may get changed later by javascript -->
+    <span class="caret"></span>
+  </button>
+  <div id="pst-version-switcher-list-3"
+    class="version-switcher__menu dropdown-menu list-group-flush py-0"
+    role="listbox" aria-labelledby="pst-version-switcher-button-3">
+    <!-- dropdown will be populated by javascript on page load -->
+  </div>
+</div></div>
+        
+          <div class="navbar-item">
+
+<div class="theme-switch-container dropdown pst-js-only" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Color mode">
+  <button type="button" class="btn btn-sm nav-link pst-navbar-icon theme-switch-button dropdown-toggle" aria-label="Color mode" data-bs-toggle="dropdown">
+    <i class="theme-switch fa-solid fa-sun fa-lg" data-mode="light" title="Light"></i>
+    <i class="theme-switch fa-solid fa-moon fa-lg" data-mode="dark" title="Dark"></i>
+    <i class="theme-switch fa-solid fa-circle-half-stroke fa-lg" data-mode="auto" title="System Settings"></i>
+  </button>
+  <ul class="dropdown-menu dropdown-menu-end">
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="auto"><i class="fa-solid fa-circle-half-stroke fa-lg me-1"></i>System Settings</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="light"><i class="fa-solid fa-sun fa-lg me-1"></i>Light</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="dark"><i class="fa-solid fa-moon fa-lg me-1"></i>Dark</button></li>
+  </ul>
+</div></div>
+        
+          <div class="navbar-item"><ul class="navbar-icon-links"
+    aria-label="Icon Links">
+        <li class="nav-item">
+          
+          
+          
+          
+          
+          
+          
+          
+          <a href="https://github.com/MartinPdeS/MomentRT" title="GitHub" class="nav-link pst-navbar-icon" rel="noopener" target="_blank" data-bs-toggle="tooltip" data-bs-placement="bottom"><i class="fa-brands fa-github fa-lg" aria-hidden="true"></i><span class="visually-hidden">GitHub</span></a>
+        </li>
+        <li class="nav-item">
+          
+          
+          
+          
+          
+          
+          
+          
+          <a href="https://pypi.org/project/MomentRT/" title="PyPI" class="nav-link pst-navbar-icon" rel="noopener" target="_blank" data-bs-toggle="tooltip" data-bs-placement="bottom"><i class="fa-solid fa-box fa-lg" aria-hidden="true"></i><span class="visually-hidden">PyPI</span></a>
+        </li>
+        <li class="nav-item">
+          
+          
+          
+          
+          
+          
+          
+          
+          <a href="https://anaconda.org/MartinPdeS/MomentRT" title="Anaconda" class="nav-link pst-navbar-icon" rel="noopener" target="_blank" data-bs-toggle="tooltip" data-bs-placement="bottom"><i class="fa-brands fa-python fa-lg" aria-hidden="true"></i><span class="visually-hidden">Anaconda</span></a>
+        </li>
+</ul></div>
+        
+      </div>
+    
+  </div>
+  
+    <div class="sidebar-primary-items__start sidebar-primary__section">
+        <div class="sidebar-primary-item pst-sidebar-collapse"><button type="button" id="pst-collapse-sidebar-button" aria-expanded="true" aria-controls="pst-primary-sidebar">
+  <svg class="pst-icon" role="img" aria-hidden="true" focusable="false" viewBox="0 0 16 16" xmlns="http://www.w3.org/2000/svg">
+    <path fill="currentColor" d="M3 15.5C2.36232 15.5 1.74874 15.2564 1.28478 14.8189C0.820828 14.3815 0.541576 13.7832 0.504167 13.1467L0.5 13L0.5 3C0.499965 2.36232 0.743605 1.74874 1.18107 1.28478C1.61854 0.820828 2.21676 0.541576 2.85333 0.504167L3 0.5L13 0.5C13.6377 0.499965 14.2513 0.743605 14.7152 1.18107C15.1792 1.61854 15.4584 2.21676 15.4958 2.85333L15.5 3L15.5 13C15.5 13.6377 15.2564 14.2513 14.8189 14.7152C14.3815 15.1792 13.7832 15.4584 13.1467 15.4958L13 15.5L3 15.5ZM3 13.8333L10.5 13.8333L10.5 2.16667L3 2.16667C2.79589 2.16669 2.59889 2.24163 2.44636 2.37726C2.29383 2.5129 2.19638 2.69979 2.1725 2.9025L2.16667 3L2.16667 13C2.16669 13.2041 2.24163 13.4011 2.37726 13.5536C2.5129 13.7062 2.69979 13.8036 2.9025 13.8275L3 13.8333ZM6.65583 10.325L6.5775 10.2558L4.91083 8.58917C4.76735 8.44567 4.68116 8.25476 4.66843 8.05223C4.65569 7.84971 4.71729 7.6495 4.84167 7.48917L4.91083 7.41083L6.5775 5.74417C6.72747 5.59471 6.9287 5.50794 7.14032 5.50148C7.35194 5.49502 7.55809 5.56935 7.7169 5.70937C7.8757 5.8494 7.97525 6.04463 7.99533 6.25539C8.01541 6.46616 7.95451 6.67667 7.825 6.84417L7.75583 6.9225L6.67917 8L7.75583 9.0775C7.89931 9.22099 7.98551 9.41191 7.99824 9.61443C8.01097 9.81695 7.94938 10.0172 7.825 10.1775L7.75583 10.2558C7.61234 10.3993 7.42142 10.4855 7.2189 10.4982C7.01638 10.511 6.81617 10.4494 6.65583 10.325Z"/>
+  </svg>
+  <span class="pst-collapse-sidebar-label">Collapse Sidebar</span>
+  <span class="pst-expand-sidebar-label">Expand Sidebar</span>
+</button></div>
+        <div class="sidebar-primary-item">
+
+
+  
+
+
+
+<nav class="bd-docs-nav bd-links" aria-label="Section Navigation">
+  <p class="bd-links__title">
+    
+    <a href="index.html">Theory and finite element method</a>
+    
+  </p>
+  <div class="bd-toc-item navbar-nav"><ul class="current nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="../theory.html">P1 transport model</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../finite_element.html">Finite-sample FEM</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../time_dependent.html">Time-dependent P1 and telegrapher equation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="transport_extensions.html">Modulation, angular order and refracting interfaces</a></li>
+<li class="toctree-l1 current active"><a aria-current="page" class="current reference internal" href="#">From a matrix solve to a sensitivity banana</a></li>
+<li class="toctree-l1"><a class="reference internal" href="inference.html">Which tissue changes can a sensor distinguish?</a></li>
+</ul></div>
+  
+</nav></div>
+    </div>
+  
+  
+  <div class="sidebar-primary-items__end sidebar-primary__section">
+      <div class="sidebar-primary-item">
+<div id="ethical-ad-placement"
+      class="flat"
+      data-ea-publisher="readthedocs"
+      data-ea-type="readthedocs-sidebar"
+      data-ea-manual="true">
+</div></div>
+  </div>
+
+
+      </div>
+      
+      <main id="main-content" class="bd-main" role="main">
+        
+        
+          <div class="bd-content">
+            <div class="bd-article-container">
+              
+              <div class="bd-header-article d-print-none">
+<div class="header-article-items header-article__inner">
+  
+    <div class="header-article-items__start">
+      
+        <div class="header-article-item">
+
+<nav aria-label="Breadcrumb" class="d-print-none">
+  <ul class="bd-breadcrumbs">
+    
+    <li class="breadcrumb-item breadcrumb-home">
+      <a href="../index.html" class="nav-link" aria-label="Home">
+        <i class="fa-solid fa-house"></i>
+      </a>
+    </li>
+    
+    <li class="breadcrumb-item"><a href="index.html" class="nav-link">Theory and finite element method</a></li>
+    
+    <li class="breadcrumb-item active" aria-current="page"><span class="ellipsis">From a matrix solve to a sensitivity banana</span></li>
+  </ul>
+</nav>
+</div>
+      
+    </div>
+  
+  
+</div>
+</div>
+              
+              
+              
+                
+<div id="searchbox"></div>
+                <article class="bd-article">
+                  
+  
+  
+  
+  <section id="from-a-matrix-solve-to-a-sensitivity-banana">
+<h1>From a matrix solve to a sensitivity banana<a class="headerlink" href="#from-a-matrix-solve-to-a-sensitivity-banana" title="Link to this heading">#</a></h1>
+<p>A bright region in a fluence plot receives a lot of light. How much does
+that region affect a particular detector? Answering this requires a second
+field that measures the detector’s response to a local change. The same
+field helps decide where to spend extra mesh resolution.</p>
+<section id="which-work-can-the-solver-reuse">
+<h2>Which work can the solver reuse?<a class="headerlink" href="#which-work-can-the-solver-reuse" title="Link to this heading">#</a></h2>
+<p>For linear tetrahedra, write the <a class="reference internal" href="../finite_element.html"><span class="doc">finite P1 system</span></a>
+as <span class="math notranslate nohighlight">\(Au=b\)</span>. Let <span class="math notranslate nohighlight">\(K_e,M_e\)</span> denote local gradient and mass
+matrices and <span class="math notranslate nohighlight">\(B_f\)</span> the boundary mass matrix. With local contributions
+scattered to global node indices,</p>
+<div class="math notranslate nohighlight">
+\[A=\sum_e(D_e K_e+\mu_{a,e} M_e)+\sum_f\beta_f B_f,\qquad
+D_e=\frac{1}{3(\mu_{a,e}+\mu'_{s,e})}.\]</div>
+<p>Here <span class="math notranslate nohighlight">\(\beta_f\)</span> is the Robin leakage coefficient. The field has units
+W m⁻², the matrix has units m² and the load has units W. The assembled
+operator is symmetric. For any nodal vector representing a field <span class="math notranslate nohighlight">\(w\)</span>,</p>
+<div class="math notranslate nohighlight">
+\[w^TAw=\int_V(D|\nabla w|^2+\mu_a w^2)\,dV+
+         \int_{\partial V}\beta w^2\,dS.\]</div>
+<p>Positive diffusion and nonnegative absorption and leakage give a
+nonnegative quadratic form. Absorption or leakage must also constrain
+constant fields on each connected component to obtain positive
+definiteness. This is the basis for using conjugate gradients (CG).</p>
+<div class="pst-scrollable-table-container"><table class="table" id="id1">
+<caption><span class="caption-text">What changes between solves?</span><a class="headerlink" href="#id1" title="Link to this table">#</a></caption>
+<colgroup>
+<col style="width: 28.0%" />
+<col style="width: 34.0%" />
+<col style="width: 38.0%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head"><p>Experiment</p></th>
+<th class="head"><p>Reusable work</p></th>
+<th class="head"><p>Work to repeat</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>Move the source at fixed wavelength and material</p></td>
+<td><p>Operator and solver setup</p></td>
+<td><p>Sample each footprint and solve for the new load.</p></td>
+</tr>
+<tr class="row-odd"><td><p>Move the detector</p></td>
+<td><p>Forward field and retained solver</p></td>
+<td><p>Sample the aperture and solve its adjoint for derivatives.</p></td>
+</tr>
+<tr class="row-even"><td><p>Sweep wavelengths on a fixed mesh</p></td>
+<td><p>Geometry, connectivity and assembly plan</p></td>
+<td><p>Update coefficients and numerical factors. CG can start from the preceding solution.</p></td>
+</tr>
+<tr class="row-odd"><td><p>Refine the mesh</p></td>
+<td><p>Physical inputs</p></td>
+<td><p>Rebuild geometry, labels and operators. Resample all contacts.</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>LU is the default direct solver. LDLᵀ exploits symmetry and can reuse
+symbolic analysis when only entries change. Retaining adjoints keeps
+separate solver state so a later wavelength cannot overwrite the earlier
+one. <code class="docutils literal notranslate"><span class="pre">workers</span></code> limits native assembly parallelism.</p>
+<p>Assembled CG can use diagonal scaling (Jacobi), an incomplete Cholesky
+factor or algebraic multigrid (AMG). These change how CG approaches the
+solution. The targeted equation stays the same. <code class="docutils literal notranslate"><span class="pre">auto</span></code> currently
+selects CG. Matrix-free CG instead applies local element contributions
+to a vector without storing the global sparse matrix. It has no
+preconditioner here, so lower storage can cost extra iterations.</p>
+<p>For a real comparison, run <code class="docutils literal notranslate"><span class="pre">python</span> <span class="pre">tools/benchmark_transport.py</span></code>.
+Compare detector power on the <strong>same mesh</strong> against LU, then compare
+powers across meshes. The first experiment probes algebraic error. The
+second includes geometry and quadrature error. A small relative residual
+<span class="math notranslate nohighlight">\(\|Au-b\|_2/\|b\|_2\)</span> can coexist with a poorly sampled detector.</p>
+</section>
+<section id="why-solve-the-transpose">
+<h2>Why solve the transpose?<a class="headerlink" href="#why-solve-the-transpose" title="Link to this heading">#</a></h2>
+<p>With fixed detector position, angular acceptance and boundary conditions,
+write collected power as <span class="math notranslate nohighlight">\(P=c^Tu-p_0\)</span>. The vector <span class="math notranslate nohighlight">\(c\)</span> includes
+the detector aperture weights and leakage. The term <span class="math notranslate nohighlight">\(p_0\)</span> accounts for
+incident illumination on that face. Hold source and detector fixed and
+differentiate with respect to a coefficient <span class="math notranslate nohighlight">\(q_e\)</span> in element <span class="math notranslate nohighlight">\(e\)</span>.</p>
+<div class="math notranslate nohighlight">
+\[\begin{split}A\,\partial_{q_e}u &amp;= -(\partial_{q_e}A)u,\\
+A^Tz &amp;= c,\\
+\partial_{q_e}P &amp;= -z^T(\partial_{q_e}A)u.\end{split}\]</div>
+<p>One adjoint solve supplies derivatives for all tetrahedra. Symmetry allows
+reuse of the forward solver. The adjoint <span class="math notranslate nohighlight">\(z\)</span> is dimensionless.
+Changing the source, acceptance or a boundary coefficient may introduce
+additional derivatives of the load or measurement rule.</p>
+<p>Both absorption and reduced scattering change diffusion by
+<span class="math notranslate nohighlight">\(\partial D/\partial q=-3D^2\)</span>. Only absorption also changes the
+mass term. Define <span class="math notranslate nohighlight">\(V_e\)</span> as tetrahedron volume. The two derivatives
+returned in W m are</p>
+<div class="math notranslate nohighlight">
+\[\begin{split}G_{s,e} &amp;= 3D_e^2 V_e\,\nabla u_e\cdot\nabla z_e,\\
+G_{a,e} &amp;= G_{s,e}-z_e^TM_eu_e,\qquad
+M_e=\frac{V_e}{20}(I+\mathbf 1\mathbf 1^T).\end{split}\]</div>
+<p>The mass term is the integral of forward fluence times detector
+importance. Its spatial concentration gives the familiar banana.
+The gradient term can change sign, especially close to a contact.
+Using only the product of the fields would omit this contribution.
+Compare the <a class="reference internal" href="../gallery/inverse_problems/adjoint_banana.html"><span class="doc">three-dimensional banana</span></a>
+with the <a class="reference internal" href="../gallery/inverse_problems/banana_absorber.html"><span class="doc">moving absorber</span></a>.</p>
+</section>
+<section id="from-a-derivative-to-a-depth-profile">
+<h2>From a derivative to a depth profile<a class="headerlink" href="#from-a-derivative-to-a-depth-profile" title="Link to this heading">#</a></h2>
+<p>For positive baseline power the signed relative loss weight is
+<span class="math notranslate nohighlight">\(w_e=-G_e/P\)</span> in metres. A uniform small coefficient increase
+<span class="math notranslate nohighlight">\(\Delta q\)</span> over a region gives
+<span class="math notranslate nohighlight">\(-\Delta P/P\simeq\Delta q\sum_{e\in R}w_e\)</span>.
+For example, a summed weight of 2 mm and an increment of 0.001 mm⁻¹
+predict a 0.2% loss. A negative weight predicts an increase.</p>
+<p><code class="docutils literal notranslate"><span class="pre">density</span></code> bins tetrahedra into Cartesian cells and divides the sum of
+weights by the sum of volumes. The result is in m⁻². This prevents a
+cell from appearing less important merely because it was subdivided.
+<code class="docutils literal notranslate"><span class="pre">depth_profile</span></code> integrates the density over each depth slab, returning
+metres. Its cumulative form sums from the low-z face. A signed cumulative
+curve can decrease. Its last sample must agree with the whole-domain
+sum of region weights.</p>
+<p>For two detectors <span class="math notranslate nohighlight">\(i,j\)</span> define an element density
+<span class="math notranslate nohighlight">\(d_{i,e}=w_{i,e}/V_e\)</span>. <code class="docutils literal notranslate"><span class="pre">spatial_metrics</span></code> evaluates</p>
+<div class="math notranslate nohighlight">
+\[\begin{split}C_{ij}&amp;=\frac{\sum_e V_e d_{i,e}d_{j,e}}
+ {\sqrt{\sum_e V_e d_{i,e}^2}\sqrt{\sum_e V_e d_{j,e}^2}},\\
+V_{\mathrm{eff},i}&amp;=\frac{(\sum_e V_e|d_{i,e}|)^2}
+                               {\sum_e V_e d_{i,e}^2}.\end{split}\]</div>
+<p>Identical nonzero maps give overlap one. Opposite signs can give negative
+overlap. A constant density confined to a volume gives that exact volume
+as its effective volume. Scaling the map leaves both metrics unchanged.
+Compare actual powers and noise before choosing between detectors.</p>
+</section>
+<section id="refining-for-a-specific-detector">
+<h2>Refining for a specific detector<a class="headerlink" href="#refining-for-a-specific-detector" title="Link to this heading">#</a></h2>
+<p>For a fixed discrete operator the exact algebraic output error equals
+<span class="math notranslate nohighlight">\(z^T(b-A\tilde u)\)</span> for an approximate solution <span class="math notranslate nohighlight">\(\tilde u\)</span>.
+After a good linear solve that residual is tiny even on a coarse mesh.
+For mesh refinement, <code class="docutils literal notranslate"><span class="pre">run_adaptive</span></code> uses local finite-element residual
+indicators for both fields. Marking uses facet-averaged loads. Each new
+solve samples the contact geometry again at quadrature points.</p>
+<p>Let <span class="math notranslate nohighlight">\(\eta_e^{u},\eta_e^{z}\)</span> be the two nonnegative indicators.
+Rank elements by <span class="math notranslate nohighlight">\(r_e=\eta_e^{u}\eta_e^{z}\)</span> and mark the smallest
+leading set <span class="math notranslate nohighlight">\(S\)</span> reaching the requested fraction <span class="math notranslate nohighlight">\(\theta\)</span>,</p>
+<div class="math notranslate nohighlight">
+\[\sum_{e\in S}r_e\ge\theta\sum_e r_e.\]</div>
+<p>Thus <code class="docutils literal notranslate"><span class="pre">fraction=0.5</span></code> targets half the total weight, which can occupy far
+fewer than half the cells. This product is a marking heuristic. It gives
+no certified error bound.</p>
+<p>For two consecutive refinements the scan requires
+<span class="math notranslate nohighlight">\(|P_k-P_{k-1}|/P_k\le\)</span> <code class="docutils literal notranslate"><span class="pre">tolerance</span></code> and both sampled area errors
+<span class="math notranslate nohighlight">\(|A_\mathrm{sampled}/A_\mathrm{geometric}-1|\)</span> within
+<code class="docutils literal notranslate"><span class="pre">area_tolerance</span></code>. A run that exhausts its budget still returns its last
+solution. Check <code class="docutils literal notranslate"><span class="pre">converged</span></code>, examine the history, and compare with
+<a class="reference internal" href="../convergence.html"><span class="doc">independent mesh sequences</span></a>. An inclusion missed
+on every starting element may generate no signal to drive refinement.</p>
+</section>
+</section>
+
+
+  
+
+                </article>
+              
+              
+              
+              
+              
+            </div>
+            
+            
+              
+                <dialog id="pst-secondary-sidebar-modal" tabindex="-1"></dialog>
+                <div id="pst-secondary-sidebar" class="bd-sidebar-secondary bd-toc"><div class="sidebar-secondary-items sidebar-secondary__inner">
+
+
+  <div class="sidebar-secondary-item">
+<div
+    id="pst-page-navigation-heading-2"
+    class="page-toc tocsection onthispage">
+    <i class="fa-solid fa-list"></i> On this page
+  </div>
+  <nav id="pst-page-toc-nav" class="page-toc" aria-labelledby="pst-page-navigation-heading-2">
+    <ul class="pst-show_toc_level nav section-nav flex-column">
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#which-work-can-the-solver-reuse">Which work can the solver reuse?</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#why-solve-the-transpose">Why solve the transpose?</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#from-a-derivative-to-a-depth-profile">From a derivative to a depth profile</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#refining-for-a-specific-detector">Refining for a specific detector</a></li>
+</ul>
+  </nav></div>
+
+</div></div>
+              
+            
+          </div>
+          <footer class="bd-footer-content">
+            
+          </footer>
+        
+      </main>
+    </div>
+  </div>
+  
+  <!-- Scripts loaded after <body> so the DOM is not blocked -->
+  <script defer src="../_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08"></script>
+<script defer src="../_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08"></script>
+
+  <footer class="bd-footer">
+<div class="bd-footer__inner bd-page-width">
+  
+  
+    <div class="footer-items__center">
+      
+        <div class="footer-item">
+
+  <p class="copyright">
+    
+      © Copyright Martin Poinsinet de Sivry-Houle.
+      <br/>
+    
+  </p>
+</div>
+      
+    </div>
+  
+  
+</div>
+
+  </footer>
+  </body>
+</html>

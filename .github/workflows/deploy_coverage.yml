@@ -29,7 +29,7 @@ jobs:
       # Fork pull requests do not receive a writable token.
       - name: Post coverage comment
         if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.fork == false
-        uses: py-cov-action/python-coverage-comment-action@a05be3d2e8a6272d3ef5fb2840ab20368bb2eb71
+        uses: py-cov-action/python-coverage-comment-action@281cb0dcb5b15d4773037d51873558fddc5a7df8
         with:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           MINIMUM_GREEN: 90

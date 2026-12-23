@@ -54,10 +54,10 @@ keywords = [
 ]
 
 [project.optional-dependencies]
-release = ["martinpdes-maintenance==0.2.5"]
-testing = ["scipy>=1.12", "martinpdes-maintenance[testing]==0.2.5"]
+release = ["martinpdes-maintenance==0.2.9"]
+testing = ["scipy>=1.12", "martinpdes-maintenance[testing]==0.2.9"]
 documentation = ["scipy>=1.12", "MartinPdeS-docs>=0.11.0"]
-dev = ["scipy>=1.12", "martinpdes-maintenance[dev]==0.2.5"]
+dev = ["scipy>=1.12", "martinpdes-maintenance[dev]==0.2.9"]
 
 [project.urls]
 Homepage = "https://github.com/MartinPdeS/MomentRT"
@@ -79,10 +79,6 @@ citation = "CITATION.cff"
 zenodo = ".zenodo.json"
 changelog = "CHANGELOG.md"
 repository = "MartinPdeS/MomentRT"
-
-[tool.pytest.ini_options]
-testpaths = ["tests"]
-pythonpath = ["."]
 
 [tool.mypy]
 python_version = "3.12"

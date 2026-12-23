@@ -4,3 +4,10 @@ include CONTRIBUTING.rst
 include CITATION.cff
 include .zenodo.json
 include conda.recipe/meta.yaml
+include pytest.ini .coveragerc .flake8 ruff.toml makefile readme.yml
+recursive-include tools *.mjs *.py
+include docs/quickstart.py
+include docs/images/logo-light.svg docs/images/logo-dark.svg
+recursive-include docs/examples *.py
+include docs/source/gallery_config.py
+recursive-include tests *.py

@@ -1,6 +1,6 @@
-target-version = "py310"
+target-version = "py312"
 line-length = 300
-extend-exclude = ["development", "docs", "build", "htmlcov"]
+extend-exclude = ["development", "docs/_build", "docs/source/gallery", "build", "htmlcov"]
 
 [lint]
 select = ["E9", "F63", "F7", "F82"]

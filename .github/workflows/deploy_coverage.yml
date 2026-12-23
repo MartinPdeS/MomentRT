@@ -20,14 +20,11 @@ jobs:
         with:
           python-version: "3.12"
           install-command: >-
-            python -m pip install --upgrade pip "martinpdes-maintenance[packaging]==0.2.5" && python -m pip install -e ".[testing]"
+            python -m pip install --upgrade pip "martinpdes-maintenance[packaging]==0.2.9" && python -m pip install -e ".[testing]"
           fetch-depth: 0
 
       - name: Run pytest with coverage
-        run: >-
-          python -m pytest --cov=MomentRT --import-mode=importlib
-          --cov-config=.coveragerc --cov-report=term-missing
-          --cov-report=xml:coverage.xml tests
+        run: make coverage PYTHON=python
 
       # Fork pull requests do not receive a writable token.
       - name: Post coverage comment

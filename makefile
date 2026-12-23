@@ -1,6 +1,6 @@
 .DEFAULT_GOAL := help
 
-PYTHON ?= .venv/bin/python
+PYTHON ?= $(or $(wildcard $(HOME)/Desktop/GitRepositories/git-repo_venv/bin/python),$(wildcard .venv/bin/python),python3)
 BUILD_DIR ?= build
 TAG_VERSION ?= $(or $(VERSION),$(filter v%,$(MAKECMDGOALS)))
 RELEASE_KIND := $(filter major minor patch,$(MAKECMDGOALS))
@@ -22,6 +22,10 @@ help:
 	@echo "  make typecheck             Check Python API type hints"
 	@echo "  make docstring-check       Validate NumPy-style API docstrings"
 	@echo "  make stubcheck             Report native binding stub support"
+	@echo "  make coverage              Run tests with HTML and XML coverage reports"
+	@echo "  make frontend-check        Check Studio assets and JavaScript syntax"
+	@echo "  make readme                Generate README.rst from readme.yml"
+	@echo "  make readme-check          Verify the generated README"
 	@echo "  make test                  Run the test suite"
 	@echo "  make check                 Run quality and tests"
 	@echo "  make docs                  Build the executable example gallery"
@@ -35,8 +39,12 @@ help:
 configure:
 	@echo "MomentRT has no native build to configure."
 
-build package-check:
+build:
 	$(PYTHON) -m build
+
+package-check: build
+	@version=$$($(PYTHON) -c 'import tomllib; print(tomllib.load(open("pyproject.toml", "rb"))["project"]["version"])'); \
+	$(PYTHON) -m twine check --strict dist/momentrt-$$version-py3-none-any.whl dist/momentrt-$$version.tar.gz
 
 install:
 	$(PYTHON) -m pip install .
@@ -53,6 +61,7 @@ rebuild:
 
 editable:
 	$(PYTHON) -m pip install -e .
+	cd .. && env -u PYTHONPATH $(abspath $(shell command -v $(PYTHON))) -c "import MomentRT; print(MomentRT.__file__)"
 
 clean:
 	rm -rf $(BUILD_DIR) dist
@@ -72,6 +81,17 @@ stubcheck:
 
 test:
 	$(PYTHON) -m pytest
+
+.PHONY: coverage frontend-check readme-check
+coverage:
+	$(PYTHON) -m pytest --cov=MomentRT --cov-config=.coveragerc --cov-report=term-missing --cov-report=html --cov-report=xml
+
+frontend-check:
+	node tools/check_frontend.mjs
+	node --check MomentRT/surface_depth.js
+
+readme-check:
+	$(PYTHON) -m martinpdes_maintenance.cli readme --check
 
 check: quality test
 

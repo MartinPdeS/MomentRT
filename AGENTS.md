@@ -53,9 +53,11 @@ MomentRT is a Python package for deterministic light transport using angular-mom
 
 ## Verification
 
-- Reuse `.venv`. Choose checks appropriate to the change; run `make typecheck docstring-check PYTHON=.venv/bin/python` for annotation/docstring changes and focused validation for minor changes and `make check PYTHON=.venv/bin/python` when broader code changes warrant it. Run `git diff --check` when applicable. Tests live under `tests/`, organized by API, physics, numerics, reference and packaging behavior.
+- Edit `readme.yml` and run `make readme readme-check` for README changes. Run `make frontend-check` for changes to browser assets and `make coverage` for branch coverage.
+
+- Use `~/Desktop/GitRepositories/git-repo_venv/bin/python` for local tests, examples and pip installs unless another environment is requested. Flag dependency conflicts before changing the shared environment. Prefer editable installs and verify imports outside the checkout with `PYTHONPATH` unset. Choose checks appropriate to the change; run `make typecheck docstring-check` for annotation/docstring changes and focused validation for minor changes and `make check` when broader code changes warrant it. Run `git diff --check` when applicable. Tests live under `tests/`, organized by API, physics, numerics, reference and packaging behavior.
 - For numerical or physical changes, add meaningful independent references and validation: test units, boundary/source conventions, energy accounting, mesh and source resolution, and convergence as applicable. Energy balance alone does not validate a transport approximation.
-- For documentation or packaging changes, run the relevant build or metadata checks when the change warrants them: `make docs PYTHON=.venv/bin/python`, `make package-check PYTHON=.venv/bin/python`, or `make release-check PYTHON=.venv/bin/python`. Inspect generated gallery output when examples or the scraper change.
+- For documentation or packaging changes, run the relevant build or metadata checks when the change warrants them: `make docs`, `make package-check`, or `make release-check`. Inspect generated gallery output when examples or the scraper change.
 - For visualization changes, check the rendered interactive figures in a real browser in addition to relevant automated tests. Verify coordinates, labels, units, and interaction without requiring visualization dependencies for core imports.
 - Keep GitHub workflows aligned with the `master` branch and the MPSActions reusable workflow contracts. The conda recipe is noarch: publish a single artifact rather than a matrix of duplicate filenames. Validate workflow syntax and check wheel installation outside the checkout when changing CI.
 
@@ -70,6 +72,6 @@ Apply these conventions to new and edited Python code. Leave unrelated existing 
 - Avoid redundant self-alias imports such as `from package.module import Name as Name`; import the name directly unless the alias clarifies its meaning.
 - Keep simple, single-purpose UI component calls on one line when practical, even when a text string is long. Use multiline formatting when several arguments or nested components make the call easier to read.
 - Prefer descriptive variable and parameter names over abbreviations, including for local values and callback parameters.
-- Avoid extracting a helper used only once unless it improves clarity or separates behavior that belongs in another layer.
+- Keep single-use logic inline. Preserve reusable APIs and required callbacks. Show setup, inputs with units, execution and results in reading order in examples.
 - Keep callbacks focused on reading inputs, calling a service or workflow, and returning outputs. Move domain decisions and complicated data conversion into the appropriate service or workflow module.
 - Write comments to explain non-obvious reasoning, scientific assumptions, or compatibility constraints; do not use them to narrate code that is already clear.

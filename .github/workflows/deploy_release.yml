@@ -32,7 +32,7 @@ jobs:
       conda_test_import: MomentRT
       conda_channels: martinpdes,conda-forge
       release_validation_command: >-
-        python -m pip install "martinpdes-maintenance==0.2.5" &&
+        python -m pip install "martinpdes-maintenance==0.2.9" &&
         python -m martinpdes_maintenance.cli check --version "${GITHUB_REF_NAME#v}"
     secrets:
       PYPI_API_TOKEN: ${{ secrets.PYPI_API_TOKEN }}

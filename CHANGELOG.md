@@ -6,6 +6,9 @@ The compatibility and deprecation policy is in [CONTRIBUTING.rst](CONTRIBUTING.r
 
 ## [Unreleased]
 
+- Add coverage, browser asset and README checks to the development workflow.
+- Include test configuration, supporting tools and example scripts in the source distribution.
+
 ## [0.19.0] - 2026-12-18
 
 - Share one solver setup across independent monochromatic P1, SP3 and P3 source batches.

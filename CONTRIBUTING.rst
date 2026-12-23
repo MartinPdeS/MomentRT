@@ -32,6 +32,14 @@ GNU Make is optional: the module commands below can be run directly.
 Checks before submitting a change
 ---------------------------------
 
+Run ``.venv/bin/python -m pre_commit install`` to enable local hooks.
+Use ``make coverage PYTHON=.venv/bin/python`` for branch coverage in
+``htmlcov/index.html`` and ``coverage.xml``. For browser changes, run
+``make frontend-check`` with Node.js 22 to verify JavaScript syntax,
+element IDs and asset references. The bundled editor lives in
+``MomentRT/studio/``. The standalone application has its own
+`MomentRT-Studio repository <https://github.com/MartinPdeS/MomentRT-Studio>`_.
+
 .. code-block:: console
 
    make check typecheck docstring-check PYTHON=.venv/bin/python
@@ -170,4 +178,4 @@ Edit ``readme.yml`` and run the following commands from the repository root. Com
 
    python -m pip install --group readme
    make readme PYTHON=python
-   mps-maintenance readme --check
+   make readme-check PYTHON=python

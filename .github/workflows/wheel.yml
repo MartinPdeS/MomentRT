@@ -25,10 +25,12 @@ jobs:
         uses: MartinPdeS/MPSActions/actions/setup-python@v2
         with:
           python-version: ${{ matrix.python-version }}
-          install-command: python -m pip install --upgrade pip "martinpdes-maintenance[packaging]==0.2.5"
+          install-command: python -m pip install --upgrade pip "martinpdes-maintenance[packaging]==0.2.9"
 
-      - name: Build the wheel
-        run: python -m build --wheel
+      - name: Build and validate the source archive and wheel
+        run: |
+          python -m build
+          python -m twine check --strict dist/*.whl dist/*.tar.gz
 
       - name: Verify and install the wheel outside the checkout
         run: python tools/check_wheel.py dist/*.whl

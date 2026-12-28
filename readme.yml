@@ -73,6 +73,8 @@ sections:
          - `Broadband detection <https://github.com/MartinPdeS/MomentRT/blob/HEAD/docs/examples/spectral/broadband_detector.py>`__
        * - Can four illuminations locate a buried absorber?
          - `Recover absorption from 16 readings <https://github.com/MartinPdeS/MomentRT/blob/HEAD/docs/examples/inverse_problems/hidden_absorber.py>`__
+
+           `Choose robust detector channels and fit a measured change <https://github.com/MartinPdeS/MomentRT/blob/HEAD/docs/examples/inverse_problems/robust_detector_design.py>`__
 - title: Explore the model in a browser
   content: |-
     `MomentRT Studio <https://github.com/MartinPdeS/MomentRT-Studio>`__ is the local

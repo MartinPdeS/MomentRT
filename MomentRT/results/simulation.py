@@ -394,6 +394,76 @@ class SimulationResult:
         """
         return cast(Quantity | None, self.diagnostics.get("minimum_fluence"))
 
+    def verify(
+        self,
+        *,
+        balance_tolerance: float = 1e-6,
+        residual_tolerance: float = 1e-8,
+        area_tolerance: float = 0.02,
+        reference: Mapping[str, Quantity] | None = None,
+        relative_tolerance: float = 0.01,
+        absolute_tolerance: Quantity | None = None,
+    ) -> dict[str, bool | None]:
+        """
+        Check steady optical outputs without modifying signed data.
+
+        Parameters
+        ----------
+        balance_tolerance : float
+            Maximum absolute power imbalance divided by positive input power.
+        residual_tolerance : float
+            Maximum relative linear residual.
+        area_tolerance : float
+            Maximum relative footprint area error per detector.
+        reference : mapping of str to pint.Quantity, optional
+            Expected scalar collected powers by detector name.
+        relative_tolerance : float
+            Maximum fractional deviation relative to the reference magnitude.
+        absolute_tolerance : pint.Quantity, optional
+            Additional absolute power allowance, default zero watts.
+
+        Returns
+        -------
+        dict of str to bool or None
+            True for passing checks, False for failures and None for unavailable
+            diagnostics. A pass cannot establish convergence or model accuracy.
+        """
+        allowance = 0.0 if absolute_tolerance is None else float(absolute_tolerance.to("W").magnitude)
+        for limit in (balance_tolerance, residual_tolerance, area_tolerance, relative_tolerance, allowance):
+            if not np.isfinite(limit) or limit < 0:
+                raise ValueError("Tolerances must be finite and nonnegative.")
+
+        values = self.fluence.values.magnitude
+        residual = self.linear_relative_residual
+        checks: dict[str, bool | None] = {
+            "Finite fluence": bool(np.size(values) and np.isfinite(values).all()),
+            "Nonnegative fluence": bool(np.size(values) and np.all(values >= 0)),
+            "Linear residual": None if residual is None else bool(0 <= residual <= residual_tolerance),
+            "Power balance": None,
+        }
+
+        balance = self.energy_balance
+        if {"incoming_power", "absorbed_power", "escaping_power"} <= balance.keys():
+            incoming = float(balance["incoming_power"].to("W").magnitude)
+            absorbed = float(balance["absorbed_power"].to("W").magnitude)
+            escaping = float(balance["escaping_power"].to("W").magnitude)
+            checks["Power balance"] = bool(np.isfinite(incoming) and incoming > 0 and abs(incoming - absorbed - escaping) <= balance_tolerance * incoming)
+
+        for name, measurement in self.detectors.items():
+            ratio = (measurement.sampled_area / measurement.geometric_area).to("").magnitude
+            power = measurement.collected_power.to("W").magnitude
+            checks[f"{name} footprint"] = bool(abs(ratio - 1) <= area_tolerance)
+            checks[f"{name} power"] = bool(np.isfinite(power) and power >= 0)
+
+        for name, expected in (reference or {}).items():
+            target = float(expected.to("W").magnitude)
+            if not np.isfinite(target) or name not in self.detectors:
+                raise ValueError(f"Provide a finite reference for a known detector, got {name}.")
+            measured = float(self.detectors[name].collected_power.to("W").magnitude)
+            checks[f"{name} reference"] = abs(measured - target) <= allowance + relative_tolerance * abs(target)
+
+        return checks
+
     def summary(self, *, convergence: MomentRT.results.DetectorConvergenceResult | None = None) -> str:
         """
         Format detector powers, sampling, energy balance, and diagnostics.

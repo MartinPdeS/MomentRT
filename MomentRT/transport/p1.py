@@ -516,7 +516,7 @@ class _PreparedDiffusion:
             solver = matrix.factorize(method=self.method, preconditioner=self.preconditioner, rtol=1e-12)
         else:
             raise RuntimeError("Install an OptiFEM build with computing backend support.")
-        if self.method == "ldlt" and not self.retain_adjoint:
+        if self.method == "ldlt" and not self.retain_adjoint and isinstance(solver, OptiFEM.LinearSolver):
             self.direct = solver
         return solver
 
@@ -531,8 +531,8 @@ class _PreparedDiffusion:
         diffusion_by_region = 1 / (3 * (absorption_by_region + scattering_by_region))
 
         if self.method == "matrix_free":
-            matrix = self.geometry.space.matrix_free(diffusion=diffusion_by_region[self.labels], reaction=absorption_by_region[self.labels], boundary=self.leakage_weights, workers=self.workers)
-            return matrix, absorption_by_region, diffusion_by_region
+            operator = self.geometry.space.matrix_free(diffusion=diffusion_by_region[self.labels], reaction=absorption_by_region[self.labels], boundary=self.leakage_weights, workers=self.workers)
+            return operator, absorption_by_region, diffusion_by_region
         if self.plan is not None:
             matrix = self.plan.assemble(diffusion=diffusion_by_region[self.labels], reaction=absorption_by_region[self.labels], boundary=self.leakage_weights)
             return matrix, absorption_by_region, diffusion_by_region

@@ -6,6 +6,10 @@ The compatibility and deprecation policy is in [CONTRIBUTING.rst](CONTRIBUTING.r
 
 ## [Unreleased]
 
+- Select detector channels against the worst of several sensitivity scenarios. Estimate parameter changes and uncertainties from noise-weighted detector power differences.
+- Reuse only compatible LDLT factors between wavelengths with newer OptiFEM releases.
+- Check signed fluence, linear residuals, power balance, aperture areas and detector references with user-defined tolerances via SimulationResult.verify().
+
 ## [0.19.1] - 2026-12-23
 
 - Add coverage, browser asset and README checks to the development workflow.

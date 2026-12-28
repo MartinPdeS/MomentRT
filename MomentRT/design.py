@@ -42,10 +42,11 @@ class SensorOptimization:
         """
         signal = np.asarray(jacobian.to("W").magnitude)
         sigma = np.asarray(noise.to("W").magnitude)
-        if signal.ndim != 2 or not signal.size or len(names) != len(signal) or len(set(names)) != len(names) or sigma.shape != (len(signal),) or not np.isfinite(signal).all() or not np.isrealobj(signal) or not np.isfinite(sigma).all() or np.any(sigma <= 0):
+        if signal.ndim != 2 or not signal.size or len(names) != len(signal) or len(set(names)) != len(names) or sigma.shape != (len(signal),) or not np.isfinite(signal).all() or not np.isrealobj(signal) or not np.isrealobj(sigma) or not np.isfinite(sigma).all() or np.any(sigma <= 0):
             raise ValueError("Check channel names, real responses and positive finite uncertainties.")
         self.names = tuple(names)
-        self.whitened = signal / sigma[:, None]
+        self._sigma_watts = sigma.copy()
+        self.whitened = signal / self._sigma_watts[:, None]
         self.fisher = self.whitened.T @ self.whitened
         self.singular_values = np.linalg.svd(self.whitened, compute_uv=False)
         self.rank = int(np.linalg.matrix_rank(self.whitened))
@@ -90,7 +91,48 @@ class SensorOptimization:
             names.extend(f"{label}/{key}" for key in study.detectors)
         return cls(names=names, jacobian=np.vstack(rows) * MomentRT.units.ureg.W, noise=noise)
 
-    def optimize(self, *, count: int, target: int | None = None) -> tuple[tuple[str, ...], float]:
+    def fit(
+        self,
+        *,
+        changes: Quantity,
+    ) -> tuple[NDArray[np.float64], NDArray[np.float64], float]:
+        """
+        Estimate local parameter changes from detector power differences.
+
+        Parameters
+        ----------
+        changes : pint.Quantity
+            Signed measured minus baseline powers, shape (channels,), in channel order.
+
+        Returns
+        -------
+        tuple
+            Parameter estimates in multiples of the supplied increments, their
+            covariance of shape (parameters, parameters) in squared increment
+            units, and the sum of squared noise-normalized residuals. Assumes
+            independent known noise and a locally linear response. Rank-deficient
+            designs have no unique estimate and raise ValueError.
+        """
+        delta = np.asarray(changes.to("W").magnitude)
+        if delta.shape != self._sigma_watts.shape or not np.isrealobj(delta) or not np.isfinite(delta).all():
+            raise ValueError("Provide one finite real change in power per channel.")
+        if self.rank < self.whitened.shape[1]:
+            raise ValueError("The chosen channels cannot identify all parameters.")
+        left, singular, right = np.linalg.svd(self.whitened, full_matrices=False)
+        inverse = right.T / singular
+        observed = delta / self._sigma_watts
+        estimate = inverse @ (left.T @ observed)
+        residual = self.whitened @ estimate - observed
+
+        return estimate, inverse @ inverse.T, float(residual @ residual)
+
+    def optimize(
+        self,
+        *,
+        count: int,
+        target: int | None = None,
+        scenarios: Sequence[SensorOptimization] = (),
+    ) -> tuple[tuple[str, ...], float]:
         """
         Select a finite channel subset by information or target contrast.
 
@@ -102,6 +144,11 @@ class SensorOptimization:
             Target parameter column. Other columns are nuisance changes.
             Without a target maximize the log determinant of Fisher information.
 
+        scenarios : sequence of SensorOptimization, optional
+            Alternative designs on the same ordered channels and parameter
+            increments. Maximize the worst score over these and the nominal
+            design. Noise may differ between scenarios.
+
         Returns
         -------
         tuple
@@ -111,25 +158,32 @@ class SensorOptimization:
             raise ValueError("Invalid subset size or too many combinations.")
         if target is not None and (type(target) is not int or not 0 <= target < self.whitened.shape[1]):
             raise ValueError("Invalid target index.")
+        designs = (self, *scenarios)
+        if any(other.names != self.names or other.whitened.shape != self.whitened.shape for other in designs):
+            raise ValueError("Scenarios require the same ordered channels and parameter columns.")
         best = -np.inf
         selected: tuple[str, ...] = ()
         for subset in combinations(range(len(self.names)), count):
-            matrix = self.whitened[list(subset)]
-            if target is None:
-                if np.linalg.matrix_rank(matrix) < matrix.shape[1]:
-                    continue
-                score = float(2 * np.log(np.linalg.svd(matrix, compute_uv=False)).sum())
+            worst = np.inf
+            for design in designs:
+                matrix = design.whitened[list(subset)]
+                if target is None:
+                    if np.linalg.matrix_rank(matrix) < matrix.shape[1]:
+                        break
+                    score = float(2 * np.log(np.linalg.svd(matrix, compute_uv=False)).sum())
+                else:
+                    nuisance = np.delete(matrix, target, axis=1)
+                    signal = matrix[:, target]
+                    if nuisance.shape[1] and np.linalg.matrix_rank(matrix) == np.linalg.matrix_rank(nuisance):
+                        break
+                    score = float(np.linalg.norm(signal - nuisance @ np.linalg.lstsq(nuisance, signal, rcond=None)[0]))
+                    if score == 0:
+                        break
+                worst = min(worst, score)
             else:
-                nuisance = np.delete(matrix, target, axis=1)
-                signal = matrix[:, target]
-                if nuisance.shape[1] and np.linalg.matrix_rank(matrix) == np.linalg.matrix_rank(nuisance):
-                    continue
-                score = float(np.linalg.norm(signal - nuisance @ np.linalg.lstsq(nuisance, signal, rcond=None)[0]))
-                if score == 0:
-                    continue
-            if score > best:
-                best = score
-                selected = tuple(self.names[i] for i in subset)
+                if worst > best:
+                    best = worst
+                    selected = tuple(self.names[i] for i in subset)
         if not selected:
             raise ValueError("No identifiable design for this target and channel count.")
         return selected, best

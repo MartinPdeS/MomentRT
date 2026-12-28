@@ -165,6 +165,8 @@ Choose an experiment
    * - Can four illuminations locate a buried absorber?
      - `Recover absorption from 16 readings <https://github.com/MartinPdeS/MomentRT/blob/HEAD/docs/examples/inverse_problems/hidden_absorber.py>`__
 
+       `Choose robust detector channels and fit a measured change <https://github.com/MartinPdeS/MomentRT/blob/HEAD/docs/examples/inverse_problems/robust_detector_design.py>`__
+
 Explore the model in a browser
 ------------------------------
 

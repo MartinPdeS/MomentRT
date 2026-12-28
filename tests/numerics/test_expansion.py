@@ -327,3 +327,23 @@ def test_device_source_batch(slab, backend):
         np.testing.assert_allclose(results[name].fluence.values.magnitude, direct[name].fluence.values.magnitude, rtol=1e-8, atol=1e-12)
     slab.source = rt.SurfaceSourceGroup(sources=list(sources.values()))
     assert slab.run().detector_power["probe"].magnitude == pytest.approx(sum(row.detector_power["probe"].magnitude for row in results.values()), rel=1e-9)
+
+
+def test_robust_sensor_selection_and_inverse_units() -> None:
+    """A fragile high-gain channel loses to a stable one in the worst case."""
+    nominal = rt.SensorOptimization(names=["near", "far"], jacobian=np.array([[4.0], [2.0]]) * u.pW, noise=np.ones(2) * u.pW)
+    shifted = rt.SensorOptimization(names=["near", "far"], jacobian=np.array([[0.0], [2.0]]) * u.pW, noise=np.ones(2) * u.pW)
+    assert nominal.optimize(count=1)[0] == ("near",)
+    assert nominal.optimize(count=1, scenarios=[shifted])[0] == ("far",)
+    assert nominal.optimize(count=1, target=0, scenarios=[shifted]) == (("far",), 2.0)
+    estimate, covariance, loss = nominal.fit(changes=np.array([0.009, 0.002]) * u.nW)
+    np.testing.assert_allclose(estimate, [2.0])
+    np.testing.assert_allclose(covariance, [[0.05]])
+    assert loss == pytest.approx(5.0)
+    with pytest.raises(ValueError):
+        nominal.fit(changes=np.array([np.nan, 1]) * u.pW)
+    singular = rt.SensorOptimization(names=["far"], jacobian=np.array([[2.0, 2.0]]) * u.pW, noise=np.ones(1) * u.pW)
+    with pytest.raises(ValueError):
+        singular.fit(changes=np.ones(1) * u.pW)
+    with pytest.raises(ValueError):
+        nominal.optimize(count=1, scenarios=[singular])

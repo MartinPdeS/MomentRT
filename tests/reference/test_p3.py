@@ -261,6 +261,16 @@ def test_p3_detector_integrates_boundary_quadrature():
 
     result = simulation.run()
 
+    measured = result.detector_power["sensor"].to("uW")
+    checks = result.verify(reference={"sensor": measured})
+    assert checks["sensor reference"] and checks["Power balance"]
+    assert not result.verify(reference={"sensor": 2 * measured})["sensor reference"]
+    assert result.verify(reference={"sensor": 0 * measured}, absolute_tolerance=2 * measured)["sensor reference"]
+    with pytest.raises(ValueError):
+        result.verify(reference={"missing": measured})
+    with pytest.raises(ValueError):
+        result.verify(area_tolerance=float("nan"))
+
     field = result.boundary_fields["z_max"]
 
     displacement = field.positions.to("mm").magnitude[..., :2] - [1, 1]

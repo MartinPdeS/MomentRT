@@ -6,7 +6,7 @@
 
 Computation times
 =================
-**07:36.627** total execution time for 9 files **from gallery/inverse_problems**:
+**09:04.881** total execution time for 10 files **from gallery/inverse_problems**:
 
 .. container::
 
@@ -33,29 +33,32 @@ Computation times
      - Time
      - Mem (MB)
    * - :ref:`sphx_glr_gallery_inverse_problems_epidermis_change.py` (``epidermis_change.py``)
-     - 04:02.970
+     - 04:57.675
      - 0.0
    * - :ref:`sphx_glr_gallery_inverse_problems_mesh_convergence.py` (``mesh_convergence.py``)
-     - 01:52.761
+     - 02:11.233
      - 0.0
    * - :ref:`sphx_glr_gallery_inverse_problems_adjoint_spacing.py` (``adjoint_spacing.py``)
-     - 00:49.783
+     - 00:57.402
      - 0.0
    * - :ref:`sphx_glr_gallery_inverse_problems_banana_absorber.py` (``banana_absorber.py``)
-     - 00:16.679
+     - 00:18.903
      - 0.0
    * - :ref:`sphx_glr_gallery_inverse_problems_banana_depth.py` (``banana_depth.py``)
-     - 00:16.606
+     - 00:18.893
      - 0.0
    * - :ref:`sphx_glr_gallery_inverse_problems_adjoint_banana.py` (``adjoint_banana.py``)
-     - 00:16.318
+     - 00:18.864
      - 0.0
    * - :ref:`sphx_glr_gallery_inverse_problems_adjoint_sensitivity.py` (``adjoint_sensitivity.py``)
-     - 00:00.873
+     - 00:01.084
      - 0.0
    * - :ref:`sphx_glr_gallery_inverse_problems_hidden_absorber.py` (``hidden_absorber.py``)
-     - 00:00.479
+     - 00:00.592
      - 0.0
    * - :ref:`sphx_glr_gallery_inverse_problems_objective_landscape.py` (``objective_landscape.py``)
-     - 00:00.160
+     - 00:00.231
+     - 0.0
+   * - :ref:`sphx_glr_gallery_inverse_problems_robust_detector_design.py` (``robust_detector_design.py``)
+     - 00:00.003
      - 0.0

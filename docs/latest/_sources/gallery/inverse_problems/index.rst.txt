@@ -170,6 +170,23 @@ Explore synthetic inverse calculations and their numerical and model limitations
     </div>
 
 
+.. raw:: html
+
+    <div class="sphx-glr-thumbcontainer" tooltip="Compare three synthetic receiver channels. Each column gives the change in power for one unit of a chosen parameter increment. The first detector loses sensitivity when displaced. Independent detector noise has 1 pW RMS.">
+
+.. only:: html
+
+  .. image:: /gallery/inverse_problems/images/thumb/sphx_glr_robust_detector_design_thumb.png
+    :alt:
+
+  :doc:`/gallery/inverse_problems/robust_detector_design`
+
+.. raw:: html
+
+      <div class="sphx-glr-thumbnail-title">Select a detector pair under alignment uncertainty</div>
+    </div>
+
+
 .. thumbnail-parent-div-close
 
 .. raw:: html
@@ -189,4 +206,5 @@ Explore synthetic inverse calculations and their numerical and model limitations
    /gallery/inverse_problems/hidden_absorber
    /gallery/inverse_problems/mesh_convergence
    /gallery/inverse_problems/objective_landscape
+   /gallery/inverse_problems/robust_detector_design
 

@@ -649,7 +649,7 @@ class _DetectorConvergenceStudy:
 
 
 class AdaptiveScan:
-    """Track detector power and mesh history during local P1 refinement.
+    """Track detector power and mesh history during local detector-guided refinement.
 
     Attributes
     ----------
@@ -679,8 +679,12 @@ class AdaptiveScan:
         self, *, simulation: MomentRT.simulation.Simulation, detector: str, tolerance: float, max_iterations: int, fraction: float, area_tolerance: float, retain_meshes: bool = False, max_nodes: int | None = None, refine_interfaces: bool = False, all_detectors: bool = False, per_source: bool = False
     ) -> None:
         """Run the detector-specific refinement requested by Simulation.run_adaptive."""
-        if not isinstance(simulation.solver, MomentRT.transport.P1) or simulation.source.spectrum is not None:
-            raise ValueError("Adaptive scans require steady monochromatic P1.")
+        diffusion = isinstance(simulation.solver, MomentRT.transport.P1)
+        interface_model = isinstance(simulation.solver, MomentRT.transport.interfaces.InterfaceP1)
+        if interface_model and per_source:
+            raise ValueError("InterfaceP1 requires combined illumination.")
+        if not (diffusion or interface_model or isinstance(simulation.solver, (MomentRT.transport.P3, MomentRT.transport.SP3))) or simulation.source.spectrum is not None:
+            raise ValueError("Adaptive scans require steady monochromatic P1, SP3, PN or InterfaceP1.")
         if detector not in simulation.detectors or not (0 < tolerance < 1 and 0 < fraction <= 1 and 0 < area_tolerance < 1) or type(max_iterations) is not int or max_iterations < 1:
             raise ValueError("Invalid detector or adaptive controls.")
         if max_nodes is not None and (type(max_nodes) is not int or max_nodes < np.prod(simulation.mesh.shape)):
@@ -689,7 +693,8 @@ class AdaptiveScan:
         self.area_errors: list[float] = []
         current = copy.copy(simulation)
         current.solver = copy.copy(simulation.solver)
-        current.solver.retain_adjoint = True
+        if isinstance(current.solver, MomentRT.transport.P1):
+            current.solver.retain_adjoint = True
         monitored = tuple(current.detectors) if all_detectors else (detector,)
         self.changes: list[float | None] = []
         self.channel_powers: dict[str, list[float]] = {}
@@ -733,10 +738,10 @@ class AdaptiveScan:
             for name in monitored:
                 measurement = result.detectors[name]
                 area_error = max(area_error, abs(float(measurement.sampled_area / measurement.geometric_area) - 1))
+            geometry = result._adjoint.geometry if result._adjoint is not None else MomentRT.fem.FiniteElementGeometry(mesh=current.mesh)
             if isinstance(current.source, MomentRT.source.SurfaceSourceGroup):
-                assert result._adjoint is not None
                 for member in current.source.sources:
-                    _, area = result._adjoint.geometry.source_irradiance(source=member)
+                    _, area = geometry.source_irradiance(source=member)
                     area_error = max(area_error, abs(area / (np.pi * member.radius.to("m").magnitude ** 2) - 1))
             self.area_errors.append(area_error)
             stable = stable + 1 if change is not None and change <= tolerance and area_error <= area_tolerance else 0
@@ -751,8 +756,6 @@ class AdaptiveScan:
             if self.stagnated or stable >= 2 or iteration + 1 == max_iterations:
                 break
             context = result._adjoint
-            assert context is not None
-            geometry = context.geometry
             space = geometry.space
             if max_nodes is not None and len(space.points) >= max_nodes:
                 self.budget_reached = True
@@ -760,42 +763,72 @@ class AdaptiveScan:
             leakage = np.zeros(len(space.boundary_facets))
             drive = np.zeros_like(leakage)
             aperture = np.zeros_like(leakage)
-            for face, indices in geometry._boundary_indices.items():
-                leakage[indices] = context.leakage[face]
-            materials = MomentRT.transport.p1._finite_materials_at(medium=current.medium, wavelength=current.source.wavelength)
-            reaction = np.array([item.absorption.to("1/m").magnitude for item in materials])[context.labels]
-            zero = np.zeros_like(reaction)
-            source_face = current.source.face
-            incoming, _ = geometry.source_irradiance(source=current.source)
-            condition = current.solver.boundaries[source_face]
-            assert isinstance(condition, MomentRT.boundary.RobinBoundary)
-            surface = geometry.quadrature[source_face][2]
-            drive[geometry._boundary_indices[source_face]] = condition.source_factor * (incoming * surface).sum(axis=1) / surface.sum(axis=1)
-            forward, _ = space._space.indicators(context.values, context.diffusion, reaction, zero, leakage, drive)
-            weights = np.zeros_like(forward)
-            for name in monitored:
-                sensor = current.detectors[name]
-                sensitivity = result.sensitivity(detector=name)
-                assert sensitivity.adjoint is not None
-                selected, _, _, acceptance = sensor._sample_power(result=result)
-                surface = geometry.quadrature[sensor.face][2]
-                load = np.zeros_like(leakage)
-                load[geometry._boundary_indices[sensor.face]] = context.leakage[sensor.face] * acceptance * (selected * surface).sum(axis=1) / surface.sum(axis=1)
-                aperture += load
-                backward, _ = space._space.indicators(sensitivity.adjoint.values.magnitude.ravel(), context.diffusion, reaction, zero, leakage, load)
-                indicator = np.sqrt(forward) * np.sqrt(backward)
-                # Equal weight per receiver keeps weak channels in the marking objective.
-                if indicator.sum() > 0:
-                    weights += indicator / indicator.sum()
+            labels = current.medium.material_labels(points=geometry.centers * units.m)
+            if context is not None:
+                for face, indices in geometry._boundary_indices.items():
+                    leakage[indices] = context.leakage[face]
+                materials = MomentRT.transport.p1._finite_materials_at(medium=current.medium, wavelength=current.source.wavelength)
+                reaction = np.array([item.absorption.to("1/m").magnitude for item in materials])[context.labels]
+                zero = np.zeros_like(reaction)
+                source_face = current.source.face
+                incoming, _ = geometry.source_irradiance(source=current.source)
+                assert isinstance(current.solver, MomentRT.transport.P1)
+                condition = current.solver.boundaries[source_face]
+                assert isinstance(condition, MomentRT.boundary.RobinBoundary)
+                surface = geometry.quadrature[source_face][2]
+                drive[geometry._boundary_indices[source_face]] = condition.source_factor * (incoming * surface).sum(axis=1) / surface.sum(axis=1)
+                forward, _ = space._space.indicators(context.values, context.diffusion, reaction, zero, leakage, drive)
+                weights = np.zeros_like(forward)
+                for name in monitored:
+                    sensor = current.detectors[name]
+                    sensitivity = result.sensitivity(detector=name)
+                    assert sensitivity.adjoint is not None
+                    selected, _, _, acceptance = sensor._sample_power(result=result)
+                    surface = geometry.quadrature[sensor.face][2]
+                    load = np.zeros_like(leakage)
+                    load[geometry._boundary_indices[sensor.face]] = context.leakage[sensor.face] * acceptance * (selected * surface).sum(axis=1) / surface.sum(axis=1)
+                    aperture += load
+                    backward, _ = space._space.indicators(sensitivity.adjoint.values.magnitude.ravel(), context.diffusion, reaction, zero, leakage, load)
+                    indicator = np.sqrt(forward) * np.sqrt(backward)
+                    # Equal weight per receiver keeps weak channels in the marking objective.
+                    if indicator.sum() > 0:
+                        weights += indicator / indicator.sum()
+            else:
+                # A detector-weighted spatial variation indicator, not an adjoint error bound.
+                incoming, _ = geometry.source_irradiance(source=current.source)
+                drive[geometry._boundary_indices[current.source.face]] = incoming.sum(axis=1)
+                local = result.diagnostics.get("element_fluence")
+                values = local.magnitude if isinstance(local, Quantity) else result.fluence.values.magnitude.ravel()[space.cells]
+                quadratic = result.diagnostics.get("quadratic_fluence")
+                if isinstance(quadratic, Quantity):
+                    values = quadratic.magnitude[result.diagnostics["quadratic_cells"]]
+                variation = np.ptp(values, axis=1)
+                for field in result.moments.values():
+                    variation += np.ptp(field.values.magnitude.ravel()[space.cells], axis=1)
+                weights = np.zeros(len(values))
+                for name in monitored:
+                    sensor = current.detectors[name]
+                    selected, _, _, _ = sensor._sample_power(result=result)
+                    aperture[geometry._boundary_indices[sensor.face]] += selected.mean(axis=1)
+                    distance = np.linalg.norm(geometry.centers - sensor.position.to("m").magnitude, axis=1)
+                    indicator = variation * geometry.volumes ** (2 / 3) / (sensor.radius.to("m").magnitude + distance) ** 2
+                    if indicator.sum() > 0:
+                        weights += indicator / indicator.sum()
+                if not weights.any():
+                    weights = geometry.volumes.copy()
+                if isinstance(current.solver, MomentRT.transport.P3) and current.solver.linear_solver == "schwarz":
+                    current.solver.initial = result
+            if isinstance(current.solver, MomentRT.transport.P1) and current.solver.linear_solver in ("cg", "matrix_free") and len(sources) == 1:
+                current.solver.initial = result.fluence
             ranked = np.argsort(-weights, kind="stable")
             count = 1 + np.searchsorted(np.cumsum(weights[ranked]), fraction * weights.sum())
             marked = ranked[:count]
-            if refine_interfaces:
+            if refine_interfaces or interface_model:
                 # A vertex shared by different materials marks a sampled interface.
-                low = np.full(len(space.points), context.labels.max())
-                high = np.full(len(space.points), context.labels.min())
-                np.minimum.at(low, space.cells, context.labels[:, None])
-                np.maximum.at(high, space.cells, context.labels[:, None])
+                low = np.full(len(space.points), labels.max())
+                high = np.full(len(space.points), labels.min())
+                np.minimum.at(low, space.cells, labels[:, None])
+                np.maximum.at(high, space.cells, labels[:, None])
                 interface = (low != high)[space.cells].any(axis=1)
                 # Keep a share of the refinement work for interfaces without
                 # letting a large planar layer consume the entire mesh budget.

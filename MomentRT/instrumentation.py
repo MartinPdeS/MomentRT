@@ -163,6 +163,9 @@ class Photodiode:
             power = measurement.collected_power
         else:
             raise TypeError("Provide a monochromatic or broadband detector measurement.")
+        broadband = isinstance(measurement, MomentRT.results.BroadbandDetectorResult)
+        MomentRT.units.validate_units(value=power, unit="W/m" if broadband else "W", name="detector power", shape=np.shape(wavelength.magnitude))
+        MomentRT.units.validate_units(value=wavelength, unit="m", name="detector wavelength", positive=True)
         if not np.all(np.isfinite(power.magnitude)) or np.any(power.magnitude < 0):
             raise ValueError("Photodiode readout requires finite nonnegative optical power.")
         signal = power * self.responsivity.at(wavelength=wavelength)

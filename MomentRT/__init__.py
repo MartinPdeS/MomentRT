@@ -1,6 +1,7 @@
 """Deterministic light transport using angular-moment methods."""
 
 from __future__ import annotations
+import MomentRT.workflows
 import MomentRT._face_geometry
 import MomentRT._version
 import MomentRT.boundary
@@ -107,7 +108,14 @@ SurfaceSourceGroup = MomentRT.source.SurfaceSourceGroup
 UniformSurfaceSource = MomentRT.source.UniformSurfaceSource
 ureg = MomentRT.units.ureg
 
+photothermal = MomentRT.workflows.photothermal
+save_fields = MomentRT.workflows.save_fields
+HeatingResult = MomentRT.workflows.HeatingResult
+
 __all__ = [
+    "photothermal",
+    "save_fields",
+    "HeatingResult",
     "Reconstruction",
     "SensorOptimization",
     "SpectralTissue",

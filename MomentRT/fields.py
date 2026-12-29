@@ -68,6 +68,26 @@ class ScalarField:
         self.name = name
 
         self.metadata = dict(metadata or {})
+        self.quadratic: tuple[np.ndarray, Quantity] | None = None
+
+    def sample_points(self, *, points: Quantity) -> Quantity:
+        """
+        Evaluate a tetrahedral field with its original spatial basis.
+
+        Parameters
+        ----------
+        points : pint.Quantity
+            Coordinates in length units, shape (..., 3), inside the mesh.
+
+        Returns
+        -------
+        pint.Quantity
+            Values in field units with the last coordinate axis removed.
+        """
+        if not isinstance(self.mesh, MomentRT.mesh.TetrahedralMesh):
+            raise TypeError("Sampling requires a tetrahedral mesh.")
+        cells, values = self.quadratic if self.quadratic is not None else (None, self.values)
+        return self.mesh._interpolate(points=points, values=values.magnitude, quadratic_cells=cells) * values.units
 
     def resample(self, *, resolution: Quantity) -> MomentRT.fields.ScalarField:
         """
@@ -83,7 +103,7 @@ class ScalarField:
         -------
         ScalarField
             Independent Cartesian field with interpolation provenance. Values
-            use linear basis functions from the original tetrahedra; the
+            use the original linear or quadratic tetrahedral basis. The
             source field and unsmoothed element flux are unchanged.
         """
         if not isinstance(self.mesh, MomentRT.mesh.TetrahedralMesh):
@@ -95,9 +115,9 @@ class ScalarField:
             sample=sample,
             resolution=resolution,
         )
-        values = self.mesh._interpolate(points=mesh.points, values=self.values.magnitude)
+        values = self.sample_points(points=mesh.points).to(self.values.units).magnitude
         metadata = copy.deepcopy(self.metadata)
-        metadata["display_interpolation"] = "linear basis functions on original tetrahedra"
+        metadata["display_interpolation"] = ("quadratic" if self.quadratic is not None else "linear") + " basis functions on original tetrahedra"
         metadata["original_node_count"] = self.mesh.shape[0]
 
         return MomentRT.fields.ScalarField(

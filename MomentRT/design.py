@@ -49,7 +49,44 @@ class SensorOptimization:
         self.whitened = signal / self._sigma_watts[:, None]
         self.fisher = self.whitened.T @ self.whitened
         self.singular_values = np.linalg.svd(self.whitened, compute_uv=False)
+        self.clearances: np.ndarray | None = None
         self.rank = int(np.linalg.matrix_rank(self.whitened))
+
+    @classmethod
+    def from_probe(cls, *, study: MomentRT.results.SensitivityStudy, increments: Mapping[str, Quantity], noise: Quantity) -> SensorOptimization:
+        """
+        Score candidate detector locations by regional absorption sensitivity.
+
+        Parameters
+        ----------
+        study : SensitivityStudy
+            One adjoint per candidate receiver on the same forward mesh.
+        increments : mapping
+            Positive absorption changes per named region in inverse metres.
+        noise : pint.Quantity
+            RMS power noise in W per detector.
+
+        Returns
+        -------
+        SensorOptimization
+            Select detector positions using optimize with an optional minimum gap.
+        """
+        columns = []
+        for name, step in increments.items():
+            MomentRT.units.validate_units(value=step, name=name, unit="1/m", shape=(), positive=True)
+            index = study.region_names.index(name)
+            columns.append(study.region_sensitivities().to("m").magnitude[:, index] * step.to("1/m").magnitude)
+        if not columns:
+            raise ValueError("Choose at least one absorption increment.")
+        powers = np.array([item.collected_power.to("W").magnitude for item in study.sensitivities.values() if item.collected_power is not None])
+        if len(powers) != len(study.sensitivities):
+            raise ValueError("Measured detector powers are required.")
+        design = cls(names=tuple(study.sensitivities), jacobian=-powers[:, None] * np.column_stack(columns) * MomentRT.ureg.W, noise=noise)
+        detectors = [study.detectors[name] for name in design.names]
+        centers = np.array([sensor.position.to("m").magnitude for sensor in detectors])
+        radii = np.array([sensor.radius.to("m").magnitude for sensor in detectors])
+        design.clearances = np.linalg.norm(centers[:, None] - centers[None, :], axis=2) - radii[:, None] - radii[None, :]
+        return design
 
     @classmethod
     def from_studies(cls, *, studies: Mapping[str, MomentRT.results.SensitivityStudy], region: str, increments: Mapping[Literal["oxygen_saturation", "hydration", "blood_volume_fraction"], float], noise: Quantity) -> SensorOptimization:
@@ -132,6 +169,7 @@ class SensorOptimization:
         count: int,
         target: int | None = None,
         scenarios: Sequence[SensorOptimization] = (),
+        minimum_gap: Quantity | None = None,
     ) -> tuple[tuple[str, ...], float]:
         """
         Select a finite channel subset by information or target contrast.
@@ -148,6 +186,8 @@ class SensorOptimization:
             Alternative designs on the same ordered channels and parameter
             increments. Maximize the worst score over these and the nominal
             design. Noise may differ between scenarios.
+        minimum_gap : pint.Quantity, optional
+            Minimum receiver rim spacing in metres for from_probe designs.
 
         Returns
         -------
@@ -161,9 +201,17 @@ class SensorOptimization:
         designs = (self, *scenarios)
         if any(other.names != self.names or other.whitened.shape != self.whitened.shape for other in designs):
             raise ValueError("Scenarios require the same ordered channels and parameter columns.")
+        if minimum_gap is not None:
+            MomentRT.units.validate_units(value=minimum_gap, unit="m", name="minimum_gap", shape=(), nonnegative=True)
+            if self.clearances is None:
+                raise ValueError("Use from_probe for physical spacing constraints.")
         best = -np.inf
         selected: tuple[str, ...] = ()
         for subset in combinations(range(len(self.names)), count):
+            if minimum_gap is not None and self.clearances is not None:
+                gap = minimum_gap.to("m").magnitude
+                if any(self.clearances[i, j] < gap for i, j in combinations(subset, 2)):
+                    continue
             worst = np.inf
             for design in designs:
                 matrix = design.whitened[list(subset)]

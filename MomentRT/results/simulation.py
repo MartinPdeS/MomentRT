@@ -433,7 +433,7 @@ class SimulationResult:
             if not np.isfinite(limit) or limit < 0:
                 raise ValueError("Tolerances must be finite and nonnegative.")
 
-        values = self.fluence.values.magnitude
+        values = (self.fluence.quadratic[1] if self.fluence.quadratic is not None else self.fluence.values).magnitude
         residual = self.linear_relative_residual
         checks: dict[str, bool | None] = {
             "Finite fluence": bool(np.size(values) and np.isfinite(values).all()),

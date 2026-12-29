@@ -8,7 +8,26 @@ permissions:
   contents: read
 
 jobs:
+  dependency:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Wait for the required OptiFEM wheel
+        shell: bash
+        run: |
+          requirement=$(python -c 'import tomllib; print(next(dep for dep in tomllib.load(open("pyproject.toml","rb"))["project"]["dependencies"] if dep.startswith("OptiFEM>")))')
+          for attempt in {1..46}; do
+            if python -m pip download --no-deps --only-binary=:all: --no-cache-dir "$requirement"; then
+              exit 0
+            fi
+            sleep 60
+          done
+          exit 1
   release:
+    needs: dependency
     permissions:
       contents: write
       pages: write

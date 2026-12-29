@@ -270,3 +270,19 @@ def test_detector_convergence_accepts_sp3():
     assert len(study.results) == 3
 
     assert study.detector_power["sensor"].shape == (3,)
+
+
+def test_quadratic_simplified_slab():
+    """Check all enriched nodes and far-face transmission against the ODE solution."""
+    errors = []
+    for count in (3, 5, 7):
+        simulation = configuration(count=count)
+        simulation.solver = MomentRT.SPN(order=3, boundaries=simulation.solver.boundaries, spatial_order=2)
+        result = simulation.run()
+        points = result.diagnostics["quadratic_points"].to("m").magnitude
+        depths, indices = np.unique(points[:, 2], return_inverse=True)
+        reference, transmission = exact_slab(depths=depths, anisotropy=0.7)
+        actual = result.diagnostics["quadratic_fluence"].to("W/m**2").magnitude
+        errors.append(np.linalg.norm(actual - reference[indices]) / np.linalg.norm(reference[indices]))
+        np.testing.assert_allclose(result.outgoing_power_by_face["z_max"].to("W").magnitude, transmission * 0.002**2, rtol=0.02)
+    assert errors[2] < errors[1] < errors[0] and errors[-1] < 0.005

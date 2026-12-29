@@ -802,7 +802,7 @@ class Simulation:
         self, *, detector: str, tolerance: float = 0.005, max_iterations: int = 6, fraction: float = 0.5, area_tolerance: float = 0.05, retain_meshes: bool = False, max_nodes: int | None = None, refine_interfaces: bool = False, all_detectors: bool = False, per_source: bool = False
     ) -> MomentRT.convergence.AdaptiveScan:
         """
-        Refine using products of forward and adjoint residual indicators.
+        Refine using P1 adjoint indicators or detector-weighted local variation for moment and interface models.
 
         Parameters
         ----------

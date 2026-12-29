@@ -74,6 +74,8 @@ class P1:
         Choose auto, none, jacobi, incomplete_cholesky or amg for assembled CG.
     workers : int, optional
         Native worker limit from 1 to 64 for planned assembly and independent CPU CG source columns.
+    initial : ScalarField, optional
+        Previous fluence in W/m² for a CG warm start, transferred on the linear mesh.
 
     Notes
     -----
@@ -105,6 +107,7 @@ class P1:
         precision: str = "float64",
         preconditioner: str = "auto",
         workers: int = 1,
+        initial: MomentRT.fields.ScalarField | None = None,
     ) -> None:
         """
         Initialize the Diffusion configuration.
@@ -127,6 +130,8 @@ class P1:
             Choose auto, none, jacobi, incomplete_cholesky or amg for assembled CG.
         workers : int, optional
             Native worker limit from 1 to 64 for planned assembly and independent CPU CG source columns.
+        initial : ScalarField, optional
+            Previous fluence in W/m² for a CG warm start, transferred on the linear mesh.
         """
 
         if set(boundaries) != set(MomentRT.boundary.FACES):
@@ -157,6 +162,9 @@ class P1:
             raise ValueError("workers must be between 1 and 64.")
         if preconditioner not in ("none", "auto") and (linear_solver not in ("auto", "cg") or preconditioner not in ("jacobi", "incomplete_cholesky", "amg")):
             raise ValueError("This preconditioner requires assembled CG.")
+        if initial is not None and linear_solver not in ("auto", "cg", "matrix_free"):
+            raise ValueError("P1 warm starts require an iterative solver.")
+        self.initial = initial
         self.linear_solver = "cg" if linear_solver == "auto" else linear_solver
         self.preconditioner = preconditioner
         self.workers = workers
@@ -332,6 +340,11 @@ class _PreparedDiffusion:
         self.preconditioner = options.preconditioner if options else "auto"
         self.workers = options.workers if options else 1
         self.previous: NDArray[np.float64] | None = None
+        if options is not None and options.initial is not None:
+            field = options.initial
+            previous_space = MomentRT.fem.FiniteElementGeometry(mesh=field.mesh).space
+            transfer = OptiFEM.FieldTransfer(source=previous_space, target=self.geometry.space)
+            self.previous = transfer.apply(values=field.values.to("W/m**2").magnitude.ravel())
         self.direct: OptiFEM.LinearSolver | None = None
         self.plan = None
         if options is None:

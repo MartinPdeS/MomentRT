@@ -993,8 +993,8 @@ class TetrahedralMesh:
             )
         )
 
-    def _interpolate(self, *, points: Quantity, values: np.ndarray) -> np.ndarray:
-        """Interpolate P1 nodal values using the original tetrahedral connectivity."""
+    def _interpolate(self, *, points: Quantity, values: np.ndarray, quadratic_cells: np.ndarray | None = None) -> np.ndarray:
+        """Interpolate linear or quadratic nodal values on the original tetrahedra."""
         TypedUnit.validate_quantity(registry=MomentRT.units.ureg, value=points, unit="m", name="points")
         queries = np.asarray(points.to("m").magnitude)
 
@@ -1033,7 +1033,12 @@ class TetrahedralMesh:
                 local = (flat[indices] - vertices[element, 0]) @ inverse[element]
                 inside = np.all(local >= -1e-10, axis=1) & (local.sum(axis=1) <= 1 + 1e-10)
                 weights = np.column_stack([1 - local[inside].sum(axis=1), local[inside]])
-                output.ravel()[indices[inside]] = weights @ values[self._tetrahedra[element]]
+                nodes = self._tetrahedra[element]
+                if quadratic_cells is not None:
+                    nodes = quadratic_cells[element]
+                    edge_products = 4 * weights[:, [0, 1, 2, 0, 1, 2]] * weights[:, [1, 2, 0, 3, 3, 3]]
+                    weights = np.column_stack((weights * (2 * weights - 1), edge_products))
+                output.ravel()[indices[inside]] = weights @ values[nodes]
 
         if np.any(~np.isfinite(output)):
             raise ValueError("Interpolation points must lie inside the tetrahedral mesh.")

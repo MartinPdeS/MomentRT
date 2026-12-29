@@ -94,7 +94,7 @@ class Reconstruction:
         if not rows or self.target.shape != (len(rows),) or self.noise.shape != self.target.shape or np.any(self.noise <= 0) or np.any(self.scale <= 0) or not all(np.isfinite(data).all() for data in (self.target, self.noise, self.scale, self.matrix, self.baseline)):
             raise ValueError("Check powers, Jacobian, positive errors and prior scales.")
 
-    def solve(self, *, strength: float, method: str = "tikhonov", positive: bool = False, edges: ArrayLike | None = None, tv_strength: float = 0.0, max_iterations: int = 80, model: Callable[[Quantity], tuple[Quantity, Quantity]] | None = None) -> Recovery:
+    def solve(self, *, strength: float, initial: Quantity | None = None, method: str = "tikhonov", positive: bool = False, edges: ArrayLike | None = None, tv_strength: float = 0.0, max_iterations: int = 80, model: Callable[[Quantity], tuple[Quantity, Quantity]] | None = None) -> Recovery:
         """
         Minimize a whitened least-squares objective with optional graph TV.
 
@@ -102,6 +102,8 @@ class Reconstruction:
         ----------
         strength : float
             Nonnegative squared-norm penalty weight in prior-scaled coordinates.
+        initial : pint.Quantity, optional
+            Warm start in inverse metres, one absorption change per group.
         method : str
             Tikhonov uses the fixed Jacobian. gauss_newton and lm optionally
             re-evaluate a nonlinear model after each trial.
@@ -133,6 +135,9 @@ class Reconstruction:
                 raise ValueError("Specify a graph of neighboring groups.")
             incidence = np.eye(count)[pairs[:, 0]] - np.eye(count)[pairs[:, 1]]
         x: NDArray[np.float64] = np.zeros(count)
+        if initial is not None:
+            MomentRT.units.validate_units(value=initial, unit="1/m", shape=(count,), name="initial", nonnegative=positive)
+            x = np.asarray(initial.to("1/m").magnitude / self.scale, dtype=float)
         damping = 1e-3 if method == "lm" else 0.0
 
         def evaluate(*, candidate: NDArray[np.float64]) -> tuple[float, NDArray[np.float64], NDArray[np.float64], NDArray[np.float64]]:

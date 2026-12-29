@@ -6,6 +6,11 @@ The compatibility and deprecation policy is in [CONTRIBUTING.rst](CONTRIBUTING.r
 
 ## [Unreleased]
 
+- Solve PN and SPN with quadratic tetrahedra, two-level Schwarz, residual callbacks, reusable plans and optional warm starts. Require OptiFEM 0.39.3.
+- Refine moment and index-interface models using detector-weighted spatial variation. Adapt transient P1 steps by step doubling.
+- Transfer absorbed power into steady heat conduction. Export spectral and transient arrays in compressed NPZ files.
+- Select candidate receivers by regional sensitivity and rim spacing, initialize absorption fits from previous solutions and validate instrument dimensions.
+
 ## [0.20.0] - 2026-12-28
 
 - Select detector channels against the worst of several sensitivity scenarios. Estimate parameter changes and uncertainties from noise-weighted detector power differences.

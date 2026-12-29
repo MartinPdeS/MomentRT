@@ -265,3 +265,20 @@ def test_simplified_orders_against_ballistic_limit():
         errors[order] = abs(transmitted / exact - 1)
     # A finite angular expansion need not converge monotonically.
     assert max(errors[5], errors[7]) < 0.003 < errors[3] < errors[1]
+
+
+def test_time_adaptation(tmp_path):
+    """Compare step doubling to the same piecewise-linear pulse on a fine grid."""
+    sim = configuration(step_ps=10, duration_ps=40, layered=True)
+    base = sim.solver
+    log = []
+    sim.solver = MomentRT.TransientP1(boundaries=base.boundaries, times=base.times, power_profile=base.power_profile, energy_speed=base.energy_speed, time_rtol=0.001, progress=lambda t, e, ok: log.append(ok))
+    refined = sim.run()
+    assert False in log and True in log
+    assert abs(refined.interval_energy_residual.to("W").magnitude).max() < 1e-12
+    fine = np.linspace(0, 40, 321)
+    sim.solver = MomentRT.TransientP1(boundaries=base.boundaries, times=fine * MomentRT.ureg.ps, power_profile=np.interp(fine, base.times.magnitude, base.power_profile), energy_speed=base.energy_speed)
+    reference = sim.run()
+    np.testing.assert_allclose(refined.stored_energy.magnitude[-1], reference.stored_energy.magnitude[-1], rtol=0.005)
+    with np.load(MomentRT.save_fields(result=refined, path=tmp_path / "frames.npz")) as data:
+        np.testing.assert_array_equal(data["time_s"], refined.times.to("s").magnitude)

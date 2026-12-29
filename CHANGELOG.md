@@ -6,6 +6,8 @@ The compatibility and deprecation policy is in [CONTRIBUTING.rst](CONTRIBUTING.r
 
 ## [Unreleased]
 
+## [0.21.0] - 2026-12-29
+
 - Solve PN and SPN with quadratic tetrahedra, two-level Schwarz, residual callbacks, reusable plans and optional warm starts. Require OptiFEM 0.39.3.
 - Refine moment and index-interface models using detector-weighted spatial variation. Adapt transient P1 steps by step doubling.
 - Transfer absorbed power into steady heat conduction. Export spectral and transient arrays in compressed NPZ files.
@@ -240,7 +242,8 @@ The compatibility and deprecation policy is in [CONTRIBUTING.rst](CONTRIBUTING.r
 - An initial layered-sensor Monte Carlo comparison and published reference
   report. Its reference data are superseded by the correction under Unreleased.
 
-[Unreleased]: https://github.com/MartinPdeS/MomentRT/compare/v0.20.0...HEAD
+[Unreleased]: https://github.com/MartinPdeS/MomentRT/compare/v0.21.0...HEAD
+[0.21.0]: https://github.com/MartinPdeS/MomentRT/releases/tag/v0.21.0
 [0.20.0]: https://github.com/MartinPdeS/MomentRT/releases/tag/v0.20.0
 [0.19.1]: https://github.com/MartinPdeS/MomentRT/releases/tag/v0.19.1
 [0.19.0]: https://github.com/MartinPdeS/MomentRT/releases/tag/v0.19.0

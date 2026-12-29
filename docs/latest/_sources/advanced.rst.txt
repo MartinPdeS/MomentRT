@@ -193,3 +193,37 @@ Supply extra absorption spectra already weighted by concentration on the
 same 400–1000 nm grid and record each source in ``provenance``. A tissue
 name selects a scattering fit. The user supplies composition, index and
 anisotropy. Whole blood needs a custom scattering fit.
+
+Spatial order, solver diagnostics and transfer
+----------------------------------------------
+
+Use **PN** or **SPN** with spatial_order=2 and linear_solver="schwarz"
+for quadratic tetrahedra and two-level Schwarz CG. Pass progress=print
+for residuals. The matched-index restriction remains. Detector integration
+uses the enriched trace. The fluence values retain the corner grid.
+Call **sample_points** on tetrahedral fields to evaluate the full basis.
+Higher polynomial order cannot resolve a missed disk.
+
+For CG P1 pass initial=previous.fluence. For Schwarz PN pass initial=previous.
+Transfer uses previous vertex fields and linear interpolation for new edges.
+PN sweeps reuse a factorization for consecutive identical coefficients.
+Changed coefficients rebuild it. Use refine_interfaces=True for adaptive
+scans. InterfaceP1 marks index interfaces automatically. Moment and split-trace
+indicators weight spatial variation by detector distance. Only ordinary P1
+uses an adjoint residual indicator.
+
+For TransientP1 use time_rtol=0.001 to compare a full interval with two
+half steps in the combined RMS fluence and current norm. Accepted half
+steps appear in result.times. At the maximum subdivision depth an
+unresolved trial raises an error. **save_fields** writes compressed SI
+arrays one frame at a time for time or wavelength scans. Open NPZ files
+with numpy.load and allow_pickle=False.
+
+**photothermal** accepts a simulation, conductivity in W/(m K), ambient
+temperature in K and convection in W/(m² K). All absorbed power becomes
+heat. The thermal solve uses cell averages and convection on every exterior
+face. Negative cell heating is rejected. For sensor selection use
+**SensorOptimization.from_probe** with regional absorption increments
+and RMS power noise, then **optimize** with a unit-bearing minimum_gap
+between receiver rims. **Reconstruction.solve** accepts an initial vector
+of grouped absorption changes in inverse metres.

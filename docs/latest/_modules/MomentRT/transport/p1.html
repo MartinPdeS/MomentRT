@@ -6,7 +6,7 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>MomentRT.transport.p1 &#8212; MomentRT 0.20.0 documentation</title>
+    <title>MomentRT.transport.p1 &#8212; MomentRT 0.21.0 documentation</title>
   
   
   
@@ -44,7 +44,7 @@
   <link rel=preload as=script href="../../../_static/scripts/bootstrap.js?digest=366ec14ee10bffa6bf17">
 <link rel=preload as=script href="../../../_static/scripts/pydata-sphinx-theme.js?digest=366ec14ee10bffa6bf17">
 
-    <script src="../../../_static/documentation_options.js?v=ec2b1084"></script>
+    <script src="../../../_static/documentation_options.js?v=88e4c0c0"></script>
     <script src="../../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../../_static/sg-tags.js?v=d80f6fa4"></script>
@@ -53,7 +53,7 @@
     <script>
         DOCUMENTATION_OPTIONS.theme_version = '0.26.0';
         DOCUMENTATION_OPTIONS.theme_switcher_json_url = 'https://raw.githubusercontent.com/MartinPdeS/MomentRT/documentation_page/version_switcher.json';
-        DOCUMENTATION_OPTIONS.theme_switcher_version_match = '0.20.0';
+        DOCUMENTATION_OPTIONS.theme_switcher_version_match = '0.21.0';
         DOCUMENTATION_OPTIONS.show_version_warning_banner =
             true;
         </script>
@@ -65,7 +65,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.20.0" />
+  <meta name="docsearch:version" content="0.21.0" />
   
     
     <script src="../../../_static/searchtools.js"></script>
@@ -605,6 +605,8 @@
 <span class="sd">        Choose auto, none, jacobi, incomplete_cholesky or amg for assembled CG.</span>
 <span class="sd">    workers : int, optional</span>
 <span class="sd">        Native worker limit from 1 to 64 for planned assembly and independent CPU CG source columns.</span>
+<span class="sd">    initial : ScalarField, optional</span>
+<span class="sd">        Previous fluence in W/m² for a CG warm start, transferred on the linear mesh.</span>
 
 <span class="sd">    Notes</span>
 <span class="sd">    -----</span>
@@ -636,6 +638,7 @@
         <span class="n">precision</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">"float64"</span><span class="p">,</span>
         <span class="n">preconditioner</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">"auto"</span><span class="p">,</span>
         <span class="n">workers</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">1</span><span class="p">,</span>
+        <span class="n">initial</span><span class="p">:</span> <span class="n">MomentRT</span><span class="o">.</span><span class="n">fields</span><span class="o">.</span><span class="n">ScalarField</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
     <span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
 <span class="w">        </span><span class="sd">"""</span>
 <span class="sd">        Initialize the Diffusion configuration.</span>
@@ -658,6 +661,8 @@
 <span class="sd">            Choose auto, none, jacobi, incomplete_cholesky or amg for assembled CG.</span>
 <span class="sd">        workers : int, optional</span>
 <span class="sd">            Native worker limit from 1 to 64 for planned assembly and independent CPU CG source columns.</span>
+<span class="sd">        initial : ScalarField, optional</span>
+<span class="sd">            Previous fluence in W/m² for a CG warm start, transferred on the linear mesh.</span>
 <span class="sd">        """</span>
 
         <span class="k">if</span> <span class="nb">set</span><span class="p">(</span><span class="n">boundaries</span><span class="p">)</span> <span class="o">!=</span> <span class="nb">set</span><span class="p">(</span><span class="n">MomentRT</span><span class="o">.</span><span class="n">boundary</span><span class="o">.</span><span class="n">FACES</span><span class="p">):</span>
@@ -688,6 +693,9 @@
             <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"workers must be between 1 and 64."</span><span class="p">)</span>
         <span class="k">if</span> <span class="n">preconditioner</span> <span class="ow">not</span> <span class="ow">in</span> <span class="p">(</span><span class="s2">"none"</span><span class="p">,</span> <span class="s2">"auto"</span><span class="p">)</span> <span class="ow">and</span> <span class="p">(</span><span class="n">linear_solver</span> <span class="ow">not</span> <span class="ow">in</span> <span class="p">(</span><span class="s2">"auto"</span><span class="p">,</span> <span class="s2">"cg"</span><span class="p">)</span> <span class="ow">or</span> <span class="n">preconditioner</span> <span class="ow">not</span> <span class="ow">in</span> <span class="p">(</span><span class="s2">"jacobi"</span><span class="p">,</span> <span class="s2">"incomplete_cholesky"</span><span class="p">,</span> <span class="s2">"amg"</span><span class="p">)):</span>
             <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"This preconditioner requires assembled CG."</span><span class="p">)</span>
+        <span class="k">if</span> <span class="n">initial</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="ow">and</span> <span class="n">linear_solver</span> <span class="ow">not</span> <span class="ow">in</span> <span class="p">(</span><span class="s2">"auto"</span><span class="p">,</span> <span class="s2">"cg"</span><span class="p">,</span> <span class="s2">"matrix_free"</span><span class="p">):</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"P1 warm starts require an iterative solver."</span><span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">initial</span> <span class="o">=</span> <span class="n">initial</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">linear_solver</span> <span class="o">=</span> <span class="s2">"cg"</span> <span class="k">if</span> <span class="n">linear_solver</span> <span class="o">==</span> <span class="s2">"auto"</span> <span class="k">else</span> <span class="n">linear_solver</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">preconditioner</span> <span class="o">=</span> <span class="n">preconditioner</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">workers</span> <span class="o">=</span> <span class="n">workers</span>
@@ -867,6 +875,11 @@
         <span class="bp">self</span><span class="o">.</span><span class="n">preconditioner</span> <span class="o">=</span> <span class="n">options</span><span class="o">.</span><span class="n">preconditioner</span> <span class="k">if</span> <span class="n">options</span> <span class="k">else</span> <span class="s2">"auto"</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">workers</span> <span class="o">=</span> <span class="n">options</span><span class="o">.</span><span class="n">workers</span> <span class="k">if</span> <span class="n">options</span> <span class="k">else</span> <span class="mi">1</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">previous</span><span class="p">:</span> <span class="n">NDArray</span><span class="p">[</span><span class="n">np</span><span class="o">.</span><span class="n">float64</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span>
+        <span class="k">if</span> <span class="n">options</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="ow">and</span> <span class="n">options</span><span class="o">.</span><span class="n">initial</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="n">field</span> <span class="o">=</span> <span class="n">options</span><span class="o">.</span><span class="n">initial</span>
+            <span class="n">previous_space</span> <span class="o">=</span> <span class="n">MomentRT</span><span class="o">.</span><span class="n">fem</span><span class="o">.</span><span class="n">FiniteElementGeometry</span><span class="p">(</span><span class="n">mesh</span><span class="o">=</span><span class="n">field</span><span class="o">.</span><span class="n">mesh</span><span class="p">)</span><span class="o">.</span><span class="n">space</span>
+            <span class="n">transfer</span> <span class="o">=</span> <span class="n">OptiFEM</span><span class="o">.</span><span class="n">FieldTransfer</span><span class="p">(</span><span class="n">source</span><span class="o">=</span><span class="n">previous_space</span><span class="p">,</span> <span class="n">target</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">geometry</span><span class="o">.</span><span class="n">space</span><span class="p">)</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">previous</span> <span class="o">=</span> <span class="n">transfer</span><span class="o">.</span><span class="n">apply</span><span class="p">(</span><span class="n">values</span><span class="o">=</span><span class="n">field</span><span class="o">.</span><span class="n">values</span><span class="o">.</span><span class="n">to</span><span class="p">(</span><span class="s2">"W/m**2"</span><span class="p">)</span><span class="o">.</span><span class="n">magnitude</span><span class="o">.</span><span class="n">ravel</span><span class="p">())</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">direct</span><span class="p">:</span> <span class="n">OptiFEM</span><span class="o">.</span><span class="n">LinearSolver</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">plan</span> <span class="o">=</span> <span class="kc">None</span>
         <span class="k">if</span> <span class="n">options</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>

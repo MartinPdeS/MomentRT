@@ -7,7 +7,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
-    <title>From a detector signal to an absorption map &#8212; MomentRT 0.20.0 documentation</title>
+    <title>From a detector signal to an absorption map &#8212; MomentRT 0.21.0 documentation</title>
   
   
   
@@ -45,7 +45,7 @@
   <link rel=preload as=script href="_static/scripts/bootstrap.js?digest=366ec14ee10bffa6bf17">
 <link rel=preload as=script href="_static/scripts/pydata-sphinx-theme.js?digest=366ec14ee10bffa6bf17">
 
-    <script src="_static/documentation_options.js?v=ec2b1084"></script>
+    <script src="_static/documentation_options.js?v=88e4c0c0"></script>
     <script src="_static/doctools.js?v=fd6eb6e6"></script>
     <script src="_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="_static/sg-tags.js?v=d80f6fa4"></script>
@@ -54,7 +54,7 @@
     <script>
         DOCUMENTATION_OPTIONS.theme_version = '0.26.0';
         DOCUMENTATION_OPTIONS.theme_switcher_json_url = 'https://raw.githubusercontent.com/MartinPdeS/MomentRT/documentation_page/version_switcher.json';
-        DOCUMENTATION_OPTIONS.theme_switcher_version_match = '0.20.0';
+        DOCUMENTATION_OPTIONS.theme_switcher_version_match = '0.21.0';
         DOCUMENTATION_OPTIONS.show_version_warning_banner =
             true;
         </script>
@@ -68,7 +68,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.20.0" />
+  <meta name="docsearch:version" content="0.21.0" />
   
     
     <script src="_static/searchtools.js"></script>
@@ -742,6 +742,36 @@ same 400–1000 nm grid and record each source in <code class="docutils literal 
 name selects a scattering fit. The user supplies composition, index and
 anisotropy. Whole blood needs a custom scattering fit.</p>
 </section>
+<section id="spatial-order-solver-diagnostics-and-transfer">
+<h2>Spatial order, solver diagnostics and transfer<a class="headerlink" href="#spatial-order-solver-diagnostics-and-transfer" title="Link to this heading">#</a></h2>
+<p>Use <strong>PN</strong> or <strong>SPN</strong> with spatial_order=2 and linear_solver=”schwarz”
+for quadratic tetrahedra and two-level Schwarz CG. Pass progress=print
+for residuals. The matched-index restriction remains. Detector integration
+uses the enriched trace. The fluence values retain the corner grid.
+Call <strong>sample_points</strong> on tetrahedral fields to evaluate the full basis.
+Higher polynomial order cannot resolve a missed disk.</p>
+<p>For CG P1 pass initial=previous.fluence. For Schwarz PN pass initial=previous.
+Transfer uses previous vertex fields and linear interpolation for new edges.
+PN sweeps reuse a factorization for consecutive identical coefficients.
+Changed coefficients rebuild it. Use refine_interfaces=True for adaptive
+scans. InterfaceP1 marks index interfaces automatically. Moment and split-trace
+indicators weight spatial variation by detector distance. Only ordinary P1
+uses an adjoint residual indicator.</p>
+<p>For TransientP1 use time_rtol=0.001 to compare a full interval with two
+half steps in the combined RMS fluence and current norm. Accepted half
+steps appear in result.times. At the maximum subdivision depth an
+unresolved trial raises an error. <strong>save_fields</strong> writes compressed SI
+arrays one frame at a time for time or wavelength scans. Open NPZ files
+with numpy.load and allow_pickle=False.</p>
+<p><strong>photothermal</strong> accepts a simulation, conductivity in W/(m K), ambient
+temperature in K and convection in W/(m² K). All absorbed power becomes
+heat. The thermal solve uses cell averages and convection on every exterior
+face. Negative cell heating is rejected. For sensor selection use
+<strong>SensorOptimization.from_probe</strong> with regional absorption increments
+and RMS power noise, then <strong>optimize</strong> with a unit-bearing minimum_gap
+between receiver rims. <strong>Reconstruction.solve</strong> accepts an initial vector
+of grouped absorption changes in inverse metres.</p>
+</section>
 </section>
 
 
@@ -773,6 +803,7 @@ anisotropy. Whole blood needs a custom scattering fit.</p>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#read-a-sensitivity-map">Read a sensitivity map</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#choose-measurements-and-recover-a-change">Choose measurements and recover a change</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#change-the-transport-assumptions">Change the transport assumptions</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#spatial-order-solver-diagnostics-and-transfer">Spatial order, solver diagnostics and transfer</a></li>
 </ul>
   </nav></div>
 
